@@ -8,6 +8,7 @@ a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
 p{margin:0 0 1.1em}
 .katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
 </style>
 
 
@@ -60,7 +61,31 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>My answer now is almost embarrassingly simple. A layer checks which directions its input points in, and writes out new directions in return. That is it. But once I started picturing layers this way, a lot of things that felt like separate topics turned out to be the same picture: SVD, low-rank updates, why some optimizers work better than others, and how people read what a transformer is doing.</p>
 <p>This post builds that picture from one neuron up.</p>
 
-<h2>One neuron is a direction detector</h2>
+<style>
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+</style>
+<nav class="toc" aria-label="Contents">
+<p>Already comfortable with dot products and rank? Skip ahead to <a href="#lora">LoRA</a>, <a href="#svd">SVD</a> or <a href="#muon">Muon</a>.</p>
+<ol>
+<li><a href="#neuron">One neuron is a direction detector</a></li>
+<li><a href="#layer">A layer is many detectors</a></li>
+<li><a href="#many-layers">What many layers do</a></li>
+<li><a href="#rank">Rank</a></li>
+<li><a href="#lora">LoRA</a></li>
+<li><a href="#svd">SVD and dominant directions</a></li>
+<li><a href="#muon">Muon vs Adam</a></li>
+<li><a href="#transformer">Reading a transformer</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol>
+</nav>
+
+
+
+<h2 id="neuron">One neuron is a direction detector</h2>
 <p>Start with the smallest piece: one neuron. It takes an input with \(n\) numbers, \(x_1, x_2, \dots, x_n\). Each input reaches the neuron through a connection with its own weight, \(w_1, w_2, \dots, w_n\). The neuron adds everything up, adds a bias \(b\), and passes the result through a nonlinearity \(\varphi\).</p>
 
 <figure>
@@ -130,7 +155,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>So the bias is a threshold. With \(b = 0\), anything even slightly on the right side of the line fires. With \(b = -2\), the input \((2,2)\) still fires with \(z = 2\), but a weakly aligned input like \((1, 0.5)\) gives \(z = 1.5 - 2 = -0.5\) and stays off. The direction comes from \(\mathbf{w}\). How picky the neuron is comes from \(b\).</p>
 <p>Geometrically, the points where \(\mathbf{w}\cdot\mathbf{x} + b = 0\) form a line in 2D, a plane in 3D, and a hyperplane in general. It is always perpendicular to \(\mathbf{w}\). The neuron splits its input space in two, and only cares about one side.</p>
 
-<h2>A layer is many detectors</h2>
+<h2 id="layer">A layer is many detectors</h2>
 <p>A layer is just many neurons looking at the same input. Each neuron has its own weight vector, its own direction, and gives its own output.</p>
 
 <figure>
@@ -252,7 +277,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>You can check that both views agree. The rows of this \(W\) are \((1, -0.5)\) and \((0.5, 1)\). Their dot products with \(\mathbf{x} = (1.5, 1)\) are \(1.5 - 0.5 = 1\) and \(0.75 + 1 = 1.75\), the same \(\mathbf{y}\) the columns built.</p>
 
-<h2>What many layers do</h2>
+<h2 id="many-layers">What many layers do</h2>
 <p>Now stack layers. Call the output of layer 1 \(\mathbf{h}_1\), the output of layer 2 \(\mathbf{h}_2\), and so on. Each layer has its own matrix of directions \(W_\ell\) and its own biases \(\mathbf{b}_\ell\):</p>
 \[ \mathbf{h}_1 = \varphi(W_1\mathbf{x} + \mathbf{b}_1), \qquad \mathbf{h}_2 = \varphi(W_2\mathbf{h}_1 + \mathbf{b}_2), \qquad \dots \]
 
@@ -289,7 +314,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>So a deep network is a very large collection of these direction checks, with the switches deciding which ones apply where.</p>
 <p>This also gives a simple way to think about training. The architecture is generic: rows, dot products, switches. What training actually learns is the content of each \(W_\ell\) and \(\mathbf{b}_\ell\), that is, which directions each layer should read, where it should write, and how picky each neuron should be. Training a network is learning a useful set of directions at every layer for the task at hand. That is also why the same simple recipe can be used for so many different problems, and why, with enough neurons, an MLP can approximate any reasonable function (the universal approximation theorem). The recipe stays the same. Only the directions change.</p>
 
-<h2>Rank: how many independent directions</h2>
+<h2 id="rank">Rank: how many independent directions</h2>
 <p>Before going further, it helps to count directions properly. Take a matrix \(W\) with \(m\) rows and \(n\) columns. As before, it is either \(m\) row directions in the input space, or \(n\) column directions in the output space. Having many rows does not mean having many different directions.</p>
 <p>A row is <strong>linearly dependent</strong> on the other rows if it can be built from them by scaling and adding, that is, if</p>
 \[ \mathbf{w}_k \;=\; a_1\mathbf{w}_1 + a_2\mathbf{w}_2 + \dots \qquad (\text{a combination of the other rows, leaving out } \mathbf{w}_k) \]
@@ -332,7 +357,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>In deep learning terms, the rank of a weight matrix is the number of independent directions the layer can read from its input, and equally, the number of independent directions it can write into its output. A layer with 4096 rows but rank 8 is really only asking 8 questions.</p>
 
-<h2>LoRA: change only a few directions</h2>
+<h2 id="lora">LoRA: change only a few directions</h2>
 <p>Rank gives a clean way to talk about fine-tuning. A large pretrained model already has a good set of directions in every layer. When you fine-tune it for a new task, you want to adjust its behaviour, not rebuild it. The observation behind LoRA is that the change a layer needs, \(\Delta W\), typically has low rank. Out of all the directions the layer could change, only a few actually need to.</p>
 <p>So instead of learning a full update, LoRA freezes \(W\) and forces the update to be low rank by building it out of two thin matrices:</p>
 \[ W' = W + \Delta W = W + BA, \qquad B \in \mathbb{R}^{d\times r},\quad A \in \mathbb{R}^{r\times k},\quad r \ll \min(d,k). \]
@@ -380,7 +405,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>Look at the two terms in the direction picture. In \(G A^{\top}A\), the gradient is multiplied on the read side by \(A^{\top}A\), which keeps only the part of \(G\) that reads along the rows of \(A\). (If the rows of \(A\) are orthonormal, \(A^{\top}A\) is exactly the projection onto them.) In \(BB^{\top}G\), the gradient is multiplied on the write side by \(BB^{\top}\), which keeps only the part that writes along the columns of \(B\). At the start of training \(B = 0\), so only the first term is there.</p>
 <p>In plain words: the full gradient \(G\) says how every direction of the layer should change. LoRA lets through only the part of it that lives in its \(r\) read directions and \(r\) write directions, and throws the rest away. The gradient is squeezed into rank \(r\).</p>
 
-<h2>SVD: every matrix reads, scales and writes</h2>
+<h2 id="svd">SVD: every matrix reads, scales and writes</h2>
 <p>Rank tells you how many independent directions a matrix has. It does not tell you which directions they are, or how strongly the matrix uses each one. The singular value decomposition answers both. Any matrix can be written as</p>
 \[ W \;=\; U\Sigma V^{\top} \;=\; \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^{\top}, \qquad \sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0 . \]
 <p>The \(\mathbf{v}_i\) are perpendicular unit directions in the input space, the \(\mathbf{u}_i\) are perpendicular unit directions in the output space, and the \(\sigma_i\) are positive numbers called singular values. Apply this to an input and each term does three simple things:</p>
@@ -446,7 +471,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <h2>Where this picture pays off</h2>
 <p>Here is why I find this worth the effort. Once you see weights as read and write directions, a lot of ideas in deep learning stop being separate tricks.</p>
 
-<h3>Muon: make every direction in the update equally strong</h3>
+<h3 id="muon">Muon: make every direction in the update equally strong</h3>
 <p>Take the gradient matrix \(G\) of a layer, the sum of \(\boldsymbol{\delta}\mathbf{x}^{\top}\) terms from the LoRA section, and write its SVD (Muon actually uses a running average of gradients, the momentum, but the idea is the same):</p>
 \[ G = U\Sigma V^{\top}. \]
 <p>The singular values in \(\Sigma\) are usually very uneven. A few directions are huge, and the rest are small. A plain gradient step follows \(G\) as it is, so it spends most of its movement on the few loud directions, and the quiet ones barely change even if they matter.</p>
@@ -493,7 +518,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>The intuition from Muon's write-up is that rare but useful directions, the ones a normal step would barely touch, now get learned at the same rate as the common ones. I go through this more slowly, with a two-weight example, in my <a href="#">post on Muon</a>.</p>
 
-<h3>Reading a transformer</h3>
+<h3 id="transformer">Reading a transformer</h3>
 <p>This is actually where the picture first clicked for me. A transformer takes a sequence of \(T\) tokens and turns each one into a vector. Then it applies a stack of blocks, alternating attention and MLP, and every block updates every token's vector.</p>
 
 <figure>
@@ -567,7 +592,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>This is also where interpretability starts. If every block reads directions from a shared stream and writes directions back, you can ask which directions a given block writes, which later block reads them, and what those directions mean. Features become directions in the stream, written by one block and picked up by another. That is the view "A Mathematical Framework for Transformer Circuits" builds on, and I will go into it properly in my <a href="#">post on interpretability concepts</a>. For now the point is simpler: once you see it this way, the residual stream stops looking like a black box and starts looking like a shared notepad that every layer reads from and writes to.</p>
 
-<h2>Summary</h2>
+<h2 id="summary">Summary</h2>
 <p>Every idea in this post is the same object seen from a different angle: a weight vector or matrix, read as the directions it reads from its input and the directions it writes to its output.</p>
 <style>
 .sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
