@@ -1,0 +1,70 @@
+---
+interface Props { title: string; description?: string; root?: string; nav?: boolean; ogType?: string; keywords?: string; jsonld?: object; published?: string }
+const { title, description = 'Shreshth Mehrotra: writing and projects on deep learning, optimization, world models and alignment.', root = '', nav = true, ogType = 'website', keywords, jsonld, published } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const person = { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/', sameAs: ['https://github.com/shreshth-29', 'https://scholar.google.com/citations?user=z0KlDvYAAAAJ', 'https://www.linkedin.com/in/shreshthmehrotra/'], affiliation: { '@type': 'CollegeOrUniversity', name: 'Columbia University' } };
+const ld = jsonld ?? { '@context': 'https://schema.org', ...person };
+const links = [
+  ['Writing', 'writing.html'], ['Projects', 'projects.html'], ['Notes', 'notes.html'], ['Papers', 'papers.html'], ['About', 'about.html'],
+];
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+{keywords && <meta name="keywords" content={keywords}>}
+<meta name="author" content="Shreshth Mehrotra">
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content={ogType}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:site_name" content="Shreshth Mehrotra">
+{published && <meta property="article:published_time" content={published}>}
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<link rel="sitemap" href="/sitemap-index.xml">
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style is:global>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--blue:light-dark(#2B59C3,#7EA2FF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Geist,Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+header .links a:hover,header .links a[aria-current]{color:var(--ink)}
+.page{max-width:760px;margin:0 auto;padding:56px 22px 96px}
+.page h1{font-size:40px;line-height:1.1;letter-spacing:-0.02em;margin:0 0 12px}
+.page .lede{color:var(--muted);font-size:18px;margin:0 0 36px}
+.list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
+.list a.item{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
+.list a.item:hover{border-color:var(--blue)}
+.list .item b{display:block;font-size:17px;font-weight:600}
+.list .item span{display:block;font-size:15px;color:var(--muted);line-height:1.5}
+.list .tag{display:inline-block;margin-top:6px;font-size:13px;color:var(--muted)}
+footer.site{max-width:760px;margin:0 auto;padding:0 22px 40px;font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+{nav && (
+<header>
+<nav aria-label="Main">
+<a class="me" href={root + 'index.html'}>Shreshth Mehrotra</a>
+<div class="links">{links.map(([label, href]) => <a href={root + href} aria-current={Astro.url.pathname.endsWith(href) ? 'page' : undefined}>{label}</a>)}</div>
+</nav>
+</header>
+)}
+<slot />
+</body>
+</html>

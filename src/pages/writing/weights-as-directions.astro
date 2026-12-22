@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/weights-as-directions.html?raw';
+const description = 'An intuitive, visual explanation of neural network weights as directions: what a neuron and a layer read and write, matrix rank, LoRA (low-rank adaptation), SVD, the Muon optimizer and the transformer residual stream, with worked examples.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Weights as directions',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-22',
+  keywords: ['LoRA explained', 'low-rank adaptation', 'SVD intuition', 'matrix rank', 'Muon optimizer', 'Adam vs Muon', 'residual stream', 'neural network geometry', 'mechanistic interpretability'],
+  url: 'https://shreshth-29.github.io/writing/weights-as-directions.html',
+};
+---
+<Base title="Weights as directions: an intuitive guide to LoRA, SVD and Muon" root="../" ogType="article" published="2026-12-22" description={description} keywords="LoRA explained, low-rank adaptation intuition, SVD intuition, matrix rank, Muon optimizer, Adam vs Muon, residual stream, neural network geometry" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

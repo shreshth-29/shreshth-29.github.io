@@ -1,0 +1,642 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Geist,Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--purple)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+header .links a:hover{color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+.meta{font-size:14px;color:var(--muted);margin-bottom:14px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+.mm{border-left:0;background:light-dark(#EEF3FD,#1B2233);border-radius:14px;padding:18px 22px;margin:1.6em 0}
+.mm b{display:block;font-size:14px;color:var(--blue);margin-bottom:4px}
+.mm p{margin:0}
+svg text{font-family:Geist,Inter,system-ui,sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}.gr{stroke:var(--grid);stroke-width:1}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sp{stroke:var(--purple)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fp{fill:var(--purple)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.6;stroke-linecap:round;fill:none}
+.d{stroke-width:1.6;stroke-dasharray:5 5;fill:none}
+</style>
+
+<main>
+<article>
+<h1>Weights as directions</h1>
+<p class="dek">A layer checks which directions its input points in, and writes out new directions in return. That one picture explains a surprising amount.</p>
+
+<p>What does a single layer of a neural network actually do to its input? Not the formula, the idea. And when you stack many layers, what are they doing together?</p>
+<p>My answer now is almost embarrassingly simple. A layer checks which directions its input points in, and writes out new directions in return. That is it. But once I started picturing layers this way, a lot of things that felt like separate topics turned out to be the same picture: SVD, low-rank updates, why some optimizers work better than others, and how people read what a transformer is doing.</p>
+<p>This post builds that picture from one neuron up.</p>
+
+<h2>One neuron is a direction detector</h2>
+<p>Start with the smallest piece: one neuron. It takes an input with \(n\) numbers, \(x_1, x_2, \dots, x_n\). Each input reaches the neuron through a connection with its own weight, \(w_1, w_2, \dots, w_n\). The neuron adds everything up, adds a bias \(b\), and passes the result through a nonlinearity \(\varphi\).</p>
+
+<figure>
+<svg viewBox="0 0 640 280" role="img" aria-label="Inputs x1, x2, x3 to xn on the left, each connected to one neuron by a weight w1 to wn. A bias b enters from above. The neuron applies phi and outputs y.">
+<line x1="107.2" y1="55.4" x2="365.7" y2="137.2" class="sb" style="stroke-width:2"/>
+<line x1="107.8" y1="107.5" x2="364.3" y2="143.1" class="sb" style="stroke-width:2"/>
+<line x1="108" y1="159.3" x2="364" y2="149.4" class="sb" style="stroke-width:2"/>
+<line x1="107.2" y1="239.6" x2="365.6" y2="158.7" class="sb" style="stroke-width:2"/>
+<circle cx="90" cy="50" r="18" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="81" y="55">x₁</text>
+<circle cx="90" cy="105" r="18" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="81" y="110">x₂</text>
+<circle cx="90" cy="160" r="18" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="81" y="165">x₃</text>
+<circle cx="90" cy="192" r="2.5" class="fg"/><circle cx="90" cy="202" r="2.5" class="fg"/><circle cx="90" cy="212" r="2.5" class="fg"/>
+<circle cx="90" cy="245" r="18" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="81" y="250">xₙ</text>
+<text class="t fb" x="214" y="84">w₁</text>
+<text class="t fb" x="214" y="118">w₂</text>
+<text class="t fb" x="214" y="150">w₃</text>
+<text class="t fb" x="214" y="222">wₙ</text>
+<line class="v sk" x1="400" y1="62" x2="400" y2="108" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="t" x="408" y="74">b</text>
+<circle cx="400" cy="148" r="34" style="fill:var(--bg);stroke:var(--ink);stroke-width:2"/>
+<text class="t" x="390" y="154" style="font-size:17px">φ</text>
+<line class="v so" x1="436" y1="148" x2="528" y2="148" marker-end="url(#ah-orange)"/>
+<text class="t fo" x="538" y="153">y = φ(z)</text>
+<text class="tm" x="352" y="208">z = w₁x₁ + … + wₙxₙ + b</text>
+<text class="tm" x="58" y="276">input</text><text class="tm" x="380" y="276">one neuron</text><text class="tm" x="538" y="276">output</text>
+</svg>
+<figcaption>One neuron. Every input reaches it through its own weight. The neuron sums the weighted inputs, adds the bias, and applies φ.</figcaption>
+</figure>
+
+<p>Written out, the neuron computes</p>
+\[ z = w_1x_1 + w_2x_2 + \dots + w_nx_n + b, \qquad y = \varphi(z). \]
+<p>The most common choice for \(\varphi\) is ReLU, \(\varphi(z) = \max(0, z)\). Now look at the sum. Put the inputs into a vector \(\mathbf{x} = (x_1, \dots, x_n)\) and the weights into a vector \(\mathbf{w} = (w_1, \dots, w_n)\). The sum is exactly their dot product, which can be written as:</p>
+\[ w_1x_1 + w_2x_2 + \dots + w_nx_n \;=\; \mathbf{w}\cdot\mathbf{x} \;=\; \|\mathbf{w}\|\,\|\mathbf{x}\|\cos\theta, \qquad\text{so}\qquad z = \mathbf{w}\cdot\mathbf{x} + b. \]
+<p>Here \(\theta\) is the angle between \(\mathbf{w}\) and \(\mathbf{x}\). So the dot product asks one question: <em>how much does the input point along \(\mathbf{w}\)?</em> It is large when the two point the same way, zero when they are perpendicular, and negative when they point in opposite directions. It also grows with the length of the input, so a long input that is only partly aligned can still score high.</p>
+<p>A small example makes this concrete. Take \(\mathbf{w} = (1, 1)\) and \(b = 0\), and try three inputs:</p>
+\[ \mathbf{a} = (2,2):\ \ \mathbf{w}\cdot\mathbf{a} = 4 \qquad \mathbf{c} = (1.5,-1.5):\ \ \mathbf{w}\cdot\mathbf{c} = 0 \qquad \mathbf{d} = (-2,-2):\ \ \mathbf{w}\cdot\mathbf{d} = -4 \]
+<p>After ReLU the outputs are 4, 0 and 0. The aligned input switches the neuron on. The perpendicular and opposite inputs leave it off.</p>
+<p>So a neuron can be thought of as asking the input a question: how much do you point in this direction? The weight vector is the question.</p>
+
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;margin-top:14px;font-size:14.5px}
+.ctl label{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+.ctl input{width:100%;height:32px;accent-color:var(--blue)}
+.ro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.ro div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.ro b{display:block;font-weight:600}
+.ro .on{color:var(--teal)}.ro .off{color:var(--muted)}
+@media(max-width:520px){.ro{grid-template-columns:minmax(0,1fr)}}
+</style>
+<figure>
+<svg id="fig1" viewBox="0 0 400 320" role="img" aria-label="Interactive plot: a weight vector w, a line where the neuron switches, a shaded side where it fires, and three input points."></svg>
+<div class="ctl">
+<label for="ang"><span>Direction of w: <span id="angv">45</span> degrees</span><input id="ang" type="range" min="0" max="359" value="45"></label>
+<label for="bia"><span>Bias b: <span id="biav">0.0</span></span><input id="bia" type="range" min="-40" max="40" value="0"></label>
+</div>
+<div class="ro" id="ro">
+<div><b>a = (2, 2)</b>z = 4.0 <span class="on">fires: 4.0</span></div>
+<div><b>c = (1.5, −1.5)</b>z = 0.0 <span class="off">off</span></div>
+<div><b>d = (−2, −2)</b>z = −4.0 <span class="off">off</span></div>
+</div>
+<figcaption>Rotate w and move the bias. The black line is where w·x + b = 0. The neuron fires for inputs on the shaded side, and the further an input sits from the line, the larger its output.</figcaption>
+</figure>
+
+<h3>The bias decides how aligned is aligned enough</h3>
+<p>The neuron fires when \(z \ge 0\), which means</p>
+\[ \mathbf{w}\cdot\mathbf{x} \;\ge\; -b . \]
+<p>So the bias is a threshold. With \(b = 0\), anything even slightly on the right side of the line fires. With \(b = -2\), the input \((2,2)\) still fires with \(z = 2\), but a weakly aligned input like \((1, 0.5)\) gives \(z = 1.5 - 2 = -0.5\) and stays off. The direction comes from \(\mathbf{w}\). How picky the neuron is comes from \(b\).</p>
+<p>Geometrically, the points where \(\mathbf{w}\cdot\mathbf{x} + b = 0\) form a line in 2D, a plane in 3D, and a hyperplane in general. It is always perpendicular to \(\mathbf{w}\). The neuron splits its input space in two, and only cares about one side.</p>
+
+<h2>A layer is many detectors</h2>
+<p>A layer is just many neurons looking at the same input. Each neuron has its own weight vector, its own direction, and gives its own output.</p>
+
+<figure>
+<svg viewBox="0 0 640 300" role="img" aria-label="Inputs x1 to xn on the left, all connected to m neurons. Neuron 1's connections are blue and form w1, neuron 2's are teal and form w2. Each neuron gives an output y1, y2 to ym.">
+<g style="stroke-width:1.6">
+<line x1="100" y1="50" x2="400" y2="60" class="sb"/><line x1="100" y1="110" x2="400" y2="60" class="sb"/><line x1="100" y1="170" x2="400" y2="60" class="sb"/><line x1="100" y1="255" x2="400" y2="60" class="sb"/>
+<line x1="100" y1="50" x2="400" y2="140" class="st"/><line x1="100" y1="110" x2="400" y2="140" class="st"/><line x1="100" y1="170" x2="400" y2="140" class="st"/><line x1="100" y1="255" x2="400" y2="140" class="st"/>
+<line x1="100" y1="50" x2="400" y2="250" class="sg" style="opacity:.45"/><line x1="100" y1="110" x2="400" y2="250" class="sg" style="opacity:.45"/><line x1="100" y1="170" x2="400" y2="250" class="sg" style="opacity:.45"/><line x1="100" y1="255" x2="400" y2="250" class="sg" style="opacity:.45"/>
+</g>
+<circle cx="100" cy="50" r="17" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="91" y="55">x₁</text>
+<circle cx="100" cy="110" r="17" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="91" y="115">x₂</text>
+<circle cx="100" cy="170" r="17" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="91" y="175">x₃</text>
+<circle cx="100" cy="202" r="2.5" class="fg"/><circle cx="100" cy="212" r="2.5" class="fg"/><circle cx="100" cy="222" r="2.5" class="fg"/>
+<circle cx="100" cy="255" r="17" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="91" y="260">xₙ</text>
+<circle cx="400" cy="60" r="22" style="fill:var(--bg);stroke:var(--blue);stroke-width:2.4"/><text class="t fb" x="395" y="65">1</text>
+<circle cx="400" cy="140" r="22" style="fill:var(--bg);stroke:var(--teal);stroke-width:2.4"/><text class="t ft" x="395" y="145">2</text>
+<circle cx="400" cy="185" r="2.5" class="fg"/><circle cx="400" cy="197" r="2.5" class="fg"/><circle cx="400" cy="209" r="2.5" class="fg"/>
+<circle cx="400" cy="250" r="22" style="fill:var(--bg);stroke:var(--gray);stroke-width:2"/><text class="t fg" x="393" y="255">m</text>
+<text class="t fb" x="336" y="38">w₁</text><text class="t ft" x="336" y="116">w₂</text><text class="t fg" x="336" y="280">wₘ</text>
+<line class="v sk" x1="424" y1="60" x2="456" y2="60" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<line class="v sk" x1="424" y1="140" x2="456" y2="140" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<line class="v sk" x1="424" y1="250" x2="456" y2="250" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="t" x="464" y="65">y₁ = φ(w₁·x + b₁)</text>
+<text class="t" x="464" y="145">y₂ = φ(w₂·x + b₂)</text>
+<text class="t" x="464" y="255">yₘ = φ(wₘ·x + bₘ)</text>
+<text class="tm" x="68" y="292">input x</text><text class="tm" x="368" y="292">m neurons</text>
+</svg>
+<figcaption>A layer with m neurons. Neuron 1's weights (blue) form the vector w₁, neuron 2's (teal) form w₂, and so on. Every neuron asks its own question about the same input.</figcaption>
+</figure>
+
+<p>Each neuron does exactly what the single neuron did, with its own weights and bias:</p>
+\[ y_1 = \varphi(\mathbf{w}_1\cdot\mathbf{x} + b_1), \qquad y_2 = \varphi(\mathbf{w}_2\cdot\mathbf{x} + b_2), \qquad \dots, \qquad y_m = \varphi(\mathbf{w}_m\cdot\mathbf{x} + b_m). \]
+<p>Writing \(m\) lines every time gets tiring, so stack the weight vectors as the rows of a matrix \(W\) with \(m\) rows and \(n\) columns. Then all \(m\) dot products are one matrix multiplication, and the whole layer is</p>
+\[ \mathbf{y} = \varphi(W\mathbf{x} + \mathbf{b}). \]
+<p>The same matrix can be read in two ways. Read it row by row and it is the \(m\) directions the neurons ask about. Each row \(\mathbf{w}_i\) has \(n\) numbers, so it lives in the input space. Read it column by column and it is \(n\) vectors \(\mathbf{c}_1, \dots, \mathbf{c}_n\). Each column has \(m\) numbers, so it lives in the output space.</p>
+\[ W \;=\; \begin{bmatrix} \text{---}\ \mathbf{w}_1\ \text{---} \\ \text{---}\ \mathbf{w}_2\ \text{---} \\ \vdots \\ \text{---}\ \mathbf{w}_m\ \text{---} \end{bmatrix} \;=\; \begin{bmatrix} | & | & & | \\ \mathbf{c}_1 & \mathbf{c}_2 & \cdots & \mathbf{c}_n \\ | & | & & | \end{bmatrix} \]
+<p>Each row is one question, and the output vector is the list of answers. Here is a layer with three rows looking at the input \(\mathbf{x} = (2, 1)\):</p>
+
+<figure>
+<svg viewBox="0 0 640 260" role="img" aria-label="Left: input x and three row directions w1, w2, w3. Right: bars showing their dot products 2, 1 and minus 1, with ReLU cutting the negative one to zero.">
+<g>
+<line class="gr" x1="60" y1="60" x2="60" y2="240"/><line class="gr" x1="105" y1="20" x2="105" y2="240"/><line class="gr" x1="195" y1="20" x2="195" y2="240"/><line class="gr" x1="240" y1="20" x2="240" y2="240"/>
+<line class="gr" x1="30" y1="60" x2="290" y2="60"/><line class="gr" x1="30" y1="105" x2="290" y2="105"/><line class="gr" x1="30" y1="195" x2="290" y2="195"/>
+<line class="ax" x1="30" y1="150" x2="290" y2="150"/><line class="ax" x1="150" y1="20" x2="150" y2="240"/>
+<line class="v sb" x1="150" y1="150" x2="195" y2="150" marker-end="url(#ah-blue)"/>
+<line class="v st" x1="150" y1="150" x2="150" y2="105" marker-end="url(#ah-teal)"/>
+<line class="v so" x1="150" y1="150" x2="105" y2="105" marker-end="url(#ah-orange)"/>
+<line class="v sk" x1="150" y1="150" x2="240" y2="105" marker-end="url(#ah-ink)"/>
+<text class="t" x="246" y="100">x = (2, 1)</text>
+<text class="t fb" x="182" y="170">w₁</text>
+<text class="t ft" x="156" y="92">w₂</text>
+<text class="t fo" x="80" y="98">w₃</text>
+<text class="tm" x="40" y="252">input space</text>
+</g>
+<g>
+<line class="v sk" x1="302" y1="140" x2="350" y2="140" marker-end="url(#ah-ink)"/>
+<text class="tm" x="306" y="128">ask each row</text>
+</g>
+<g>
+<line class="ax" x1="380" y1="150" x2="620" y2="150"/>
+<rect x="405" y="80" width="44" height="70" rx="5" class="fb"/>
+<rect x="485" y="115" width="44" height="35" rx="5" class="ft"/>
+<rect x="565" y="150" width="44" height="35" rx="5" class="fo" style="opacity:.28"/>
+<rect x="565" y="150" width="44" height="35" rx="5" class="so d"/>
+<text class="t" x="420" y="72">2</text><text class="t" x="501" y="107">1</text>
+<text class="t" x="560" y="140">−1 → 0</text>
+<text class="tm" x="404" y="210">w₁·x</text><text class="tm" x="484" y="210">w₂·x</text><text class="tm" x="564" y="210">w₃·x</text>
+<text class="tm" x="396" y="252">answers, after ReLU: (2, 1, 0)</text>
+</g>
+</svg>
+<figcaption>Three rows ask three questions about the same input. The third row points away from x, so its answer is negative and ReLU switches it off.</figcaption>
+</figure>
+
+<p>With \(\mathbf{w}_1 = (1,0)\), \(\mathbf{w}_2 = (0,1)\) and \(\mathbf{w}_3 = (-1,1)\), the answers are \(2\), \(1\) and \(-1\). After ReLU the layer outputs \((2, 1, 0)\). The output is a description of the input in terms of the directions this layer cares about.</p>
+
+<h3>Rows read, columns write</h3>
+<p>Those two readings of \(W\) give two ways to compute the same product \(W\mathbf{x}\). They always give the same answer. They just describe it differently.</p>
+<p><strong>By rows, with inner products.</strong> Each entry of the output is the dot product of one row with the input:</p>
+\[ (W\mathbf{x})_i = \mathbf{w}_i\cdot\mathbf{x}. \]
+<p>This view tells you what the layer <em>reads</em>: which directions of the input it pays attention to. An input direction that is perpendicular to every row produces all zeros. The layer cannot see it.</p>
+<p><strong>By columns, as a weighted sum.</strong> The output is a mix of the columns, with the input entries as the weights:</p>
+\[ W\mathbf{x} \;=\; x_1\,\mathbf{c}_1 + x_2\,\mathbf{c}_2 + \dots + x_n\,\mathbf{c}_n . \]
+<p>This view tells you what the layer can <em>write</em>: whatever it outputs is built out of its columns, so the output can only land on combinations of them. This column view is also the idea behind writing a matrix as a sum of outer products, column times row, which comes back in the LoRA and SVD sections.</p>
+<p>So reading and writing are not two separate steps that \(W\) performs. It is one multiplication. The rows describe it from the input side, and the columns describe it from the output side.</p>
+
+<figure>
+<svg viewBox="0 0 640 270" role="img" aria-label="Left: input x equals 1.5 along the first axis plus 1 along the second. Right: output y built as 1.5 times column c1 plus 1 times column c2.">
+<g>
+<line class="gr" x1="30" y1="120" x2="270" y2="120"/><line class="gr" x1="30" y1="70" x2="270" y2="70"/><line class="gr" x1="180" y1="30" x2="180" y2="240"/><line class="gr" x1="230" y1="30" x2="230" y2="240"/>
+<line class="ax" x1="30" y1="170" x2="270" y2="170"/><line class="ax" x1="130" y1="30" x2="130" y2="240"/>
+<line class="d sg" x1="130" y1="170" x2="205" y2="170"/><line class="d sg" x1="205" y1="170" x2="205" y2="120"/>
+<line class="v sk" x1="130" y1="170" x2="205" y2="120" marker-end="url(#ah-ink)"/>
+<text class="t" x="210" y="112">x = (1.5, 1)</text>
+<text class="tm" x="150" y="190">1.5</text><text class="tm" x="211" y="150">1</text>
+<text class="tm" x="40" y="258">input space</text>
+</g>
+<g>
+<line class="v sk" x1="282" y1="140" x2="330" y2="140" marker-end="url(#ah-ink)"/>
+<text class="t" x="296" y="128">W</text>
+</g>
+<g>
+<line class="gr" x1="340" y1="140" x2="620" y2="140"/><line class="gr" x1="340" y1="90" x2="620" y2="90"/><line class="gr" x1="490" y1="30" x2="490" y2="240"/><line class="gr" x1="540" y1="30" x2="540" y2="240"/>
+<line class="ax" x1="340" y1="190" x2="620" y2="190"/><line class="ax" x1="440" y1="30" x2="440" y2="240"/>
+<line class="d sb" x1="440" y1="190" x2="515" y2="152.5"/>
+<line class="d st" x1="515" y1="152.5" x2="490" y2="102.5"/>
+<line class="v sb" x1="440" y1="190" x2="490" y2="165" marker-end="url(#ah-blue)"/>
+<line class="v st" x1="440" y1="190" x2="415" y2="140" marker-end="url(#ah-teal)"/>
+<line class="v sk" x1="440" y1="190" x2="490" y2="102.5" marker-end="url(#ah-ink)"/>
+<text class="t fb" x="478" y="184">c₁</text>
+<text class="t ft" x="394" y="134">c₂</text>
+<text class="tm" x="520" y="166">1.5 c₁</text>
+<text class="tm" x="508" y="128">+ 1 c₂</text>
+<text class="t" x="460" y="92">y = Wx = (1, 1.75)</text>
+<text class="tm" x="350" y="258">output space: built from columns</text>
+</g>
+</svg>
+<figcaption>The same product, read by columns. W has columns c₁ = (1, 0.5) and c₂ = (−0.5, 1). The input says "1.5 of the first column, 1 of the second", and the output is exactly that mix.</figcaption>
+</figure>
+
+<p>You can check that both views agree. The rows of this \(W\) are \((1, -0.5)\) and \((0.5, 1)\). Their dot products with \(\mathbf{x} = (1.5, 1)\) are \(1.5 - 0.5 = 1\) and \(0.75 + 1 = 1.75\), the same \(\mathbf{y}\) the columns built.</p>
+
+<h2>What many layers do</h2>
+<p>Now stack layers. Call the output of layer 1 \(\mathbf{h}_1\), the output of layer 2 \(\mathbf{h}_2\), and so on. Each layer has its own matrix of directions \(W_\ell\) and its own biases \(\mathbf{b}_\ell\):</p>
+\[ \mathbf{h}_1 = \varphi(W_1\mathbf{x} + \mathbf{b}_1), \qquad \mathbf{h}_2 = \varphi(W_2\mathbf{h}_1 + \mathbf{b}_2), \qquad \dots \]
+
+<figure>
+<svg viewBox="0 0 680 270" role="img" aria-label="Input x, a column of dots, feeds the neurons of layer 1. Some layer 1 neurons are on and some are off. Their output h1 feeds the neurons of layer 2, whose output h2 continues to the output.">
+<text class="tm" x="250" y="18">filled = neuron on, hollow = switched off by φ</text>
+<g>
+<circle cx="60" cy="80" r="9" class="ft"/><circle cx="60" cy="110" r="9" class="ft"/><circle cx="60" cy="140" r="9" class="ft"/><circle cx="60" cy="170" r="9" class="ft"/><circle cx="60" cy="200" r="9" class="ft"/>
+<text class="t" x="38" y="56">input</text>
+</g>
+<line class="v sk" x1="80" y1="140" x2="212" y2="140" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="t" x="138" y="128">x</text>
+<g>
+<circle cx="240" cy="65" r="9" class="fb"/><circle cx="240" cy="95" r="9" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><circle cx="240" cy="125" r="9" class="fb"/><circle cx="240" cy="155" r="9" class="fb"/><circle cx="240" cy="185" r="9" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><circle cx="240" cy="215" r="9" class="fb"/>
+<text class="t fb" x="240" y="42" text-anchor="middle">layer 1</text>
+<text class="t" x="240" y="250" text-anchor="middle">h₁ = φ(W₁x + b₁)</text>
+</g>
+<line class="v sk" x1="262" y1="140" x2="402" y2="140" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="t fb" x="322" y="128">h₁</text>
+<g>
+<circle cx="430" cy="95" r="9" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><circle cx="430" cy="125" r="9" class="fp"/><circle cx="430" cy="155" r="9" class="fp"/><circle cx="430" cy="185" r="9" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/>
+<text class="t fp" x="430" y="72" text-anchor="middle">layer 2</text>
+<text class="t" x="430" y="250" text-anchor="middle">h₂ = φ(W₂h₁ + b₂)</text>
+</g>
+<line class="v sk" x1="452" y1="140" x2="562" y2="140" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="t fp" x="500" y="128">h₂</text>
+<text class="t" x="572" y="145">⋯ output</text>
+</svg>
+<figcaption>Each column of dots is one layer's neurons. Layer 1 reads directions from x, switches some neurons on and others off, and its output h₁ is what layer 2 reads from. The formula for each layer sits under its neurons.</figcaption>
+</figure>
+
+<p>The first layer reads some directions from the input, switches some of its neurons on and others off, and writes a new vector \(\mathbf{h}_1\). The second layer does the same thing to \(\mathbf{h}_1\): it reads directions in the space of the first layer's answers, switches, and writes again. Each layer asks questions about the answers of the layer before it.</p>
+<p>The nonlinearity is what makes this more than one big matrix. Without \(\varphi\), two layers would collapse into one: \(W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}\), a single matrix with a single fixed set of directions. With ReLU in between, which neurons are on depends on the input, so different inputs end up using different combinations of directions.</p>
+<p>So a deep network is a very large collection of these direction checks, with the switches deciding which ones apply where.</p>
+<p>This also gives a simple way to think about training. The architecture is generic: rows, dot products, switches. What training actually learns is the content of each \(W_\ell\) and \(\mathbf{b}_\ell\), that is, which directions each layer should read, where it should write, and how picky each neuron should be. Training a network is learning a useful set of directions at every layer for the task at hand. That is also why the same simple recipe can be used for so many different problems, and why, with enough neurons, an MLP can approximate any reasonable function (the universal approximation theorem). The recipe stays the same. Only the directions change.</p>
+
+<h2>Rank: how many independent directions</h2>
+<p>Before going further, it helps to count directions properly. Take a matrix \(W\) with \(m\) rows and \(n\) columns. As before, it is either \(m\) row directions in the input space, or \(n\) column directions in the output space. Having many rows does not mean having many different directions.</p>
+<p>A row is <strong>linearly dependent</strong> on the other rows if it can be built from them by scaling and adding, that is, if</p>
+\[ \mathbf{w}_k \;=\; a_1\mathbf{w}_1 + a_2\mathbf{w}_2 + \dots \qquad (\text{a combination of the other rows, leaving out } \mathbf{w}_k) \]
+<p>for some numbers \(a_1, a_2, \dots\). If no row can be built from the others, the rows are <strong>linearly independent</strong>. The <strong>rank</strong> of \(W\) is the number of linearly independent rows. A basic fact of linear algebra is that this always equals the number of linearly independent columns, so it does not matter which view you count in. The rank is at most \(\min(m, n)\).</p>
+<p>Start with a matrix where nothing is dependent:</p>
+\[ W = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}. \]
+<p>Pick any row, say \((0, 1, 0)\). Any combination of the other two is \(a\,(1,0,0) + b\,(0,0,1) = (a, 0, b)\), which always has a 0 in the middle. So \((0,1,0)\) can never be built from the others. The same is true for every row. Each one is a completely independent direction, a question the other rows cannot answer for it. This matrix has rank 3.</p>
+<p>Now the opposite extreme:</p>
+\[ W = \begin{bmatrix} 1 & 2 \\ 2 & 4 \\ -1 & -2 \end{bmatrix}. \]
+<p>It has three rows, but \(\mathbf{w}_2 = 2\mathbf{w}_1\) and \(\mathbf{w}_3 = -\mathbf{w}_1\). Every row is a multiple of \((1,2)\), so this layer asks one question, three times, at different volumes. Any input perpendicular to \((1,2)\), like \((2,-1)\), gets zero from all three. The columns tell the same story from the other side: \(\mathbf{c}_2 = (2,4,-2)\) is exactly twice \(\mathbf{c}_1 = (1,2,-1)\), so every output lands on one line. The rank is 1.</p>
+<p>And something in between:</p>
+\[ W = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}. \]
+<p>Here \(\mathbf{w}_3 = \mathbf{w}_1 + \mathbf{w}_2\), so its answer before the nonlinearity is just the sum of the first two answers: \(\mathbf{w}_3\cdot\mathbf{x} = \mathbf{w}_1\cdot\mathbf{x} + \mathbf{w}_2\cdot\mathbf{x}\). Whatever \(\mathbf{w}_3\) does is already being done by \(\mathbf{w}_1\) and \(\mathbf{w}_2\). It adds nothing new. Only two directions are independent, so the rank is 2.</p>
+
+<figure>
+<svg viewBox="0 0 640 270" role="img" aria-label="Left: three rows all lying on one line through the origin, so rank 1, and a perpendicular input that all three ignore. Right: rows w1, w2 and w3 where w3 is w1 plus w2, so rank 2.">
+<g>
+<line class="ax" x1="30" y1="150" x2="290" y2="150"/><line class="ax" x1="150" y1="40" x2="150" y2="245"/>
+<line x1="100" y1="250" x2="205" y2="40" class="sk" style="stroke-width:1.4;opacity:.22"/>
+<line class="v st" x1="150" y1="150" x2="206" y2="38" marker-end="url(#ah-teal)"/>
+<line class="v sb" x1="150" y1="150" x2="178" y2="94" marker-end="url(#ah-blue)"/>
+<line class="v so" x1="150" y1="150" x2="122" y2="206" marker-end="url(#ah-orange)"/>
+<line class="d sg" x1="150" y1="150" x2="234" y2="192"/>
+<text class="t fb" x="184" y="104">w₁</text><text class="t ft" x="212" y="46">w₂ = 2w₁</text><text class="t fo" x="50" y="236">w₃ = −w₁</text>
+<text class="tm fg" x="198" y="212">(2, −1): all answers 0</text>
+<text class="t" x="30" y="24">rank 1: one question, three times</text>
+</g>
+<g>
+<line class="ax" x1="350" y1="170" x2="620" y2="170"/><line class="ax" x1="440" y1="40" x2="440" y2="245"/>
+<line class="d sg" x1="530" y1="170" x2="530" y2="80"/><line class="d sg" x1="440" y1="80" x2="530" y2="80"/>
+<line class="v sb" x1="440" y1="170" x2="530" y2="170" marker-end="url(#ah-blue)"/>
+<line class="v st" x1="440" y1="170" x2="440" y2="80" marker-end="url(#ah-teal)"/>
+<line class="v so" x1="440" y1="170" x2="530" y2="80" marker-end="url(#ah-orange)"/>
+<text class="t fb" x="510" y="192">w₁</text><text class="t ft" x="410" y="78">w₂</text><text class="t fo" x="538" y="76">w₃ = w₁ + w₂</text>
+<text class="t" x="350" y="24">rank 2: w₃ adds nothing new</text>
+</g>
+</svg>
+<figcaption>Rows drawn in the input space. On the left all three rows lie on one line, so the matrix has one independent direction. On the right, w₃ is built from w₁ and w₂, so there are two.</figcaption>
+</figure>
+
+<p>In deep learning terms, the rank of a weight matrix is the number of independent directions the layer can read from its input, and equally, the number of independent directions it can write into its output. A layer with 4096 rows but rank 8 is really only asking 8 questions.</p>
+
+<h2>LoRA: change only a few directions</h2>
+<p>Rank gives a clean way to talk about fine-tuning. A large pretrained model already has a good set of directions in every layer. When you fine-tune it for a new task, you want to adjust its behaviour, not rebuild it. The observation behind LoRA is that the change a layer needs, \(\Delta W\), typically has low rank. Out of all the directions the layer could change, only a few actually need to.</p>
+<p>So instead of learning a full update, LoRA freezes \(W\) and forces the update to be low rank by building it out of two thin matrices:</p>
+\[ W' = W + \Delta W = W + BA, \qquad B \in \mathbb{R}^{d\times r},\quad A \in \mathbb{R}^{r\times k},\quad r \ll \min(d,k). \]
+<p>In the direction picture this is very literal. The \(r\) rows of \(A\) are the only input directions the update can read, and the \(r\) columns of \(B\) are the only output directions it can write. So \(BA\) has rank at most \(r\): the fine-tuned layer can change how it responds to at most \(r\) input directions, and only by writing along \(r\) output directions. Everything else the layer does stays exactly as it was. \(B\) starts at zero, so training begins from the original model.</p>
+<p>It is also much cheaper. If you did not freeze \(W\) and let every direction change, the update \(\Delta W\) would be a full \(d \times k\) matrix, so \(dk\) trainable numbers. With LoRA you only train \(B\) and \(A\):</p>
+\[ \underbrace{dk}_{\text{full update}} \qquad\text{versus}\qquad \underbrace{dr + rk = r(d + k)}_{\text{LoRA}} . \]
+<p>Because \(r\) is much smaller than both \(d\) and \(k\), the second number is far smaller. For a \(4096 \times 4096\) layer with \(r = 8\), a full update has about 16.8 million numbers, while \(B\) and \(A\) together have \(8 \times (4096 + 4096) = 65{,}536\). That is 256 times fewer, for one layer. Across a whole model the savings add up: for GPT-3 175B, the LoRA paper reports about 10,000 times fewer trainable parameters and about 3 times less GPU memory than full fine-tuning with Adam.</p>
+
+<figure>
+<svg viewBox="0 0 640 250" role="img" aria-label="The frozen matrix W plus a tall thin matrix B times a wide thin matrix A. B times A is the update Delta W. Together they give W plus Delta W, where Delta W has rank at most r.">
+<rect x="20" y="40" width="140" height="140" rx="8" style="fill:var(--grid);stroke:var(--axis)"/>
+<text class="t" x="90" y="114" text-anchor="middle">W (frozen)</text><text class="tm" x="90" y="200" text-anchor="middle">d × k</text>
+<text class="t" x="176" y="118" style="font-size:24px">+</text>
+<rect x="212" y="40" width="26" height="140" rx="6" class="fb" style="opacity:.9"/>
+<text class="tm" x="225" y="30" text-anchor="middle">writes r directions</text>
+<text class="tm" x="225" y="198" text-anchor="middle">B: d × r</text>
+<text class="t" x="252" y="118" style="font-size:20px">×</text>
+<rect x="278" y="97" width="140" height="26" rx="6" class="ft" style="opacity:.9"/>
+<text class="tm" x="348" y="88" text-anchor="middle">A: r × k</text>
+<text class="tm" x="348" y="142" text-anchor="middle">reads r directions</text>
+<path d="M212 210 v6 H418 v-6" style="fill:none;stroke:var(--muted);stroke-width:1.4"/>
+<text class="t fb" x="315" y="238" text-anchor="middle">ΔW = BA</text>
+<text class="t" x="436" y="118" style="font-size:24px">=</text>
+<rect x="470" y="40" width="140" height="140" rx="8" style="fill:none;stroke:var(--blue);stroke-width:2"/>
+<text class="t" x="540" y="108" text-anchor="middle">W + ΔW</text>
+<text class="tm" x="540" y="132" text-anchor="middle">rank(ΔW) ≤ r</text>
+</svg>
+<figcaption>W stays frozen. The update ΔW is a thin write matrix B times a thin read matrix A, so it can change at most r directions of the layer.</figcaption>
+</figure>
+
+<p>The idea that this should work is backed by evidence. LoRA builds on Aghajanyan, Zettlemoyer and Gupta (2020), who showed empirically that fine-tuning large pretrained language models has a very low "intrinsic dimension": a tiny reparameterization works almost as well as tuning every parameter. In their headline example, optimizing only 200 parameters, randomly projected back into the full model, tuned RoBERTa to 90% of full fine-tuning performance on the MRPC task. The LoRA authors took this one step further and hypothesized that the change in the weights during fine-tuning also has a low "intrinsic rank", which is exactly what \(BA\) assumes. In practice, small ranks often work well.</p>
+
+<h3>How LoRA squeezes the gradient</h3>
+<p>To see what the low-rank constraint does during training, first look at the gradient of an ordinary layer. Take \(\mathbf{y} = W\mathbf{x}\) and a loss \(L\) that depends on the output \(\mathbf{y}\). Call the gradient of the loss with respect to the output</p>
+\[ \boldsymbol{\delta} = \frac{\partial L}{\partial \mathbf{y}}, \qquad \delta_i = \frac{\partial L}{\partial y_i}. \]
+<p>\(\boldsymbol{\delta}\) has one number per output: \(\delta_i\) says how much the loss changes if output \(y_i\) goes up a little. Backpropagation hands this vector to the layer. What the layer needs is \(\partial L / \partial W\), one number per weight. The chain rule gives it. Weight \(W_{ij}\) only affects output \(y_i\), through \(y_i = \sum_j W_{ij}x_j\), so</p>
+\[ \frac{\partial L}{\partial W_{ij}} \;=\; \frac{\partial L}{\partial y_i}\,\frac{\partial y_i}{\partial W_{ij}} \;=\; \delta_i\, x_j . \]
+<p>Collect all of these into a matrix, entry \((i, j)\) equal to \(\delta_i x_j\), and you get an outer product:</p>
+\[ G \;=\; \frac{\partial L}{\partial W} \;=\; \boldsymbol{\delta}\,\mathbf{x}^{\top} \;=\; \begin{bmatrix} \delta_1\,\mathbf{x}^{\top} \\ \delta_2\,\mathbf{x}^{\top} \\ \vdots \\ \delta_m\,\mathbf{x}^{\top} \end{bmatrix}. \]
+<p>Every row of \(G\) is a multiple of \(\mathbf{x}\), and every column is a multiple of \(\boldsymbol{\delta}\). So for one example the gradient has rank 1: it only reads along the input \(\mathbf{x}\) and only writes along the error \(\boldsymbol{\delta}\). For a batch, the gradients of the examples add up, \(G = \sum_k \boldsymbol{\delta}_k\mathbf{x}_k^{\top}\), and the sum can point in many directions.</p>
+<p>Now the LoRA layer, \(\mathbf{y} = W\mathbf{x} + B(A\mathbf{x})\), where only \(B\) and \(A\) are trained. The same chain rule, applied one matrix at a time, gives</p>
+\[ \frac{\partial L}{\partial B} = G\,A^{\top}, \qquad \frac{\partial L}{\partial A} = B^{\top}G . \]
+<p>(\(B\) is an ordinary layer whose input is \(A\mathbf{x}\), so its gradient is \(\boldsymbol{\delta}(A\mathbf{x})^{\top} = G A^{\top}\). The gradient that reaches \(A\)'s output is \(B^{\top}\boldsymbol{\delta}\), so its gradient is \(B^{\top}\boldsymbol{\delta}\,\mathbf{x}^{\top} = B^{\top}G\).) After one small gradient step with learning rate \(\eta\), the effective weight \(W + BA\) changes by</p>
+\[ \Delta(BA) \;\approx\; (\Delta B)\,A + B\,(\Delta A) \;=\; -\eta\,\big(\, G\,A^{\top}A \;+\; B\,B^{\top}G \,\big). \]
+<p>Look at the two terms in the direction picture. In \(G A^{\top}A\), the gradient is multiplied on the read side by \(A^{\top}A\), which keeps only the part of \(G\) that reads along the rows of \(A\). (If the rows of \(A\) are orthonormal, \(A^{\top}A\) is exactly the projection onto them.) In \(BB^{\top}G\), the gradient is multiplied on the write side by \(BB^{\top}\), which keeps only the part that writes along the columns of \(B\). At the start of training \(B = 0\), so only the first term is there.</p>
+<p>In plain words: the full gradient \(G\) says how every direction of the layer should change. LoRA lets through only the part of it that lives in its \(r\) read directions and \(r\) write directions, and throws the rest away. The gradient is squeezed into rank \(r\).</p>
+
+<h2>SVD: every matrix reads, scales and writes</h2>
+<p>Rank tells you how many independent directions a matrix has. It does not tell you which directions they are, or how strongly the matrix uses each one. The singular value decomposition answers both. Any matrix can be written as</p>
+\[ W \;=\; U\Sigma V^{\top} \;=\; \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^{\top}, \qquad \sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0 . \]
+<p>The \(\mathbf{v}_i\) are perpendicular unit directions in the input space, the \(\mathbf{u}_i\) are perpendicular unit directions in the output space, and the \(\sigma_i\) are positive numbers called singular values. Apply this to an input and each term does three simple things:</p>
+\[ W\mathbf{x} \;=\; \sum_{i=1}^{r} \sigma_i\,(\mathbf{v}_i\cdot\mathbf{x})\,\mathbf{u}_i . \]
+<p>Term \(i\) <strong>reads</strong> how much \(\mathbf{x}\) points along \(\mathbf{v}_i\), <strong>scales</strong> that by \(\sigma_i\), and <strong>writes</strong> the result along \(\mathbf{u}_i\). That is the same reading and writing as before, except now the read directions are all perpendicular to each other, the write directions are too, and they come sorted from strongest to weakest.</p>
+
+
+
+<h3>A worked example</h3>
+<p>Take the matrix</p>
+\[ W = \begin{bmatrix} 2 & 2 \\ 1 & 1 \end{bmatrix}. \]
+<p>Both rows point along \((1,1)\), so this matrix only ever asks one question. Its SVD has a single term:</p>
+\[ \mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1, 1), \qquad \mathbf{u}_1 = \tfrac{1}{\sqrt{5}}(2, 1), \qquad \sigma_1 = \sqrt{10} \approx 3.16, \qquad \sigma_2 = 0 . \]
+<p>You can multiply it back: \(\sqrt{10}\cdot\tfrac{1}{\sqrt5}\cdot\tfrac{1}{\sqrt2}\,(2,1)(1,1)^{\top}\) has a scale factor of exactly 1, and gives back \(W\). Now feed it two inputs:</p>
+\[ \mathbf{x} = (1, 1) \;\Rightarrow\; W\mathbf{x} = (4, 2), \qquad \mathbf{x} = (1, -1) \;\Rightarrow\; W\mathbf{x} = (0, 0). \]
+<figure>
+<svg viewBox="0 0 680 270" role="img" aria-label="Worked example. Input space: x equals (1, 1) lies along v1, and x prime equals (1, minus 1) is perpendicular to it. The matrix reads along v1, scales by root 10, and writes along u1. In output space, Wx equals (4, 2) lies along u1, and Wx prime is zero.">
+<g>
+<line class="ax" x1="30" y1="140" x2="230" y2="140"/><line class="ax" x1="130" y1="30" x2="130" y2="235"/>
+<line x1="55" y1="215" x2="215" y2="55" class="sb" style="stroke-width:1.4;opacity:.25;stroke-dasharray:5 5"/>
+<line class="v sk" x1="130" y1="140" x2="175" y2="95" marker-end="url(#ah-ink)"/>
+<line class="v sg" x1="130" y1="140" x2="175" y2="185" marker-end="url(#ah-gray)"/>
+<text class="t fb" x="200" y="52">v₁</text>
+<text class="t" x="182" y="92">x = (1, 1)</text>
+<text class="t fg" x="182" y="200">x′ = (1, −1)</text>
+<text class="tm" x="36" y="258">input space</text>
+</g>
+<g>
+<line class="v sk" x1="270" y1="140" x2="404" y2="140" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="t fb" x="272" y="70">1. read along v₁</text>
+<text class="tm" x="272" y="88">v₁·x = √2,  v₁·x′ = 0</text>
+<text class="t" x="272" y="120">2. scale by σ₁ = √10</text>
+<text class="t fo" x="272" y="168">3. write along u₁</text>
+<text class="tm" x="272" y="186">u₁ = (2, 1)/√5</text>
+</g>
+<g>
+<line class="ax" x1="430" y1="170" x2="660" y2="170"/><line class="ax" x1="500" y1="30" x2="500" y2="235"/>
+<line x1="430" y1="205" x2="640" y2="100" class="so" style="stroke-width:1.4;opacity:.3;stroke-dasharray:5 5"/>
+<line class="v sb" x1="500" y1="170" x2="600" y2="120" marker-end="url(#ah-blue)"/>
+<circle cx="500" cy="170" r="5" class="fg"/>
+<text class="t fo" x="646" y="102">u₁</text>
+<text class="t fb" x="528" y="100">Wx = (4, 2)</text>
+<text class="t fg" x="508" y="196">Wx′ = (0, 0)</text>
+<text class="tm" x="436" y="258">output space</text>
+</g>
+</svg>
+<figcaption>The worked example as a picture. W reads how much the input points along v₁, scales that by √10, and writes the result along u₁. The input x′ is perpendicular to v₁, so nothing is read and nothing is written.</figcaption>
+</figure>
+
+<p>The first input points along \(\mathbf{v}_1\), so it gets read, scaled and written along \((2,1)\). The second is perpendicular to \(\mathbf{v}_1\), so the matrix does not see it at all. That is what rank 1 means: one read direction, one write direction, and everything else is thrown away.</p>
+<p>This lines up with the rank from before: <strong>the number of nonzero singular values is exactly the rank</strong>, so the rank is the number of independent read and write pairs. And because the singular values come sorted, keeping only the first \(k\) terms gives the best possible rank-\(k\) approximation of the matrix. The strongest directions carry most of what the matrix does.</p>
+
+<h3>A few dominant directions</h3>
+<p>Write the SVD view of a matrix out as a sum, term by term:</p>
+\[ W\mathbf{x} \;=\; \sigma_1(\mathbf{v}_1\cdot\mathbf{x})\,\mathbf{u}_1 \;+\; \sigma_2(\mathbf{v}_2\cdot\mathbf{x})\,\mathbf{u}_2 \;+\; \dots \;+\; \sigma_r(\mathbf{v}_r\cdot\mathbf{x})\,\mathbf{u}_r . \]
+<p>In many real matrices the \(\sigma_i\) are very uneven. A few of them are large and the rest are small. The terms with large \(\sigma_i\) are the <strong>dominant directions</strong>: they do most of the work. You can drop the small terms and keep only the first \(k\),</p>
+\[ W_k \;=\; \sum_{i=1}^{k} \sigma_i\,\mathbf{u}_i\mathbf{v}_i^{\top}, \]
+<p>and get a rank-\(k\) matrix that behaves almost like \(W\). How much you lose is set by the singular values you dropped, and no other rank-\(k\) matrix gets closer (this is the Eckart-Young theorem). So rank tells you how many directions a matrix has, and the singular values tell you how many of them really matter.</p>
+<p>This idea of a few dominant directions comes back below with Muon: gradient matrices also tend to be dominated by a few strong directions, and Muon is built around exactly that.</p>
+
+<p>So every matrix does the same three things, term by term: it reads how much the input points along \(\mathbf{v}_i\), stretches that by \(\sigma_i\), and writes the result along \(\mathbf{u}_i\). The rank is how many of these terms there are, and the singular values say how strongly each one acts.</p>
+
+<h2>Where this picture pays off</h2>
+<p>Here is why I find this worth the effort. Once you see weights as read and write directions, a lot of ideas in deep learning stop being separate tricks.</p>
+
+<h3>Muon: make every direction in the update equally strong</h3>
+<p>Take the gradient matrix \(G\) of a layer, the sum of \(\boldsymbol{\delta}\mathbf{x}^{\top}\) terms from the LoRA section, and write its SVD (Muon actually uses a running average of gradients, the momentum, but the idea is the same):</p>
+\[ G = U\Sigma V^{\top}. \]
+<p>The singular values in \(\Sigma\) are usually very uneven. A few directions are huge, and the rest are small. A plain gradient step follows \(G\) as it is, so it spends most of its movement on the few loud directions, and the quiet ones barely change even if they matter.</p>
+<p>You might expect Adam to fix this, since it normalizes the update. But Adam normalizes each <em>entry</em> of the gradient separately: it divides every weight's gradient by its own running size. That equalizes coordinates, not directions. The loud directions of a weight matrix are usually spread across many entries at once, not lined up with any single coordinate, so rescaling entries one at a time cannot pull them apart.</p>
+<p>A tiny example shows how badly this can go. Take</p>
+\[ G = \begin{bmatrix} 0.6 & 0.4 \\ 0.4 & 0.6 \end{bmatrix} = 1\cdot\mathbf{u}_1\mathbf{v}_1^{\top} + 0.2\cdot\mathbf{u}_2\mathbf{v}_2^{\top}, \qquad \mathbf{u}_1 = \mathbf{v}_1 = \tfrac{1}{\sqrt2}(1,1),\quad \mathbf{u}_2 = \mathbf{v}_2 = \tfrac{1}{\sqrt2}(1,-1). \]
+<p>One loud direction with \(\sigma_1 = 1\) and one quiet direction with \(\sigma_2 = 0.2\). On its very first step, Adam's update is exactly the sign of each entry (later steps are smoother, but still entry by entry). Every entry here is positive, so that first update is \(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\), which has rank 1. The quiet direction is not just small anymore, it is gone.</p>
+<p>Muon keeps the directions and throws away the loudness. It orthonormalizes the update, replacing \(G\) with</p>
+\[ O = UV^{\top}, \]
+<p>the same read directions \(V\) and the same write directions \(U\), but with every singular value set to 1. In the example, \(O = \mathbf{u}_1\mathbf{v}_1^{\top} + \mathbf{u}_2\mathbf{v}_2^{\top} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\): both directions get exactly the same strength, whichever way they point. Computing an SVD every step would be slow, so Muon gets \(UV^{\top}\) approximately with a few cheap matrix multiplications (a Newton-Schulz iteration).</p>
+
+<figure>
+<svg viewBox="0 0 700 290" role="img" aria-label="Three panels showing how each update stretches the unit circle. Gradient G: a thin ellipse with a long loud direction and a short quiet one. Adam, roughly the sign of each entry: a single line, the quiet direction is gone. Muon: a circle, both directions equal.">
+<g>
+<ellipse cx="115" cy="140" rx="80" ry="16" transform="rotate(-45 115 140)" style="fill:var(--blue);fill-opacity:.08;stroke:var(--axis);stroke-width:1.6"/>
+<line class="ax" x1="25" y1="140" x2="205" y2="140" style="opacity:.45"/><line class="ax" x1="115" y1="50" x2="115" y2="230" style="opacity:.45"/>
+<line class="v sb" x1="115" y1="140" x2="171.6" y2="83.4" marker-end="url(#ah-blue)"/>
+<line class="v so" x1="115" y1="140" x2="126.3" y2="151.3" style="stroke-width:3"/>
+<text class="t fb" x="150" y="72">loud, σ₁ = 1</text><text class="t fo" x="122" y="174">quiet, σ₂ = 0.2</text>
+<text class="t" x="115" y="26" text-anchor="middle">gradient G</text>
+<text class="tm" x="115" y="262" text-anchor="middle">[0.6 0.4; 0.4 0.6]</text>
+</g>
+<g>
+<line class="ax" x1="260" y1="140" x2="440" y2="140" style="opacity:.45"/><line class="ax" x1="350" y1="50" x2="350" y2="230" style="opacity:.45"/>
+<line x1="293.4" y1="196.6" x2="406.6" y2="83.4" class="sb" style="stroke-width:2;opacity:.3;stroke-linecap:round"/>
+<line class="v sb" x1="350" y1="140" x2="406.6" y2="83.4" marker-end="url(#ah-blue)"/>
+<circle cx="350" cy="140" r="5" class="fo"/>
+<text class="t fb" x="384" y="72">loud only</text><text class="tm fo" x="360" y="166">quiet direction: 0</text>
+<text class="t" x="350" y="26" text-anchor="middle">Adam, roughly sign(G)</text>
+<text class="tm" x="350" y="262" text-anchor="middle">[1 1; 1 1], rank 1</text>
+</g>
+<g>
+<circle cx="585" cy="140" r="64" style="fill:var(--teal);fill-opacity:.08;stroke:var(--axis);stroke-width:1.6"/>
+<line class="ax" x1="495" y1="140" x2="675" y2="140" style="opacity:.45"/><line class="ax" x1="585" y1="50" x2="585" y2="230" style="opacity:.45"/>
+<line class="v sb" x1="585" y1="140" x2="630.3" y2="94.7" marker-end="url(#ah-blue)"/>
+<line class="v so" x1="585" y1="140" x2="630.3" y2="185.3" marker-end="url(#ah-orange)"/>
+<text class="t fb" x="616" y="84">equal</text><text class="t fo" x="616" y="206">equal</text>
+<text class="t" x="585" y="26" text-anchor="middle">Muon, UVᵀ</text>
+<text class="tm" x="585" y="262" text-anchor="middle">[1 0; 0 1]</text>
+</g>
+</svg>
+<figcaption>Each panel shows what the update does to a circle of unit inputs. The gradient has one loud and one quiet direction. Adam's entry-by-entry normalization keeps only the loud one here. Muon gives both the same strength. Sizes are not to scale; only the shapes matter.</figcaption>
+</figure>
+
+<p>The intuition from Muon's write-up is that rare but useful directions, the ones a normal step would barely touch, now get learned at the same rate as the common ones. I go through this more slowly, with a two-weight example, in my <a href="#">post on Muon</a>.</p>
+
+<h3>Reading a transformer</h3>
+<p>This is actually where the picture first clicked for me. A transformer takes a sequence of \(T\) tokens and turns each one into a vector. Then it applies a stack of blocks, alternating attention and MLP, and every block updates every token's vector.</p>
+
+<figure>
+<svg viewBox="0 0 680 400" role="img" aria-label="Four token columns, token 1, token 2, token 3 and token T, each with its own vertical residual stream going up. Wide attention blocks span all tokens and mix information sideways between them. Narrow MLP blocks sit on each token's stream separately. The blocks alternate: attention, MLP, attention, MLP.">
+<g class="sk" style="stroke-width:1.6">
+<line x1="180" y1="360" x2="180" y2="40" marker-end="url(#ah-ink)"/>
+<line x1="290" y1="360" x2="290" y2="40" marker-end="url(#ah-ink)"/>
+<line x1="400" y1="360" x2="400" y2="40" marker-end="url(#ah-ink)"/>
+<line x1="570" y1="360" x2="570" y2="40" marker-end="url(#ah-ink)"/>
+</g>
+<text class="t" x="485" y="200" text-anchor="middle">⋯</text>
+<rect x="162" y="270" width="448" height="44" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/>
+<path d="M180 300 Q290 268 396 296" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<path d="M290 304 Q345 288 396 302" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<rect x="155" y="206" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<rect x="265" y="206" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<rect x="375" y="206" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<rect x="545" y="206" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<rect x="162" y="132" width="448" height="44" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/>
+<path d="M290 162 Q235 140 184 158" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<path d="M570 166 Q485 140 404 160" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<rect x="155" y="68" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<rect x="265" y="68" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<rect x="375" y="68" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<rect x="545" y="68" width="50" height="34" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<text class="t fb" x="20" y="297">attention</text><text class="tm" x="20" y="314">mixes across tokens</text>
+<text class="t ft" x="20" y="222">MLP</text><text class="tm" x="20" y="239">each token alone</text>
+<text class="t fb" x="20" y="159">attention</text>
+<text class="t ft" x="20" y="90">MLP</text>
+<text class="t" x="180" y="386" text-anchor="middle">token 1</text><text class="t" x="290" y="386" text-anchor="middle">token 2</text><text class="t" x="400" y="386" text-anchor="middle">token 3</text><text class="t" x="570" y="386" text-anchor="middle">token T</text>
+<text class="tm" x="610" y="30" text-anchor="end">one stream per token, going up</text>
+</svg>
+<figcaption>Each token has its own vector, its residual stream, running up through the model. Attention blocks span all tokens and move information sideways between them. MLP blocks work on each token's stream on its own.</figcaption>
+</figure>
+
+<p>Write \(\mathbf{h}_i^{(\ell)}\) for the vector of token \(i\) after layer \(\ell\). Leaving out layer norms, one layer does two additions:</p>
+\[ \tilde{\mathbf{h}}_i \;=\; \mathbf{h}_i^{(\ell-1)} + \underbrace{\mathrm{Attn}_\ell\big(\mathbf{h}_1^{(\ell-1)}, \dots, \mathbf{h}_T^{(\ell-1)}\big)_i}_{\text{what attention adds}}, \qquad \mathbf{h}_i^{(\ell)} \;=\; \tilde{\mathbf{h}}_i + \underbrace{\mathrm{MLP}_\ell\big(\tilde{\mathbf{h}}_i\big)}_{\text{what the MLP adds}} . \]
+<p>Nothing is ever replaced. Each block only adds something to the vector that is already there. Unroll this over all \(L\) layers and token \(i\)'s final vector is just its starting embedding plus everything every block added along the way:</p>
+\[ \mathbf{h}_i^{(L)} \;=\; \mathbf{h}_i^{(0)} \;+\; \sum_{\ell=1}^{L} \big(\text{attention contribution}\big)_{\ell,\,i} \;+\; \sum_{\ell=1}^{L} \big(\text{MLP contribution}\big)_{\ell,\,i} . \]
+<p>That running sum is the <strong>residual stream</strong>: one vector per token, passed from layer to layer, that every block <strong>reads</strong> from, by multiplying it with its own matrices, and <strong>writes</strong> to, by adding its output back.</p>
+<p>The two kinds of block do different jobs. Attention is the only place where tokens talk to each other: what it adds to token \(i\) is a weighted mix of information read from the other tokens' streams. It moves information sideways. The MLP looks at one token at a time, and it is exactly the picture from the start of this post. Its first matrix \(W_{\text{in}}\) has one row per neuron, and each row is a direction in the residual stream. A neuron fires when the stream points its way. Its second matrix \(W_{\text{out}}\) has one column per neuron, and each column is what that neuron writes back when it fires:</p>
+\[ \mathrm{MLP}(\mathbf{h}) \;=\; W_{\text{out}}\,\mathrm{GELU}(W_{\text{in}}\mathbf{h}) \;=\; \sum_{j} \mathrm{GELU}(\mathbf{w}^{\text{in}}_j\cdot\mathbf{h})\;\mathbf{c}^{\text{out}}_j . \]
+<p>So each neuron is one read and write pair: "if the stream points along \(\mathbf{w}^{\text{in}}_j\), add some \(\mathbf{c}^{\text{out}}_j\)."</p>
+
+<figure>
+<svg viewBox="0 0 680 240" role="img" aria-label="A horizontal residual stream. An attention block and an MLP block each read from it with an arrow up and write back into it with an arrow down to a plus sign. Inside the MLP, two of five neurons are lit.">
+<line x1="20" y1="180" x2="650" y2="180" class="sk" style="stroke-width:5;opacity:.18;stroke-linecap:round"/>
+<line x1="20" y1="180" x2="650" y2="180" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
+<text class="tm" x="22" y="210">residual stream (one vector per token)</text>
+<rect x="130" y="50" width="140" height="64" rx="12" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<text class="t" x="166" y="87">Attention</text>
+<path d="M150 176 C150 145 160 128 168 116" class="v sb" marker-end="url(#ah-blue)"/>
+<path d="M240 116 C246 132 252 150 252 168" class="v so" marker-end="url(#ah-orange)"/>
+<circle cx="252" cy="180" r="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/><text class="t" x="246.5" y="185">+</text>
+<rect x="390" y="36" width="190" height="84" rx="12" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<text class="tm" x="402" y="56">MLP neurons</text>
+<circle cx="415" cy="88" r="9" style="fill:none;stroke:var(--axis);stroke-width:1.6"/>
+<circle cx="450" cy="88" r="9" class="ft"/>
+<circle cx="485" cy="88" r="9" style="fill:none;stroke:var(--axis);stroke-width:1.6"/>
+<circle cx="520" cy="88" r="9" class="ft"/>
+<circle cx="555" cy="88" r="9" style="fill:none;stroke:var(--axis);stroke-width:1.6"/>
+<path d="M405 176 C405 150 412 134 420 122" class="v sb" marker-end="url(#ah-blue)"/>
+<path d="M555 122 C560 138 566 154 566 168" class="v so" marker-end="url(#ah-orange)"/>
+<circle cx="566" cy="180" r="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/><text class="t" x="560.5" y="185">+</text>
+<text class="tm fb" x="396" y="150" text-anchor="end">read: rows of W_in</text>
+<text class="tm fo" x="582" y="150">write: columns</text>
+<text class="tm fo" x="582" y="166">of W_out</text>
+</svg>
+<figcaption>Zooming in on one token's stream. Every block reads directions from it and adds new directions back. Inside an MLP, each neuron fires when the stream points along its read direction, then writes its own output direction.</figcaption>
+</figure>
+
+<p>This is also where interpretability starts. If every block reads directions from a shared stream and writes directions back, you can ask which directions a given block writes, which later block reads them, and what those directions mean. Features become directions in the stream, written by one block and picked up by another. That is the view "A Mathematical Framework for Transformer Circuits" builds on, and I will go into it properly in my <a href="#">post on interpretability concepts</a>. For now the point is simpler: once you see it this way, the residual stream stops looking like a black box and starts looking like a shared notepad that every layer reads from and writes to.</p>
+
+<h2>Summary</h2>
+<p>Every idea in this post is the same object seen from a different angle: a weight vector or matrix, read as the directions it reads from its input and the directions it writes to its output.</p>
+<style>
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<ul class="sum">
+<li><strong>Neuron.</strong> It computes \(\mathbf{w}\cdot\mathbf{x} + b\), which measures how far the input points along the direction \(\mathbf{w}\). The nonlinearity switches the neuron on only when that alignment passes the threshold set by \(b\).</li>
+<li><strong>Layer.</strong> It stacks \(m\) such directions as the rows of \(W\). The rows are the input directions the layer reads, and the columns are the output directions its result is built from.</li>
+<li><strong>Many layers.</strong> Each layer reads directions from the previous layer's output and writes a new vector. The nonlinearities decide which directions are active for a given input, and training learns the directions themselves.</li>
+<li><strong>Rank.</strong> The number of linearly independent directions a matrix has. It is both the number of independent directions the layer can read and the number it can write.</li>
+<li><strong>LoRA.</strong> It constrains the fine-tuning update to rank \(r\), so the update reads only \(r\) input directions and writes only \(r\) output directions, and the gradient is projected onto those directions.</li>
+<li><strong>SVD.</strong> It writes any matrix as \(\sum_i \sigma_i \mathbf{u}_i\mathbf{v}_i^{\top}\): read along orthogonal input directions \(\mathbf{v}_i\), scale by \(\sigma_i\), write along orthogonal output directions \(\mathbf{u}_i\). Often a few directions with large \(\sigma_i\) dominate.</li>
+<li><strong>Muon.</strong> It keeps the singular directions of the gradient update and sets all their strengths to 1, so weak directions are not drowned out by dominant ones. Adam normalizes individual entries, so it cannot do this.</li>
+<li><strong>Transformer.</strong> Every block reads directions from the residual stream and adds directions back. Each MLP neuron is one read direction paired with one write direction, and attention moves information between the streams of different tokens.</li>
+</ul>
+
+<h2>References</h2>
+<p style="font-size:15px;line-height:1.6">
+Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models," 2021.<br>
+Aghajanyan, Zettlemoyer and Gupta, "Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning," 2020.<br>
+Jordan et al., "Muon: An optimizer for hidden layers in neural networks," blog post, 2024.<br>
+Elhage et al., "A Mathematical Framework for Transformer Circuits," Transformer Circuits Thread, 2021.<br>
+Eckart and Young, "The approximation of one matrix by another of lower rank," Psychometrika, 1936.
+</p>
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const svg=document.getElementById('fig1');
+const ang=document.getElementById('ang'),bia=document.getElementById('bia');
+const S=36,OX=200,OY=160;
+const X=x=>(OX+x*S).toFixed(1),Y=y=>(OY-y*S).toFixed(1);
+const pts=[{n:'a',p:[2,2],c:'teal',lab:'a = (2, 2)'},{n:'c',p:[1.5,-1.5],c:'gray',lab:'c = (1.5, −1.5)'},{n:'d',p:[-2,-2],c:'orange',lab:'d = (−2, −2)'}];
+const f=v=>{const s=v.toFixed(1);return v<-0.04?'−'+s.slice(1):(Math.abs(v)<0.05?'0.0':s)};
+function draw(){
+const th=+ang.value*Math.PI/180,b=+bia.value/10;
+const wx=Math.SQRT2*Math.cos(th),wy=Math.SQRT2*Math.sin(th);
+const ux=Math.cos(th),uy=Math.sin(th),dx=-uy,dy=ux;
+const k=-b/2;const px=k*wx,py=k*wy;
+const L=20;
+const e1=[px+L*dx,py+L*dy],e2=[px-L*dx,py-L*dy];
+const sh=[e1,e2,[e2[0]+40*ux,e2[1]+40*uy],[e1[0]+40*ux,e1[1]+40*uy]].map(q=>X(q[0])+','+Y(q[1])).join(' ');
+let g='<defs><clipPath id="c1"><rect x="16" y="16" width="368" height="288" rx="10"/></clipPath></defs>';
+g+='<g clip-path="url(#c1)">';
+for(let i=-5;i<=5;i++){g+=`<line class="gr" x1="${X(i)}" y1="16" x2="${X(i)}" y2="304"/>`}
+for(let j=-4;j<=4;j++){g+=`<line class="gr" x1="16" y1="${Y(j)}" x2="384" y2="${Y(j)}"/>`}
+g+=`<polygon points="${sh}" style="fill:var(--teal);opacity:.10"/>`;
+g+=`<line class="ax" x1="16" y1="${OY}" x2="384" y2="${OY}"/><line class="ax" x1="${OX}" y1="16" x2="${OX}" y2="304"/>`;
+g+=`<line x1="${X(e1[0])}" y1="${Y(e1[1])}" x2="${X(e2[0])}" y2="${Y(e2[1])}" class="sk" style="stroke-width:2"/>`;
+g+='</g>';
+g+=`<line class="v sb" x1="${OX}" y1="${OY}" x2="${X(wx)}" y2="${Y(wy)}" marker-end="url(#ah-blue)" style="stroke-width:3"/>`;
+g+=`<text class="t fb" x="${(+X(wx*1.25)-6).toFixed(1)}" y="${(+Y(wy*1.25)+5).toFixed(1)}">w</text>`;
+const out=[];
+for(const q of pts){
+const z=wx*q.p[0]+wy*q.p[1]+b,on=z>1e-9;
+const cls=q.c==='teal'?'ft':q.c==='gray'?'fg':'fo';
+g+=`<circle cx="${X(q.p[0])}" cy="${Y(q.p[1])}" r="8" class="${cls}" style="stroke:${on?'var(--ink)':'var(--bg)'};stroke-width:${on?2.5:2}"/>`;
+g+=`<text class="t" x="${(+X(q.p[0])+12).toFixed(1)}" y="${(+Y(q.p[1])+5).toFixed(1)}">${q.n}</text>`;
+out.push(`<div><b>${q.lab}</b>z = ${f(z)} ${on?`<span class="on">fires: ${f(z)}</span>`:'<span class="off">off</span>'}</div>`);
+}
+svg.innerHTML=g;
+document.getElementById('ro').innerHTML=out.join('');
+document.getElementById('angv').textContent=ang.value;
+document.getElementById('biav').textContent=f(b);
+}
+ang.addEventListener('input',draw);bia.addEventListener('input',draw);
+draw();
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+}
+</script>
