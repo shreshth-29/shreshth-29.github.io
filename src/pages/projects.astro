@@ -5,14 +5,12 @@ const projects = [
   { t: 'AdamW vs Muon', d: 'Training runs comparing the two optimizers: update rank, weight drift and sharpness.', tag: 'Optimization', href: 'https://github.com/shreshth-29/AdamW-vs-Muon-Analysis' },
   { t: 'Multilingual preference modeling', d: 'Gemma fine-tuned with QLoRA and DPO on Chatbot Arena preference pairs.', tag: 'LLMs, post-training', href: 'https://github.com/shreshth-29/LLM-Preference-Modeling' },
   { t: 'Multi-agent autonomous exploration', d: 'Three robots trained with multi-agent PPO to explore and map an area.', tag: 'Robotics, RL' },
-  { t: 'Interpretability toolkit for agents', d: 'An MCP server exposing SAE features, tested on finding planted behaviours.', tag: 'In progress' },
-  { t: 'A small world model, opened up', d: 'A predictive model of simple physics, and whether its surprise tracks the impossible.', tag: 'Planned' },
 ];
 ---
 <Base title="Projects · Shreshth Mehrotra" description="Projects by Shreshth Mehrotra: activation steering and interpretability, AdamW vs Muon, LLM preference modeling with DPO, multi-agent RL.">
 <main class="page">
 <h1>Projects</h1>
-<p class="lede">Things I have built, and a few I am building.</p>
+<p class="lede">Things I have built.</p>
 <ul class="list">
 {projects.map(p => <li>{p.href
   ? <a class="item" href={p.href}><b>{p.t}</b><span>{p.d}</span><em class="tag">{p.tag}</em></a>

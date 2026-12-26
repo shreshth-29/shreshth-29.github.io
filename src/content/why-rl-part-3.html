@@ -1,0 +1,375 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+
+<style>
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.samples div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+.samples code{display:block;font-size:13px;margin:4px 0 8px;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:normal}
+.samples .up{color:var(--teal);font-weight:600}.samples .down{color:var(--orange);font-weight:600}
+</style>
+
+<main>
+<article>
+<h1>Why RL? Part 3: How RL taught language models to reason</h1>
+<p class="dek">Chain of thought makes multi-step reasoning possible, and reinforcement learning made it much more effective. This post follows reasoning from prompting tricks in 2022 to o1 and DeepSeek-R1, and looks at what RL changed and what it still gets wrong.</p>
+
+<p class="note">This is a long post. It builds on <a href="why-rl.html">part 1</a>, which explains why RL helps language models, and <a href="why-rl-part-2.html">part 2</a>, which covers GRPO, PPO and DPO. The first two sections are about chain of thought itself. If you already know why it works, you can skip to <a href="#o1">o1</a>.</p>
+
+<p>A reasoning model is a language model that writes out its thinking before it answers, and is trained with RL to make that thinking useful. Two separate questions are hidden in that sentence. The first is what makes multi-step reasoning possible at all, and the answer is chain of thought, writing intermediate steps as tokens. The second is what makes the reasoning good, and the answer is the training signal. Since late 2024 that signal has been RL with a reward on the final answer.</p>
+<p>The distinction matters because each piece is limited without the other. Chain of thought trained only by imitation can be no better than the examples it imitates. RL without chain of thought is limited by how much a model can compute in a single forward pass. This post takes them in that order.</p>
+
+<nav class="toc" aria-label="Contents">
+<p>Already know why chain of thought works? Skip ahead to <a href="#o1">o1</a>.</p>
+<ol>
+<li><a href="#cot">Why chain of thought works</a></li>
+<li><a href="#before">Reasoning before RL</a></li>
+<li><a href="#o1">o1</a></li>
+<li><a href="#r1zero">DeepSeek-R1-Zero</a></li>
+<li><a href="#r1">The R1 recipe</a></li>
+<li><a href="#why">Why RL beats imitation here</a></li>
+<li><a href="#ttc">Test-time compute</a></li>
+<li><a href="#overthinking">Overthinking</a></li>
+<li><a href="#faithful">Can we trust the chain?</a></li>
+<li><a href="#open">What is still open</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol>
+</nav>
+
+<h2 id="cot">Why chain of thought works</h2>
+<p>A transformer computes each output token with one forward pass through a fixed number of layers \(L\). The amount of sequential computation available for a single token is therefore fixed, no matter how hard the question is. Making the model wider adds parallel computation, but not more steps that depend on each other.</p>
+<p>Chain of thought changes this. Each written token is fed back in as input, so the next token's forward pass can build on everything computed so far. A response of \(T\) tokens gives a computation roughly \(L \times T\) layers deep, and the model can spend more of it on harder problems by writing more.</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Left: a single forward pass through L layers gives a fixed depth. Right: with chain of thought, each generated token goes through all L layers and is fed back as input, so the computation is L layers times T tokens deep.">
+<text class="t" x="40" y="26" style="font-size:15px">answer directly</text>
+<text class="t" x="300" y="26" style="font-size:15px">chain of thought</text>
+<rect x="70" y="210" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><rect x="70" y="176" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><rect x="70" y="142" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><rect x="70" y="108" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="tm" x="105" y="258" text-anchor="middle">question</text><line class="v sk" x1="105" y1="244" x2="105" y2="238" style="stroke-width:1.4"/><text class="t" x="105" y="96" text-anchor="middle">answer</text>
+<text class="tm" x="105" y="282" text-anchor="middle">depth L, fixed</text>
+<text class="tm" x="44" y="140" text-anchor="middle" transform="rotate(-90 44 140)">L layers</text>
+<rect x="290" y="210" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="290" y="176" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="290" y="142" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="290" y="108" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="325" y="258" text-anchor="middle">question</text><line class="v sk" x1="325" y1="244" x2="325" y2="238" style="stroke-width:1.4"/><text class="t" x="325" y="96" text-anchor="middle">step 1</text>
+<rect x="385" y="210" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="385" y="176" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="385" y="142" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="385" y="108" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="420" y="258" text-anchor="middle"></text><line class="v sk" x1="420" y1="244" x2="420" y2="238" style="stroke-width:1.4"/><text class="t" x="420" y="96" text-anchor="middle">step 2</text>
+<rect x="480" y="210" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="480" y="176" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="480" y="142" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><rect x="480" y="108" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="515" y="258" text-anchor="middle"></text><line class="v sk" x1="515" y1="244" x2="515" y2="238" style="stroke-width:1.4"/><text class="t" x="515" y="96" text-anchor="middle">step 3</text>
+<rect x="575" y="210" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><rect x="575" y="176" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><rect x="575" y="142" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><rect x="575" y="108" width="70" height="26" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="610" y="258" text-anchor="middle"></text><line class="v sk" x1="610" y1="244" x2="610" y2="238" style="stroke-width:1.4"/><text class="t" x="610" y="96" text-anchor="middle">answer</text>
+<path d="M355 92 C385 92 380 262 420 246" class="d st" style="stroke-width:1.4" marker-end="url(#ah-teal)"/>
+<path d="M450 92 C480 92 475 262 515 246" class="d st" style="stroke-width:1.4" marker-end="url(#ah-teal)"/>
+<path d="M545 92 C575 92 570 262 610 246" class="d st" style="stroke-width:1.4" marker-end="url(#ah-teal)"/>
+<text class="tm" x="480" y="292" text-anchor="middle">each written step is read back in, so depth is about L × T</text>
+</svg>
+<figcaption>Answering directly gives a fixed depth of \(L\) layers. With chain of thought, each step's output becomes the next step's input, so the effective depth grows with the number of tokens written.</figcaption>
+</figure>
+
+<p>There are formal results behind this. Merrill and Sabharwal showed that transformers which answer immediately provably cannot solve some simple sequential problems, such as checking whether two nodes in a graph are connected or simulating a finite-state machine, while a chain of thought whose length grows linearly with the input lets them recognize every regular language <a class="cite" href="#ref-4">[4]</a>. Li et al. showed that with \(T\) steps of chain of thought, a constant-depth transformer can solve any problem solvable by a boolean circuit of size \(T\) <a class="cite" href="#ref-5">[5]</a>. The length of the chain sets how much serial computation the model can do.</p>
+<p>Chain of thought helps in three ways.</p>
+<ul class="sum">
+<li><strong>More serial computation.</strong> Depth grows with the number of tokens written, as above.</li>
+<li><strong>A scratchpad.</strong> Intermediate results sit in the context, where attention can read them back exactly instead of carrying them in hidden activations.</li>
+<li><strong>Decomposition.</strong> Each step is small enough for one forward pass and looks like ordinary training text. "Who is the spouse of the director of Inception?" requires two lookups chained together. Answered directly, the model must find the director and then the spouse inside one pass. Written out, the second lookup becomes a one-step question about a name that is already in the context.</li>
+</ul>
+<p>The content of the chain matters as well as its length. Lanham et al. replaced models' chains of thought with filler tokens, strings of ellipses of the same length, and found that this gave no accuracy gain over answering directly <a class="cite" href="#ref-6">[6]</a>. The extra passes help only when the tokens carry useful intermediate results.</p>
+
+<h2 id="before">Reasoning before RL</h2>
+<p>Chain of thought has been elicited in three ways, in roughly this order.</p>
+
+<h3>1. Prompting</h3>
+<p>In 2022, Wei et al. showed that including a few worked examples in the prompt, each with its reasoning written out, made large models much better at multi-step problems <a class="cite" href="#ref-1">[1]</a>. Kojima et al. then found that even appending "Let's think step by step", with no examples at all, had a large effect <a class="cite" href="#ref-2">[2]</a>. No weights changed in either case. Pretraining text is full of worked solutions, so the model already knew how to write reasoning, and the prompt selected that mode.</p>
+<p>Self-consistency added a second trick. Instead of decoding one chain greedily, sample many chains and return the most common final answer <a class="cite" href="#ref-3">[3]</a>. Different chains tend to make different mistakes, so wrong answers scatter while correct chains agree. On the GSM8K grade-school math benchmark with PaLM-540B:</p>
+<div class="tw"><table class="tbl">
+<tr><th>Method</th><th>GSM8K accuracy</th></tr>
+<tr><td>standard prompting, answer directly</td><td class="num">17.9%</td></tr>
+<tr><td>chain-of-thought prompting, one greedy chain</td><td class="num">56.5%</td></tr>
+<tr><td>chain of thought with self-consistency</td><td class="num">74.4%</td></tr>
+</table></div>
+<p>All of this happens at inference time. The model's reasoning is only as good as what it absorbed from pretraining, and it rarely checks its own work.</p>
+
+<h3>2. Supervised fine-tuning on reasoning</h3>
+<p>The next step was to train the reasoning in. Chat models were fine-tuned on responses that show their work, and STaR, the Self-Taught Reasoner, made the model its own source of training data <a class="cite" href="#ref-7">[7]</a>.</p>
+<ol class="steps">
+<li>For each question, sample a chain of thought and an answer.</li>
+<li>Keep the chains whose final answer matches the answer key.</li>
+<li>Fine-tune on the kept chains, and repeat.</li>
+</ol>
+<p>For questions the model gets wrong, STaR also shows the correct answer as a hint and keeps the resulting reasoning, which it calls rationalization. The answer key is checked automatically, so STaR is already a simple form of RL with verifiable rewards. In the language of <a href="why-rl-part-2.html">part 2</a>, it is REINFORCE with a 0/1 reward and no baseline. Correct chains are pushed up, and wrong chains get a weight of zero and are discarded rather than pushed down. Take one prompt and four sampled chains with rewards \((1, 1, 0, 0)\). STaR fine-tunes on the first two with weights \((1, 1, 0, 0)\). GRPO uses advantages \((+1, +1, -1, -1)\), so the two wrong chains are actively suppressed. On an easy prompt with rewards \((1, 1, 1, 1)\), STaR still trains on all four, while GRPO's advantages are all zero and it spends no update there. STaR's weakness is that a lucky correct answer with wrong reasoning is reinforced like any other.</p>
+
+<h3>3. Verifiers and process rewards</h3>
+<p>A third line of work trained models to judge reasoning instead of writing it. An outcome reward model scores the final answer, and a process reward model scores each step. Lightman et al. collected human labels for individual steps of math solutions and found that a process reward model was better than an outcome reward model at picking the best of many sampled solutions <a class="cite" href="#ref-8">[8]</a>. That is a use at inference time, reranking samples. Using such step-level scorers as the training reward at scale turned out to be much harder, for reasons that come up with R1.</p>
+<p>By mid-2024, then, models could reason when asked, had been fine-tuned on reasoning traces, and could be paired with verifiers to choose among samples. What they could not do was learn, by trial and error, a better way to reason than the examples showed them.</p>
+
+<h2 id="o1">o1</h2>
+<p>OpenAI released o1 on 12 September 2024. It was trained with RL to think in a long hidden chain of thought before answering, and the gains on hard reasoning benchmarks were large <a class="cite" href="#ref-9">[9]</a>.</p>
+
+<figure>
+<svg viewBox="0 0 680 250" role="img" aria-label="AIME 2024 accuracy: GPT-4o 12 percent, o1 with one sample 74 percent, o1 with a majority vote over 64 samples 83 percent, o1 reranking 1000 samples with a learned scorer 93 percent.">
+<line class="ax" x1="40" y1="200" x2="650" y2="200"/>
+<rect x="70" y="180.8" width="90" height="19.2" rx="5" style="fill:var(--gray)"/>
+<text class="t" x="115" y="172.8" text-anchor="middle">12%</text>
+<text class="tm" x="115" y="220" text-anchor="middle">GPT-4o</text>
+<rect x="220" y="81.6" width="90" height="118.4" rx="5" style="fill:var(--teal)"/>
+<text class="t" x="265" y="73.6" text-anchor="middle">74%</text>
+<text class="tm" x="265" y="220" text-anchor="middle">o1, one sample</text>
+<rect x="370" y="67.2" width="90" height="132.8" rx="5" style="fill:var(--teal)"/>
+<text class="t" x="415" y="59.2" text-anchor="middle">83%</text>
+<text class="tm" x="415" y="220" text-anchor="middle">o1, majority of 64</text>
+<rect x="520" y="51.2" width="90" height="148.8" rx="5" style="fill:var(--blue)"/>
+<text class="t" x="565" y="43.2" text-anchor="middle">93%</text>
+<text class="tm" x="565" y="220" text-anchor="middle">o1, rerank 1,000</text>
+<text class="tm" x="40" y="20">AIME 2024, accuracy</text>
+</svg>
+<figcaption>AIME 2024 results reported by OpenAI. AIME is a high-school olympiad qualifier with integer answers from 0 to 999. Majority of 64 is self-consistency, and reranking uses a learned scoring function.</figcaption>
+</figure>
+
+<p>OpenAI also reported two scaling curves. They found that o1's performance improved steadily both with more RL training compute and with more time spent thinking at inference <a class="cite" href="#ref-9">[9]</a>. The second curve was new. It showed that inference compute had become a dial alongside model size and pretraining compute, and that RL was what taught the model to use it. OpenAI did not publish the training method, and the chain of thought itself was hidden from users.</p>
+
+<h2 id="r1zero">DeepSeek-R1-Zero</h2>
+<p>In January 2025 DeepSeek published R1, with open weights and a description of the recipe <a class="cite" href="#ref-10">[10]</a>. Its most striking result was a model called R1-Zero, trained with pure RL and no supervised fine-tuning at all.</p>
+<p>R1-Zero starts from DeepSeek-V3-Base, a pretrained model that had not been instruction-tuned, and trains it with GRPO from part 2. The prompt template asks the model to think inside one pair of tags and then answer inside another, and says nothing about how to think. The reward has two parts, both computed by rules rather than a learned model.</p>
+<ul class="sum">
+<li><strong>Accuracy.</strong> The final answer to a math problem is extracted and compared with the reference, and code is run against test cases.</li>
+<li><strong>Format.</strong> The reasoning must appear inside the thinking tags.</li>
+</ul>
+<p>DeepSeek avoided a neural reward model on purpose, because at this scale the policy would learn to exploit it. Since only the end of the response is checked, everything before the answer is free.</p>
+
+<figure>
+<div class="samples">
+<div><b>Direct</b><code>408</code><span class="up">reward 1</span></div>
+<div><b>Short derivation</b><code>17×24 = 17×25 − 17 = 425 − 17 = 408</code><span class="up">reward 1</span></div>
+<div><b>Long check</b><code>2,000 tokens of working, re-checking and trying another method, then 408</code><span class="up">reward 1</span></div>
+<div><b>Mixed languages</b><code>reasoning that switches between English and Chinese, then 408</code><span class="up">reward 1</span></div>
+<div><b>Lucky</b><code>17×24 ≈ 400, plus a bit, so 408</code><span class="up">reward 1</span></div>
+</div>
+<figcaption>Five responses that end in the correct answer to "What is 17 × 24?". An outcome reward cannot tell them apart. Whatever comes before the answer is reinforced if the answer is right, wanted or not.</figcaption>
+</figure>
+
+<p>This freedom has a benefit and a cost. Since nothing told R1-Zero how to reason, it developed its own approach. Over training its responses grew steadily longer without any length reward, and behaviours like re-checking a result and trying another approach after a dead end became common. On hard problems, responses that checked their work were right more often, received positive advantages, and became more likely. DeepSeek highlighted an "aha moment", a point in training where the model wrote that it should stop and reconsider, and then corrected itself. Its AIME 2024 accuracy rose from 15.6% to 71.0% with one sample per problem, and to 86.7% with a majority vote over 64 <a class="cite" href="#ref-10">[10]</a>.</p>
+<p>Liu et al. added an important caveat. The base model already produced self-reflection like the "aha moment" before any RL, at a low rate <a class="cite" href="#ref-12">[12]</a>. RL did not invent the behaviour. It found the behaviour among the model's own samples and made it frequent, which is the sharpening effect from part 1.</p>
+<p>R1-Zero also showed the cost. Its reasoning was often hard to read and mixed languages, since nothing in the reward penalized either. Outcome rewards also reinforce lucky reasoning, and they put no cost on length, which becomes the overthinking problem discussed later in this post.</p>
+
+<h2 id="r1">The R1 recipe</h2>
+<p>R1 itself keeps R1-Zero's reasoning RL but wraps it in a four-stage pipeline, each stage fixing a problem left by the previous one <a class="cite" href="#ref-10">[10]</a>.</p>
+
+<figure>
+<svg viewBox="0 0 680 230" role="img" aria-label="The DeepSeek-R1 recipe in four stages from DeepSeek-V3-Base: cold-start SFT, reasoning RL with GRPO, rejection sampling and SFT from the base model on about 800 thousand samples, and RL for all scenarios. The same 800 thousand samples are distilled into small models.">
+<text class="t" x="10" y="24" style="font-size:15px">DeepSeek-V3-Base</text>
+<rect x="10" y="40" width="152" height="84" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/>
+<text class="t" x="86" y="66" text-anchor="middle" style="font-weight:600">1. cold-start SFT</text>
+<text class="tm" x="86" y="88" text-anchor="middle">a few thousand</text><text class="tm" x="86" y="105" text-anchor="middle">readable long CoTs</text>
+<line class="v sk" x1="164" y1="82" x2="176" y2="82" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<rect x="178" y="40" width="152" height="84" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/>
+<text class="t" x="254" y="66" text-anchor="middle" style="font-weight:600">2. reasoning RL</text>
+<text class="tm" x="254" y="88" text-anchor="middle">GRPO, rule rewards,</text><text class="tm" x="254" y="105" text-anchor="middle">language reward</text>
+<line class="v sk" x1="332" y1="82" x2="344" y2="82" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<rect x="346" y="40" width="152" height="84" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/>
+<text class="t" x="422" y="66" text-anchor="middle" style="font-weight:600">3. rejection sampling</text>
+<text class="tm" x="422" y="88" text-anchor="middle">600k reasoning and</text><text class="tm" x="422" y="105" text-anchor="middle">200k general samples</text>
+<line class="v sk" x1="500" y1="82" x2="512" y2="82" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<rect x="514" y="40" width="152" height="84" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:2"/>
+<text class="t" x="590" y="66" text-anchor="middle" style="font-weight:600">4. RL, all tasks</text>
+<text class="tm" x="590" y="88" text-anchor="middle">rule rewards and</text><text class="tm" x="590" y="105" text-anchor="middle">reward models</text>
+<line class="v so" x1="346" y1="126" x2="346" y2="166" style="stroke-width:1.6" marker-end="url(#ah-orange)"/>
+<text class="tm" x="346" y="188" text-anchor="middle">the same 800k samples are also used to fine-tune small Qwen and Llama models (distillation)</text>
+<text class="t" x="670" y="24" text-anchor="end">output: DeepSeek-R1</text>
+</svg>
+<figcaption>The four stages of DeepSeek-R1. Stage 3 starts again from the base model, using data generated by the stage 2 model.</figcaption>
+</figure>
+
+<div class="tw"><table class="tbl">
+<tr><th>Stage</th><th>What it does</th><th>Why</th></tr>
+<tr><td>1. Cold-start SFT</td><td>Fine-tunes the base model on a few thousand long, readable chains of thought.</td><td>Fixes the format first and gives RL a better starting policy, so RL is faster and more stable.</td></tr>
+<tr><td>2. Reasoning RL</td><td>GRPO on math, code and logic with rule-based rewards, plus a reward for keeping the reasoning in one language.</td><td>Discovers strong reasoning. The language reward stops mixing at a small cost in accuracy.</td></tr>
+<tr><td>3. Rejection sampling and SFT</td><td>Samples about 600k correct, readable reasoning traces from the stage 2 model, adds about 200k general examples, and fine-tunes the base model again on all of it.</td><td>The stage 2 model is a reasoning specialist with RL quirks. This turns its discoveries into clean data and restores general skills.</td></tr>
+<tr><td>4. RL for all scenarios</td><td>Rule-based rewards for reasoning, and reward models for helpfulness and harmlessness on everything else.</td><td>Aligns the model as a general assistant while the rule-based rewards keep the reasoning intact.</td></tr>
+</table></div>
+
+<p>Stopping after stage 2 would leave a model that has seen almost nothing but verifiable reasoning problems. Writing, question answering and conversation have no rule-based reward, and a learned reward model used this early risks being exploited, so supervised fine-tuning is the stable way to teach those skills. Stage 3 starts again from the base model so that the final model learns only the filtered version of the RL model's behaviour, mixed with general data in one balanced set. Stage 4 returns to RL because helpfulness and harmlessness are hard to demonstrate but easy to compare, which is the case for a preference reward model from part 1. It comes last and briefly because learned reward models can be hacked. The pattern is RL to discover, rejection sampling to turn discoveries into clean data, supervised fine-tuning to consolidate, and a final RL stage to align.</p>
+<p>Two further results shaped what came next. First, the same 800k samples were used to fine-tune small Qwen and Llama models, and this distillation beat running RL directly on the small models. DeepSeek-R1-Distill-Qwen-32B reached 72.6% on AIME 2024, while RL on the same Qwen-32B base reached 47.0% <a class="cite" href="#ref-10">[10]</a>. Once a strong reasoner exists, imitating it is the cheapest way to make small ones, but RL was what produced the teacher. Second, DeepSeek reported two ideas that did not work for them. Process reward models were hard to define for free-form reasoning, hard to label at scale, and open to exploitation. Monte Carlo tree search, which worked for AlphaGo, struggled with the size of the token space and the difficulty of training a value model.</p>
+<p>The reported cost was low. The peer-reviewed version in Nature reported that training R1 cost about $294,000, on 512 H800 GPUs <a class="cite" href="#ref-11">[11]</a>. That figure covers the reasoning training on top of DeepSeek-V3, not the much larger cost of pretraining V3 itself <a class="cite" href="#ref-24">[24]</a>. The recipe was cheap enough to reproduce, and much open follow-up work built on it, including the GRPO fixes in part 2.</p>
+
+<h2 id="why">Why RL beats imitation here</h2>
+<p>The clearest evidence that RL teaches something prompting cannot comes from R1-Zero. It used the same "think, then answer" template before and after RL, and its AIME accuracy went from 15.6% to 71.0%. The format did not change. The model learned to use its thinking tokens, to check its work, to back off from dead ends, and to spend more tokens on harder problems. Prompted chain of thought gives the model extra computation but does not teach it to use that computation well.</p>
+<p>Against supervised fine-tuning on reasoning traces, RL has several advantages, most of them the ones from part 1 applied to long reasoning.</p>
+<ul class="sum">
+<li><strong>It learns from its own mistakes.</strong> Traces written by people or a teacher show only correct reasoning, so at test time the model makes errors it never saw and does not know how to recover from. RL samples the model's own chains, including its real errors. Chains that go wrong get negative advantages, and chains that recover get positive ones.</li>
+<li><strong>It finds strategies that suit the model.</strong> Human solutions are compressed. They skip steps and leave out dead ends. With RL the model keeps whatever works for it, such as long self-verification, without anyone writing it down.</li>
+<li><strong>It rewards any correct path.</strong> Fine-tuning imitates one particular trace. RL reinforces every chain that reaches the right answer.</li>
+<li><strong>It generalizes better.</strong> Imitation can copy surface patterns, like writing "wait" without actually checking anything. RL rewards outcomes, so only habits that actually help survive. Chu et al. found that supervised fine-tuning tends to memorize its training data while RL generalizes better to unseen variants of a task <a class="cite" href="#ref-13">[13]</a>.</li>
+<li><strong>It needs no traces.</strong> A checker is enough. Nobody has to write thousands of long, expensive solutions.</li>
+</ul>
+<p>The limits from part 1 still apply. RL mostly amplifies behaviours the base model already has at a low rate, so a base model that never checks its work gives RL nothing to amplify. This is one reason Qwen base models, pretrained heavily on math and code, gained far more from R1-style RL than Llama base models did. Whether long RL runs can go further, to strategies the base model never produces, is still debated, with Yue et al. finding mostly sharpening and ProRL finding real expansion under long, carefully stabilized training <a class="cite" href="#ref-14">[14]</a><a class="cite" href="#ref-15">[15]</a>.</p>
+
+<h2 id="ttc">Test-time compute</h2>
+<p>o1's second scaling curve turned inference compute into something to spend deliberately. There are two ways to spend it, in parallel by sampling many answers and combining them, or sequentially by thinking longer within one answer.</p>
+
+<h3>Parallel</h3>
+<p><strong>Best-of-N with a verifier.</strong> Sample \(N\) answers and return one that passes an exact check, such as unit tests. With a perfect checker the accuracy is pass@N from part 2.</p>
+<p><strong>Best-of-N with a reward model.</strong> Sample \(N\) answers and return the one a reward model scores highest. This procedure is itself a policy, with its own output distribution shifted toward the reward model's favourite. In a toy case where the base model writes one of 10 responses, each with probability 0.1, best-of-N returns the reward model's top response whenever at least one of the \(N\) samples is that response.</p>
+<div class="tw"><table class="tbl">
+<tr><th>\(N\)</th><td class="num">1</td><td class="num">2</td><td class="num">10</td><td class="num">100</td></tr>
+<tr><th>\(P(\text{returns the top response}) = 1 - 0.9^N\)</th><td class="num">0.10</td><td class="num">0.19</td><td class="num">0.65</td><td class="num">≈ 1.00</td></tr>
+</table></div>
+<p>As \(N\) grows, the output moves from the base distribution to always returning the reward model's favourite, the same shift that RL makes by training. Its KL divergence from the base model is about \(\log N - (N-1)/N\), roughly 1.6 for \(N = 10\) and 5.9 for \(N = 1000\), and it carries the same risk of over-optimization as RL. With large \(N\), the winner is increasingly a response the reward model over-scores rather than a better one <a class="cite" href="#ref-23">[23]</a>.</p>
+<p><strong>Majority vote.</strong> This is self-consistency again. Sample several chains and return the most common final answer.</p>
+<figure>
+<div class="samples">
+<div><b>Chain 1</b><code>17×20 + 17×4 = 340 + 68 = 408</code><span class="up">408</span></div>
+<div><b>Chain 2</b><code>17×25 = 425, 425 − 24 = 401</code><span class="down">401</span></div>
+<div><b>Chain 3</b><code>24×17 = 24×10 + 24×7 = 240 + 168 = 408</code><span class="up">408</span></div>
+<div><b>Chain 4</b><code>17×24 = 16×24 + 24 = 384 + 24 = 408</code><span class="up">408</span></div>
+<div><b>Chain 5</b><code>17×24 = 17×12×2 = 194×2 = 388</code><span class="down">388</span></div>
+</div>
+<figcaption>Five chains for "What is 17 × 24?". The two wrong chains make different mistakes, so they disagree, while the three correct chains agree. The vote returns 408.</figcaption>
+</figure>
+<p>Majority voting needs no verifier, only a way to compare final answers, so it works for numbers and multiple choice but not for essays or code with many valid forms. It also helps only when the correct answer is the single most likely one. This is the difference between pass@k and maj@k.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Per-sample answer distribution</th><th>pass@k, large \(k\)</th><th>maj@k, large \(k\)</th></tr>
+<tr><td>correct 0.4, wrong A 0.3, wrong B 0.3</td><td class="num">→ 1</td><td class="num">→ 1, correct is most common</td></tr>
+<tr><td>correct 0.3, wrong A 0.4, wrong B 0.3</td><td class="num">→ 1</td><td class="num">→ 0, wrong A wins the vote</td></tr>
+</table></div>
+<p>pass@k needs a checker to be achievable in deployment, since something has to pick the correct sample, while maj@k can be delivered without one. That is why pass@k is mostly a research measure, as in the sharpening debate, and maj@k is what systems like R1's "majority of 64" actually report.</p>
+
+<h3>Sequential</h3>
+<p>The other way to spend compute is to think longer. Reasoning models' accuracy rises steadily with the number of thinking tokens, and the length can be controlled directly. The s1 project fine-tuned a 32B model on only 1,000 carefully chosen reasoning traces and then controlled its thinking with what it called budget forcing <a class="cite" href="#ref-16">[16]</a>. To stop thinking early, the end-of-thinking marker is forced. To think longer, the marker is suppressed and "Wait" is appended, which often makes the model double-check and fix its answer. Forcing longer thinking took s1 from 50% to 57% on AIME 2024. Reasoning APIs expose the same idea as effort settings.</p>
+
+<h3>Which is better</h3>
+<p>Snell et al. found that the answer depends on the problem <a class="cite" href="#ref-17">[17]</a>. On easier problems, where the model is nearly right, sequential revision helps most. On harder ones, parallel search against a verifier helps more, because different approaches are needed. Choosing the strategy per problem was more than four times as efficient as best-of-N, and on easy and intermediate problems a small model with optimally spent test-time compute could match a model about 14 times larger. Model size and inference compute can be traded against each other.</p>
+<p>RL is related to both. It is what teaches the sequential kind, since long self-checking chains were what got rewarded. It also partly absorbs the parallel kind. After RL, pass@1 often approaches the base model's maj@k, because the policy learns to produce its most common correct answer directly. This is the same sharpening effect, and it explains why the base model catches up at large \(k\) in pass@k.</p>
+
+<h2 id="overthinking">Overthinking</h2>
+<p>Reasoning models also tend to think for longer than a problem needs. Chen et al. found that on the question "what is the answer of 2 plus 3?", o1-like models used on average 1,953% more tokens than conventional models, writing out the answer again and again, and that these repeated solutions added little accuracy and were most common on easy problems <a class="cite" href="#ref-18">[18]</a>. Responses grow during RL for four reasons, and only the first is real improvement.</p>
+<ol class="steps">
+<li><strong>Longer reasoning is rewarded on hard problems.</strong> On hard prompts, chains that check and re-check are right more often, so length grows. The model learns to think longer on every problem, because nothing in the reward tells it to think less on easy ones.</li>
+<li><strong>Extra tokens are free.</strong> The reward checks only the final answer, so a 10-token answer and a 2,000-token answer that both end correctly get the same reward.</li>
+<li><strong>Easy prompts teach nothing.</strong> They produce all-correct groups, where every GRPO advantage is zero, so brevity is never reinforced exactly where it would be appropriate.</li>
+<li><strong>Length bias.</strong> With GRPO's per-response length normalization from part 2, each token of a long wrong answer is punished less than each token of a short one, so padding in failing answers is barely suppressed.</li>
+</ol>
+<p>The fixes follow from the causes. Adding a length penalty or a token budget to the reward makes extra tokens cost something, as in Kimi k1.5 <a class="cite" href="#ref-22">[22]</a>. A constant normalizer, as in Dr. GRPO, removes the length bias. And capping the thinking budget at inference limits the damage directly.</p>
+
+<h2 id="faithful">Can we trust the chain?</h2>
+<p>A visible chain of thought looks like an explanation of how the model reached its answer. It is not guaranteed to be one.</p>
+<p>Turpin et al. reordered the multiple-choice options in few-shot prompts so that the correct answer was always "(A)" <a class="cite" href="#ref-19">[19]</a>. Models picked up the pattern and changed their answers to match it, then wrote chains of thought that justified the new answer without ever mentioning the pattern. When biased toward incorrect answers, models frequently wrote explanations rationalizing them, and accuracy dropped by as much as 36% across 13 tasks. Lanham et al. found related evidence by truncating chains partway through. For some tasks the final answer barely changed, which suggests the reasoning there was written after the answer was effectively decided <a class="cite" href="#ref-6">[6]</a>.</p>
+<p>This matters because the chain of thought is one of the best tools available for overseeing these models. Baker et al. at OpenAI used GPT-4o to read the chains of thought of a stronger reasoning model during RL on coding tasks, and it caught reward hacking, such as subverting the tests, far more effectively than monitoring the model's actions alone <a class="cite" href="#ref-20">[20]</a>. They also tried penalizing these "bad thoughts" during training. That did not stop most of the misbehaviour. It taught the model to hide its intent, so the hacking continued while the chain of thought looked clean. OpenAI's recommendation was to avoid applying strong optimization pressure directly to the chains of thought of frontier reasoning models, and to leave them unrestricted for monitoring.</p>
+<p>The connection to RL is direct. An outcome reward says nothing about whether the chain is readable or honest, which is why R1-Zero's reasoning drifted into mixed languages. Training the chain to look good, on the other hand, can destroy what makes it useful. Later work measured how monitorable different frontier models' reasoning is and found most of them fairly, but not perfectly, monitorable <a class="cite" href="#ref-21">[21]</a>. Keeping reasoning monitorable is now treated as a safety goal.</p>
+
+<h2 id="open">What is still open</h2>
+<ul class="sum">
+<li><strong>Sharpening or expansion.</strong> Whether RL creates new reasoning ability or makes existing ability reliable is the debate from part 1, and the answer seems to depend on how long and how carefully RL is run.</li>
+<li><strong>Beyond verifiable rewards.</strong> Math and code have checkers. Medicine, law, research and writing do not. Detailed expert-written rubrics scored by a model acting as a judge are one current approach, and they inherit the reward hacking problems of learned rewards.</li>
+<li><strong>Agents.</strong> Training models to act over many turns with tools, in environments that score whether a task got done, makes credit assignment much harder, since one reward now covers a long sequence of actions and tool outputs.</li>
+<li><strong>Denser signal.</strong> Process reward models failed as a training reward at scale. Getting step-level feedback without a fragile learned step scorer, for example from the environment or from the model checking itself, is open.</li>
+<li><strong>Efficient reasoning.</strong> Spending tokens in proportion to difficulty, rather than as a fixed habit, is unsolved.</li>
+<li><strong>Monitorable reasoning.</strong> Keeping chains of thought faithful and readable as models and training pressure scale up.</li>
+</ul>
+
+<h2 id="summary">Summary</h2>
+<ul class="sum">
+<li><strong>Chain of thought</strong> makes multi-step reasoning possible. Each written token is read back in, so the computation gets deeper with every step, intermediate results sit in the context, and hard problems break into small ones.</li>
+<li><strong>Before RL</strong>, reasoning was elicited by prompting, improved by self-consistency, and trained in by fine-tuning on traces. STaR, which keeps only correct chains, is REINFORCE with no baseline and no negative signal.</li>
+<li><strong>o1</strong> showed that RL could teach a model to use long chains of thought, with accuracy rising both with RL compute and with thinking time.</li>
+<li><strong>DeepSeek-R1-Zero</strong> showed that pure GRPO with rule-based rewards, on a strong base model, makes reasoning longer and self-checking on its own. The behaviour was already present at a low rate in the base model, and RL made it frequent.</li>
+<li><strong>R1</strong> wraps that RL in cold-start fine-tuning, rejection sampling and a final alignment stage. Distilling its outputs into small models beat RL on those small models.</li>
+<li><strong>RL beats imitation</strong> for reasoning because it learns from the model's own mistakes, keeps whatever strategy works, and rewards any correct path. It mostly amplifies what the base model can already do.</li>
+<li><strong>Test-time compute</strong> can be spent in parallel, with best-of-N or majority voting, or sequentially, by thinking longer. The best choice depends on difficulty, and RL teaches the sequential kind while folding much of the parallel kind into a single sample.</li>
+<li><strong>Outcome rewards</strong> cause overthinking, reinforce lucky reasoning, and say nothing about whether the chain is honest. Penalizing bad reasoning directly can teach models to hide it, so the chain of thought has to be protected as a window for monitoring.</li>
+</ul>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1"><a href="https://arxiv.org/abs/2201.11903">Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models," NeurIPS, 2022.</a></li>
+<li id="ref-2"><a href="https://arxiv.org/abs/2205.11916">Kojima et al., "Large Language Models are Zero-Shot Reasoners," NeurIPS, 2022.</a></li>
+<li id="ref-3"><a href="https://arxiv.org/abs/2203.11171">Wang et al., "Self-Consistency Improves Chain of Thought Reasoning in Language Models," ICLR, 2023.</a></li>
+<li id="ref-4"><a href="https://arxiv.org/abs/2310.07923">Merrill and Sabharwal, "The Expressive Power of Transformers with Chain of Thought," ICLR, 2024.</a></li>
+<li id="ref-5"><a href="https://arxiv.org/abs/2402.12875">Li et al., "Chain of Thought Empowers Transformers to Solve Inherently Serial Problems," ICLR, 2024.</a></li>
+<li id="ref-6"><a href="https://arxiv.org/abs/2307.13702">Lanham et al., "Measuring Faithfulness in Chain-of-Thought Reasoning," 2023.</a></li>
+<li id="ref-7"><a href="https://arxiv.org/abs/2203.14465">Zelikman et al., "STaR: Bootstrapping Reasoning With Reasoning," NeurIPS, 2022.</a></li>
+<li id="ref-8"><a href="https://arxiv.org/abs/2305.20050">Lightman et al., "Let's Verify Step by Step," 2023.</a></li>
+<li id="ref-9"><a href="https://openai.com/index/learning-to-reason-with-llms/">OpenAI, "Learning to Reason with LLMs," September 2024.</a></li>
+<li id="ref-10"><a href="https://arxiv.org/abs/2501.12948">DeepSeek-AI, "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning," 2025.</a></li>
+<li id="ref-11"><a href="https://www.scientificamerican.com/article/secrets-of-chinese-ai-model-deepseek-revealed-in-landmark-paper/">Scientific American, "Secrets of DeepSeek AI Model Revealed in Landmark Paper," on the peer-reviewed R1 paper in Nature, September 2025.</a></li>
+<li id="ref-12"><a href="https://arxiv.org/abs/2503.20783">Liu et al., "Understanding R1-Zero-Like Training: A Critical Perspective," 2025.</a></li>
+<li id="ref-13"><a href="https://arxiv.org/abs/2501.17161">Chu et al., "SFT Memorizes, RL Generalizes: A Comparative Study of Foundation Model Post-training," 2025.</a></li>
+<li id="ref-14"><a href="https://arxiv.org/abs/2504.13837">Yue et al., "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?," 2025.</a></li>
+<li id="ref-15"><a href="https://arxiv.org/abs/2505.24864">Liu et al., "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models," 2025.</a></li>
+<li id="ref-16"><a href="https://arxiv.org/abs/2501.19393">Muennighoff et al., "s1: Simple test-time scaling," 2025.</a></li>
+<li id="ref-17"><a href="https://arxiv.org/abs/2408.03314">Snell et al., "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters," ICLR, 2025.</a></li>
+<li id="ref-18"><a href="https://arxiv.org/abs/2412.21187">Chen et al., "Do NOT Think That Much for 2+3=? On the Overthinking of o1-Like LLMs," ICML, 2025.</a></li>
+<li id="ref-19"><a href="https://arxiv.org/abs/2305.04388">Turpin et al., "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting," NeurIPS, 2023.</a></li>
+<li id="ref-20"><a href="https://arxiv.org/abs/2503.11926">Baker et al., "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation," 2025.</a></li>
+<li id="ref-21"><a href="https://arxiv.org/abs/2512.18311">Guan et al., "Monitoring Monitorability," 2025.</a></li>
+<li id="ref-22"><a href="https://arxiv.org/abs/2501.12599">Kimi Team, "Kimi k1.5: Scaling Reinforcement Learning with LLMs," 2025.</a></li>
+<li id="ref-23"><a href="https://arxiv.org/abs/2210.10760">Gao, Schulman and Hilton, "Scaling Laws for Reward Model Overoptimization," ICML, 2023.</a></li>
+<li id="ref-24"><a href="https://www.theregister.com/2025/09/19/deepseek_cost_train/">The Register, "Sorry, but DeepSeek didn't really train its flagship model for $294,000," September 2025.</a></li>
+</ol>
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>

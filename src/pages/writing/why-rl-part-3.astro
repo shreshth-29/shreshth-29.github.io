@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/why-rl-part-3.html?raw';
+const description = 'How reinforcement learning taught language models to reason: why chain of thought works, prompting and self-consistency, STaR, OpenAI o1, DeepSeek-R1-Zero and the R1 recipe, why RL beats SFT on reasoning traces, test-time compute, overthinking, and chain-of-thought faithfulness and monitoring.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Why RL? Part 3: How RL taught language models to reason',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-26',
+  keywords: ['chain of thought', 'reasoning models', 'OpenAI o1', 'DeepSeek-R1', 'R1-Zero', 'RLVR', 'test-time compute', 'self-consistency', 'STaR', 'overthinking', 'CoT faithfulness', 'CoT monitoring'],
+  url: 'https://shreshth-29.github.io/writing/why-rl-part-3.html',
+};
+---
+<Base title="Why RL? Part 3: How RL taught language models to reason" root="../" ogType="article" published="2026-12-26" description={description} keywords="chain of thought explained, reasoning models, OpenAI o1, DeepSeek-R1, R1-Zero, test-time compute, self-consistency, overthinking, chain of thought faithfulness" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>
