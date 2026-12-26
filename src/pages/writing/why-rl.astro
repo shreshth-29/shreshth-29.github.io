@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/why-rl.html?raw';
+const description = 'Why reinforcement learning works for post-training language models: the SFT loss and the policy gradient side by side, learning from your own mistakes, RLVR for math and code, RLHF and reward models, reward hacking, the KL penalty and the limits of RL, with worked examples.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Why RL? Learning from your own mistakes',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-26',
+  keywords: ['reinforcement learning for LLMs', 'RL vs SFT', 'policy gradient', 'REINFORCE', 'RLHF', 'RLVR', 'reward model', 'reward hacking', 'KL penalty', 'DeepSeek-R1'],
+  url: 'https://shreshth-29.github.io/writing/why-rl.html',
+};
+---
+<Base title="Why RL? Learning from your own mistakes: RL vs SFT for language models" root="../" ogType="article" published="2026-12-26" description={description} keywords="reinforcement learning for LLMs, RL vs SFT, policy gradient explained, REINFORCE, RLHF, RLVR, reward hacking, KL penalty" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/why-rl-part-2.html?raw';
+const description = 'How RL for language models is actually run: GRPO and its group baseline, importance sampling and the PPO clip, the critic and GAE, GRPO biases fixed by Dr. GRPO and DAPO, entropy collapse and pass@k, and DPO derived step by step, with worked examples.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Why RL? Part 2: GRPO, PPO and DPO',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-26',
+  keywords: ['GRPO explained', 'PPO explained', 'DPO derivation', 'GAE', 'importance sampling', 'PPO clip', 'Dr. GRPO', 'DAPO', 'entropy collapse', 'pass@k', 'likelihood displacement'],
+  url: 'https://shreshth-29.github.io/writing/why-rl-part-2.html',
+};
+---
+<Base title="Why RL? Part 2: GRPO, PPO and DPO explained" root="../" ogType="article" published="2026-12-26" description={description} keywords="GRPO explained, PPO explained, DPO derivation, GAE, PPO clip, Dr. GRPO, DAPO, entropy collapse, pass@k" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

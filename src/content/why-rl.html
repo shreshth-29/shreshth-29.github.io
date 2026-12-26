@@ -1,0 +1,328 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+
+<main>
+<article>
+<h1>Why RL? Learning from your own mistakes</h1>
+<p class="dek">Supervised fine-tuning teaches a model to imitate good responses. Reinforcement learning lets it try, fail and adjust, and that difference is a large part of why RL became central to alignment, math and code.</p>
+
+<p>If you have a large set of good answers, the obvious way to improve a language model is to train it to reproduce them. That is supervised fine-tuning, and it works. So why did reinforcement learning become such a central part of post-training, first for alignment and then for reasoning? And why does RL keep being applied to math, code and logic?</p>
+<p>I first learned about RL through my undergrad robotics club, where I got hooked on path planning, control and navigation. RL made immediate intuitive sense there. A robot crossing a cluttered room to reach a goal cannot be given the right move for every possible position, but it can try moves, lose reward for hitting an obstacle and earn reward for reaching the goal. Over many attempts the useful moves get reinforced, while the robot balances exploring new routes against exploiting the ones that already work.</p>
+<p>Animals learn in a loosely similar way. Most of what we learn has no ground-truth answer to copy, and dopamine neurons signal a reward prediction error, firing more when an outcome beats expectations and less when it falls short. That is the same quantity temporal-difference learning, a core RL algorithm, uses to update its predictions <a class="cite" href="#ref-1">[1]</a>.</p>
+<p>This post is about why that loop matters so much for language models, starting from the two loss functions.</p>
+
+<nav class="toc" aria-label="Contents">
+<p>Already know the SFT and policy gradient formulas? Skip ahead to <a href="#mistakes">why your own mistakes matter</a>.</p>
+<ol>
+<li><a href="#setup">The setup</a></li>
+<li><a href="#sft">What supervised fine-tuning does</a></li>
+<li><a href="#rl">What RL does</a></li>
+<li><a href="#compare">The two side by side</a></li>
+<li><a href="#mistakes">Why your own mistakes matter</a></li>
+<li><a href="#rlvr">RLVR and hard math and code</a></li>
+<li><a href="#rlhf">RLHF and learning from preferences</a></li>
+<li><a href="#limits">What RL still lacks</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol>
+</nav>
+
+<h2 id="setup">The setup</h2>
+<p>A language model receives a <strong>prompt</strong> \(x\), for example "What is 17 × 24?", and generates a <strong>response</strong> \(y = (y_1, y_2, \dots, y_T)\) of \(T\) tokens.</p>
+<p>Generation is autoregressive. At position \(t\) the model conditions on the prompt and on the tokens generated so far, \(y_{\lt t} = (y_1, \dots, y_{t-1})\), and outputs a probability distribution over its vocabulary,</p>
+\[ \pi_\theta(\,\cdot \mid x,\, y_{\lt t}). \]
+<p>The token \(y_t\) is then sampled from this distribution, so tokens with higher probability are more likely to be chosen. Here \(\theta\) denotes the model's weights. In RL terminology the model is a <strong>policy</strong> \(\pi_\theta\), a mapping from a state, the prompt and the text so far, to a distribution over actions, the next token.</p>
+<p>The probability of a full response factorizes over its tokens, so its log probability is a sum,</p>
+\[ \pi_\theta(y \mid x) \;=\; \prod_{t=1}^{T} \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big), \qquad \log \pi_\theta(y \mid x) \;=\; \sum_{t=1}^{T} \log \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big). \]
+<p>We will mostly work with the full response \(y\) rather than individual tokens, because feedback usually arrives at that level. A final answer is right or wrong, code passes or fails its tests, and a person prefers one reply over another. Nobody scores token 37 on its own.</p>
+
+<h2 id="sft">What supervised fine-tuning does</h2>
+<p>Supervised fine-tuning (SFT) uses a dataset \(\mathcal{D}\) of prompts \(x\) paired with ground-truth responses written by an expert, \(y^\star = (y^\star_1, y^\star_2, \dots, y^\star_T)\). It minimizes the negative log-likelihood of the ground-truth response, which is the token-level cross-entropy loss</p>
+\[ \mathcal{L}_{\text{SFT}}(\theta) \;=\; -\,\mathbb{E}_{(x,\,y^\star)\sim\mathcal{D}} \Big[ \sum_{t=1}^{T} \log \pi_\theta\big(y^\star_t \mid x,\, y^\star_{\lt t}\big) \Big]. \]
+<p>Two properties of this loss matter for the rest of the post.</p>
+<p>The first is that <strong>the target is fixed</strong>. At every position the model is pulled toward one specific token, \(y^\star_t\), as in cross-entropy against a one-hot label. Averaged over the dataset, this fits the model's distribution to the data distribution, so the model learns to imitate.</p>
+<p>The second is that <strong>the context is always the ground truth</strong>. The model conditions on \(y^\star_{\lt t}\), the expert's tokens so far, and never on its own output. This is called teacher forcing.</p>
+
+<h2 id="rl">What RL does</h2>
+<p>In RL there is no \(y^\star\). Instead, a reward function \(R(x, y)\) assigns a scalar score to any response. It might be 1 if a math answer is correct and 0 otherwise, whether the code passes its tests, or the output of a model of human preferences. The objective is the expected reward of the policy's own responses,</p>
+\[ J(\theta) \;=\; \mathbb{E}_{x\sim\mathcal{D},\; y\sim\pi_\theta(\cdot\mid x)} \big[ R(x, y) \big], \qquad \theta^\star \;=\; \arg\max_{\theta}\, J(\theta). \]
+<p>The key detail is that \(y\) is sampled from the current policy \(\pi_\theta\) itself. This makes the method <strong>on-policy</strong>. The training data is generated by the model being trained, and it changes as the model changes. SFT, in contrast, learns from a fixed dataset generated by someone else.</p>
+<p>To update the weights by gradient ascent we need \(\nabla_\theta J\). Writing the expectation as a sum over responses and using the log-derivative identity \(\nabla \pi = \pi\,\nabla\log\pi\) gives</p>
+\[ \nabla_\theta J \;=\; \sum_{y} \nabla_\theta \pi_\theta(y\mid x)\, R(x,y) \;=\; \sum_{y} \pi_\theta(y\mid x)\, \nabla_\theta \log\pi_\theta(y\mid x)\, R(x,y) \;=\; \mathbb{E}_{y\sim\pi_\theta}\big[ R(x,y)\, \nabla_\theta \log\pi_\theta(y\mid x) \big]. \]
+<p>This is the <strong>policy gradient</strong>, estimated in practice with the REINFORCE estimator <a class="cite" href="#ref-2">[2]</a>. We sample responses from the policy and increase the log probability of each one in proportion to its reward.</p>
+<p>Subtracting a baseline \(b\), such as the mean reward of the responses sampled for the same prompt, leaves the expected gradient unchanged, because</p>
+\[ \mathbb{E}_{y\sim\pi_\theta}\big[\nabla_\theta\log\pi_\theta(y\mid x)\big] \;=\; \sum_y \nabla_\theta \pi_\theta(y\mid x) \;=\; \nabla_\theta \sum_y \pi_\theta(y\mid x) \;=\; \nabla_\theta 1 \;=\; 0, \]
+<p>while greatly reducing its variance. The difference \(A = R - b\) is the <strong>advantage</strong>. Responses with a positive advantage scored above the baseline and have their log probability increased, and responses with a negative advantage have it decreased.</p>
+
+<h3>Why the baseline matters</h3>
+<p>Suppose a reward model scores four responses to the same prompt as 9, 6, 5 and 8. Without a baseline every weight in the gradient is positive, so every response has its log probability increased, including the worst one. The bad responses are only increased a little less than the good ones. The policy still moves in the right direction on average, but slowly and with high variance, and it never receives a clear signal that the response scored 5 was bad.</p>
+<p>With the mean, 7, as the baseline, the advantages become \(+2\), \(-1\), \(-2\) and \(+1\). The two responses above the baseline are reinforced and the two below it are suppressed. The signal is no longer how good a response was in absolute terms, but whether it was better or worse than what the policy usually produces.</p>
+
+<h3>A worked example</h3>
+<p>Take the prompt "What is 17 × 24?" and sample four responses from the policy. The reward is 1 for the correct answer, 408, and 0 otherwise, and the baseline is the mean reward, 0.5.</p>
+
+<style>
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.samples div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+.samples code{display:block;font-size:13px;margin:4px 0 8px;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.samples .up{color:var(--teal);font-weight:600}.samples .down{color:var(--orange);font-weight:600}
+</style>
+<figure>
+<div class="samples">
+<div><b>Sample 1</b><code>17×20 + 17×4 = 340 + 68 = 408</code>reward 1, advantage +0.5<br><span class="up">↑ pushed up</span></div>
+<div><b>Sample 2</b><code>17×25 = 425, 425 − 24 = 401</code>reward 0, advantage −0.5<br><span class="down">↓ pushed down</span></div>
+<div><b>Sample 3</b><code>about 400</code>reward 0, advantage −0.5<br><span class="down">↓ pushed down</span></div>
+<div><b>Sample 4</b><code>24×10 + 24×7 = 240 + 168 = 408</code>reward 1, advantage +0.5<br><span class="up">↑ pushed up</span></div>
+</div>
+<figcaption>Four responses sampled from the policy. Sample 2 makes a realistic mistake, subtracting 24 where it should subtract 17. Both correct responses are reinforced even though they reason differently, and both wrong ones are suppressed.</figcaption>
+</figure>
+
+<p>Both correct responses are reinforced even though they take different routes, and nothing specified which route to take. The incorrect responses are actively suppressed. If all four had been correct, or all four wrong, every advantage would be zero and this prompt would contribute no gradient. RL learns only from contrast between samples.</p>
+
+<h2 id="compare">The two side by side</h2>
+<p>Written as a loss, with the advantage treated as a constant, the policy gradient objective is</p>
+\[ \mathcal{L}_{\text{RL}}(\theta) \;=\; -\,\mathbb{E}_{x\sim\mathcal{D},\; {\color{#D0741F} y\sim\pi_\theta(\cdot\mid x)}} \Big[ {\color{#D0741F} A(x,y)} \sum_{t=1}^{T} \log \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big) \Big], \]
+<p>and the SFT loss, written in the same form, is</p>
+\[ \mathcal{L}_{\text{SFT}}(\theta) \;=\; -\,\mathbb{E}_{{\color{#0E8A8C} (x,\,y^\star)\sim\mathcal{D}}} \Big[ {\color{#0E8A8C} 1} \cdot \sum_{t=1}^{T} \log \pi_\theta\big(y^\star_t \mid x,\, y^\star_{\lt t}\big) \Big]. \]
+<p>The two have exactly the same structure. Both increase the log probability of a sequence of tokens, and they differ in only two places.</p>
+<ul class="sum">
+<li><strong>Whose sequence.</strong> SFT uses an expert's response \(y^\star\) from the dataset. RL uses the policy's own response \(y\), sampled on-policy.</li>
+<li><strong>What weight.</strong> SFT always uses a weight of 1, so every ground-truth response is reinforced. RL uses the advantage, which is positive for responses above the baseline and negative for those below it.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Left: SFT. A prompt and a ground-truth answer from the dataset; the answer's tokens are pushed up with weight plus one. Right: RL. The model samples its own answers, a reward scores them, and each answer is pushed up or down by its advantage.">
+<text class="t" x="40" y="28" style="font-size:16px">SFT: imitate</text>
+<rect x="30" y="50" width="120" height="44" rx="10" class="box"/><text class="t" x="90" y="77" text-anchor="middle">prompt x</text>
+<line class="v sk" x1="150" y1="72" x2="186" y2="72" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="192" y="50" width="130" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="257" y="70" text-anchor="middle">answer y*</text><text class="tm" x="257" y="86" text-anchor="middle">from the dataset</text>
+<line class="v st" x1="257" y1="100" x2="257" y2="150" marker-end="url(#ah-teal)"/>
+<text class="t ft" x="190" y="176">push up, weight +1</text>
+<text class="tm" x="30" y="230">One fixed answer per prompt.</text>
+<text class="tm" x="30" y="248">The model never sees its own output.</text>
+<line x1="350" y1="30" x2="350" y2="280" class="ax" style="opacity:.6"/>
+<text class="t" x="380" y="28" style="font-size:16px">RL: try and adjust</text>
+<rect x="372" y="50" width="100" height="44" rx="10" class="box"/><text class="t" x="422" y="77" text-anchor="middle">prompt x</text>
+<line class="v sk" x1="472" y1="72" x2="502" y2="72" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="508" y="50" width="150" height="44" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t" x="583" y="70" text-anchor="middle">model samples y</text><text class="tm" x="583" y="86" text-anchor="middle">its own answers</text>
+<line class="v sk" x1="583" y1="94" x2="583" y2="122" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="508" y="128" width="150" height="40" rx="10" class="box"/><text class="t" x="583" y="153" text-anchor="middle">reward R(x, y)</text>
+<line class="v st" x1="545" y1="172" x2="520" y2="222" marker-end="url(#ah-teal)"/>
+<line class="v so" x1="621" y1="172" x2="646" y2="222" marker-end="url(#ah-orange)"/>
+<text class="t ft" x="420" y="244">better than usual:</text><text class="t ft" x="420" y="262">push up</text>
+<text class="t fo" x="596" y="244">worse:</text><text class="t fo" x="596" y="262">push down</text>
+</svg>
+<figcaption>The same update with two differences, whose response is reinforced and whether the weight can be negative.</figcaption>
+</figure>
+
+<p>SFT is learning by imitation and RL is learning by trial and error, and the rest of this post follows from these two differences.</p>
+
+<h2 id="mistakes">Why your own mistakes matter</h2>
+
+<h3>1. A model trained on perfect answers has never seen its own mistakes</h3>
+<p>During SFT the model always conditions on the expert's prefix \(y^\star_{\lt t}\). At generation time there is no expert, so it conditions on its own prefix \(\hat y_{\lt t}\). The two are identical only as long as the model makes no mistakes. After its first mistake it is in a state it was never trained on, which makes the next mistake more likely, so errors compound. In imitation learning this mismatch is called distribution shift.</p>
+
+<figure>
+<svg viewBox="0 0 680 270" role="img" aria-label="An expert's path from start to goal inside a shaded band of situations seen in training. The model's path follows it, makes one small mistake, leaves the band and drifts further away.">
+<path d="M40 210 C160 200 240 150 340 130 S540 70 640 60" style="fill:none;stroke:var(--teal);stroke-width:46;stroke-opacity:.10;stroke-linecap:round"/>
+<path d="M40 210 C160 200 240 150 340 130 S540 70 640 60" class="v st" style="stroke-width:2.8"/>
+<path d="M40 210 C120 204 170 190 210 176 C260 168 300 176 350 196 S470 236 560 246" class="d so" style="stroke-width:2.4"/>
+<circle cx="40" cy="210" r="6" class="fk"/><text class="t" x="24" y="238">start</text>
+<circle cx="640" cy="60" r="6" class="ft"/><text class="t ft" x="650" y="40" text-anchor="end">correct answer</text>
+<circle cx="210" cy="176" r="6" class="fo"/><text class="t fo" x="120" y="236">one mistake</text>
+<text class="t ft" x="400" y="80">expert path (SFT data)</text>
+<text class="t fo" x="430" y="176">model drifts into situations</text>
+<text class="t fo" x="430" y="194">it never trained on</text>
+</svg>
+<figcaption>The shaded band is the expert's path, the only part of the space SFT trains on. After one wrong step the model is in states it has never seen, with no training on how to recover.</figcaption>
+</figure>
+
+<p>Robotics knows this problem well. Training a policy on expert demonstrations is called behaviour cloning. A self-driving policy trained only on good driving has never seen the car drift toward the edge of the lane, because the expert never drifted, so it has not learned how to recover. A classic analysis shows that if a cloned policy makes small mistakes at each step, its total error can grow roughly with the <em>square</em> of the horizon <a class="cite" href="#ref-3">[3]</a>. The standard fix, DAgger, collects training data in the states the learner itself visits, which brings the growth down to roughly linear <a class="cite" href="#ref-4">[4]</a>.</p>
+<p>On-policy RL addresses the same problem directly. It trains on the policy's own samples, so it trains on exactly the states the model reaches, including the ones right after a mistake. When a response goes wrong partway through and then recovers to the correct answer, that recovery is reinforced. This is how behaviours such as "wait, let me check that" can be learned, since they are rewarded whenever they rescue an answer.</p>
+
+<h3>2. RL can say "not that"</h3>
+<p>SFT provides only one kind of signal, which is to increase the probability of the given response. It cannot mark a particular response as wrong. RL can, because a negative advantage decreases the probability of a bad response, such as sample 2 above. For reasoning, knowing which paths are dead ends is as useful as knowing which ones work.</p>
+
+<h2 id="rlvr">RLVR and hard math and code</h2>
+<p>For many problems it is far easier to check an answer than to produce one. Checking a solved sudoku is easier than solving it, running unit tests is easier than writing correct code, and comparing a final number with a known answer is easier than writing a perfect derivation.</p>
+<p>SFT needs the producer, a high-quality response for every prompt, ideally with the full reasoning written out. RL needs only the checker. <strong>Reinforcement learning with verifiable rewards</strong> (RLVR) is built on this. The reward comes from a program rather than a person or a learned model, for example 1 if the final answer matches the reference and 0 otherwise, or the fraction of unit tests that pass. Such rewards are cheap, automatic and hard to fool, so RL can be run on very large sets of problems with known answers.</p>
+<p>The bigger advantage is <strong>exploration</strong>. Hard math and code problems often need long chains of reasoning with many intermediate steps, trying an approach, noticing that it fails and switching to another. Datasets of this kind of reasoning barely exist, because people rarely write down the messy process that led them to a solution. They write the clean final version. SFT can only imitate the trajectories that are in its data. On-policy RL samples its own trajectories, and any trajectory that ends in a verified correct answer is reinforced, however unusual it is. Over many updates the policy can assemble strategies that no demonstration contained, such as decomposing a problem in a new way, checking intermediate results, or backtracking when a line of attack stalls. The reward judges only the outcome, so the model is free to find whichever path works.</p>
+<p>DeepSeek-R1-Zero showed how far this can go. It was trained with RL directly on a base model, with no SFT stage and only rule-based rewards for correctness and format. Its pass@1 accuracy on AIME 2024 rose from 15.6% to 71.0% over training, its responses grew longer as it learned to spend more computation on harder problems, and its authors reported emergent reflection and self-verification, including what they called an "aha moment" in which the model stopped to re-examine its approach <a class="cite" href="#ref-5">[5]</a>.</p>
+<p>There is a caveat. Later work found that the base model already showed some of this self-reflection before any RL, so RL may amplify existing behaviours more than it invents new ones <a class="cite" href="#ref-6">[6]</a>.</p>
+
+<h2 id="rlhf">RLHF and learning from preferences</h2>
+<p>The first large-scale use of RL on language models was for alignment, before it was used for reasoning.</p>
+<h3>Why alignment was needed</h3>
+<p>A pretrained model is trained to predict the next token of internet text, which makes it capable but not helpful. Given a question, it may continue with more questions as if writing a quiz, ramble, state falsehoods confidently, reproduce toxic language from its training data, or comply with harmful requests. It is not trying to do what the user wants, only to continue the text plausibly. Alignment here means training the model to follow instructions and to be helpful, honest and harmless.</p>
+<h3>Why SFT alone is not enough</h3>
+<p>The usual first step is SFT on demonstrations, in which people write good responses to prompts and the model imitates them. This helps, but it has two limits. High-quality demonstrations are expensive, and for many prompts there is no single ideal response, so writing one for every kind of request does not scale. And SFT fits the distribution of the demonstrations without ever learning from the model's own behaviour, and without any way to mark a response as bad. Most alignment problems concern exactly what the model itself tends to do, such as over-explaining, evading the question, refusing too often, or failing to refuse when it should.</p>
+<p>People are much better at a simpler task, which is comparing two responses and saying which one is better. <strong>Reinforcement learning from human feedback</strong> (RLHF) is built on these comparisons.</p>
+<h3>Step 1. Train a reward model</h3>
+<p>For a prompt \(x\), the model generates two responses and a person picks the one they prefer, written \(y_w\), over the other, \(y_l\). A dataset of such triples \((x, y_w, y_l)\) is used to train a <strong>reward model</strong> \(r_\phi(x, y)\), usually a copy of the language model whose output layer is replaced by a single scalar score. Under the Bradley-Terry model, the probability that \(y_w\) is preferred is</p>
+\[ P(y_w \succ y_l \mid x) \;=\; \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big), \]
+<p>and the reward model is trained by minimizing the negative log-likelihood of the human choices,</p>
+\[ \mathcal{L}_{\text{RM}}(\phi) \;=\; -\,\mathbb{E}_{(x,\,y_w,\,y_l)}\Big[ \log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big) \Big]. \]
+<p>This loss increases the score of the preferred response relative to the other one. The trained reward model assigns a scalar score to any prompt and response, approximating how strongly people would prefer that response.</p>
+<h3>Step 2. Optimize the policy against it</h3>
+<p>The reward model then takes the place of the verifier in the RL objective,</p>
+\[ \max_\theta\;\; \mathbb{E}_{x\sim\mathcal{D},\; y\sim\pi_\theta(\cdot\mid x)}\big[ r_\phi(x, y) \big]. \]
+<p>The policy generates responses, the reward model scores them, and the policy gradient increases the log probability of responses that score above the baseline and decreases it for those below. Since the scores are learned from human preferences, maximizing them moves the policy toward responses people prefer. The two properties that made RL useful still hold, since the policy learns from its own samples and bad responses can be suppressed.</p>
+
+<figure>
+<svg viewBox="0 0 680 290" role="img" aria-label="Step 1: a prompt with a preferred and a less preferred response trains a reward model so the preferred one scores higher. Step 2: the language model writes a response, the reward model scores it, and the model is updated to raise the score.">
+<text class="t" x="20" y="26" style="font-size:16px">Step 1: train a reward model</text>
+<rect x="20" y="58" width="100" height="40" rx="10" class="box"/><text class="t" x="70" y="83" text-anchor="middle">prompt x</text>
+<line class="v sk" x1="120" y1="72" x2="156" y2="62" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<line class="v sk" x1="120" y1="86" x2="156" y2="104" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<rect x="162" y="42" width="150" height="34" rx="9" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t ft" x="237" y="64" text-anchor="middle">y<tspan dy="0.32em" font-size="72%">w</tspan><tspan dy="-0.32em"> (preferred)</tspan></text>
+<rect x="162" y="90" width="150" height="34" rx="9" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t fo" x="237" y="112" text-anchor="middle">y<tspan dy="0.32em" font-size="72%">l</tspan><tspan dy="-0.32em"> (less preferred)</tspan></text>
+<line class="v sk" x1="237" y1="126" x2="190" y2="168" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<rect x="60" y="172" width="220" height="44" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t fb" x="170" y="199" text-anchor="middle">reward model r<tspan dy="0.32em" font-size="72%">φ</tspan><tspan dy="-0.32em">(x, y)</tspan></text>
+<text class="tm" x="40" y="246">trained so that r(x, y<tspan dy="0.32em" font-size="72%">w</tspan><tspan dy="-0.32em">) scores above r(x, y</tspan><tspan dy="0.32em" font-size="72%">l</tspan><tspan dy="-0.32em">)</tspan></text>
+<line x1="340" y1="20" x2="340" y2="272" class="ax" style="opacity:.6"/>
+<text class="t" x="362" y="26" style="font-size:16px">Step 2: RL against the reward</text>
+<rect x="370" y="58" width="130" height="44" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.8"/><text class="t" x="435" y="85" text-anchor="middle">policy π<tspan dy="0.32em" font-size="72%">θ</tspan></text>
+<line class="v sk" x1="500" y1="80" x2="536" y2="80" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<rect x="542" y="58" width="118" height="44" rx="10" class="box"/><text class="t" x="601" y="85" text-anchor="middle">response y</text>
+<line class="v sk" x1="601" y1="102" x2="601" y2="140" marker-end="url(#ah-ink)" style="stroke-width:1.6"/>
+<rect x="542" y="146" width="118" height="44" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t fb" x="601" y="173" text-anchor="middle">score r<tspan dy="0.32em" font-size="72%">φ</tspan><tspan dy="-0.32em">(x, y)</tspan></text>
+<path d="M542 168 C480 168 440 150 437 108" class="v st" marker-end="url(#ah-teal)"/>
+<text class="t ft" x="372" y="214">update θ: push up responses</text>
+<text class="t ft" x="372" y="232">that score above average</text>
+</svg>
+<figcaption>RLHF in two steps. First the reward model learns human preferences from comparisons. Then the language model is trained with RL, using the reward model's score as its reward.</figcaption>
+</figure>
+
+<p>This worked remarkably well. In InstructGPT, people preferred the responses of a 1.3B-parameter model trained this way over those of the 175B-parameter GPT-3, a model more than 100 times larger <a class="cite" href="#ref-7">[7]</a>.</p>
+<p>This formulation has a weakness, however, and it leads into the main limitations of RL.</p>
+
+<h2 id="limits">What RL still lacks</h2>
+
+<h3>Reward hacking</h3>
+<p>RL maximizes the reward it is given, not the intent behind it. A reward model is a learned function trained on a limited set of comparisons, and it can pick up spurious correlations. If longer responses were usually preferred in its training data, it may learn to reward length itself. If people tended to prefer responses that agreed with them, it may learn to reward agreement. A high reward then no longer implies that people would actually prefer the response.</p>
+<p>Optimizing the policy against such a reward amplifies the problem. The policy finds whatever shortcut raises the score, whether or not it solves the task, such as padding responses, flattering the user (sycophancy), or special-casing unit tests instead of writing a correct solution. These shortcuts are often easy to find early in training because they are close to the model's existing behaviour. Once a shortcut raises the reward, the policy gradient reinforces it, it is sampled more often, and it is reinforced again. This is Goodhart's law, which says that when a measure becomes a target, it ceases to be a good measure.</p>
+
+<h3>The KL penalty as a leash</h3>
+<p>The standard mitigation is to penalize the policy for moving too far from a reference model \(\pi_{\text{ref}}\), usually the SFT model before RL. The full RLHF objective is</p>
+\[ \max_\theta\;\; \mathbb{E}_{x\sim\mathcal{D},\; y\sim\pi_\theta(\cdot\mid x)}\big[ r_\phi(x, y) \big] \;-\; \beta\, \mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\big\|\,\pi_{\text{ref}}(\cdot\mid x)\big). \]
+<p>The KL divergence measures how different the policy's distribution over responses is from the reference model's. For a single sampled response it corresponds to \(\log \pi_\theta(y\mid x) - \log \pi_{\text{ref}}(y\mid x)\), so a response that the reference model would rarely produce incurs a large penalty. The coefficient \(\beta\) sets the strength of the penalty.</p>
+<p>The reward model was trained on responses from the reference model, so its scores are reliable only near that distribution. Reward hacks typically lie far from it, in unusual responses the reward model never saw and therefore scores badly. The KL term acts as a leash. The policy can move toward higher reward, but every move away from the reference has a cost, so it cannot reach the regions where the reward model fails. If \(\beta\) is too small the policy hacks the reward, and if it is too large the policy barely changes.</p>
+
+<h3>RL can only reinforce what the policy already samples</h3>
+<p>If the correct approach to a problem has almost zero probability under the policy, it is never sampled, never rewarded and never reinforced. This has led to a debate about what RL actually does, which a toy example with 100 attempts per problem illustrates.</p>
+
+<style>
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 14px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+</style>
+<figure>
+<div class="bars">
+<div class="h"></div><div class="h">base model</div><div class="h">after short RL</div>
+<div>Problem 1</div><div class="bar"><i style="width:5%;background:var(--blue)"></i><span>5 / 100</span></div><div class="bar"><i style="width:80%;background:var(--teal)"></i><span>80 / 100, made reliable</span></div>
+<div>Problem 2</div><div class="bar"><i style="width:2%;background:var(--blue)"></i><span>2 / 100</span></div><div class="bar"><i style="width:0%"></i><span>0 / 100, lost</span></div>
+<div>Problem 3</div><div class="bar"><i style="width:0%"></i><span>0 / 100</span></div><div class="bar"><i style="width:0%"></i><span>0 / 100, no help</span></div>
+</div>
+<figcaption>Illustrative numbers. With one attempt per problem the RL model is much better, but with 100 attempts the base model solves two problems and the RL model only one.</figcaption>
+</figure>
+
+<p>On problem 1, RL made a path the model already took occasionally reliable. On problem 2, a rare correct path was crowded out, and problem 3 stayed unsolved because no correct response was ever sampled. Yue et al. <a class="cite" href="#ref-8">[8]</a> found this pattern across several models and benchmarks. RL-trained models perform better with a single attempt, but base models solve as many or more problems when given many attempts (pass@k at large k), which suggests that RL mostly <em>sharpens</em> what the base model can already do. ProRL, from NVIDIA <a class="cite" href="#ref-9">[9]</a>, argues the other side. With much longer and more carefully stabilized RL training, its models solved problems the base model could not solve even with many attempts, mostly in domains where the base model was initially weak. The two findings are compatible, since the outcome depends on how long and how carefully RL is run. Part 2 covers the mechanics, including why the policy's diversity collapses during RL and how that is prevented.</p>
+
+<h3>Credit assignment</h3>
+<p>The reward is computed once for the entire response, and the policy gradient applies the same advantage to every token,</p>
+\[ A(x, y)\, \nabla_\theta \log\pi_\theta(y\mid x) \;=\; \sum_{t=1}^{T} {\color{#D0741F} A(x, y)}\; \nabla_\theta \log \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big), \]
+<p>so every token receives the same update whether or not it contributed. In the worked example, sample 2 began with a correct and useful step, \(17 \times 25 = 425\), and went wrong only at the end, yet its advantage of \(-0.5\) suppressed that first step along with the error. The reverse happens in correct responses, where a wasted detour or a lucky guess is reinforced because the response as a whole was correct. With responses thousands of tokens long, the policy has to infer from many samples which tokens actually mattered. This is the credit assignment problem. Process reward models, which score each intermediate step instead of only the final answer, are one approach to it <a class="cite" href="#ref-10">[10]</a>, but they are expensive to build and can themselves be exploited.</p>
+
+<h3>It needs a reward</h3>
+<p>Verifiable rewards exist for math and code, and learned rewards work for preferences, but open-ended tasks such as research or writing have no verifier, and human judgments there are expensive and noisy. Much current work aims at better rewards for these cases, such as detailed grading rubrics and models trained to act as judges.</p>
+
+<h2 id="summary">Summary</h2>
+<ul class="sum">
+<li><strong>SFT</strong> minimizes the negative log-likelihood of a fixed ground-truth response, with weight 1 and always conditioned on the ground-truth prefix. It learns by imitation.</li>
+<li><strong>RL</strong> maximizes the expected reward. Its policy gradient increases or decreases the log probability of the policy's own sampled responses according to their advantage. It learns by trial and error.</li>
+<li><strong>On-policy training</strong> means RL learns in the states the model actually reaches, including after its own mistakes, which avoids the compounding errors of imitation.</li>
+<li><strong>Negative advantages</strong> let RL suppress wrong responses, which SFT cannot do.</li>
+<li><strong>RLVR</strong> needs only a verifier, which lets the policy explore and reinforce long reasoning trajectories that no demonstration contains. This is why RL works so well for hard math and code.</li>
+<li><strong>RLHF</strong> trains a reward model on human comparisons and uses its score as the reward.</li>
+<li><strong>Reward hacking</strong> arises because the policy exploits an imperfect reward model. The KL penalty keeps the policy near the reference model, where the reward model can be trusted.</li>
+<li><strong>The remaining limits</strong> are that RL can only reinforce what the policy samples, that one reward is shared by every token, and that a reward is needed at all.</li>
+</ul>
+<p><a href="why-rl-part-2.html">Part 2</a> covers the training recipe, including GRPO, PPO and DPO, and the problems that appear in practice.</p>
+
+<h2 id="references">References</h2>
+<style>
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+</style>
+<ol class="refs">
+<li id="ref-1"><a href="https://doi.org/10.1126/science.275.5306.1593">Schultz, Dayan and Montague, "A neural substrate of prediction and reward," Science, 1997.</a></li>
+<li id="ref-2"><a href="https://doi.org/10.1007/BF00992696">Williams, "Simple statistical gradient-following algorithms for connectionist reinforcement learning" (REINFORCE), Machine Learning, 1992.</a></li>
+<li id="ref-3"><a href="https://proceedings.mlr.press/v9/ross10a.html">Ross and Bagnell, "Efficient Reductions for Imitation Learning," AISTATS, 2010.</a></li>
+<li id="ref-4"><a href="https://arxiv.org/abs/1011.0686">Ross, Gordon and Bagnell, "A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning" (DAgger), AISTATS, 2011.</a></li>
+<li id="ref-5"><a href="https://arxiv.org/abs/2501.12948">DeepSeek-AI, "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning," 2025.</a></li>
+<li id="ref-6"><a href="https://arxiv.org/abs/2503.20783">Liu et al., "Understanding R1-Zero-Like Training: A Critical Perspective," 2025.</a></li>
+<li id="ref-7"><a href="https://arxiv.org/abs/2203.02155">Ouyang et al., "Training language models to follow instructions with human feedback" (InstructGPT), 2022.</a></li>
+<li id="ref-8"><a href="https://arxiv.org/abs/2504.13837">Yue et al., "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?," 2025.</a></li>
+<li id="ref-9"><a href="https://arxiv.org/abs/2505.24864">Liu et al., "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models," 2025.</a></li>
+<li id="ref-10"><a href="https://arxiv.org/abs/2305.20050">Lightman et al., "Let's Verify Step by Step," 2023.</a></li>
+</ol>
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
