@@ -516,7 +516,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <figcaption>Each panel shows what the update does to a circle of unit inputs. The gradient has one loud and one quiet direction. Adam's entry-by-entry normalization keeps only the loud one here. Muon gives both the same strength. Sizes are not to scale; only the shapes matter.</figcaption>
 </figure>
 
-<p>The intuition from Muon's write-up is that rare but useful directions, the ones a normal step would barely touch, now get learned at the same rate as the common ones. I go through this more slowly, with a two-weight example, in my <a href="#">post on Muon</a>.</p>
+<p>The intuition from Muon's write-up is that rare but useful directions, the ones a normal step would barely touch, now get learned at the same rate as the common ones. I go through this more slowly, with a two-weight example, in my <a href="muon.html">post on Muon</a>.</p>
 
 <h3 id="transformer">Reading a transformer</h3>
 <p>This is actually where the picture first clicked for me. A transformer takes a sequence of \(T\) tokens and turns each one into a vector. Then it applies a stack of blocks, alternating attention and MLP, and every block updates every token's vector.</p>

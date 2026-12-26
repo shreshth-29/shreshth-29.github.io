@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/muon.html?raw';
+const description = 'The Muon optimizer explained from a two-weight example: ill-conditioned valleys, why Adam fixes axis-aligned curvature but not coupled weights, the Hessian and its eigenvectors, orthogonalizing the update by setting singular values to 1, the link to Shampoo, which parameters use Muon, and results at scale.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Muon: an optimizer that works on directions',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-26',
+  keywords: ['Muon optimizer', 'Muon vs Adam', 'AdamW', 'orthogonalized updates', 'Newton-Schulz', 'Shampoo', 'Hessian eigenvectors', 'ill-conditioning', 'preconditioning'],
+  url: 'https://shreshth-29.github.io/writing/muon.html',
+};
+---
+<Base title="Muon explained: an optimizer that works on directions, not entries" root="../" ogType="article" published="2026-12-26" description={description} keywords="Muon optimizer explained, Muon vs Adam, orthogonalized updates, Newton-Schulz, Shampoo, Hessian eigenvectors, ill-conditioning" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>
