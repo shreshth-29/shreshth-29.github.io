@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/project-billsplitter.html?raw';
+const description = "Reading restaurant bills from a photo with OCR and a fine-tuned vision model, checking them against their own arithmetic, synthetic training data, and a fair per-person split with taxes by category.";
+const jsonld = {"@context": "https://schema.org", "@type": "CreativeWork", "headline": "BillSplitter: a fair split from a photo of the bill", "description": "Reading restaurant bills from a photo with OCR and a fine-tuned vision model, checking them against their own arithmetic, synthetic training data, and a fair per-person split with taxes by category.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-30", "keywords": ["bill splitter", "receipt OCR", "vision language model fine-tuning", "synthetic data", "GST", "OvisOCR", "Gemma", "Modal"], "url": "https://shreshth-29.github.io/projects/billsplitter.html"};
+---
+<Base title="BillSplitter: reading Indian restaurant bills with OCR and a vision model and splitting them fairly" root="../" ogType="article" published="2026-12-30" description={description} keywords="bill splitter, receipt OCR, vision language model fine-tuning, synthetic data, GST, OvisOCR, Gemma, Modal" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

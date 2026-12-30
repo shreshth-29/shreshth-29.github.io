@@ -1,13 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 const projects = [
-  { t: 'When do language models resist steering?', d: 'Activation steering toward safe and harmful directions, and when models push back.', tag: 'Interpretability, safety', href: 'https://github.com/shreshth-29/steering-resistance' },
-  { t: 'AdamW vs Muon', d: 'Training runs comparing the two optimizers: update rank, weight drift and sharpness.', tag: 'Optimization', href: 'https://github.com/shreshth-29/AdamW-vs-Muon-Analysis' },
-  { t: 'Multilingual preference modeling', d: 'Gemma fine-tuned with QLoRA and DPO on Chatbot Arena preference pairs.', tag: 'LLMs, post-training', href: 'https://github.com/shreshth-29/LLM-Preference-Modeling' },
+  { t: 'silentrl', d: 'A tool that tests reward functions before RL fine-tuning and audits GRPO runs for failures that do not crash.', tag: 'RL, post-training', href: 'projects/silentrl.html' },
+  { t: 'When do language models resist steering?', d: 'Pushing models along their refusal direction, why they do not resist, and training them to resist with SFT and GRPO.', tag: 'Interpretability, safety', href: 'projects/steering-resistance.html' },
+  { t: 'BillSplitter', d: 'A fair split from a photo of a restaurant bill: OCR and a fine-tuned vision model, arithmetic checks, taxes by category.', tag: 'Vision models, app', href: 'projects/billsplitter.html' },
+  { t: 'AdamW vs Muon', d: 'Fine-tuning SmolLM2 with both optimizers: update rank, weight drift and sharpness.', tag: 'Optimization', href: 'projects/adamw-vs-muon.html' },
+  { t: 'Multilingual preference modelling', d: 'A Gemma-2 9B judge fine-tuned with QLoRA and DPO on Chatbot Arena votes, blended with gradient-boosted trees.', tag: 'LLMs, post-training', href: 'projects/preference-modelling.html' },
   { t: 'Multi-agent autonomous exploration', d: 'Three robots trained with multi-agent PPO to explore and map an area.', tag: 'Robotics, RL' },
 ];
 ---
-<Base title="Projects · Shreshth Mehrotra" description="Projects by Shreshth Mehrotra: activation steering and interpretability, AdamW vs Muon, LLM preference modeling with DPO, multi-agent RL.">
+<Base title="Projects · Shreshth Mehrotra" description="Projects by Shreshth Mehrotra: activation steering and interpretability, AdamW vs Muon, LLM preference modeling with DPO, silentrl for RL fine-tuning, a bill-splitting app with a vision model, multi-agent RL.">
 <main class="page">
 <h1>Projects</h1>
 <p class="lede">Things I have built.</p>

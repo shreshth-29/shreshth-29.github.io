@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/project-silentrl.html?raw';
+const description = "A tool for RL fine-tuning of language models: verifier probes before training, audits of GRPO rollouts during training, and before-and-after evals, tested on real runs with planted bugs.";
+const jsonld = {"@context": "https://schema.org", "@type": "CreativeWork", "headline": "silentrl: finding where RL fine-tuning silently goes wrong", "description": "A tool for RL fine-tuning of language models: verifier probes before training, audits of GRPO rollouts during training, and before-and-after evals, tested on real runs with planted bugs.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-30", "keywords": ["RL fine-tuning", "GRPO", "reward hacking", "verifier", "RLVR", "reward function testing", "silent failures", "LLM post-training"], "url": "https://shreshth-29.github.io/projects/silentrl.html"};
+---
+<Base title="silentrl: testing reward functions and auditing GRPO runs for silent failures" root="../" ogType="article" published="2026-12-30" description={description} keywords="RL fine-tuning, GRPO, reward hacking, verifier, RLVR, reward function testing, silent failures, LLM post-training" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

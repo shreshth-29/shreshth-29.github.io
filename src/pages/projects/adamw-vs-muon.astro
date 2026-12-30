@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/project-adamw-vs-muon.html?raw';
+const description = "Fine-tuning SmolLM2-135M on SST-2 with AdamW and Muon: same accuracy, but Muon takes full-rank steps, moves the weights ten times further and lands flatter, and sharpness tracks step size.";
+const jsonld = {"@context": "https://schema.org", "@type": "CreativeWork", "headline": "AdamW vs Muon on SmolLM2", "description": "Fine-tuning SmolLM2-135M on SST-2 with AdamW and Muon: same accuracy, but Muon takes full-rank steps, moves the weights ten times further and lands flatter, and sharpness tracks step size.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-10-24", "keywords": ["Muon vs AdamW", "Muon optimizer experiment", "stable rank", "weight drift", "Hessian sharpness", "SmolLM2", "fine-tuning"], "url": "https://shreshth-29.github.io/projects/adamw-vs-muon.html"};
+---
+<Base title="AdamW vs Muon: fine-tuning SmolLM2 and comparing update rank, weight drift and sharpness" root="../" ogType="article" published="2026-10-24" description={description} keywords="Muon vs AdamW, Muon optimizer experiment, stable rank, weight drift, Hessian sharpness, SmolLM2, fine-tuning" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

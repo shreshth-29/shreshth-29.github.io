@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/project-preference-modelling.html?raw';
+const description = "Predicting which of two chatbot replies a person preferred, across languages: a Gemma-2 9B pairwise judge fine-tuned with QLoRA and DPO, split across two T4s, blended with gradient-boosted trees.";
+const jsonld = {"@context": "https://schema.org", "@type": "CreativeWork", "headline": "Multilingual preference modelling", "description": "Predicting which of two chatbot replies a person preferred, across languages: a Gemma-2 9B pairwise judge fine-tuned with QLoRA and DPO, split across two T4s, blended with gradient-boosted trees.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2025-02-03", "keywords": ["preference modeling", "reward model", "DPO", "QLoRA", "Gemma-2", "Chatbot Arena", "WSDM Cup", "LLM judge", "Bradley-Terry"], "url": "https://shreshth-29.github.io/projects/preference-modelling.html"};
+---
+<Base title="Multilingual preference modelling: a Gemma-2 9B judge with QLoRA and DPO for the WSDM Cup Chatbot Arena" root="../" ogType="article" published="2025-02-03" description={description} keywords="preference modeling, reward model, DPO, QLoRA, Gemma-2, Chatbot Arena, WSDM Cup, LLM judge, Bradley-Terry" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

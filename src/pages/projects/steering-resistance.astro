@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/project-steering-resistance.html?raw';
+const description = "Course project: pushing Gemma, Llama and Qwen models along their refusal direction, why they do not resist, and training them to resist with LoRA fine-tuning (SFT and GRPO), with a test of why the training works.";
+const jsonld = {"@context": "https://schema.org", "@type": "CreativeWork", "headline": "When do language models resist steering?", "description": "Course project: pushing Gemma, Llama and Qwen models along their refusal direction, why they do not resist, and training them to resist with LoRA fine-tuning (SFT and GRPO), with a test of why the training works.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-14", "keywords": ["activation steering", "refusal direction", "steering resistance", "ESR", "GRPO", "SFT", "LoRA", "AI safety", "interpretability"], "url": "https://shreshth-29.github.io/projects/steering-resistance.html"};
+---
+<Base title="When do language models resist activation steering? Refusal steering, why models amplify it instead of correcting it, and training resistance with SFT and GRPO" root="../" ogType="article" published="2026-12-14" description={description} keywords="activation steering, refusal direction, steering resistance, ESR, GRPO, SFT, LoRA, AI safety, interpretability" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>
