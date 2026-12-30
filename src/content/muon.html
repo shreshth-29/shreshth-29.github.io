@@ -73,7 +73,6 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <main>
 <article>
 <h1>Muon: an optimizer that works on directions</h1>
-<p class="dek">Adam gives every weight its own step size. That fixes some badly shaped loss surfaces but not others. This post uses two weights to show which ones, and why Muon, which equalizes the directions of a whole weight matrix instead of its individual entries, fixes the rest.</p>
 
 <p>In <a href="weights-as-directions.html">Weights as directions</a> I mentioned that Muon takes a layer's gradient and gives every direction in it the same strength. This post explains why that helps. It starts from a loss with two weights, looks at where gradient descent and Adam struggle, and then builds up to Muon on a full weight matrix.</p>
 
