@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-precision.html?raw';
+const description = "Notes on numerical precision for training language models: floating-point formats bit by bit, fp16 vs bf16 vs fp8, lost updates and fp32 master weights worked through, 16 bytes per parameter, GPU memory, dynamic loss scaling and the causes of inf and NaN.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Numerical precision", "description": "Notes on numerical precision for training language models: floating-point formats bit by bit, fp16 vs bf16 vs fp8, lost updates and fp32 master weights worked through, 16 bytes per parameter, GPU memory, dynamic loss scaling and the causes of inf and NaN.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/precision.html"};
+---
+<Base title="Numerical precision \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

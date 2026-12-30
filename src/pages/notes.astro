@@ -1,9 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Notes · Shreshth Mehrotra">
+<Base title="Notes · Shreshth Mehrotra" description="Notes by Shreshth Mehrotra on how language models work (attention, tokenization, position encoding, KV cache, scaling, precision) and on fine-tuning (SFT, LoRA, QLoRA, distillation, DPO, merging).">
 <main class="page">
 <h1>Notes</h1>
-<p class="lede">Explainers on concepts I keep coming back to, written around my own mental models.</p>
+<p class="lede">Notes on concepts I keep coming back to, with worked examples.</p>
+<h2 style="margin:2em 0 .3em;font-size:22px">LLM notes</h2>
+<p class="lede" style="font-size:16px;margin-bottom:14px">How a decoder-only language model works, from attention and tokenization to the KV cache, scaling laws and numerical precision.</p>
+<ul class="list">
+<li><a class="item" href="notes/attention.html"><b>Attention and the decoder-only transformer</b><span>Why Q, K and V, one head worked by hand, the causal mask, multi-head attention, the residual stream, the loss and batching.</span></a></li>
+<li><a class="item" href="notes/tokenization.html"><b>Tokenization and special tokens</b><span>BPE worked by hand, byte-level BPE, vocabulary size, tokenizer failure modes, special tokens and left padding.</span></a></li>
+<li><a class="item" href="notes/position-encoding.html"><b>Position encoding</b><span>Sinusoidal and learned positions, T5 bias, ALiBi, RoPE worked through, and stretching RoPE to longer contexts.</span></a></li>
+<li><a class="item" href="notes/decoding.html"><b>Decoding and sampling</b><span>Temperature, greedy and beam search, top-k, top-p and min-p, a sampler in code, speculative and constrained decoding.</span></a></li>
+<li><a class="item" href="notes/kv-cache.html"><b>The KV cache</b><span>Why keys and values can be cached, prefill vs decode, cache size, MQA, GQA, MLA and PagedAttention.</span></a></li>
+<li><a class="item" href="notes/scale.html"><b>Parameters, FLOPs, memory and scaling laws</b><span>Parameter counts checked against real models, 6ND, a GPU-hour estimate, 16 bytes per parameter, Chinchilla.</span></a></li>
+<li><a class="item" href="notes/moe.html"><b>Mixture of experts</b><span>Routing worked through, total vs active parameters, router collapse and load balancing, DeepSeek refinements.</span></a></li>
+<li><a class="item" href="notes/block.html"><b>Inside the block: MLPs, normalization and the modern decoder</b><span>MLP neurons as read and write directions, why norms work, LayerNorm vs BatchNorm, softmax stability, RMSNorm and SwiGLU.</span></a></li>
+<li><a class="item" href="notes/precision.html"><b>Numerical precision</b><span>Floats bit by bit, fp16 vs bf16, lost updates and fp32 master weights, loss scaling, and where NaN comes from.</span></a></li>
+</ul>
+<h2 style="margin:2em 0 .3em;font-size:22px">Fine-tuning and model adaptation</h2>
+<p class="lede" style="font-size:16px;margin-bottom:14px">How to adapt a pretrained model: when to fine-tune, SFT, LoRA and QLoRA, distillation, data, preference tuning and merging.</p>
+<ul class="list">
+<li><a class="item" href="notes/when-to-fine-tune.html"><b>Fine-tuning, RAG or prompting</b><span>Knowledge vs behaviour, why fine-tuning is a poor way to add facts, and a decision ladder with examples.</span></a></li>
+<li><a class="item" href="notes/sft.html"><b>Supervised fine-tuning in practice</b><span>Loss masking, chat templates, data quality, overfitting, forgetting, replay, a KL penalty, and safety erosion.</span></a></li>
+<li><a class="item" href="notes/lora.html"><b>LoRA</b><span>Rank, the low-rank update, gradients projected onto A and B, initialization, alpha over r, when LoRA falls short.</span></a></li>
+<li><a class="item" href="notes/quantization.html"><b>Quantization, NF4 and QLoRA</b><span>Absmax and outliers, why NF4 uses normal quantiles, QLoRA, double quantization and GGUF.</span></a></li>
+<li><a class="item" href="notes/cpt-and-evaluation.html"><b>Continued pretraining and evaluating a fine-tune</b><span>Continued pretraining vs instruction tuning, adding tokens, and how to evaluate a fine-tuned model.</span></a></li>
+<li><a class="item" href="notes/distillation.html"><b>Distillation and synthetic data</b><span>Logit, sequence-level and reasoning-trace distillation, on-policy distillation, and synthetic data risks.</span></a></li>
+<li><a class="item" href="notes/data-and-judges.html"><b>Data quality, noisy preferences, contamination and judges</b><span>SFT data quality, noisy preference labels and label smoothing, contamination, judges and monitors.</span></a></li>
+<li><a class="item" href="notes/preference-tuning.html"><b>Preference tuning in practice</b><span>A DPO recipe and its variants, reward vs preference models, evaluating RLHF, Constitutional AI.</span></a></li>
+<li><a class="item" href="notes/merging-and-training.html"><b>Model merging and training in practice</b><span>Task arithmetic, TIES and DARE, merging LoRA adapters, packing, padding, ZeRO and 8-bit Adam.</span></a></li>
+<li><a class="item" href="notes/adapting-a-model.html"><b>Adapting a model to a task, five cases</b><span>Five cases: a domain assistant, a guardrail classifier, tool calling, a persona, a low-resource language.</span></a></li>
+<li><a class="item" href="notes/questions.html"><b>Questions I asked about fine-tuning</b><span>Questions I asked while working through fine-tuning, and common problems with their causes.</span></a></li>
+</ul>
 </main>
 </Base>

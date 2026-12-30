@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-quantization.html?raw';
+const description = "Notes on quantization for language models: absmax int8 and int4 worked through, outliers and group size, GPTQ and AWQ, weight-only vs W8A8, quantization levels, NF4 from normal quantiles with a simulation, QLoRA, double quantization, paged optimizers and GGUF.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Quantization, NF4 and QLoRA", "description": "Notes on quantization for language models: absmax int8 and int4 worked through, outliers and group size, GPTQ and AWQ, weight-only vs W8A8, quantization levels, NF4 from normal quantiles with a simulation, QLoRA, double quantization, paged optimizers and GGUF.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/quantization.html"};
+---
+<Base title="Quantization, NF4 and QLoRA \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

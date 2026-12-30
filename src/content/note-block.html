@@ -1,0 +1,384 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Inside the block: MLPs, normalization and the modern decoder</h1>
+<p class="series">LLM notes, 8 of 9</p>
+<p>A transformer block is attention, an MLP and two norms. These notes look at what the MLP computes and why it is needed after attention, why normalization works and why it is LayerNorm and not BatchNorm, softmax numerical stability, and the changes from GPT-2 to Llama-style models (pre-norm, RMSNorm, SwiGLU and the rest).</p>
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#mlp">The MLP works with directions too</a></li>
+<li><a href="#why-mlp">Why an MLP is needed after attention</a></li>
+<li><a href="#norm">Why normalization works</a></li>
+<li><a href="#batchnorm">Why not BatchNorm</a></li>
+<li><a href="#softmax">Softmax numerical stability</a></li>
+<li><a href="#modern">From GPT-2 to Llama</a></li>
+</ol>
+</nav>
+<h2 id="mlp">The MLP works with directions too</h2>
+<p>Attention checks alignment along directions (<span class="nw">\(q \cdot k\))</span>. The MLP after it does the same with one difference: attention compares a token with other tokens, and an MLP neuron compares a token with a fixed pattern stored in its weights.</p>
+<p>\[\text{MLP}(x) = \text{GELU}(x W_1 + b_1)\, W_2, \qquad W_1 \in \mathbb{R}^{d \times 4d},\; W_2 \in \mathbb{R}^{4d \times d}\]</p>
+<p>Split it into its \(4d\) neurons. Neuron \(k\) has a read direction <span class="nw">\(r_k\),</span> column \(k\) of <span class="nw">\(W_1\),</span> and a write direction <span class="nw">\(w_k\),</span> row \(k\) of <span class="nw">\(W_2\):</span></p>
+<p>\[\text{MLP}(x) = \sum_{k=1}^{4d} \text{GELU}\big(x \cdot r_k + b_k\big)\; w_k\]</p>
+<p>Each neuron is one rule: if the token aligns with \(r_k\) strongly enough, add \(w_k\) to the stream, scaled by how strongly. The activation plays the role that the attention weight \(a_{ij}\) plays in a head.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Attention head</th>
+<th>MLP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>What is compared</td>
+<td>destination vs source tokens, \(q_i \cdot k_j\)</td>
+<td>the token vs a fixed learned pattern, \(x \cdot r_k\)</td>
+</tr>
+<tr class="even">
+<td>Both sides depend on the input?</td>
+<td>yes</td>
+<td>no, \(r_k\) is a weight</td>
+</tr>
+<tr class="odd">
+<td>Selection</td>
+<td>softmax, sources compete</td>
+<td>GELU, each neuron fires on its own</td>
+</tr>
+<tr class="even">
+<td>What is written</td>
+<td>the source’s value, through \(W_O\)</td>
+<td>the fixed vector \(w_k\)</td>
+</tr>
+<tr class="odd">
+<td>Positions</td>
+<td>moves information between positions</td>
+<td>one position only</td>
+</tr>
+<tr class="even">
+<td>Number of rules</td>
+<td>\(n\) heads times \(d&#39;\) directions</td>
+<td>\(4d\) neurons</td>
+</tr>
+</tbody>
+</table></div>
+<p>An MLP is like attention over \(4d\) permanent memory slots: the columns of \(W_1\) are keys and the rows of \(W_2\) are values. This is the “MLP as key-value memory” view (Geva et al., 2021), and Sukhbaatar et al. (2019) replaced the MLP with attention over learned vectors and it worked about as well.</p>
+<h3 id="why-the-nonlinearity-matters">Why the nonlinearity matters</h3>
+<p>Use the toy coordinates (noun, verb, determiner, plural): cat <span class="nw">\(= (1,0,0,0)\),</span> dogs <span class="nw">\(= (1,0,0,1)\),</span> sat <span class="nw">\(= (0,1,0,0)\).</span> A neuron that should fire for “plural noun” only, with ReLU for clean numbers, \(r = (1,0,0,1)\) and bias <span class="nw">\(b = -1\):</span></p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>\(x \cdot r\)</th>
+<th>\(+\,b\)</th>
+<th>ReLU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cat</td>
+<td>1</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>dogs</td>
+<td>2</td>
+<td>1</td>
+<td><strong>1</strong></td>
+</tr>
+<tr class="odd">
+<td>sat</td>
+<td>0</td>
+<td>\(-1\)</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The bias is a threshold, and the ReLU cuts off everything below it, so the neuron is an AND gate that fires only when both the noun and plural directions are present. Its write direction could mean “the next verb should be plural”, which the unembedding reads as a push toward “are” over “is”. Without the nonlinearity, the MLP is <span class="nw">\(x W_1 W_2\),</span> one linear map: cat gives 1 and dogs gives 2, the same direction scaled, with no clean on or off. The softmax is attention’s one nonlinear step and GELU is the MLP’s. Without them the whole network would be linear.</p>
+<p>For “The dogs near the house ___“, an attention head at the blank attends back to”dogs” and copies “plural subject” into the blank’s stream, an MLP neuron at the blank reads that and writes “plural verb expected”, and the unembedding turns it into a higher logit for “are”. Factual recall has the same shape: for “The Eiffel Tower is in”, MLPs at the “Tower” position in middle layers write in “Paris” (Meng et al., 2022), and attention later carries it to the last position.</p>
+<p>One neuron with one clean rule mostly fails in real models. Neurons are polysemantic, firing for several unrelated things, because the model stores more features than it has dimensions. I cover this in <a href="../writing/interp-part-1.html">Looking inside the black box</a>.</p>
+<h2 id="why-mlp">Why an MLP is needed after attention</h2>
+<p>Attention can only move and mix information that is already in the tokens. It cannot compute something new from one token’s contents, and it cannot add knowledge that is not in the context. The MLP does both.</p>
+<p><strong>Attention is linear in what it carries.</strong> With the weights chosen, the output</p>
+<p>\[h_i = \sum_{j \le i} a_{ij}\, x_j\, W_{OV}\]</p>
+<p>is a weighted average of source vectors through one fixed matrix. At position 1, which sees only itself, <span class="nw">\(h_1 = x_1 W_{OV}\),</span> a plain linear map, so a nonlinear feature of one token such as “noun AND plural” cannot come from attention.</p>
+<p><strong>Attention can only write what is in the context.</strong> Every term it writes is some token’s vector times <span class="nw">\(W_{OV}\).</span> In “The Eiffel Tower is in”, no token carries “Paris”. The MLP’s write directions are learned weights, so it can inject information that was never in the prompt. This is why factual knowledge is found mostly in MLPs, which also hold most of the parameters: \(8d^2\) per layer against \(4d^2\) for attention.</p>
+<p><strong>Attention alone collapses.</strong> Dong et al. (2021) showed that stacking pure attention layers, with no MLPs and no skip connections, loses rank doubly exponentially with depth: every position converges to nearly the same vector, because each layer averages. MLPs and the residual stream prevent this.</p>
+<p>Attention is communication and the MLP is computation. The order within a layer matters less than having both: PaLM and GPT-J compute attention and the MLP in parallel from the same input and add both to the stream, and they work about as well.</p>
+<h2 id="norm">Why normalization works</h2>
+<p>LayerNorm keeps the shape of a token vector and throws away its size: \((2,4,4,6)\) and \((20,40,40,60)\) both map to <span class="nw">\((-1.41, 0, 0, 1.41)\),</span> while <span class="nw">\((6,4,4,2)\),</span> a different shape, maps somewhere else.</p>
+<p><strong>Meaning is in the direction.</strong> Every rule reads a vector by its alignment with a direction, \(x \cdot u_r\) for a query or \(x \cdot r_k\) for a neuron. What a token is lies in which directions it points along. Its length mostly says how much has piled up in the stream.</p>
+<p><strong>Size in the stream is unreliable.</strong> It grows with depth because every sublayer adds, it differs by token (attention sinks and massive activations have huge norms), and it jumps when one head writes a large vector.</p>
+<p><strong>Downstream is very sensitive to size.</strong> Attention scores scale with the square of the size. Scores \((1, 2)\) give weights <span class="nw">\((0.27, 0.73)\),</span> a blend. With \(x\) three times bigger, the scores are \((9, 18)\) and the weights <span class="nw">\((0.0001, 0.9999)\),</span> a hard pick with vanishing gradients, though the meaning did not change. An MLP neuron fires on \(\mathrm{GELU}(x \cdot r + b)\) with \(b\) a threshold, so a detector would misfire on loud vectors and miss quiet ones.</p>
+<p>So every sublayer reads <span class="nw">\(\mathrm{LN}(x)\),</span> a vector of fixed size, and the same rule behaves the same in layer 2 and layer 20. Nothing is lost: pre-norm normalizes a copy, so the stream keeps its size, and \(\gamma\) adds back a learned, fixed scale per feature.</p>
+<h3 id="scale-invariance-and-the-effective-learning-rate">Scale invariance and the effective learning rate</h3>
+<p>RMSNorm ignores the overall scale of its input, \(\text{RMSNorm}(\alpha x) = \text{RMSNorm}(x)\) for any \(\alpha &gt; 0\) (ignoring <span class="nw">\(\epsilon\))</span>. If a weight matrix \(W\) feeds straight into a norm, the loss satisfies <span class="nw">\(L(\alpha W) = L(W)\).</span> Differentiating with respect to \(\alpha\) at <span class="nw">\(\alpha = 1\):</span></p>
+<p>\[\frac{d}{d\alpha} L(\alpha W)\Big|_{\alpha = 1} = \nabla L \cdot W = 0\]</p>
+<p>The gradient is perpendicular to <span class="nw">\(W\),</span> so it can only rotate <span class="nw">\(W\),</span> not change its length, and by Pythagoras the norm grows with every step:</p>
+<p>\[\|W - \eta\, \nabla L\|^2 = \|W\|^2 + \eta^2 \|\nabla L\|^2 &gt; \|W\|^2\]</p>
+<p>Since only the direction of \(W\) matters, the same step rotates a big \(W\) less than a small one, so the effective learning rate is about \(\eta/\|W\|^2\) and training slows itself down as \(\|W\|\) grows. Weight decay pulls \(\|W\|\) back, and the two settle at an equilibrium, so weight decay on normalized layers mainly controls the effective learning rate. The norm’s Jacobian also scales like <span class="nw">\(1/\text{RMS}(x)\),</span> so large activations do not produce large gradients. Santurkar et al. (2018) argued, for BatchNorm, that the benefit is a smoother loss surface, which allows larger learning rates.</p>
+<h3 id="pre-norm-and-gradients">Pre-norm and gradients</h3>
+<p>In pre-norm, <span class="nw">\(x_{\ell+1} = x_\ell + F_\ell(\text{Norm}(x_\ell))\),</span> so</p>
+<p>\[\frac{\partial x_{L}}{\partial x_\ell} = \prod_{k=\ell}^{L-1}\Big(I + \frac{\partial F_k}{\partial x_k}\Big) = I + \dots\]</p>
+<p>There is always an identity term, so the gradient reaches early layers undamped. Post-norm, <span class="nw">\(x_{\ell+1} = \text{Norm}(x_\ell + F_\ell(x_\ell))\),</span> puts a norm Jacobian on the main path at every layer, which at initialization makes gradients large near the output and small near the input (Xiong et al., 2020). That is why post-norm needs careful warmup and pre-norm trains stably. The cost of pre-norm is that nothing rescales the stream, so \(\|x_\ell\|\) grows with depth and each later layer’s contribution is relatively smaller. A final norm before the unembedding handles the output, and some recent models also normalize sublayer outputs (Gemma 2, OLMo 2).</p>
+<h3 id="massive-activations">Massive activations</h3>
+<p>In trained LLMs, a few residual-stream dimensions take huge values, hundreds to thousands of times the typical size, on a few specific tokens, usually the first token or a delimiter (Sun et al., 2024). They act like fixed biases, nearly constant across inputs. They are linked to attention sinks: after the norm divides by an RMS dominated by those dimensions, that token’s normalized vector is almost the same every time, an easy and stable place for heads to dump attention. They are also the outliers that break naive int8 quantization, which is why LLM.int8 keeps outlier dimensions in 16-bit.</p>
+<h2 id="batchnorm">Why not BatchNorm</h2>
+<p>Picture the activations as a grid with tokens (across the whole batch) as rows and features as columns. BatchNorm normalizes each column and LayerNorm normalizes each row.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>BatchNorm</th>
+<th>LayerNorm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Normalizes over</td>
+<td>one feature, across all tokens in the batch</td>
+<td>one token, across its features</td>
+</tr>
+<tr class="even">
+<td>Statistics depend on</td>
+<td>other examples and other positions</td>
+<td>only this token</td>
+</tr>
+<tr class="odd">
+<td>At inference</td>
+<td>running averages saved from training</td>
+<td>computed exactly as in training</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="1">
+<li><strong>It leaks the future.</strong> If one feature has values 1, 3 and 8 at positions 1, 2 and 3, BatchNorm’s mean is 4, so token 1’s output uses the 8 from token 3. The causal mask blocks attention from looking ahead, but BatchNorm would bring the future back in.</li>
+<li><strong>Output depends on the batch.</strong> The same sentence gives a different output depending on the other sentences in the batch, and variable lengths and pads pollute the statistics.</li>
+<li><strong>Inference.</strong> Generation often runs one token at a time with batch size 1, so BatchNorm falls back on running averages, which fit text poorly because activations vary a lot between contexts.</li>
+<li><strong>Cost at scale.</strong> Large models fit few sequences per GPU, so batch statistics are noisy unless synchronized across devices.</li>
+</ol>
+<p>The causality leak is the clearest objection, but it can be engineered around with per-position statistics, and BatchNorm is also worse in bidirectional encoders, which is why BERT uses LayerNorm. Shen et al. (2020) traced BatchNorm’s poor results in NLP mainly to batch statistics fluctuating far more than in vision.</p>
+<p>BatchNorm was built for image CNNs, where it normalizes each channel over the batch and all spatial positions. With 32 images at \(56 \times 56\) that is about 100,000 values per channel, so the statistics are stable, images are independent, and there is no causality to leak. At test time it uses running averages of each channel’s mean and variance, and since test images look like training images, those averages are accurate. It still breaks with tiny batches, as in detection with one or two images per GPU, which is why GroupNorm exists.</p>
+<h2 id="softmax">Softmax numerical stability</h2>
+<p>\(e^x\) overflows fast. The largest fp16 number is 65,504, and \(e^{11.1}\) already exceeds it. In fp32 the limit is about <span class="nw">\(e^{88.7}\).</span> For any constant <span class="nw">\(m\),</span></p>
+<p>\[\frac{e^{x_i}}{\sum_j e^{x_j}} = \frac{e^{x_i - m}}{\sum_j e^{x_j - m}},\]</p>
+<p>so choose <span class="nw">\(m = \max_j x_j\).</span> Every exponent is then at most 0, every term is between 0 and 1, and at least one term equals 1, so the sum is never 0. For <span class="nw">\(x = (1000, 1001, 1002)\),</span> the naive version gives <span class="nw">\(\infty/\infty\),</span> which is NaN. Subtracting 1002 gives <span class="nw">\((-2, -1, 0)\),</span> exponentials \((0.135, 0.368, 1)\) with sum 1.503, and the result <span class="nw">\((0.090, 0.245, 0.665)\),</span> the same as the softmax of <span class="nw">\((1, 2, 3)\).</span></p>
+<p>Cross entropy needs <span class="nw">\(\log \text{softmax}\),</span> and the log of a softmax that underflowed to 0 is <span class="nw">\(-\infty\),</span> so it is computed with log-sum-exp:</p>
+<p>\[\log \sum_j e^{x_j} = m + \log \sum_j e^{x_j - m}, \qquad \log \text{softmax}(x)_i = x_i - m - \log \sum_j e^{x_j - m}\]</p>
+<p>This is why PyTorch’s <code>F.cross_entropy</code> takes raw logits, and why <code>torch.log(torch.softmax(x))</code> should never be written.</p>
+<ul>
+<li>The \(1/\sqrt{d&#39;}\) in attention keeps scores at unit variance. For <span class="nw">\(d&#39; = 128\),</span> unscaled scores have a standard deviation of 11.3, enough to make the softmax nearly one-hot.</li>
+<li>Masked scores are set to <span class="nw">\(-\infty\).</span> If a whole row is masked, every term is 0 and the result is NaN, one way padding bugs show up.</li>
+<li>FlashAttention computes the softmax block by block with a running max and rescales earlier partial sums when the max changes, the same trick applied incrementally.</li>
+</ul>
+<h2 id="modern">From GPT-2 to Llama</h2>
+<p>The core is the same: embed, then \(L\) blocks of attention and MLP on a residual stream, then unembed. What changed are the parts inside the block.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>GPT-2 (2019)</th>
+<th>Llama 2 and 3, and most models since</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Norm</td>
+<td>LayerNorm</td>
+<td>RMSNorm</td>
+</tr>
+<tr class="even">
+<td>Norm placement</td>
+<td>pre-norm</td>
+<td>pre-norm</td>
+</tr>
+<tr class="odd">
+<td>Position</td>
+<td>learned absolute embeddings</td>
+<td><a href="position-encoding.html#rope">RoPE</a></td>
+</tr>
+<tr class="even">
+<td>MLP</td>
+<td>GELU, hidden \(4d\)</td>
+<td>SwiGLU, hidden about \(\tfrac{8}{3}d\)</td>
+</tr>
+<tr class="odd">
+<td>Attention</td>
+<td>multi-head</td>
+<td>multi-head in Llama 2 7B and 13B, <a href="kv-cache.html#shrink">GQA</a> in Llama 2 70B and all of Llama 3</td>
+</tr>
+<tr class="even">
+<td>Biases in linear layers</td>
+<td>yes</td>
+<td>none</td>
+</tr>
+<tr class="odd">
+<td>Embedding and unembedding</td>
+<td>tied</td>
+<td>untied</td>
+</tr>
+<tr class="even">
+<td>Vocabulary</td>
+<td>50,257</td>
+<td>32,000 (Llama 2), 128,256 (Llama 3)</td>
+</tr>
+<tr class="odd">
+<td>Context</td>
+<td>1,024</td>
+<td>4,096 (Llama 2), 8,192 then 128k (Llama 3 and 3.1)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="rmsnorm">RMSNorm</h3>
+<p>RMSNorm drops the mean subtraction and the shift \(\beta\) and keeps only the rescaling:</p>
+<p>\[\text{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\tfrac{1}{d}\sum_i x_i^2 + \epsilon}}\]</p>
+<p>For <span class="nw">\(x = (2, 4, 4, 6)\),</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> The RMS is <span class="nw">\(\sqrt{(4 + 16 + 16 + 36)/4} = \sqrt{18} = 4.24\),</span> so RMSNorm gives <span class="nw">\((0.47, 0.94, 0.94, 1.41)\),</span> with RMS 1 but a mean that is not 0. The useful part of LayerNorm turned out to be the rescaling, not the re-centering (Zhang and Sennrich, 2019), and RMSNorm does one reduction instead of two. That it works as well is evidence that scale control is the main job of a norm.</p>
+<h3 id="swiglu">SwiGLU</h3>
+<p>\[\text{MLP}(x) = \big(\text{Swish}(x W_{\text{gate}}) \odot x W_{\text{up}}\big) W_{\text{down}}, \qquad \text{Swish}(z) = z\,\sigma(z)\]</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Matrix</th>
+<th>Llama name</th>
+<th>Shape</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(W_{\text{gate}}\)</td>
+<td><code>gate_proj</code></td>
+<td>\(d \to h\)</td>
+<td>through Swish, how much of each feature passes</td>
+</tr>
+<tr class="even">
+<td>\(W_{\text{up}}\)</td>
+<td><code>up_proj</code></td>
+<td>\(d \to h\)</td>
+<td>linear, what each feature carries</td>
+</tr>
+<tr class="odd">
+<td>\(W_{\text{down}}\)</td>
+<td><code>down_proj</code></td>
+<td>\(h \to d\)</td>
+<td>back to the stream</td>
+</tr>
+</tbody>
+</table></div>
+<p>For one neuron with up value <span class="nw">\(u = 0.5\):</span> a gate input of 2 gives \(\text{Swish}(2) = 2 \times 0.881 = 1.762\) and output 0.881 (open), a gate input of \(-2\) gives \(-0.238\) and output \(-0.119\) (mostly closed), and a gate input of 0 gives 0 (closed). In a GELU MLP one number both decides on or off and is what passes. In SwiGLU, the gate decides how much and the up branch decides what, so each neuron has two read directions.</p>
+<p>Three \(d \times h\) matrices cost <span class="nw">\(3dh\),</span> so \(h = \tfrac{8}{3} d\) matches the \(8d^2\) of a GELU MLP. Llama 2 7B uses <span class="nw">\(h = 11{,}008\),</span> rounded up from \(\tfrac{8}{3} \times 4096 \approx 10{,}923\) for hardware-friendly sizes: \(3 \times 4096 \times 11{,}008 \approx 135\)M against \(2 \times 4096 \times 16{,}384 \approx 134\)M. Shazeer (2020) found that gated variants give lower loss at the same compute, without a theory. The gain is the gating, not the activation shape: Swish and GELU are nearly the same curve, and GEGLU works about as well.</p>
+<h3 id="smaller-changes">Smaller changes</h3>
+<ul>
+<li><strong>No biases.</strong> Llama drops the bias in every linear layer. Very few parameters are lost, quality is the same, and training is reported to be slightly more stable.</li>
+<li><strong>Untied embeddings.</strong> GPT-2 uses the same matrix to embed and unembed. Larger models usually untie them, since the input and output roles differ and \(Vd\) is a small share of the total at that size. Small models still often tie (Gemma).</li>
+<li><strong>Bigger vocabularies.</strong> 32k to 128k tokens give fewer tokens per text and better multilingual and code coverage, at the cost of a bigger embedding table.</li>
+<li><strong>QK-norm</strong> (OLMo 2, Qwen3, Gemma 3) normalizes \(q\) and \(k\) before the dot product so attention scores cannot blow up, the same motive as the \(1/\sqrt{d&#39;}\) scaling.</li>
+</ul>
+<p>Most of these are stability or efficiency changes found empirically, not changes to what the model computes.</p>
+<nav class="notenav"><a href="moe.html">← Mixture of experts</a><a href="precision.html">Numerical precision →</a></nav>
+</article>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

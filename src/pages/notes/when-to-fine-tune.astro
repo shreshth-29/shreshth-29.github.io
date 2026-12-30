@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-when-to-fine-tune.html?raw';
+const description = "Notes on choosing between fine-tuning, RAG and prompting: knowledge vs behaviour, why fine-tuning is a poor way to add facts, the decision ladder, cost and latency, a comparison table, combining methods and worked examples.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Fine-tuning, RAG or prompting", "description": "Notes on choosing between fine-tuning, RAG and prompting: knowledge vs behaviour, why fine-tuning is a poor way to add facts, the decision ladder, cost and latency, a comparison table, combining methods and worked examples.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/when-to-fine-tune.html"};
+---
+<Base title="Fine-tuning, RAG or prompting \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

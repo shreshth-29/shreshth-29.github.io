@@ -1,0 +1,757 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Attention and the decoder-only transformer</h1>
+<p class="series">LLM notes, 1 of 9</p>
+<p>These notes build a decoder-only transformer from the ground up: why attention needs separate query, key and value matrices, one head worked through by hand, the full layer, the residual stream, the loss, and how training and inference use the same network. Row vectors throughout, so matrices multiply from the right (<span class="nw">\(xW\))</span>, as in "Attention Is All You Need" and PyTorch.</p>
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#notation">Notation and shapes</a></li>
+<li><a href="#goal">The goal of attention</a></li>
+<li><a href="#qkv">Why Q, K and V</a></li>
+<li><a href="#head">One attention head</a></li>
+<li><a href="#mask">Vectorized form and the causal mask</a></li>
+<li><a href="#worked">A head worked by hand</a></li>
+<li><a href="#layer">One decoder layer</a></li>
+<li><a href="#model">The full model</a></li>
+<li><a href="#stream">The residual stream</a></li>
+<li><a href="#loss">The probability matrix and the loss</a></li>
+<li><a href="#batches">Batches and padding</a></li>
+<li><a href="#inference">Training and inference</a></li>
+<li><a href="#cost">The cost of attention</a></li>
+</ol>
+</nav>
+<h2 id="notation">Notation and shapes</h2>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(T\)</td>
+<td>number of tokens in the sequence</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>\(d\)</td>
+<td>width of the residual stream</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>\(n\)</td>
+<td>number of attention heads per layer</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>\(d&#39; = d/n\)</td>
+<td>dimension inside one head</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>\(V\)</td>
+<td>vocabulary size</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>\(L\)</td>
+<td>number of layers</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>\(B\)</td>
+<td>batch size</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>\(X\)</td>
+<td>token vectors, row \(i\) is \(x_i\)</td>
+<td>\(T \times d\)</td>
+</tr>
+<tr class="odd">
+<td>\(W_Q, W_K, W_V\)</td>
+<td>query, key, value matrices of one head</td>
+<td>\(d \times d&#39;\)</td>
+</tr>
+<tr class="even">
+<td>\(W_O\)</td>
+<td>output matrix of one head</td>
+<td>\(d&#39; \times d\)</td>
+</tr>
+<tr class="odd">
+<td>\(E\)</td>
+<td>token embedding table</td>
+<td>\(V \times d\)</td>
+</tr>
+<tr class="even">
+<td>\(P\)</td>
+<td>position embedding table</td>
+<td>\(T_{\max} \times d\)</td>
+</tr>
+<tr class="odd">
+<td>\(W_U\)</td>
+<td>unembedding matrix</td>
+<td>\(d \times V\)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full output matrix of a layer is the \(n\) head blocks stacked vertically:</p>
+<p>\[W_O^{\text{full}} = \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} \in \mathbb{R}^{nd&#39; \times d} = \mathbb{R}^{d \times d}.\]</p>
+<h2 id="goal">The goal of attention</h2>
+<p>Token \(i\) needs contextual information from the tokens before it. Attention is the only component that moves information between positions. The MLP only works within each position. To do this, token \(i\) needs two things:</p>
+<ol type="1">
+<li>a relevance score \(s_{ij}\) for each earlier token \(j\) (where to look),</li>
+<li>a choice of what to bring back from token <span class="nw">\(j\).</span></li>
+</ol>
+<h2 id="qkv">Why Q, K and V</h2>
+<h3 id="attempt-1-the-plain-dot-product">Attempt 1: the plain dot product</h3>
+<p>\[s_{ij} = x_i \cdot x_j = \sum_{r=1}^{d} (x_i \cdot e_r)(x_j \cdot e_r)\]</p>
+<p>The dot product measures alignment, but it has four problems.</p>
+<ul>
+<li><strong>Like attends to like.</strong> The same direction \(e_r\) is used on both sides, so a token can only find tokens similar to itself.</li>
+<li><strong>Symmetric.</strong> <span class="nw">\(s_{ij} = s_{ji}\),</span> so “sat looks at cat” must equal “cat looks at sat”.</li>
+<li><strong>Self wins.</strong> \(s_{ii} = \|x_i\|^2\) is usually the largest score.</li>
+<li><strong>Nothing to learn, nothing to ignore.</strong> All \(d\) directions count equally, with fixed weight 1.</li>
+</ul>
+<h3 id="attempt-2-a-learned-weight-per-direction">Attempt 2: a learned weight per direction</h3>
+<p>\[s_{ij} = \sum_{r=1}^{d} w_r (x_i \cdot e_r)(x_j \cdot e_r) = x_i D\, x_j^\top, \qquad D = \operatorname{diag}(w_1, \dots, w_d)\]</p>
+<p>Now some directions can be emphasized, ignored (<span class="nw">\(w_r = 0\))</span> or penalized (<span class="nw">\(w_r &lt; 0\))</span>. It is still the same direction on both sides, so it is still symmetric and still “like attends to like”.</p>
+<h3 id="attempt-3-a-different-direction-on-each-side">Attempt 3: a different direction on each side</h3>
+<p>Use two learned directions per rule: \(u_r\) for the destination (“what I am asking”) and \(v_r\) for the source (“what answers it”).</p>
+<p>\[s_{ij} = \sum_{r=1}^{d&#39;} \underbrace{(x_i \cdot u_r)}_{\text{destination along } u_r}\;\underbrace{(x_j \cdot v_r)}_{\text{source along } v_r}\]</p>
+<p>Each term is one rule. It is large only when the destination aligns with \(u_r\) and the source aligns with <span class="nw">\(v_r\).</span> Since \(u_r \neq v_r\) is allowed, a verb can look for a noun, and the score is no longer symmetric. Collecting the terms into one matrix gives a bilinear form:</p>
+<p>\[s_{ij} = x_i \Big(\sum_{r=1}^{d&#39;} u_r^\top v_r\Big) x_j^\top = x_i W_{QK}\, x_j^\top\]</p>
+<h3 id="from-the-rules-to-w_q-and-w_k">From the rules to \(W_Q\) and \(W_K\)</h3>
+<p>Stack the \(u_r\) as the columns of \(W_Q\) and the \(v_r\) as the columns of <span class="nw">\(W_K\).</span> Then</p>
+<p>\[q_i = x_i W_Q = (x_i \cdot u_1, \dots, x_i \cdot u_{d&#39;}), \qquad k_j = x_j W_K = (x_j \cdot v_1, \dots, x_j \cdot v_{d&#39;})\]</p>
+<p>\[s_{ij} = q_i \cdot k_j = x_i W_Q W_K^\top x_j^\top, \qquad W_{QK} = W_Q W_K^\top\]</p>
+<p>The query is the list of the destination’s alignments with the \(d&#39;\) question directions, the key is the list of the source’s alignments with the \(d&#39;\) answer directions, and a plain dot product between them adds up the rules. It is a plain dot product again, but in a learned space where the two sides were projected differently, which is why there are two matrices.</p>
+<p>\(W_{QK}\) is a sum of \(d&#39;\) rules over (destination, source) pairs. This is an identity, true for any \(W_Q\) and <span class="nw">\(W_K\).</span> What is only a hope is that each rule is human-readable. The list of rules is not unique (replace \(W_Q \to W_Q R\) and \(W_K \to W_K R^{-\top}\) and \(W_{QK}\) is unchanged), and real features are arbitrary directions, not coordinate axes.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Plain dot product</th>
+<th>Attention score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Middle matrix</td>
+<td>\(I\)</td>
+<td>\(W_{QK}\)</td>
+</tr>
+<tr class="even">
+<td>Number of rules</td>
+<td>\(d\) (all directions)</td>
+<td>\(d&#39;\) (a chosen few)</td>
+</tr>
+<tr class="odd">
+<td>Destination direction</td>
+<td>\(e_r\)</td>
+<td><span class="nw">\(u_r\),</span> learned</td>
+</tr>
+<tr class="even">
+<td>Source direction</td>
+<td>the same \(e_r\)</td>
+<td><span class="nw">\(v_r\),</span> learned, can differ from \(u_r\)</td>
+</tr>
+<tr class="odd">
+<td>Weights</td>
+<td>all equal to 1</td>
+<td>learned, any sign</td>
+</tr>
+<tr class="even">
+<td>Symmetric in \(i, j\)?</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-factor-it-instead-of-learning-w_qk-directly">Why factor it instead of learning \(W_{QK}\) directly</h3>
+<ul>
+<li><strong>Parameters:</strong> \(2dd&#39;\) instead of <span class="nw">\(d^2\).</span></li>
+<li><strong>Compute:</strong> \(q_i\) and \(k_j\) are computed once per token, then every pair costs a \(d&#39;\)-dimensional dot product, \(O(Tdd&#39; + T^2 d&#39;)\) instead of <span class="nw">\(O(T^2 d^2)\).</span></li>
+<li><strong>Several rule sets:</strong> \(n\) heads give \(n\) independent sets of \(d&#39;\) rules, each with its own softmax.</li>
+</ul>
+<h3 id="the-same-logic-gives-w_v-and-w_o">The same logic gives \(W_V\) and \(W_O\)</h3>
+<p>The naive choice for what to bring back is the source vector itself, <span class="nw">\(h_i = \sum_{j \le i} a_{ij} x_j\).</span> It copies everything about the source, relevant or not. It writes into the same directions it read from, which corrupts the destination’s own identity. And what a source was matched on (its key) should not have to be what it hands over.</p>
+<p>The fix has the same form as before: read one direction \(p_r\) from the source and write a different direction \(w_r\) to the destination.</p>
+<p>\[h_i = \sum_{j \le i} a_{ij} \sum_{r=1}^{d&#39;} \underbrace{(x_j \cdot p_r)}_{\text{read}}\, \underbrace{w_r}_{\text{write}} = \sum_{j \le i} a_{ij}\, x_j W_V W_O, \qquad W_{OV} = W_V W_O\]</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Matrix</th>
+<th>Exists because</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="nw">\(W_Q\),</span> \(W_K\) separate</td>
+<td>the destination’s question and the source’s answer are different directions</td>
+</tr>
+<tr class="even">
+<td>\(W_V\) separate from \(W_K\)</td>
+<td>what a source is matched on differs from what it hands over</td>
+</tr>
+<tr class="odd">
+<td>\(W_O\) separate from \(W_V\)</td>
+<td>what is read from the source should be written to a different place in the destination</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="query-key-and-value">Query, key and value</h3>
+<p>Think of the instruction “the next word should be an adjective, find me an adjective in the input”. A translator written by hand would find the input word that is most likely an adjective, look it up, and translate it with a dictionary. An attention head is a continuous version of these steps.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vector</th>
+<th>Standard meaning</th>
+<th>In terms of rules</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Query \(q_i = x_i W_Q\)</td>
+<td>what I am looking for</td>
+<td>how strongly the destination asks each of the \(d&#39;\) questions: entry \(r\) is \(x_i \cdot u_r\)</td>
+<td>“an adjective”</td>
+</tr>
+<tr class="even">
+<td>Key \(k_j = x_j W_K\)</td>
+<td>what I offer as a match</td>
+<td>how strongly the source answers each of the same questions: entry \(r\) is \(x_j \cdot v_r\)</td>
+<td>“I am an adjective”</td>
+</tr>
+<tr class="odd">
+<td>Value \(v_j = x_j W_V\)</td>
+<td>what I pass on if selected</td>
+<td>what the source hands over, read along the directions \(p_r\)</td>
+<td>the word itself, “red”</td>
+</tr>
+</tbody>
+</table></div>
+<p>Query and key are two halves of the same rules. The score</p>
+<p>\[q_i \cdot k_j = \sum_{r=1}^{d&#39;} \underbrace{(x_i \cdot u_r)}_{\text{I ask for } r}\quad \underbrace{(x_j \cdot v_r)}_{\text{you offer } r}\]</p>
+<p>is large only when both sides agree on the same rule. Question \(r\) is only ever answered by answer <span class="nw">\(r\),</span> which is why the dimensions of \(q\) and \(k\) must match, and why a head’s \(d&#39;\) is also its number of rules.</p>
+<p>Attention is also a soft dictionary lookup.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Dictionary <code>d[q]</code></th>
+<th>Attention</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Compare</td>
+<td>the query must equal one key</td>
+<td>the query is scored against every key, \(q_i \cdot k_j\)</td>
+</tr>
+<tr class="even">
+<td>Select</td>
+<td>exactly one entry</td>
+<td>softmax weights \(a_{ij}\) that sum to 1</td>
+</tr>
+<tr class="odd">
+<td>Return</td>
+<td>that entry’s value</td>
+<td>the weighted average \(\sum_j a_{ij} v_j\)</td>
+</tr>
+<tr class="even">
+<td>Learnable?</td>
+<td>no</td>
+<td>yes, \(W_Q, W_K, W_V\) are trained</td>
+</tr>
+</tbody>
+</table></div>
+<p>When one score dominates, the softmax is nearly one-hot and attention behaves like an exact lookup. When scores are close, it returns a blend. Most of the real “translation” is done by the MLP after attention. \(W_O\) only decides where in the destination’s stream the result is written.</p>
+<h3 id="a-toy-matching-rule">A toy matching rule</h3>
+<p>Let the four coordinates mean (noun, verb, determiner, plural), with</p>
+<p>\[E[\text{the}] = (0,0,1,0), \quad E[\text{cat}] = (1,0,0,0), \quad E[\text{dogs}] = (1,0,0,1), \quad E[\text{sat}] = (0,1,0,0).\]</p>
+<p>One rule, “if I am a verb, look for a noun”: \(u = (0,1,0,0)\) and <span class="nw">\(v = (4,0,0,0)\).</span></p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>As destination, \(E[t] \cdot u\) (its query)</th>
+<th>As source, \(E[t] \cdot v\) (its key)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>cat</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>dogs</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>sat</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Out of 16 pairs, only (sat, cat) and (sat, dogs) get score 4, and everything else is 0. The plural coordinate is never read by this rule, so the head is blind to plurality when matching. The value is a separate choice. If \(W_V\) reads the (noun, plural) coordinates, “sat” finds its subject through the key and gets back whether that subject is plural through the value. On “the cat sat”, position 3 has scores <span class="nw">\((0, 4, 0)\),</span> giving attention <span class="nw">\((0.018, 0.965, 0.018)\).</span> Position 2 has scores <span class="nw">\((0, 0)\),</span> giving <span class="nw">\((0.5, 0.5)\):</span> no rule fired, so the row is flat, not empty.</p>
+<h2 id="head">One attention head</h2>
+<p>\[q_i = x_i W_Q, \qquad k_j = x_j W_K, \qquad v_j = x_j W_V \qquad (\text{each } 1 \times d&#39;)\]</p>
+<p>The score of token \(i\) for token \(j\) is</p>
+<p>\[s_{ij} = \frac{q_i k_j^\top}{\sqrt{d&#39;}}.\]</p>
+<h3 id="why-divide-by-sqrtd">Why divide by \(\sqrt{d&#39;}\)</h3>
+<p>If the components of \(q\) and \(k\) are independent with mean 0 and variance 1, each product \(q_r k_r\) has variance 1, and the sum of \(d&#39;\) of them has variance <span class="nw">\(d&#39;\).</span> Scores land around <span class="nw">\(\pm\sqrt{d&#39;}\),</span> about \(\pm 8\) for <span class="nw">\(d&#39; = 64\).</span> Dividing by \(\sqrt{d&#39;}\) brings the variance back to 1. Dividing by \(d&#39;\) would give variance <span class="nw">\(1/d&#39;\),</span> scores near 0 and uniform attention.</p>
+<div class="aside">
+<p><strong>Why is a large variance a problem for the softmax?</strong> The softmax exponentiates score differences, so it is not scale-free. Multiply every score by 8 and every gap is 8 times bigger. Scores \((0.5, -0.3, 1.1, -0.8)\) give weights <span class="nw">\((0.28, 0.13, 0.51, 0.08)\).</span> The same scores times 8 give <span class="nw">\((0.008, 0.000, 0.992, 0.000)\),</span> which is one-hot.</p>
+<p><strong>What does saturation mean?</strong> The output has stopped responding to the input. With two tokens the softmax depends only on the gap, weight <span class="nw">\(= 1/(1 + e^{-\text{gap}})\),</span> which is 0.50, 0.73, 0.88, 0.993 and 0.99995 at gaps 0, 1, 2, 5 and 10. Nudging the gap by 1 moves the weight by 0.23 at gap 0 but by 0.00003 at gap 10. The gradient is that response, so in the flat part learning stalls.</p>
+</div>
+<p>A concrete case with <span class="nw">\(d&#39; = 64\).</span> Token 3 should attend to token 1. The values are <span class="nw">\(v_1 = (1,0)\),</span> \(v_2 = (0,1)\) and <span class="nw">\(v_3 = (0,0)\),</span> and random initialization gives scores <span class="nw">\((-4, 10, 2)\),</span> so the wrong token 2 wins by chance.</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>unscaled score</th>
+<th>weight</th>
+<th>scaled score (<span class="nw">\(\div 8\))</span></th>
+<th>weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 (right)</td>
+<td>\(-4\)</td>
+<td>0.0000008</td>
+<td>\(-0.5\)</td>
+<td>0.113</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>10</td>
+<td>0.9997</td>
+<td>1.25</td>
+<td>0.649</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2</td>
+<td>0.0003</td>
+<td>0.25</td>
+<td>0.239</td>
+</tr>
+</tbody>
+</table></div>
+<p>Raising \(s_1\) changes the output by <span class="nw">\(\partial h_3/\partial s_1 = a_{31}(v_1 - h_3)\),</span> so a token’s learning signal is proportional to its current weight. Unscaled, \(0.0000008 \times (1, -1) \approx 0\) and token 1 can never recover. Scaled, <span class="nw">\(0.113 \times (0.887, -0.649) \approx (0.10, -0.07)\),</span> about 136,000 times larger, and token 1 overtakes token 2 after a few updates. Scaling does not prevent sharp attention later. It makes sure sharpness is learned and not an accident of initialization.</p>
+<h3 id="weights-and-output">Weights and output</h3>
+<p>Raw scores can be negative and do not sum to 1, so a softmax over the allowed positions turns them into weights:</p>
+<p>\[a_{ij} = \frac{e^{s_{ij}}}{\sum_{l \le i} e^{s_{il}}}\]</p>
+<p>\[z_i = \sum_{j \le i} a_{ij}\, x_j W_V \;(1 \times d&#39;), \qquad h_i = z_i W_O \;(1 \times d)\]</p>
+<p>The sum over \(j \le i\) includes the token itself.</p>
+<h2 id="mask">Vectorized form and the causal mask</h2>
+<p>\[Q = XW_Q, \qquad K = XW_K, \qquad V = XW_V, \qquad S = \frac{QK^\top}{\sqrt{d&#39;}} \;(T \times T)\]</p>
+<p>Token \(i\) must not attend to <span class="nw">\(j &gt; i\),</span> since the model is autoregressive. The mask is added to the scores before the softmax:</p>
+<p>\[M_{ij} = \begin{cases} 0 &amp; j \le i \\ -\infty &amp; j &gt; i \end{cases}, \qquad A = \operatorname{softmax}_{\text{rows}}(S + M)\]</p>
+<p>Since <span class="nw">\(e^{-\infty} = 0\),</span> \(A_{ij} = 0\) for <span class="nw">\(j &gt; i\).</span> \(A\) is lower triangular and every row sums to 1.</p>
+<p>\[\underbrace{A}_{T \times T}\;\underbrace{X}_{T \times d}\;\underbrace{W_V}_{d \times d&#39;}\;\underbrace{W_O}_{d&#39; \times d} = \underbrace{H}_{T \times d}\]</p>
+<h3 id="why-several-heads">Why several heads</h3>
+<p>A single head gives one softmax, so one weighted average per query, and each position can gather only one kind of information per layer. If “sat” needs both its subject and the previous word, one head has to blur the two. Several heads, each with its own <span class="nw">\(W_Q, W_K, W_V\),</span> run in parallel in the same layer with their own softmaxes. One can attend to the previous word, another to the subject of the verb, another to a matching bracket.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>More heads (width)</td>
+<td>several different lookups in parallel, at the same level</td>
+</tr>
+<tr class="even">
+<td>More layers (depth)</td>
+<td>lookups built on earlier lookups, for example induction heads, where a later head uses what an earlier head wrote</td>
+</tr>
+</tbody>
+</table></div>
+<p>Head \(m\) produces \(Z^{(m)} = A^{(m)} X W_V^{(m)}\) of shape <span class="nw">\(T \times d&#39;\).</span> Concatenating and projecting with the block matrix is the same as a sum over heads:</p>
+<p>\[\big[Z^{(1)} \cdots Z^{(n)}\big] \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} = \sum_{m=1}^{n} Z^{(m)} W_O^{(m)}, \qquad H = \sum_{m=1}^{n} A^{(m)} X\, W_V^{(m)} W_O^{(m)}\]</p>
+<p>Each head’s contribution is already <span class="nw">\(T \times d\),</span> squeezed to \(d&#39;\) by \(W_V\) and expanded back by <span class="nw">\(W_O\).</span> So \(W_V^{(m)} W_O^{(m)}\) is \(d \times d\) with rank at most <span class="nw">\(d&#39;\),</span> and each head writes into a \(d&#39;\)-dimensional subspace of the stream.</p>
+<h3 id="what-is-shared-and-what-is-not">What is shared and what is not</h3>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Different across</th>
+<th>Shared across</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(W_Q, W_K, W_V, W_O\) (learned)</td>
+<td>layers and heads</td>
+<td>positions and batch examples</td>
+</tr>
+<tr class="even">
+<td>Attention matrix \(A\) (computed)</td>
+<td>layers, heads and inputs</td>
+<td>nothing, recomputed every forward pass</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the 2017 base model (<span class="nw">\(d = 512\),</span> 8 heads, <span class="nw">\(d&#39; = 64\))</span>, each of <span class="nw">\(W_Q\),</span> \(W_K\) and \(W_V\) stacks to \(512 \times 512\) per layer, plus <span class="nw">\(W_O^{\text{full}}\),</span> so attention has \(4 \times 512^2 \approx 1.05\)M parameters per layer, about 6.3M over 6 layers.</p>
+<h2 id="worked">A head worked by hand</h2>
+<p>\[X = \begin{bmatrix} 1 &amp; 0 \\ 0 &amp; 1 \\ 1 &amp; 1 \end{bmatrix}, \quad W_Q = W_O = I, \quad W_K = \begin{bmatrix} 0 &amp; -1 \\ 2 &amp; 0 \end{bmatrix}, \quad W_V = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; 0 \end{bmatrix}\]</p>
+<p>Skipping the \(\sqrt{d&#39;}\) to keep the arithmetic clean:</p>
+<p>\[K = XW_K = \begin{bmatrix} 0 &amp; -1 \\ 2 &amp; 0 \\ 2 &amp; -1 \end{bmatrix}, \qquad V = XW_V = \begin{bmatrix} 0 &amp; 1 \\ 1 &amp; 0 \\ 1 &amp; 1 \end{bmatrix}\]</p>
+<p>\[S = QK^\top = \begin{bmatrix} 0 &amp; 2 &amp; 2 \\ -1 &amp; 0 &amp; -1 \\ -1 &amp; 2 &amp; 1 \end{bmatrix}, \qquad S + M = \begin{bmatrix} 0 &amp; -\infty &amp; -\infty \\ -1 &amp; 0 &amp; -\infty \\ -1 &amp; 2 &amp; 1 \end{bmatrix}\]</p>
+<p>Row 3 of the softmax: <span class="nw">\(e^{-1} = 0.368\),</span> <span class="nw">\(e^{2} = 7.389\),</span> <span class="nw">\(e^{1} = 2.718\),</span> with sum 10.475.</p>
+<p>\[A = \begin{bmatrix} 1 &amp; 0 &amp; 0 \\ 0.269 &amp; 0.731 &amp; 0 \\ 0.035 &amp; 0.705 &amp; 0.260 \end{bmatrix}, \qquad H = AVW_O = \begin{bmatrix} 0 &amp; 1 \\ 0.731 &amp; 0.269 \\ 0.965 &amp; 0.295 \end{bmatrix}, \qquad X + H = \begin{bmatrix} 1 &amp; 1 \\ 0.731 &amp; 1.269 \\ 1.965 &amp; 1.295 \end{bmatrix}\]</p>
+<ul>
+<li>The softmax exaggerates: <span class="nw">\(a_i / a_j = e^{s_i - s_j}\),</span> so a gap of 1 is a ratio of about 2.7, and a gap of 5 is about 148.</li>
+<li>Position 2 was selected because of its key <span class="nw">\((2, 0)\),</span> but what came back was its value <span class="nw">\((1, 0)\).</span></li>
+<li>The softmax is the only nonlinear step. With \(A\) frozen, the rest is linear.</li>
+<li>Token 1 scored tokens 2 and 3 highly, but the mask removed them. The mask does not change what a token wants, only what it is allowed to see.</li>
+</ul>
+<p>The score matrix here is also the token table \(E\, W_{QK} E^\top\) for three tokens A, B and C whose embeddings are the rows of <span class="nw">\(X\).</span> Compare it with plain similarity:</p>
+<p>\[E E^\top = \begin{bmatrix} 1 &amp; 0 &amp; 1 \\ 0 &amp; 1 &amp; 1 \\ 1 &amp; 1 &amp; 2 \end{bmatrix}, \qquad E\, W_{QK} E^\top = \begin{bmatrix} 0 &amp; 2 &amp; 2 \\ -1 &amp; 0 &amp; -1 \\ -1 &amp; 2 &amp; 1 \end{bmatrix}\]</p>
+<p>On the left, the table is symmetric and each token likes itself. On the right, A looks for B (score 2) and not itself (score 0), and A to B is \(+2\) while B to A is <span class="nw">\(-1\).</span></p>
+<h2 id="layer">One decoder layer</h2>
+<p>In pre-norm form, each component reads a normalized copy of the stream and writes to the raw stream:</p>
+<p>\[\begin{aligned}
+\tilde{X} &amp;= \mathrm{LN}_1(X) \\
+A^{(m)} &amp;= \operatorname{softmax}_{\text{rows}}\Big(\frac{\tilde{X} W_Q^{(m)} W_K^{(m)\top} \tilde{X}^\top}{\sqrt{d&#39;}} + M\Big) \\
+H &amp;= \sum_{m=1}^{n} A^{(m)} \tilde{X}\, W_V^{(m)} W_O^{(m)} \\
+X&#39; &amp;= X + H \\
+Y &amp;= X&#39; + \mathrm{MLP}\big(\mathrm{LN}_2(X&#39;)\big)
+\end{aligned}\]</p>
+<ul>
+<li>\(X&#39; = X + H\) adds to the raw <span class="nw">\(X\),</span> not to <span class="nw">\(\tilde{X}\).</span></li>
+<li>The MLP is also a residual, and it reads the stream after attention has written to it.</li>
+<li>Nothing in a transformer overwrites the token vectors. Every head and every MLP only adds to them.</li>
+<li>The original 2017 paper used post-norm, <span class="nw">\(X&#39; = \mathrm{LN}(X + H)\),</span> which normalizes the stream itself.</li>
+</ul>
+<p>The MLP is applied to each token vector separately. It expands to \(4d\) dimensions, applies GELU and projects back, using no information from other positions:</p>
+<p>\[\mathrm{MLP}(x) = \mathrm{GELU}(xW_1 + b_1)W_2 + b_2, \qquad W_1 \in \mathbb{R}^{d \times 4d}, \quad W_2 \in \mathbb{R}^{4d \times d}\]</p>
+<p>LayerNorm is also per token:</p>
+<p>\[\mathrm{LN}(x)_k = \gamma_k \frac{x_k - \mu}{\sigma} + \beta_k, \qquad \mu = \frac{1}{d}\sum_{k=1}^{d} x_k, \qquad \sigma = \sqrt{\frac{1}{d}\sum_{k=1}^{d}(x_k - \mu)^2}\]</p>
+<p>\(\mu\) and \(\sigma\) are single numbers per token vector, and \(\gamma\) and \(\beta\) are learned vectors in <span class="nw">\(\mathbb{R}^d\).</span> For example, \(x = (2, 4, 4, 6)\) has \(\mu = 4\) and <span class="nw">\(\sigma = \sqrt{2}\),</span> and normalizes to <span class="nw">\((-1.414, 0, 0, 1.414)\).</span> With a batch, \(\mu\) has shape <span class="nw">\(B \times T \times 1\):</span> one mean per token, nothing mixed across positions or examples. Why normalization helps, and why it is LayerNorm and not BatchNorm, is in <a href="block.html">Inside the block</a>.</p>
+<h2 id="model">The full model</h2>
+<pre><code>inside every layer (n heads, then the MLP):
+
+  x~    =  LN_1(x)
+  h(m)  =  output of head m,     m = 1 ... n
+  x&#39;    =  x + h(1) + h(2) + ... + h(n)
+  y     =  x&#39; + MLP( LN_2(x&#39;) )</code></pre>
+<ul>
+<li>\(x_i^{(0)} = E[t_i] + P[i]\) happens once, at the start. It is not part of a layer.</li>
+<li>Each layer takes a \(T \times d\) stream in and gives a \(T \times d\) stream out, with its own weights.</li>
+<li>\(W_U\) (<span class="nw">\(d \times V\))</span> projects into vocabulary space, so the logits for the whole sequence are <span class="nw">\(T \times V\).</span></li>
+<li>What makes this a decoder is the causal mask. The 2017 decoder also had cross-attention to an encoder, which is absent here.</li>
+</ul>
+<h2 id="stream">The residual stream</h2>
+<p>Every layer only adds to what came in, so substituting layer 1 into layer 2, that into layer 3 and so on piles all the additions into one sum:</p>
+<p>\[x_i^{(L)} = x_i^{(0)} + \sum_{\ell=1}^{L}\sum_{m=1}^{n} h_i^{(\ell,m)}\]</p>
+<p>Here \(x_i^{(0)}\) is the embedding at position \(i\) and \(h_i^{(\ell,m)}\) is what head \(m\) of layer \(\ell\) wrote into position <span class="nw">\(i\).</span> With MLPs, each layer contributes one more term of the same kind.</p>
+<p>The vector at each position is the residual stream. It works like a shared whiteboard with \(d\) dimensions.</p>
+<ul>
+<li>The embedding writes the first thing on the board: “I am this token, at this position”.</li>
+<li>Each head, in order, reads what is currently on the board and writes something new.</li>
+<li>Things are only added. A later head can cancel earlier information by adding its negative, but that is still an addition.</li>
+<li>Heads never talk to each other directly. A head in layer 1 influences a head in layer 2 only by writing to the board.</li>
+<li>The board is wide and each head is narrow. It reads through \(W_Q, W_K, W_V\) (each down to \(d&#39;\) dimensions) and writes through \(W_O\) into a \(d&#39;\)-dimensional subspace, so different heads can use different subspaces.</li>
+</ul>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Matrix</th>
+<th>Reads or writes</th>
+<th>Whose stream</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(W_Q\)</td>
+<td>reads</td>
+<td>destination \(i\)</td>
+<td>what am I looking for</td>
+</tr>
+<tr class="even">
+<td>\(W_K\)</td>
+<td>reads</td>
+<td>source \(j\)</td>
+<td>what do I offer as a match</td>
+</tr>
+<tr class="odd">
+<td>\(W_V\)</td>
+<td>reads</td>
+<td>source \(j\)</td>
+<td>what content do I hand over</td>
+</tr>
+<tr class="even">
+<td>\(W_O\)</td>
+<td>writes</td>
+<td>destination \(i\)</td>
+<td>where in the stream the result goes</td>
+</tr>
+</tbody>
+</table></div>
+<p>So \(W_{QK} = W_Q W_K^\top\) is all reading (where to look), and \(W_{OV} = W_V W_O\) is a read followed by the only write (what to move and to where).</p>
+<h3 id="a-sum-of-contributions">A sum of contributions</h3>
+<p>The unembedding is linear, and a matrix product distributes over a sum, ignoring the final LayerNorm or treating its scale as fixed:</p>
+<p>\[\text{logits}_i = x_i^{(L)} W_U = \underbrace{x_i^{(0)} W_U}_{\text{direct path}} + \sum_{\ell=1}^{L}\sum_{m=1}^{n} \underbrace{h_i^{(\ell,m)} W_U}_{\text{head } (\ell,m)}\]</p>
+<p>That is \(1 + Ln\) terms, each a vector of votes over the vocabulary, and the logits are the sum of all the votes. For any prediction you can ask which head pushed a word up and which pushed it down. This is direct logit attribution, the basic move of interpretability: break the output into parts and study each part.</p>
+<p>A worked example with <span class="nw">\(d = 2\),</span> \(V = 3\) and two heads:</p>
+<p>\[x^{(0)} = [1\;\;0], \qquad h^{(1)} = [0\;\;2], \qquad h^{(2)} = [1\;\;-1], \qquad W_U = \begin{bmatrix} 1 &amp; 0 &amp; -1 \\ 0 &amp; 1 &amp; 1 \end{bmatrix}\]</p>
+<p>\[\underbrace{[1\;\;0\;\;-1]}_{\text{direct}} + \underbrace{[0\;\;2\;\;2]}_{\text{head 1}} + \underbrace{[1\;\;-1\;\;-2]}_{\text{head 2}} = [2\;\;1\;\;-1]\]</p>
+<p>Check: \(x^{(L)} = [2\;\;1]\) and <span class="nw">\([2\;\;1]\, W_U = [2\;\;1\;\;-1]\).</span> Word 1 has logit 2, made of 1 from the embedding, 0 from head 1 and 1 from head 2.</p>
+<p>One head is the pair <span class="nw">\((\ell, m)\),</span> and its direct contribution is \(h_i^{(\ell,m)} W_U\) and nothing else. Summing over \(\ell\) for a fixed \(m\) means nothing, because head 3 of layer 1 and head 3 of layer 2 are unrelated heads that only share a number. A head can also matter indirectly: it writes to the stream, a later head reads that, and the influence shows up inside the later head’s term. So a head with a small direct contribution can still be essential, which is the situation in induction heads.</p>
+<h2 id="loss">The probability matrix and the loss</h2>
+<p>\[P = \operatorname{softmax}_{\text{rows}}(\text{logits}) \in \mathbb{R}^{T \times V}, \qquad P_{ij} = \Pr(t_{i+1} = j \mid t_1, \dots, t_i)\]</p>
+<p>Row \(i\) is the distribution over token <span class="nw">\(i+1\),</span> given tokens 1 to <span class="nw">\(i\).</span> Because of the mask, row 1 sees only token 1, so it can only express which words tend to follow that word.</p>
+<p>With vocabulary (the, cat, sat, mat) and input “the cat sat”:</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>the</th>
+<th>cat</th>
+<th>sat</th>
+<th>mat</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>row 1 (seen: the)</td>
+<td>0.05</td>
+<td>0.50</td>
+<td>0.05</td>
+<td>0.40</td>
+</tr>
+<tr class="even">
+<td>row 2 (seen: the cat)</td>
+<td>0.05</td>
+<td>0.05</td>
+<td>0.85</td>
+<td>0.05</td>
+</tr>
+<tr class="odd">
+<td>row 3 (seen: the cat sat)</td>
+<td>0.60</td>
+<td>0.05</td>
+<td>0.05</td>
+<td>0.30</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a training sequence <span class="nw">\(t_1, \dots, t_{T+1}\),</span> feed in the first <span class="nw">\(T\),</span> and the target for row \(i\) is <span class="nw">\(t_{i+1}\).</span> The likelihood is the product of the probabilities given to the tokens that actually came next, and the training loss is the average negative log likelihood:</p>
+<p>\[\mathcal{L} = -\frac{1}{T}\sum_{i=1}^{T} \log P_{i,\, t_{i+1}}\]</p>
+<p>Dividing by \(T\) does not change the optimal parameters. It makes the loss comparable across lengths, keeps the gradient scale stable, and \(e^{\mathcal{L}}\) is the perplexity. For “the cat sat mat” with the table above, the picked entries are 0.50, 0.85 and 0.30, so the NLL is <span class="nw">\(0.693 + 0.163 + 1.204 = 2.060\),</span> \(\mathcal{L} = 0.687\) and the perplexity is 1.99.</p>
+<p>With \(Y\) the \(T \times V\) matrix of one-hot targets, this is multi-class cross entropy, and its gradient with respect to the logits is</p>
+<p>\[\frac{\partial \mathcal{L}}{\partial\, \text{logits}} = \frac{1}{T}(P - Y).\]</p>
+<p>The loss never reads the wrong entries directly, but each row sums to 1, so raising the correct entry pushes the others down. For row 3 above: <span class="nw">\(\tfrac{1}{3}\big((0.60, 0.05, 0.05, 0.30) - (0, 0, 0, 1)\big) = (0.200, 0.017, 0.017, -0.233)\).</span></p>
+<h3 id="one-sequence-many-examples">One sequence, many examples</h3>
+<p>Feeding in the first 4 tokens of “hi my name is mark” gives four training examples: “hi” predicts “my”, “hi my” predicts “name”, and so on. These are not separate rows of a batch. They are the \(T\) rows of one sequence. The mask makes row \(i\) see exactly the prefix <span class="nw">\(t_1, \dots, t_i\),</span> so row \(i\) of the full pass is identical to the last row of running that prefix alone. The mask stops each row from seeing its target, and the sum over \(i\) in the loss is what makes every prefix count.</p>
+<h2 id="batches">Batches and padding</h2>
+<p>A batch has \(B\) sequences, and each gives \(T\) prefix examples, so one forward pass trains on \(B \times T\) examples.</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Single sequence</th>
+<th>Batch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Token ids</td>
+<td>\(T\)</td>
+<td>\(B \times T\)</td>
+</tr>
+<tr class="even">
+<td>\(X\)</td>
+<td>\(T \times d\)</td>
+<td>\(B \times T \times d\)</td>
+</tr>
+<tr class="odd">
+<td>\(Q, K, V\) (one head)</td>
+<td>\(T \times d&#39;\)</td>
+<td>\(B \times T \times d&#39;\)</td>
+</tr>
+<tr class="even">
+<td>\(A\) (one head)</td>
+<td>\(T \times T\)</td>
+<td>\(B \times T \times T\)</td>
+</tr>
+<tr class="odd">
+<td>Logits, \(P\)</td>
+<td>\(T \times V\)</td>
+<td>\(B \times T \times V\)</td>
+</tr>
+<tr class="even">
+<td>\(W_Q, W_K, W_V, W_O, W_U\)</td>
+<td>unchanged</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is one \(W_Q\) per head per layer, shared by every example and position. The batch enters only through the gradient, which averages the per-token gradients.</p>
+<p>If sequences have different lengths, they are padded to length <span class="nw">\(T\),</span> and two masks are needed. Attention must not read from pads, so a score is set to \(-\infty\) when token \(j\) of sequence \(b\) is a pad. And the loss must ignore pads. With \(r_{b,i} = 0\) when the target \(t_{b,i+1}\) is a pad and 1 otherwise,</p>
+<p>\[\mathcal{L} = -\frac{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i} \log P_{b,\, i,\, t_{b,i+1}}}{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i}}.\]</p>
+<p>Large-scale pretraining usually needs no padding: the corpus is one long token stream cut into chunks of exactly \(T\) tokens.</p>
+<h2 id="inference">Training and inference</h2>
+<p>Training uses teacher forcing: one forward pass on the \(B \times T\) input, every row compared with its true next token, and the true tokens are always fed in, never the model’s own guesses.</p>
+<p>Inference is a loop.</p>
+<ol type="1">
+<li>Run the model on the current tokens to get logits of shape <span class="nw">\(B \times T \times V\).</span></li>
+<li>Keep only the last row, <span class="nw">\(B \times V\).</span></li>
+<li>Apply a softmax with temperature \(\tau\) and sample.</li>
+<li>Append the sampled token and repeat.</li>
+</ol>
+<p>The last position’s vector already holds information about all earlier tokens, gathered by attention. Running the whole prefix again at every step repeats almost all of the work, which is what the <a href="kv-cache.html">KV cache</a> removes.</p>
+<h2 id="cost">The cost of attention</h2>
+<p>Per layer, \(QK^\top\) costs about \(2T^2 d&#39;\) FLOPs per head and \(AV\) another <span class="nw">\(2T^2 d&#39;\),</span> so about \(4T^2 d\) summed over heads. The projections and MLP cost about <span class="nw">\(24Td^2\),</span> linear in <span class="nw">\(T\).</span> Attention therefore dominates only when <span class="nw">\(4T^2 d &gt; 24Td^2\),</span> that is <span class="nw">\(T &gt; 6d\),</span> about 24k tokens for <span class="nw">\(d = 4096\).</span></p>
+<p>Memory is the bigger problem. A naive implementation stores the \(T \times T\) matrix \(A\) per head and layer for the backward pass: at \(T = 32\)k that is about \(10^9\) entries, 2 GB in bf16, per head per layer. FlashAttention computes attention in tiles in fast on-chip memory, never writes \(A\) out, keeps only each row’s running max and sum of exponentials, and recomputes scores in the backward pass. Memory drops to <span class="nw">\(O(T)\).</span> FLOPs stay <span class="nw">\(O(T^2)\),</span> and it is still faster because attention was limited by memory traffic.</p>
+<p>During decoding with a KV cache, each new token costs about \(Td\) for attention, one query against \(T\) keys, so generating \(T\) tokens is still \(O(T^2)\) in total. The ways around long-context cost are cheaper attention (FlashAttention, sliding-window or local attention, linear attention and state-space models), a smaller KV cache (GQA, quantized caches, eviction), training the model to work at length (RoPE scaling and staged long-context training), or not needing the context at all (retrieval).</p>
+<nav class="notenav"><a href="../notes.html">← All notes</a><a href="tokenization.html">Tokenization and special tokens →</a></nav>
+</article>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

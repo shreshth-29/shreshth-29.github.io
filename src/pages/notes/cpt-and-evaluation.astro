@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-cpt-and-evaluation.html?raw';
+const description = "Notes on continued pretraining vs instruction tuning, re-warming the learning rate, replay, chat vectors, adding new tokens, and evaluating fine-tuned models: held-out sets, task metrics, regression checks, standard errors and LLM-as-judge biases.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Continued pretraining and evaluating a fine-tune", "description": "Notes on continued pretraining vs instruction tuning, re-warming the learning rate, replay, chat vectors, adding new tokens, and evaluating fine-tuned models: held-out sets, task metrics, regression checks, standard errors and LLM-as-judge biases.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/cpt-and-evaluation.html"};
+---
+<Base title="Continued pretraining and evaluating a fine-tune \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

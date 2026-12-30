@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-scale.html?raw';
+const description = "Notes on transformer arithmetic: parameter count checked against GPT-2, GPT-3 and Llama 2, 6ND training FLOPs, when attention dominates, a GPU-hour estimate for Llama 2 7B, 16 bytes per parameter with Adam, Kaplan and Chinchilla scaling laws, overtraining and emergence.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Parameters, FLOPs, memory and scaling laws", "description": "Notes on transformer arithmetic: parameter count checked against GPT-2, GPT-3 and Llama 2, 6ND training FLOPs, when attention dominates, a GPU-hour estimate for Llama 2 7B, 16 bytes per parameter with Adam, Kaplan and Chinchilla scaling laws, overtraining and emergence.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/scale.html"};
+---
+<Base title="Parameters, FLOPs, memory and scaling laws \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

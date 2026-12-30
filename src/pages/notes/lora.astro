@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-lora.html?raw';
+const description = "Notes on LoRA: rank as independent directions, the low-rank update BA, intrinsic dimension, gradients projected onto A and B worked through, B = 0 initialization, the alpha/r scale and rsLoRA, when LoRA falls short, memory, merging, target layers and other PEFT methods.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "LoRA", "description": "Notes on LoRA: rank as independent directions, the low-rank update BA, intrinsic dimension, gradients projected onto A and B worked through, B = 0 initialization, the alpha/r scale and rsLoRA, when LoRA falls short, memory, merging, target layers and other PEFT methods.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/lora.html"};
+---
+<Base title="LoRA \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

@@ -1,0 +1,372 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Tokenization and special tokens</h1>
+<p class="series">LLM notes, 2 of 9</p>
+<p>A model only sees integer ids, so text has to be cut into pieces from a fixed vocabulary before anything else happens. These notes cover why subwords, BPE worked by hand, byte-level BPE, the other algorithms, the vocabulary size trade-off, the failure modes tokenization causes, and the special tokens and padding rules that training and generation depend on.</p>
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#why">Why subwords</a></li>
+<li><a href="#bpe">BPE by hand</a></li>
+<li><a href="#bytes">Byte-level BPE</a></li>
+<li><a href="#others">Other algorithms</a></li>
+<li><a href="#vocab">Vocabulary size</a></li>
+<li><a href="#failures">Failure modes</a></li>
+<li><a href="#special">Special tokens</a></li>
+<li><a href="#padding">Padding for training and generation</a></li>
+</ol>
+</nav>
+<h2 id="why">Why subwords</h2>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Unit</th>
+<th>Good</th>
+<th>Bad</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Words</td>
+<td>short sequences, meaningful units</td>
+<td>huge vocabulary, unknown words, no sharing between “run” and “running”</td>
+</tr>
+<tr class="even">
+<td>Characters</td>
+<td>tiny vocabulary, nothing unknown</td>
+<td>sequences about 4 times longer, attention cost grows like <span class="nw">\(T^2\),</span> each position carries little meaning</td>
+</tr>
+<tr class="odd">
+<td>Subwords</td>
+<td>common words are one token, rare words split into known pieces</td>
+<td>tokenizer quirks</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bpe">BPE by hand</h2>
+<p>Byte pair encoding learns a list of merges from a corpus. Start from single characters, count every adjacent pair across the corpus, merge the most frequent pair into a new symbol, and repeat until the vocabulary reaches the target size.</p>
+<p>Corpus (word, count): hug 10, pug 5, pun 12, bun 4, hugs 5. Base vocabulary: {b, g, h, n, p, s, u}.</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>Pair</th>
+<th>Comes from</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>u g</td>
+<td>hug 10, pug 5, hugs 5</td>
+<td><strong>20</strong></td>
+</tr>
+<tr class="even">
+<td>p u</td>
+<td>pug 5, pun 12</td>
+<td>17</td>
+</tr>
+<tr class="odd">
+<td>u n</td>
+<td>pun 12, bun 4</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>h u</td>
+<td>hug 10, hugs 5</td>
+<td>15</td>
+</tr>
+<tr class="odd">
+<td>g s</td>
+<td>hugs 5</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>b u</td>
+<td>bun 4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Merge 1:</strong> <code>u g</code> → <code>ug</code>. The words become h ug, p ug, p u n, b u n, h ug s.</li>
+<li><strong>Merge 2:</strong> the counts are now (h, ug) 15, (p, ug) 5, (p, u) 12, (u, n) 16, (b, u) 4, (ug, s) 5, so <code>u n</code> → <code>un</code>.</li>
+<li><strong>Merge 3:</strong> (h, ug) 15, (p, ug) 5, (p, un) 12, (b, un) 4, (ug, s) 5, so <code>h ug</code> → <code>hug</code>.</li>
+</ul>
+<p>The vocabulary is now {b, g, h, n, p, s, u, ug, un, hug}. Encoding a new word applies the merges in the order they were learned.</p>
+<ul>
+<li>“bugs”: b u g s → (merge 1) b ug s → merges 2 and 3 do not apply → [b, ug, s].</li>
+<li>“hugs”: h u g s → h ug s → hug s → [hug, s].</li>
+<li>“mug”: m is not in the base vocabulary → [UNK, ug]. This is the problem byte-level BPE fixes.</li>
+</ul>
+<h2 id="bytes">Byte-level BPE</h2>
+<p>Run BPE on UTF-8 bytes instead of characters. The base vocabulary is all 256 byte values, so every string can be encoded and there is no unknown token. GPT-2 has 256 bytes, 50,000 merges and 1 end-of-text token, 50,257 in total.</p>
+<p>Before BPE, a regex splits text into chunks (words, numbers, punctuation, whitespace), and merges never cross chunk boundaries. Otherwise “dog.” and “dog!” would become separate tokens. The space is attached to the following word, so ” the” with a space and “the” at the start of a line are different tokens.</p>
+<h2 id="others">Other algorithms</h2>
+<ul>
+<li><strong>WordPiece</strong> (BERT, vocabulary 30,522). The same bottom-up idea, but it merges the pair with the highest <span class="nw">\(\text{count}(ab) / (\text{count}(a)\,\text{count}(b))\),</span> preferring pairs that occur together more than their parts occur separately. Word-internal pieces carry a <code>##</code> prefix (“playing” → play, ##ing), and encoding is greedy longest match from the left.</li>
+<li><strong>Unigram LM</strong> (T5, ALBERT). Top-down: start with a large candidate vocabulary, fit a probability per token, and repeatedly remove the tokens whose removal hurts corpus likelihood least. A word can have several segmentations and the most probable one is used. Sampling segmentations during training is a regularizer.</li>
+<li><strong>SentencePiece</strong> is a library, not an algorithm. It runs BPE or Unigram on raw text, treats the space as an ordinary symbol written <code>▁</code>, and needs no language-specific pre-tokenizer. Llama 1 and 2 used SentencePiece BPE with 32k tokens. Llama 3 switched to a byte-level BPE with 128k tokens.</li>
+</ul>
+<h2 id="vocab">Vocabulary size</h2>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bigger \(V\)</th>
+<th>Smaller \(V\)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fewer tokens per text, so more text fits in context</td>
+<td>longer sequences</td>
+</tr>
+<tr class="even">
+<td>cheaper attention per text</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>larger embedding and unembedding tables, \(V \times d\) each</td>
+<td>smaller tables</td>
+</tr>
+<tr class="even">
+<td>larger softmax at every position</td>
+<td>cheaper output layer</td>
+</tr>
+<tr class="odd">
+<td>rare tokens seen less often, so undertrained embeddings</td>
+<td>every token well trained</td>
+</tr>
+</tbody>
+</table></div>
+<p>Llama 3 has \(V = 128{,}256\) and <span class="nw">\(d = 4096\),</span> so one embedding table is about 525M parameters, a real fraction of an 8B model. Fertility, the average number of tokens per word, is the usual way to compare tokenizers across languages.</p>
+<h2 id="failures">Failure modes</h2>
+<ol type="1">
+<li><strong>Spelling and counting letters.</strong> “strawberry” may be [str, aw, berry]. The model never sees the letters, only three ids, so counting the r’s needs knowledge of each token’s spelling stored in the weights.</li>
+<li><strong>Arithmetic.</strong> If “1234” becomes [123, 4] and “1235” becomes [12, 35], digits do not line up. The fixes are splitting every digit (Llama 1 and 2) or fixed chunks of up to 3 digits (GPT-4, Llama 3).</li>
+<li><strong>Multilingual cost.</strong> A tokenizer trained mostly on English needs many more tokens per word for Hindi or Tamil, so those users pay more, get less context, and the model sees each concept spread over more positions.</li>
+<li><strong>Leading space.</strong> ” Hello” and “Hello” have different ids. A prompt that ends in a trailing space can push the model off its usual distribution, because the next token would normally carry that space.</li>
+<li><strong>Glitch tokens.</strong> “SolidGoldMagikarp” was a token in GPT-2 and GPT-3’s vocabulary, frequent in the tokenizer’s training data but almost absent from the model’s, so its embedding stayed close to initialization and the model behaved strangely on it.</li>
+<li><strong>Code.</strong> Indentation wastes tokens unless runs of spaces are merged, which GPT-4 and later tokenizers do.</li>
+</ol>
+<p>The tokenizer is not trained with the model. It is fit beforehand on a sample of the corpus and frozen, and changing it later means new embeddings.</p>
+<h2 id="special">Special tokens</h2>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BOS</td>
+<td>start of sequence, gives position 1 something fixed to be</td>
+</tr>
+<tr class="even">
+<td>EOS</td>
+<td>end of sequence, the model’s way of saying it is done</td>
+</tr>
+<tr class="odd">
+<td>PAD</td>
+<td>filler so sequences in a batch have equal length, never attended to and never in the loss</td>
+</tr>
+<tr class="even">
+<td>UNK</td>
+<td>unknown, not needed with byte-level BPE</td>
+</tr>
+<tr class="odd">
+<td>Chat tokens</td>
+<td>mark turns. Llama 3 wraps each turn in <code>&lt;|start_header_id|&gt;</code>, the role, <code>&lt;|end_header_id|&gt;</code>, and ends it with <code>&lt;|eot_id|&gt;</code></td>
+</tr>
+<tr class="even">
+<td>BERT only</td>
+<td><code>[CLS]</code> (summary position for classification), <code>[SEP]</code> (separator), <code>[MASK]</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="eos-in-training-and-at-inference">EOS in training and at inference</h3>
+<p>Every document ends with EOS during training, and EOS is a normal target in the loss, so the model learns \(P(\text{EOS} \mid \text{prefix})\) like any other token: high after a finished answer, low mid-sentence.</p>
+<p>Pretraining packs documents into one stream, <code>doc1 EOS doc2 EOS doc3 ...</code>, cut into chunks of exactly \(T\) tokens, so no padding is needed. Tokens can either attend across the EOS boundary, which is simple and slightly noisy, or a block-diagonal mask can keep each token inside its own document, which is used for long-context training.</p>
+<p>At inference, generation stops when the sampled token is EOS (or the end-of-turn token for chat models) or when a maximum length is reached. A base model that never learned the chat end-of-turn token keeps going and writes the next user turn itself.</p>
+<h3 id="attention-sinks">Attention sinks</h3>
+<p>Each attention row is a softmax and must sum to 1, so a head with nothing useful to do at some position still has to put its weight somewhere. Models learn to put it on the first token, which every position can see because of the causal mask. That position becomes an attention sink (Xiao et al., 2023). If you evict the first tokens from the KV cache to save memory, quality collapses. Keeping just the first 4 tokens plus a recent window fixes it.</p>
+<h2 id="padding">Padding for training and generation</h2>
+<p>For training, right padding is fine. Pads are masked as keys, and their targets are excluded from the loss with the label \(-100\) that PyTorch’s cross entropy ignores. In SFT, prompt tokens are excluded from the loss too, so the model learns to answer and not to predict user questions.</p>
+<p>Generating for a batch of prompts of different lengths needs left padding. Take prompt A = “Hi there” (2 tokens) and prompt B = “How are you today” (4 tokens).</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>Right padded</th>
+<th>pos 1</th>
+<th>pos 2</th>
+<th>pos 3</th>
+<th>pos 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>Hi</td>
+<td>there</td>
+<td>PAD</td>
+<td>PAD</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>How</td>
+<td>are</td>
+<td>you</td>
+<td>today</td>
+</tr>
+</tbody>
+</table></div>
+<p>Generation reads the logits of the last column for every row. For A, the last column is a pad, so its prediction is not the continuation of “there”, and the new token would be appended after the pads, leaving a hole in the sequence.</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>Left padded</th>
+<th>pos 1</th>
+<th>pos 2</th>
+<th>pos 3</th>
+<th>pos 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>PAD</td>
+<td>PAD</td>
+<td>Hi</td>
+<td>there</td>
+</tr>
+<tr class="even">
+<td>attention mask A</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>position ids A</td>
+<td>(dummy)</td>
+<td>(dummy)</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>How</td>
+<td>are</td>
+<td>you</td>
+<td>today</td>
+</tr>
+<tr class="odd">
+<td>position ids B</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Now every row’s last real token sits in the last column, so <code>logits[:, -1]</code> is correct for all rows, and new tokens go on the right with no gaps. Two things must come with it: the attention mask, so no query attends to a pad, and position ids computed as the cumulative sum of the mask minus 1, so A’s real tokens get positions 0 and 1 and not 2 and 3. Encoder-decoder models avoid the problem, because the decoder starts every row from its own start token.</p>
+<p>Llama has no dedicated pad token, so pad is often set to EOS. That is safe only if pads are masked out of attention and the loss by position, not by token id. Masking every EOS id in the labels would also mask the real EOS at the end of each response, and the model would never learn to stop. Forgetting the EOS in SFT data has the same effect: the model rambles until the length limit.</p>
+<nav class="notenav"><a href="attention.html">← Attention and the decoder-only transformer</a><a href="position-encoding.html">Position encoding →</a></nav>
+</article>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

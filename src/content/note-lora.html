@@ -1,0 +1,335 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>LoRA</h1>
+<p class="series">Fine-tuning and model adaptation, 3 of 11</p>
+<p>LoRA freezes the pretrained weights and trains a low-rank change to each matrix. These notes start from what rank means, then cover the low-rank update, the hypothesis behind it, how gradients reach the two small matrices, initialization and the alpha over r scale, when low rank is not enough, memory, merging, which layers to adapt, and the other parameter-efficient methods. My post <a href="../writing/weights-as-directions.html">Weights as directions</a> gives the geometric picture behind it.</p>
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#rank">Rank</a></li>
+<li><a href="#idea">A low-rank change, \(\Delta W = BA\)</a></li>
+<li><a href="#hypothesis">The hypothesis</a></li>
+<li><a href="#mechanics">How the small matrices are trained</a></li>
+<li><a href="#init">Initialization and the \(\alpha/r\) scale</a></li>
+<li><a href="#works">Why low rank works, and when it fails</a></li>
+<li><a href="#memory">Memory and compute</a></li>
+<li><a href="#merge">Merging or keeping adapters separate</a></li>
+<li><a href="#peft">Other parameter-efficient methods</a></li>
+</ol>
+</nav>
+<h2 id="rank">Rank</h2>
+<p>Rank counts independent directions, and it has three equivalent views:</p>
+<ol type="1">
+<li>the number of linearly independent columns (or rows),</li>
+<li>the dimension of the set of outputs \(Wx\) can produce, since a rank-\(r\) matrix writes only into an \(r\)-dimensional subspace,</li>
+<li>the number of nonzero singular values. With <span class="nw">\(W = \sum_i \sigma_i\, u_i v_i^\top\),</span></li>
+</ol>
+<p>\[Wx = \sum_{i=1}^{r} \sigma_i\, u_i\, (v_i \cdot x).\]</p>
+<p>The matrix reads \(r\) input directions \(v_i\) and writes \(r\) output directions <span class="nw">\(u_i\).</span> Any part of \(x\) perpendicular to all the \(v_i\) maps to zero.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Matrix</th>
+<th>Rank</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(\begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}\)</td>
+<td>2</td>
+<td>every input direction passes</td>
+</tr>
+<tr class="even">
+<td>\(\begin{pmatrix} 6 &amp; -2 \\ 3 &amp; -1 \end{pmatrix}\)</td>
+<td>1</td>
+<td>row 2 is half of row 1</td>
+</tr>
+<tr class="odd">
+<td>\(\begin{pmatrix} 0 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}\)</td>
+<td>0</td>
+<td>nothing passes</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the rank-1 matrix, \((1,0) \to (6,3) = 3(2,1)\) and <span class="nw">\((0,1) \to (-2,-1) = -1(2,1)\),</span> so every output lies on the line through <span class="nw">\((2,1)\),</span> and \((1,3) \to (0,0)\) because it is perpendicular to the one direction read, <span class="nw">\((3,-1)\).</span></p>
+<p>Real weight matrices are almost always full rank, since noise makes every \(\sigma_i\) nonzero. What matters is the effective rank, the number of large singular values: \(\sigma = (100, 50, 3, 0.1, \dots)\) effectively uses 2 or 3 directions.</p>
+<p>A high rank lets a layer pass through and treat separately many features. With input <span class="nw">\(x = (\text{noun}, \text{verb}, \text{plural}, \text{past})\),</span> a rank-4 matrix gives each feature its own effect and loses no information. A rank-1 matrix \(W = u v^\top\) with \(v = (1,0,1,0)\) outputs <span class="nw">\(u \times (\text{noun} + \text{plural})\):</span> verb and past are ignored, and “noun only” and “plural only” give the same output. Inputs that differ only in directions the matrix does not read collapse together, so a low-rank matrix is a bottleneck with few channels. Attention heads are low rank by design (\(W_Q W_K^\top\) has rank at most <span class="nw">\(d&#39;\),</span> for example 128 out of 4096), which is one reason for having many heads.</p>
+<h2 id="idea">A low-rank change, \(\Delta W = BA\)</h2>
+<p>LoRA writes the change to a weight matrix as a product of two thin matrices:</p>
+<p>\[\Delta W = BA, \qquad B: d \times r, \quad A: r \times k, \quad r \ll d, k,\]</p>
+<p>which has \(r(d+k)\) numbers instead of <span class="nw">\(dk\).</span> It is a product of two different matrices, not <span class="nw">\(RR^\top\),</span> which would always be symmetric. And it factors the change, not <span class="nw">\(W\).</span> Replacing \(W\) by a low-rank product would destroy the pretrained layer, so LoRA keeps \(W\) whole and frozen:</p>
+<p>\[W&#39; = \underbrace{W}_{\text{frozen, full rank}} + \underbrace{\tfrac{\alpha}{r}BA}_{\text{rank} \le r,\ \text{trained}}, \qquad h = Wx + \tfrac{\alpha}{r}\,B(Ax).\]</p>
+<p>On the side path, \(A\) squeezes \(x\) to \(r\) numbers and \(B\) expands them back. The rows \(a_1, \dots, a_r\) of \(A\) are the input directions read, the columns \(b_1, \dots, b_r\) of \(B\) are the output directions written, and <span class="nw">\(BA = \sum_{j=1}^r b_j a_j^\top\).</span> With \(B = (2, 1)^\top\) and <span class="nw">\(A = (3, -1)\),</span> \(BA\) is the rank-1 matrix above, writing along \((2,1)\) and reading <span class="nw">\((3,-1)\).</span></p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>One \(4096 \times 4096\) matrix</th>
+<th>Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Full \(\Delta W\)</td>
+<td>16.8M</td>
+</tr>
+<tr class="even">
+<td>LoRA, \(r = 8\)</td>
+<td>65,536, 0.39%</td>
+</tr>
+<tr class="odd">
+<td>LoRA, \(r = 64\)</td>
+<td>524,288, about 3%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The low rank applies to the change only. The frozen \(W\) still reads every direction, so for inputs perpendicular to the \(r\) directions LoRA reads, the layer behaves exactly as before, which is the intuition for why LoRA forgets less.</p>
+<h2 id="hypothesis">The hypothesis</h2>
+<p>The LoRA paper (Hu et al., 2021) builds on intrinsic dimension (Aghajanyan et al., 2020). Write all \(D\) parameters as a vector and only allow <span class="nw">\(\theta = \theta_0 + Pz\),</span> with \(P\) a fixed random \(D \times d\) matrix and \(z \in \mathbb{R}^d\) trained. A few hundred to a few thousand dimensions reach about 90% of full fine-tuning, and bigger models need fewer. LoRA hypothesizes that each matrix’s update also has low “intrinsic rank”, and then tests it.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Intrinsic dimension</th>
+<th>LoRA intrinsic rank</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Constraint</td>
+<td>few degrees of freedom in total</td>
+<td>each matrix update is low rank</td>
+</tr>
+<tr class="even">
+<td>Subspace</td>
+<td>random, fixed</td>
+<td>learned, \(A\) and \(B\) choose the directions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Neither implies the other. LoRA’s step is the intuition that few degrees of freedom overall means each layer probably needs only a few directions. A learned subspace finds the directions that matter, so it needs far fewer parameters than random-subspace training.</p>
+<h2 id="mechanics">How the small matrices are trained</h2>
+<p>An \(n \times n\) update is never computed or applied. The parameters change instead: <span class="nw">\(h = (W + BA)x\),</span> with \(B\) and \(A\) trainable and \(W\) constant. In one step (with <span class="nw">\(\alpha/r = 1\))</span>:</p>
+<ol type="1">
+<li><strong>Forward:</strong> <span class="nw">\(h = Wx + B(Ax)\),</span> on to the loss <span class="nw">\(L\).</span></li>
+<li><strong>Backward:</strong> with <span class="nw">\(\delta = \partial L/\partial h\),</span> the chain rule gives \[\frac{\partial L}{\partial B} = \delta\,(Ax)^\top \;(n \times r), \qquad \frac{\partial L}{\partial A} = (B^\top\delta)\,x^\top \;(r \times n).\]</li>
+<li><strong>Update only \(B\) and <span class="nw">\(A\).</span></strong> Adam’s \(m\) and \(v\) exist only for them.</li>
+<li>\(W\) is untouched, but the effective weight \(W + BA\) changed because \(B\) and \(A\) did.</li>
+</ol>
+<p>A numeric step with <span class="nw">\(n = 2\),</span> <span class="nw">\(r = 1\),</span> <span class="nw">\(A = (1, 0)\),</span> \(B = (0,0)^\top\) (the LoRA initialization), <span class="nw">\(x = (2,1)\),</span> \(\delta = (1,-1)\) and <span class="nw">\(\eta = 0.1\):</span></p>
+<ul>
+<li>Forward side path: <span class="nw">\(Ax = 2\),</span> <span class="nw">\(B(Ax) = (0,0)\),</span> so the model starts exactly at the base model.</li>
+<li><span class="nw">\(\partial L/\partial B = (1,-1)^\top \times 2 = (2,-2)^\top\),</span> and \(\partial L/\partial A = 0\) since <span class="nw">\(B = 0\).</span></li>
+<li>After the update, \(B = (-0.2, 0.2)^\top\) and \(A\) is still <span class="nw">\((1,0)\),</span> so <span class="nw">\(BA = \begin{pmatrix}-0.2 &amp; 0\\0.2 &amp; 0\end{pmatrix}\),</span> a rank-1 change made by updating 4 numbers. From the next step on, \(A\) gets gradients too.</li>
+</ul>
+<h3 id="the-gradient-is-projected">The gradient is projected</h3>
+<p>With the full gradient <span class="nw">\(G = \partial L/\partial W = \delta x^\top\),</span> which full fine-tuning would use,</p>
+<p>\[\frac{\partial L}{\partial B} = G A^\top, \qquad \frac{\partial L}{\partial A} = B^\top G.\]</p>
+<p>Column \(j\) of \(GA^\top\) is <span class="nw">\(G a_j\),</span> how the full gradient wants the output to change for inputs along <span class="nw">\(a_j\),</span> so \(B\) only hears about the \(r\) input directions \(A\) reads. Row \(j\) of \(B^\top G\) is the part of the desired change along output direction <span class="nw">\(b_j\),</span> so \(A\) only hears about the directions \(B\) writes. After one small step, dropping the product of the two updates,</p>
+<p>\[(B + \Delta B)(A + \Delta A) - BA \approx -\eta\big(G\,A^\top A + BB^\top G\big).\]</p>
+<p>With orthonormal rows of \(A\) and columns of <span class="nw">\(B\),</span> \(A^\top A\) projects onto \(A\)’s input directions and \(BB^\top\) onto \(B\)’s output directions. LoRA’s step is the full gradient projected onto those directions, and anything outside both is thrown away for that step. In the numbers above, \(G = \begin{pmatrix}2 &amp; 1\\-2 &amp; -1\end{pmatrix}\) and full fine-tuning would change both columns, <span class="nw">\(-\eta G = \begin{pmatrix}-0.2 &amp; -0.1\\0.2 &amp; 0.1\end{pmatrix}\),</span> while LoRA changes only the first, because \(A\) does not read the second input coordinate. Over training, \(A\) and \(B\) rotate toward the directions where the gradient is consistently large, so LoRA learns which \(r\) directions matter.</p>
+<h2 id="init">Initialization and the \(\alpha/r\) scale</h2>
+<p>\(B = 0\) and \(A\) random. Training should start exactly at the base model, so \(BA = 0\) and one of the two must be zero. Gradients must also flow, and each matrix’s gradient is multiplied by the other, so if both were zero training would never start. With <span class="nw">\(B = 0\),</span> at step 1 \(A\) gets no gradient but \(B\) does, so \(B\) learns first through random read directions, and then both learn. \(A = 0\) with \(B\) random also works. \(B = 0\) is the convention because reading through random directions is harmless and the write side, which changes outputs, is learned from scratch. LoRA+ later found that \(B\) wants a larger learning rate than <span class="nw">\(A\).</span></p>
+<p>\(BAx = \sum_{j=1}^r b_j(a_j \cdot x)\) is a sum of \(r\) terms, so its size grows with <span class="nw">\(r\),</span> and dividing by \(r\) keeps the adapter’s effect roughly constant across ranks. \(\alpha\) is then a fixed multiplier, commonly \(r\) or \(2r\) (<span class="nw">\(r = 16\),</span> <span class="nw">\(\alpha = 32\))</span>.</p>
+<p>If \(r = 8\) with \(\alpha = 16\) works and you switch to \(r = 64\) keeping \(\alpha = 16\) and the learning rate, the scale drops from 2 to 0.25, so learning is 8 times slower and \(r = 64\) often looks no better than <span class="nw">\(r = 8\).</span> The \(1/r\) does not cancel exactly either. With Adam each entry moves by about \(\eta\) per step, the \(r\) terms point in mostly different directions, so they add like random terms and grow like <span class="nw">\(\sqrt r\),</span> and \(\frac{\alpha}{r}\sqrt r = \frac{\alpha}{\sqrt r}\) shrinks with <span class="nw">\(r\).</span> That is rsLoRA’s argument for scaling by <span class="nw">\(\alpha/\sqrt r\).</span> In a rank sweep, \(\alpha\) should change with <span class="nw">\(r\).</span></p>
+<h2 id="works">Why low rank works, and when it fails</h2>
+<ol type="1">
+<li><strong>Intrinsic dimension:</strong> fine-tuning inside a small random subspace barely hurts, and bigger models need fewer dimensions.</li>
+<li><strong>The LoRA paper:</strong> \(r = 1\) to 8 matched \(r = 64\) on their tasks, and the directions learned at small \(r\) were largely contained in those learned at large <span class="nw">\(r\).</span></li>
+<li><strong>What fine-tuning is for:</strong> the model already has the knowledge and skills, and SFT selects format, style and which behaviours to express, a few directions to turn up or down.</li>
+</ol>
+<p>The LoRA paper also found that its learned \(BA\) amplified directions present in \(W\) but weakly weighted, by a factor of about 20 for <span class="nw">\(r = 4\),</span> rather than \(W\)’s top singular directions. That is about LoRA’s own update, so it shows low-rank updates can do this, not that the unconstrained update is low rank.</p>
+<p>LoRA is not enough when the task needs a lot of new knowledge or skill: continued pretraining on lots of code or math, a language barely seen in pretraining, or very large fine-tuning sets. Biderman et al. (2024) found that there, full fine-tuning’s \(\Delta W\) had rank 10 to 100 times higher than typical LoRA ranks, and LoRA clearly underperformed, though it forgot less.</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>LoRA</th>
+<th>Full fine-tuning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Forgetting</td>
+<td>less</td>
+<td>more</td>
+</tr>
+<tr class="even">
+<td>Large shifts (new domain, code or math training)</td>
+<td>weaker</td>
+<td>stronger</td>
+</tr>
+<tr class="odd">
+<td>Format, style, narrow tasks</td>
+<td>about equal</td>
+<td>about equal</td>
+</tr>
+</tbody>
+</table></div>
+<p>To check for a given task, sweep \(r\) (8, 16, 64, 256, adjusting <span class="nw">\(\alpha\))</span>. An early plateau means low rank is fine, and steady gains mean it is not.</p>
+<h2 id="memory">Memory and compute</h2>
+<p>Llama 2 7B with \(r = 16\) on all linear layers has about 40M trainable parameters, 0.6%. The frozen bf16 base takes 13.5 GB and the gradients and Adam state for 40M parameters take 0.64 GB, against about 108 GB for full fine-tuning. Activations do not shrink, because gradients still flow backward through every frozen layer, which needs the stored activations. The forward pass still runs the full <span class="nw">\(Wx\),</span> and the backward pass skips the weight-gradient matmul for frozen matrices, so it costs about \(4N\) instead of \(6N\) FLOPs per token. The big saving is memory and storage, not compute.</p>
+<h2 id="merge">Merging or keeping adapters separate</h2>
+<p>Merging computes <span class="nw">\(W_{\text{merged}} = W + \frac{\alpha}{r}BA\),</span> which has the original shape and zero extra latency. With a quantized base, dequantize to bf16 before merging.</p>
+<p>Keeping adapters separate means one base model in memory plus small adapters, about 80 MB each for the example above, chosen per request. Multi-LoRA serving (S-LoRA, vLLM) batches requests for different adapters: the shared \(Wx\) runs once and each request’s \(BAx\) runs separately, so 100 variants cost 8 GB of adapters instead of 100 copies of 14 GB.</p>
+<p>The original paper applied LoRA to \(W_Q\) and \(W_V\) only. Since QLoRA the standard is all linear layers, \(W_Q, W_K, W_V, W_O\) and the MLP’s gate, up and down projections, which works noticeably better for the same parameter budget.</p>
+<h2 id="peft">Other parameter-efficient methods</h2>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>What is trained</th>
+<th>Parameters (7B)</th>
+<th>Merge and latency</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prompt tuning (Lester 2021)</td>
+<td>\(k\) soft prompt vectors prepended to the input</td>
+<td><span class="nw">\(k \times d\),</span> e.g. \(20 \times 4096 \approx 82\)k</td>
+<td>nothing to merge, uses \(k\) positions</td>
+<td>matches full fine-tuning only for very large models</td>
+</tr>
+<tr class="even">
+<td>Prefix tuning (Li and Liang 2021)</td>
+<td>learned key and value vectors at every layer’s attention</td>
+<td>about 0.1%</td>
+<td>uses context, no merge</td>
+<td>more expressive than prompt tuning</td>
+</tr>
+<tr class="odd">
+<td>Adapters (Houlsby 2019)</td>
+<td>small bottleneck MLPs inserted after attention and MLP</td>
+<td>1 to 4%</td>
+<td>cannot merge (nonlinear), adds latency</td>
+<td>the original PEFT method</td>
+</tr>
+<tr class="even">
+<td>IA3 (Liu 2022)</td>
+<td>vectors that rescale keys, values and MLP activations</td>
+<td>about 0.01%</td>
+<td>mergeable</td>
+<td>tiny, good for few-shot</td>
+</tr>
+<tr class="odd">
+<td>LoRA</td>
+<td>low-rank \(\Delta W = BA\)</td>
+<td>about 0.5% (<span class="nw">\(r = 16\))</span></td>
+<td>mergeable, zero latency</td>
+<td>the default</td>
+</tr>
+<tr class="even">
+<td>DoRA (Liu 2024)</td>
+<td>a per-column magnitude plus LoRA on the direction, \(W&#39; = m \cdot \frac{W_0 + BA}{\|W_0 + BA\|_c}\)</td>
+<td>LoRA plus \(d\)</td>
+<td>mergeable</td>
+<td>often a bit better than LoRA at the same rank</td>
+</tr>
+</tbody>
+</table></div>
+<p>BitFit trains only biases, and VeRA shares random \(A\) and \(B\) matrices and trains only scaling vectors. LoRA or DoRA is the usual choice. IA3 fits when parameters must be tiny or data is few-shot, and prompt tuning when one huge frozen model serves very many tasks.</p>
+<nav class="notenav"><a href="sft.html">← Supervised fine-tuning in practice</a><a href="quantization.html">Quantization, NF4 and QLoRA →</a></nav>
+</article>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

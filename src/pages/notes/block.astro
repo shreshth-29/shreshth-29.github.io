@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-block.html?raw';
+const description = "Notes on the transformer block: MLP neurons as read and write directions, why attention needs an MLP, why LayerNorm works, scale invariance and effective learning rate, LayerNorm vs BatchNorm, softmax stability and log-sum-exp, pre-norm, RMSNorm, SwiGLU and GPT-2 to Llama changes.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Inside the block: MLPs, normalization and the modern decoder", "description": "Notes on the transformer block: MLP neurons as read and write directions, why attention needs an MLP, why LayerNorm works, scale invariance and effective learning rate, LayerNorm vs BatchNorm, softmax stability and log-sum-exp, pre-norm, RMSNorm, SwiGLU and GPT-2 to Llama changes.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/block.html"};
+---
+<Base title="Inside the block: MLPs, normalization and the modern decoder \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

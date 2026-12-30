@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-adapting-a-model.html?raw';
+const description = "Five worked cases of adapting a language model: a legal or finance assistant (CPT vs SFT vs RAG), a classifier or guardrail model, tool calling and structured JSON, a style or persona change with little data, and a low-resource language with vocabulary extension.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Adapting a model to a task, five cases", "description": "Five worked cases of adapting a language model: a legal or finance assistant (CPT vs SFT vs RAG), a classifier or guardrail model, tool calling and structured JSON, a style or persona change with little data, and a low-resource language with vocabulary extension.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/adapting-a-model.html"};
+---
+<Base title="Adapting a model to a task, five cases \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

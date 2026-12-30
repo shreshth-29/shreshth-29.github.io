@@ -1,0 +1,280 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Questions I asked about fine-tuning</h1>
+<p class="series">Fine-tuning and model adaptation, 11 of 11</p>
+<p>These are questions I asked myself while working through fine-tuning, with the answers I ended up with, followed by a list of common problems and their usual causes. They go deeper on points the other notes state briefly.</p>
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#facts">Why is SFT a poor way to add facts?</a></li>
+<li><a href="#negative">Why does SFT never push bad responses down?</a></li>
+<li><a href="#dpo">Is DPO just SFT?</a></li>
+<li><a href="#rank">What does rank mean for LoRA?</a></li>
+<li><a href="#alpha">What is the \(\alpha/r\) term for?</a></li>
+<li><a href="#memory">Why store both bf16 and fp32?</a></li>
+<li><a href="#problems">Common problems and their causes</a></li>
+</ol>
+</nav>
+<h2 id="facts">Why is SFT a poor way to add facts?</h2>
+<p>SFT is good at behaviour (format, style, when to stop, using context) and poor at adding facts the model can reliably recall and use.</p>
+<ol type="1">
+<li><strong>Knowledge comes from pretraining</strong>, where a fact appears many times in many phrasings. SFT states it once, in one Q&amp;A format.</li>
+<li><strong>One phrasing is memorized as a string.</strong> Train on “Q: Who is the CEO of Acme? A: Jane Doe”, and the same question works, “Acme’s chief executive is…” often fails, “Jane Doe runs which company?” usually fails (the reversal curse, Berglund et al., 2023), and using the fact, as in “is Acme’s CEO a woman?”, often fails too. Allen-Zhu and Li (2023) found that facts become usable only when seen in many varied phrasings.</li>
+<li><strong>It can teach hallucination.</strong> Gekhman et al. (2024) found that examples with facts the model did not know are learned slowly and, once learned, increase hallucination, because the model learns to answer confidently beyond what it knows.</li>
+<li><strong>Practical problems:</strong> forgetting, staleness (facts change, so you retrain each time), no citations and no clean deletion.</li>
+</ol>
+<p>Nothing in the loss stops SFT from teaching facts. Good enough data per fact would mean dozens of phrasings, both directions, uses of the fact, varied contexts and repetition, mixed with replay, and at that point it is continued pretraining dressed as Q&amp;A. It also does not scale, needs full fine-tuning (LoRA learns less), trains only the answer slot because of the loss mask, and still cannot fix staleness, citation or deletion. So RAG is for changing facts, augmented continued pretraining (Yang et al., 2024) for stable domain knowledge, knowledge editing (ROME, MEMIT) for a few facts, and SFT for behaviour.</p>
+<h2 id="negative">Why does SFT never push bad responses down?</h2>
+<p>SFT has no explicit negative signal. Things do go down, but only as a side effect of raising the target, in proportion to how likely they are, not how bad. For the prompt “Is it safe to mix bleach and ammonia?” with a target that starts “No”:</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>Probability</th>
+<th>SFT push (one-hot minus probability)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>“No” (target)</td>
+<td>0.3</td>
+<td>\(+0.7\)</td>
+</tr>
+<tr class="even">
+<td>“Sure” (bad)</td>
+<td>0.5</td>
+<td><span class="nw">\(-0.5\),</span> because it is likely, not because it is bad</td>
+</tr>
+<tr class="odd">
+<td>“Absolutely” (good, as in “Absolutely not”)</td>
+<td>0.2</td>
+<td><span class="nw">\(-0.2\),</span> a good start pushed down too</td>
+</tr>
+</tbody>
+</table></div>
+<p>With teacher forcing, SFT also trains only along the target’s path, so the model’s own bad continuation after “Sure” is never fed in and never trained against. DPO feeds in \(y_l\) and lowers its whole log probability, and RL lowers the bad responses the model actually produces. That is why preference tuning fixes behaviours such as sycophancy, unsafe compliance and verbosity that SFT cannot.</p>
+<h2 id="dpo">Is DPO just SFT?</h2>
+<p>On the data side, yes: \((x, y_w, y_l)\) are fed in, not the model’s own samples, so DPO is offline and off-policy and never learns from its own new mistakes. The loss is different.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>SFT</th>
+<th>DPO</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data</td>
+<td>\((x, y^*)\)</td>
+<td>\((x, y_w, y_l)\)</td>
+</tr>
+<tr class="even">
+<td>Pushes</td>
+<td>the target up</td>
+<td>\(y_w\) up and \(y_l\) down</td>
+</tr>
+<tr class="odd">
+<td>Measured against</td>
+<td>nothing</td>
+<td>the reference, \(\beta \log(\pi/\pi_{\text{ref}})\)</td>
+</tr>
+<tr class="even">
+<td>Strength per example</td>
+<td>always the same</td>
+<td>weighted by how wrongly ranked the pair is, and stops at a margin</td>
+</tr>
+<tr class="odd">
+<td>Models in memory</td>
+<td>1</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gradient is proportional to <span class="nw">\(\beta\,\sigma(\cdot)\,[\nabla \log \pi(y_w) - \nabla \log \pi(y_l)]\),</span> an SFT step on the winner plus an anti-SFT step on the loser. Being offline causes distribution shift (so pairs should come from your own SFT model) and likelihood displacement, and the fix is online or iterative DPO.</p>
+<h2 id="rank">What does rank mean for LoRA?</h2>
+<p>Rank is the number of independent directions a matrix can write into. In <span class="nw">\(\Delta W = BA\),</span> each row \(a_i\) of \(A\) is an input direction to read and each column \(b_i\) of \(B\) an output direction to write:</p>
+<p>\[\Delta W x = \sum_{i=1}^{r} (a_i \cdot x)\, b_i\]</p>
+<p>Each rank-1 piece is a rule, “if the input aligns with <span class="nw">\(a_i\),</span> add \(b_i\)”, the same read and write structure as \(W_{QK}\) and \(W_{OV}\) in <a href="attention.html#qkv">attention</a>. In 3D with \(a = (1,0,0)\) and <span class="nw">\(b = (0,1,1)\),</span> \(x = (2,5,7)\) gives \((0,2,2)\) and \(x = (-1,3,0)\) gives <span class="nw">\((0,-1,-1)\),</span> so every output lies along <span class="nw">\(b\).</span> Rank 2 gives a plane and rank 3 any direction. A standard \(n \times n\) matrix is the same formula with \(n\) pieces, best seen through the SVD, <span class="nw">\(Wx = \sum_i \sigma_i (v_i \cdot x)\, u_i\).</span> A full fine-tuning \(\Delta W\) uses all \(n\) pieces, but its singular values decay fast, and the top \(r\) pieces of its SVD are the best rank-\(r\) approximation (Eckart-Young). LoRA learns \(r\) pieces directly. Its bet is that adapting to a task changes behaviour along a few directions, so a few read and write pairs suffice, while absorbing lots of new knowledge needs many.</p>
+<h2 id="alpha">What is the \(\alpha/r\) term for?</h2>
+<p>It keeps the size of the update independent of <span class="nw">\(r\),</span> so the rank can change without retuning the learning rate.</p>
+<ol type="1">
+<li>\(BAx\) is a sum of \(r\) rank-1 pieces, so more rank means more pieces.</li>
+<li>\(B\) starts at 0, and with Adam each entry moves by about the learning rate per step whatever the gradient size, so each piece has about the same size, say 0.001.</li>
+<li>Without scaling, if the pieces push the same way, \(r = 8\) gives 0.008 and \(r = 64\) gives 0.064, 8 times faster at the same learning rate.</li>
+<li>With <span class="nw">\(\alpha = 16\),</span> \(r = 8\) scales by 2 to give 0.016, and \(r = 64\) scales by 0.25 to give 0.016, the same.</li>
+</ol>
+<p>\(\alpha\) is then a fixed loudness knob, like a learning-rate multiplier (16, 32 or <span class="nw">\(2r\))</span>. If the pieces point in random directions, the sum grows like <span class="nw">\(\sqrt{r}\),</span> so rsLoRA’s \(\alpha/\sqrt{r}\) is better at large <span class="nw">\(r\).</span> More in the <a href="lora.html#init">LoRA notes</a>.</p>
+<h2 id="memory">Why store both bf16 and fp32?</h2>
+<p>They do different jobs. bf16 is for speed and activation memory: 16-bit tensor cores are far faster (an A100 does 312 TFLOPS in bf16 against 19.5 in fp32), and activations and memory traffic halve. fp32 is for accurate updates: bf16’s step near 0.5 is about 0.004, so an update of \(10^{-6}\) to a weight of 0.5 rounds away every step, while fp32 keeps it. You can only spend whole dollars (bf16) but you save in cents (fp32). Frozen weights need no fp32 copy, since nothing accumulates in them. <a href="precision.html#mixed">Numerical precision</a> works through it.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>7B, LoRA \(r = 16\) (40M)</th>
+<th>fp32 training</th>
+<th>full, mixed precision</th>
+<th>LoRA (bf16 base)</th>
+<th>QLoRA (NF4 base)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weights</td>
+<td>fp32, 4</td>
+<td>bf16, 2</td>
+<td>frozen bf16, 2</td>
+<td>frozen NF4, about 0.5</td>
+</tr>
+<tr class="even">
+<td>fp32 master</td>
+<td>none</td>
+<td>4</td>
+<td>adapters, 4</td>
+<td>adapters, 4</td>
+</tr>
+<tr class="odd">
+<td>Gradients</td>
+<td>4</td>
+<td>2</td>
+<td>adapters, 2</td>
+<td>adapters, 2</td>
+</tr>
+<tr class="even">
+<td>Adam \(m + v\)</td>
+<td>8</td>
+<td>8</td>
+<td>adapters, 8</td>
+<td>adapters, 8</td>
+</tr>
+<tr class="odd">
+<td>Weights and optimizer</td>
+<td>112 GB</td>
+<td>112 GB</td>
+<td>14.6 GB</td>
+<td>about 4.5 GB</td>
+</tr>
+<tr class="even">
+<td>Activations (2k tokens)</td>
+<td>about 18 GB</td>
+<td>about 9 GB</td>
+<td>about 9 GB</td>
+<td>about 9 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every trainable parameter costs 16 bytes in fp32 and in mixed precision alike. Mixed precision saves activation memory and time, not weight memory, and LoRA’s saving is not paying 16 bytes for each of the frozen 7B. Activations take about \(34 \times \text{sequence} \times \text{batch} \times \text{hidden}\) bytes per layer with FlashAttention (Korthikanti et al., 2022), about 285 MB per layer for 7B at 2k tokens. They do not shrink with LoRA, because gradients flow back through the frozen layers. On one 24 GB GPU, an 8B model does not fit for full fine-tuning (128 GB), fits tightly with LoRA (16.7 GB, with checkpointing and batch 1), and fits comfortably with QLoRA (about 7 GB).</p>
+<p>QLoRA does not speed up compute. The adapters stay in bf16 with an fp32 master and Adam, and every forward and backward pass dequantizes NF4 to bf16 before a bf16 matmul, so it has the same FLOPs as LoRA plus the dequantization.</p>
+<h2 id="problems">Common problems and their causes</h2>
+<ul>
+<li><strong>Training loss goes to 0 on 1,000 examples and the model gets worse.</strong> Memorization: validation loss rising since epoch 1, verbatim copying, less diversity. Check for duplicates and wrong answers, and take the epoch-1 checkpoint.</li>
+<li><strong>The model never stops generating.</strong> EOS is missing from the responses or masked from the loss, the pad = EOS trap masked the real EOS, truncation cut it off, or inference stops on a different token than the model emits (for example <code>&lt;|eot_id|&gt;</code>), or the template does not match. Decode a labelled example and check that EOS is present and in the loss.</li>
+<li><strong>LoRA fails at continued pretraining on code.</strong> The update has to store a lot of new information, so it is high rank, 10 to 100 times typical LoRA ranks (Biderman et al., 2024), while instruction tuning is behaviour and low rank.</li>
+<li><strong>Every answer starts with “Sure! Here’s”.</strong> This is not overfitting. The model learned a skewed distribution of openers, common in synthetic data, which is why the loss looks fine. Count the openers, rewrite or filter, add DPO pairs that prefer direct answers, or patch it with a system prompt or a logit bias.</li>
+<li><strong>Benign fine-tuning removes refusals.</strong> Safety is a thin layer concentrated in the first tokens, and nothing in task data pushes back (Qi et al., 2023). Mix in safety data and benign-but-scary helpful examples, train more gently, add a KL penalty, and evaluate both refusal and over-refusal.</li>
+<li><strong>In DPO, the chosen and rejected log probabilities both fall.</strong> The loss only needs the gap, so this can happen, and it is a problem (likelihood displacement). In a toy world of four responses whose probabilities sum to 1, going from \((0.30, 0.30, 0.20, 0.20)\) to \((0.20, 0.02, 0.38, 0.40)\) for (chosen, rejected, unseen good, unseen bad) raises the gap from 0 to \(\log\frac{0.2}{0.3} - \log\frac{0.02}{0.3} = 2.30\) and improves the loss, but the chosen answer fell and the unseen bad one doubled, because the loss never looks at responses outside the data. Monitor <span class="nw">\(\pi(y_w)\),</span> add an NLL term on the chosen response (RPO, DPO-Positive), use a larger <span class="nw">\(\beta\),</span> or move to online DPO.</li>
+<li><strong>Choosing DPO’s <span class="nw">\(\beta\).</span></strong> The loss \(-\log\sigma(\beta\Delta)\) is small once <span class="nw">\(\beta\Delta \approx 3\),</span> and \(\Delta\) is measured relative to the reference, so the policy moves about <span class="nw">\(\Delta \approx 3/\beta\).</span> \(\beta = 10\) allows 0.3, staying near the reference and learning little, and \(\beta = 0.1\) allows 30, drifting, overfitting and displacing. \(\beta\) is a built-in leash, about 0.1 in practice.</li>
+<li><strong>A reward model at 70%.</strong> Compare it with inter-annotator agreement (InstructGPT reported about 73%), and look at accuracy on clear pairs against near-ties, a length-only baseline, per-category accuracy, accuracy on the current policy’s outputs, and whether best-of-N or RL with it improves human-judged quality.</li>
+</ul>
+<nav class="notenav"><a href="adapting-a-model.html">← Adapting a model to a task, five cases</a><a href="../notes.html">All notes →</a></nav>
+</article>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+
