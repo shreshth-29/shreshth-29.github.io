@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/interp-part-2.html?raw';
+const description = 'Sparse autoencoders and why sparsity works, encoder versus decoder directions, transcoders, crosscoders, natural language autoencoders, and steering language models with add, ablate and clamp edits and persona vectors.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Looking inside the black box, Part 2: sparse autoencoders and steering',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-30',
+  keywords: ['sparse autoencoders', 'SAE', 'transcoders', 'crosscoders', 'activation steering', 'persona vectors', 'dictionary learning', 'interpretability'],
+  url: 'https://shreshth-29.github.io/writing/interp-part-2.html',
+};
+---
+<Base title="Looking inside the black box, Part 2: sparse autoencoders and steering" root="../" ogType="article" published="2026-12-30" description={description} keywords="sparse autoencoders, SAE, transcoders, crosscoders, activation steering, persona vectors, dictionary learning, interpretability" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

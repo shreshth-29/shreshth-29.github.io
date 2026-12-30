@@ -23,6 +23,7 @@ const pinnedProjects = [
 ];
 const pinnedWriting = [
   { t: 'Weights as directions', d: 'From single neurons to LoRA, SVD and Muon, through one geometric picture', href: 'writing/weights-as-directions.html' },
+  { t: 'Looking inside the black box', d: 'A three-part series on interpretability: concepts as directions, sparse autoencoders and steering, and the J-lens', href: 'writing/interp-part-1.html' },
   { t: 'Why RL?', d: 'A three-part series on RL for language models: RL vs SFT, GRPO, PPO and DPO, and reasoning', href: 'writing/why-rl.html' },
 ];
 ---
@@ -57,12 +58,10 @@ const pinnedWriting = [
 </svg>
 <main class="wrap">
 <section class="hero">
-<div class="photo">Photo</div>
 <h1>Hi, I'm Shreshth.</h1>
 <p>MS CS at Columbia. I work on how models learn and change, and I write about making deep learning less mysterious.</p>
 <div class="btns">
 {links.map(l => <a href={l.href}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={l.icon} />{l.label}</a>)}
-<a href="#" style="background:var(--ink);color:var(--bg);border-color:var(--ink)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>CV</a>
 </div>
 </section>
 <nav class="dir" aria-label="Directory">

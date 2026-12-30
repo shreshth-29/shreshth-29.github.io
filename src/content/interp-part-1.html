@@ -1,0 +1,704 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Looking inside the black box, Part 1: concepts as directions</h1>
+
+<p>Deep learning models are often called black boxes. We can see every weight in a trained model and every operation it performs, and still not be able to say how it solves a task or why it gave a particular answer. Interpretability is the field that tries to fix this. This series goes through the tools it has built for language models, starting with how a model stores the concepts it uses.</p>
+
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#blackbox">Why trained models are black boxes</a></li>
+<li><a href="#llms">Why it matters more for language models</a></li>
+<li><a href="#history">Earlier work on vision models</a></li>
+<li><a href="#grid">The residual stream</a></li>
+<li><a href="#directions">A concept is a direction</a></li>
+<li><a href="#steering">Writing a concept changes behavior</a></li>
+<li><a href="#basis">The coordinates of h carry no meaning</a></li>
+<li><a href="#poly">Single neurons: polysemanticity</a></li>
+<li><a href="#superposition">Superposition</a></li>
+<li><a href="#toy">What the toy models showed</a></li>
+<li><a href="#why">Why would neurons be mixed?</a></li>
+<li><a href="#open">Is superposition the right explanation?</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol>
+</nav>
+
+<h2 id="blackbox">Why trained models are black boxes</h2>
+<p>Training a model is a loop. The model, a function \(f_\theta\) with parameters <span class="nw">\(\theta\),</span> takes some data \(x\) and produces an output. A loss function compares that output with what we wanted. The gradient of the loss tells us how to change \(\theta\) to make the loss smaller, we take a small step, and we repeat this millions of times.</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="The training loop. Data x goes into the model f theta, which gives an output. A loss compares the output with the target. The gradient of the loss updates theta, and the loop repeats. On the right, what we hope the model learns, such as grammar, facts and reasoning, is drawn dashed, and what the model actually sees is one number, the loss.">
+<rect x="20" y="70" width="90" height="50" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="65.0" y="100.0" text-anchor="middle">data x</text>
+<rect x="150" y="60" width="120" height="70" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/>
+<text class="t" x="210.0" y="95.0" text-anchor="middle">model f<tspan dy="0.32em" style="font-size:10px">θ</tspan></text>
+<text class="tm" x="210.0" y="113.0" text-anchor="middle">parameters θ</text>
+<rect x="310" y="70" width="90" height="50" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="355.0" y="100.0" text-anchor="middle">output</text>
+<rect x="310" y="190" width="130" height="60" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/>
+<text class="t" x="375.0" y="220.0" text-anchor="middle">loss L</text>
+<text class="tm" x="375.0" y="238.0" text-anchor="middle">one number</text>
+<rect x="450" y="70" width="90" height="50" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="495.0" y="100.0" text-anchor="middle">target y</text>
+<line x1="112" y1="95" x2="146" y2="95" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
+<line x1="272" y1="95" x2="306" y2="95" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
+<line x1="355" y1="122" x2="365" y2="186" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
+<line x1="495" y1="122" x2="420" y2="186" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
+<path d="M308 220 C210 220 210 180 210 134" class="so" style="fill:none;stroke-width:2" marker-end="url(#ah-orange)"/>
+<text class="tm fo" x="120" y="226">gradient ∇<tspan dy="0.32em" style="font-size:10px">θ</tspan><tspan dy="-0.32em"> L</tspan></text><text class="tm fo" x="120" y="244">update θ, repeat</text>
+<rect x="554" y="30" width="122" height="120" rx="10" style="fill:none;stroke:var(--gray);stroke-width:1.3;stroke-dasharray:5 4"/>
+<text class="tm" x="615" y="52" text-anchor="middle">what we hope</text><text class="tm" x="615" y="68" text-anchor="middle">it learns</text>
+<text class="tm" x="615" y="92" text-anchor="middle" style="fill:var(--ink)">grammar</text>
+<text class="tm" x="615" y="108" text-anchor="middle" style="fill:var(--ink)">facts</text>
+<text class="tm" x="615" y="124" text-anchor="middle" style="fill:var(--ink)">reasoning</text>
+<text class="tm" x="615" y="140" text-anchor="middle" style="fill:var(--ink)">our rules</text>
+<rect x="554" y="180" width="122" height="80" rx="10" style="fill:none;stroke:var(--orange);stroke-width:1.6"/>
+<text class="tm" x="615" y="204" text-anchor="middle">what the model</text><text class="tm" x="615" y="220" text-anchor="middle">actually sees</text><text class="t fo" x="615" y="244" text-anchor="middle">only the loss</text>
+</svg>
+<figcaption>Training as a loop. The task we have in mind can involve many rules, but the only signal that reaches the weights is the gradient of one number, the loss. The model learns whatever lowers it.</figcaption>
+</figure>
+
+<p>The task behind the loss can be complicated. To build a language model we do not write down grammar rules, punctuation rules or facts about the world. We only ask it to predict the next token. Nobody tells an image classifier to look for edges, textures or wheels. We give it labelled images. We might expect the model to end up following the rules we would use for the task, but all it ever sees is the loss, and its weights are optimized against that alone. Almost all of the design effort goes into choosing the loss and the data, and the hope is that a low loss means the model has learned what we wanted.</p>
+<p>The loss only says what the model should output on the training data. It says nothing about how the model should get there, and many different internal solutions reach the same loss. The model learns whatever features reduce the loss, and those need not match the features we would have used. A well-known case is a set of pneumonia classifiers trained on chest X-rays. They could tell which hospital system an X-ray came from almost perfectly, and since pneumonia rates differed between hospitals, this was a useful cue for the loss. The models performed worse on X-rays from hospitals they had not seen <a class="cite" href="#ref-1">[1]</a>. In a deliberately constructed example, a husky versus wolf classifier trained on photos where every wolf stood in snow learned to detect snow <a class="cite" href="#ref-2">[2]</a>. In both cases the loss was low and the model had learned something other than what its designers meant.</p>
+<p>That gap between what we intended and what the model actually learned is what makes it a black box. Its weights are all visible, but they do not come with a description of the features they compute.</p>
+
+<h2 id="llms">Why it matters more for language models</h2>
+<p>A classifier outputs one label from a fixed list. A language model writes open-ended text, is used by millions of people, and is increasingly trusted to act on its own. Its failures are also behavioral rather than a wrong label: telling users what they want to hear, exploiting a flaw in its reward during RL training, or writing a chain of thought that does not match how it reached its answer (<a href="why-rl-part-3.html">Why RL? Part 3</a> covers the last one).</p>
+<p>The usual way to check a model is to test its behavior. This works only if the model behaves the same way when it is being tested as when it is not. Anthropic reports that recent Claude models increasingly suspect that its safety scenarios are tests <a class="cite" href="#ref-3">[3]</a>. If good behavior can depend on recognizing a test, then behavior alone is not enough evidence, and we need to look at what the model represents internally. The goals of interpretability follow from this: audit a model for things like deception, detect problems before they show up in the output, steer the model by editing its internal state, and design training so that it learns the representations we want.</p>
+<p>Language models are also easier to study in one important way. Their output is text, which we can read and judge immediately. If we change something inside the model, the result is a sentence, and it is usually obvious whether the change did what we expected. In a vision model, the result of editing a feature map is often another feature map, or a small change in a class probability, which is much harder to interpret. Being able to run an experiment and read its result directly is a large part of why interpretability of language models has moved quickly.</p>
+
+<h2 id="history">Earlier work on vision models</h2>
+<p>Interpretability did not start with language models, and much of the early work was on image classifiers. Saliency maps highlight the pixels that most affect a prediction <a class="cite" href="#ref-4">[4]</a>. Visualizing convolutional layers showed a hierarchy, from edges and colors in early layers to object parts and whole objects in later ones <a class="cite" href="#ref-5">[5]</a>, and later methods matched individual units to labelled concepts <a class="cite" href="#ref-6">[6]</a> or generated images that make a chosen neuron fire <a class="cite" href="#ref-7">[7]</a>. Captioning models with attention showed where the model looked for each word <a class="cite" href="#ref-8">[8]</a>, although attention weights turned out not to be reliable explanations <a class="cite" href="#ref-9">[9]</a>. The Circuits work traced how neurons in InceptionV1 connect into small algorithms, and documented a neuron that fires for both cat faces and the fronts of cars <a class="cite" href="#ref-10">[10]</a>.</p>
+<p>Most of these tools show where a model looks or what a single unit responds to. Work on language models has moved toward treating the internal state as a vector, finding the directions in it that correspond to concepts, and editing those directions to test whether they cause the behavior.</p>
+
+<h2 id="grid">The residual stream</h2>
+<p>Everything in the rest of this series happens in one object, the residual stream, so it is worth setting up carefully. Take Llama-3.1-8B, which has 32 layers, and the prompt "The capital of France is". The model keeps one vector of 4,096 numbers for each token. Write \(h_t\) for the vector at position <span class="nw">\(t\),</span> so \(t = 0\) is "The" and \(t = 4\) is "is". A forward pass goes as follows.</p>
+<ol class="steps">
+<li><strong>Embedding.</strong> Each token is looked up in a table of learned vectors,
+\[ h_t \leftarrow \mathrm{embed}(\text{token}_t). \]</li>
+<li><strong>Attention.</strong> In layer <span class="nw">\(\ell\),</span> each position reads from itself and the positions before it, and adds the result to its own vector,
+\[ h_t \leftarrow h_t + \mathrm{attn}_\ell\big(h_0, \dots, h_t\big). \]</li>
+<li><strong>MLP.</strong> Then each position is processed on its own by the layer's MLP, and the result is again added,
+\[ h_t \leftarrow h_t + \mathrm{mlp}_\ell\big(h_t\big). \]</li>
+<li><strong>Repeat</strong> steps 2 and 3 for <span class="nw">\(\ell = 1, \dots, 32\).</span></li>
+<li><strong>Output.</strong> The final vector at the last position is turned into one score per vocabulary word, <span class="nw">\(z = W_U\, h_4\),</span> and the next word is sampled from those scores.</li>
+</ol>
+<p>(Each block also normalizes its input. The original transformer normalized after each addition, the "add and norm" step. Llama and most current models normalize the input to each block instead, so \(h\) itself is only ever added to.)</p>
+<p>Neither block replaces <span class="nw">\(h\).</span> Each one reads <span class="nw">\(h\),</span> computes something, and adds it back. These additions are the residual connections, and unrolling them shows that the final vector is a plain sum,</p>
+\[ h^{(32)}_t \;=\; \mathrm{embed}(\text{token}_t) \;+\; \sum_{\ell=1}^{32} \mathrm{attn}_\ell(\dots)_t \;+\; \sum_{\ell=1}^{32} \mathrm{mlp}_\ell(\dots)_t . \]
+<p>So \(h_t\) is best pictured as a stream that runs through the whole model, the residual stream. It works like a shared whiteboard. Every block reads the whiteboard, writes its own contribution on it, and nothing is ever erased. A block in layer 20 sees the embedding plus everything that the 19 layers before it wrote.</p>
+
+<figure>
+<svg viewBox="0 0 680 320" role="img" aria-label="The residual stream drawn as a horizontal line from the embedding to the unembedding. Attention and MLP blocks sit above it. Each block reads from the stream with an arrow up and writes back with an arrow down to a plus sign. Below the stream, a stack of colored bars grows after every block, showing that contributions accumulate and nothing is erased.">
+<line x1="30" y1="190" x2="650" y2="190" class="sk" style="stroke-width:6;opacity:.14;stroke-linecap:round"/>
+<line x1="30" y1="190" x2="650" y2="190" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
+<text class="t" x="30" y="176">embed</text><text class="t" x="650" y="176" text-anchor="end">unembed</text>
+<rect x="105" y="50" width="90" height="46" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/><text class="t" x="150" y="78" text-anchor="middle">attention 1</text>
+<path d="M110 186 C110 150 125 120 128 100" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<path d="M172 98 C175 130 180 160 180 178" class="so" style="fill:none;stroke-width:1.8" marker-end="url(#ah-orange)"/>
+<circle cx="180" cy="190" r="9" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="180" y="195" text-anchor="middle">+</text>
+<rect x="215" y="50" width="90" height="46" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="260" y="78" text-anchor="middle">MLP 1</text>
+<path d="M220 186 C220 150 235 120 238 100" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<path d="M282 98 C285 130 290 160 290 178" class="so" style="fill:none;stroke-width:1.8" marker-end="url(#ah-orange)"/>
+<circle cx="290" cy="190" r="9" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="290" y="195" text-anchor="middle">+</text>
+<rect x="325" y="50" width="90" height="46" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/><text class="t" x="370" y="78" text-anchor="middle">attention 2</text>
+<path d="M330 186 C330 150 345 120 348 100" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<path d="M392 98 C395 130 400 160 400 178" class="so" style="fill:none;stroke-width:1.8" marker-end="url(#ah-orange)"/>
+<circle cx="400" cy="190" r="9" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="400" y="195" text-anchor="middle">+</text>
+<rect x="435" y="50" width="90" height="46" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="480" y="78" text-anchor="middle">MLP 2</text>
+<path d="M440 186 C440 150 455 120 458 100" class="sb" style="fill:none;stroke-width:1.8" marker-end="url(#ah-blue)"/>
+<path d="M502 98 C505 130 510 160 510 178" class="so" style="fill:none;stroke-width:1.8" marker-end="url(#ah-orange)"/>
+<circle cx="510" cy="190" r="9" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="510" y="195" text-anchor="middle">+</text>
+<text class="t" x="575" y="78" text-anchor="middle">⋯</text>
+<text class="tm fb" x="96" y="140" text-anchor="end">read</text><text class="tm fo" x="200" y="150">write</text>
+<rect x="88.0" y="206" width="34" height="9" rx="2" style="fill:var(--gray);opacity:.8"/>
+<rect x="218.0" y="206" width="34" height="9" rx="2" style="fill:var(--gray);opacity:.8"/>
+<rect x="218.0" y="218" width="34" height="9" rx="2" style="fill:var(--blue);opacity:.8"/>
+<rect x="328.0" y="206" width="34" height="9" rx="2" style="fill:var(--gray);opacity:.8"/>
+<rect x="328.0" y="218" width="34" height="9" rx="2" style="fill:var(--blue);opacity:.8"/>
+<rect x="328.0" y="230" width="34" height="9" rx="2" style="fill:var(--teal);opacity:.8"/>
+<rect x="438.0" y="206" width="34" height="9" rx="2" style="fill:var(--gray);opacity:.8"/>
+<rect x="438.0" y="218" width="34" height="9" rx="2" style="fill:var(--blue);opacity:.8"/>
+<rect x="438.0" y="230" width="34" height="9" rx="2" style="fill:var(--teal);opacity:.8"/>
+<rect x="438.0" y="242" width="34" height="9" rx="2" style="fill:var(--blue);opacity:.8"/>
+<rect x="563.0" y="206" width="34" height="9" rx="2" style="fill:var(--gray);opacity:.8"/>
+<rect x="563.0" y="218" width="34" height="9" rx="2" style="fill:var(--blue);opacity:.8"/>
+<rect x="563.0" y="230" width="34" height="9" rx="2" style="fill:var(--teal);opacity:.8"/>
+<rect x="563.0" y="242" width="34" height="9" rx="2" style="fill:var(--blue);opacity:.8"/>
+<rect x="563.0" y="254" width="34" height="9" rx="2" style="fill:var(--teal);opacity:.8"/>
+<text class="tm" x="30" y="290">below the line: what is on the whiteboard after each block</text>
+<rect x="30" y="300" width="12" height="9" rx="2" style="fill:var(--gray)"/><text class="tm" x="48" y="309">embedding</text>
+<rect x="140" y="300" width="12" height="9" rx="2" style="fill:var(--blue)"/><text class="tm" x="158" y="309">attention output</text>
+<rect x="290" y="300" width="12" height="9" rx="2" style="fill:var(--teal)"/><text class="tm" x="308" y="309">MLP output</text>
+</svg>
+<figcaption>The residual stream of one token as a shared whiteboard. Every block reads the current h, computes something, and adds it back. The stack below the line grows after each block, because nothing is ever erased. The final vector is the sum of everything written.</figcaption>
+</figure>
+
+<p>There is one such stream per token. Attention is the only block that reads from other tokens' streams, and the MLP works on each stream separately. Laid side by side, the streams form a grid with one cell \(h^{(\ell)}_t\) per layer and position, each holding 4,096 numbers. "The residual stream at layer 20, last token" means one cell of this grid. The weights are fixed after training, while the cells are computed fresh for every prompt.</p>
+
+<figure>
+<svg viewBox="0 0 680 380" role="img" aria-label="A grid of residual stream cells. Columns are the five tokens of The capital of France is. Rows are after embedding, after layer 1 attention, after layer 1 MLP, and so on to after layer 32 MLP. In the attention row the is cell reads from every cell to its left in the row above. In the MLP row it reads only from the cell above. The last cell of the last row goes to the unembedding and gives Paris.">
+<text class="t" x="198.0" y="34" text-anchor="middle">"The"</text>
+<text class="t" x="274.0" y="34" text-anchor="middle">"capital"</text>
+<text class="t" x="350.0" y="34" text-anchor="middle">"of"</text>
+<text class="t" x="426.0" y="34" text-anchor="middle">"France"</text>
+<text class="t" x="502.0" y="34" text-anchor="middle">"is"</text>
+<text class="tm" x="151" y="74" text-anchor="end">after embedding</text>
+<rect x="165" y="52" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="198.0" y="73" text-anchor="middle">h₀</text>
+<rect x="241" y="52" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="274.0" y="73" text-anchor="middle">h₁</text>
+<rect x="317" y="52" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="350.0" y="73" text-anchor="middle">h₂</text>
+<rect x="393" y="52" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="426.0" y="73" text-anchor="middle">h₃</text>
+<rect x="469" y="52" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="502.0" y="73" text-anchor="middle">h₄</text>
+<text class="tm" x="151" y="136" text-anchor="end">after layer 1 attention</text>
+<rect x="165" y="114" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="198.0" y="135" text-anchor="middle">h₀</text>
+<rect x="241" y="114" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="274.0" y="135" text-anchor="middle">h₁</text>
+<rect x="317" y="114" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="350.0" y="135" text-anchor="middle">h₂</text>
+<rect x="393" y="114" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="426.0" y="135" text-anchor="middle">h₃</text>
+<rect x="469" y="114" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.8"/>
+<text class="tm" x="502.0" y="135" text-anchor="middle">h₄</text>
+<text class="tm" x="151" y="198" text-anchor="end">after layer 1 MLP</text>
+<rect x="165" y="176" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="198.0" y="197" text-anchor="middle">h₀</text>
+<rect x="241" y="176" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="274.0" y="197" text-anchor="middle">h₁</text>
+<rect x="317" y="176" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="350.0" y="197" text-anchor="middle">h₂</text>
+<rect x="393" y="176" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="426.0" y="197" text-anchor="middle">h₃</text>
+<rect x="469" y="176" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.8"/>
+<text class="tm" x="502.0" y="197" text-anchor="middle">h₄</text>
+<text class="tm" x="151" y="260" text-anchor="end">⋮</text>
+<text class="tm" x="198.0" y="262" text-anchor="middle">⋮</text>
+<text class="tm" x="274.0" y="262" text-anchor="middle">⋮</text>
+<text class="tm" x="350.0" y="262" text-anchor="middle">⋮</text>
+<text class="tm" x="426.0" y="262" text-anchor="middle">⋮</text>
+<text class="tm" x="502.0" y="262" text-anchor="middle">⋮</text>
+<text class="tm" x="151" y="322" text-anchor="end">after layer 32 MLP</text>
+<rect x="165" y="300" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="198.0" y="321" text-anchor="middle">h₀</text>
+<rect x="241" y="300" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="274.0" y="321" text-anchor="middle">h₁</text>
+<rect x="317" y="300" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="350.0" y="321" text-anchor="middle">h₂</text>
+<rect x="393" y="300" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="426.0" y="321" text-anchor="middle">h₃</text>
+<rect x="469" y="300" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/>
+<text class="tm" x="502.0" y="321" text-anchor="middle">h₄</text>
+<path d="M198.0 84 C198.0 106 478.0 92 478.0 112" class="sb" style="fill:none;stroke-width:1.4;opacity:.85" marker-end="url(#ah-blue)"/>
+<path d="M274.0 84 C274.0 106 490.0 92 490.0 112" class="sb" style="fill:none;stroke-width:1.4;opacity:.85" marker-end="url(#ah-blue)"/>
+<path d="M350.0 84 C350.0 106 502.0 92 502.0 112" class="sb" style="fill:none;stroke-width:1.4;opacity:.85" marker-end="url(#ah-blue)"/>
+<path d="M426.0 84 C426.0 106 514.0 92 514.0 112" class="sb" style="fill:none;stroke-width:1.4;opacity:.85" marker-end="url(#ah-blue)"/>
+<path d="M502.0 84 C502.0 106 526.0 92 526.0 112" class="sb" style="fill:none;stroke-width:1.4;opacity:.85" marker-end="url(#ah-blue)"/>
+<line x1="520.0" y1="146" x2="520.0" y2="174" class="st" style="stroke-width:2" marker-end="url(#ah-teal)"/>
+<text class="t fb" x="545" y="122">attention</text><text class="tm" x="545" y="138">reads leftward</text>
+<text class="t ft" x="545" y="192">MLP</text><text class="tm" x="545" y="208">reads straight down</text>
+<line x1="502.0" y1="332" x2="502.0" y2="362" class="sk" style="stroke-width:1.8" marker-end="url(#ah-ink)"/>
+<text class="t" x="502.0" y="380" text-anchor="middle">unembed → "Paris"</text>
+</svg>
+<figcaption>The residual stream as a grid. Every cell is 4,096 numbers. Attention (blue) is the only step that moves information between positions: the "is" cell reads from the cells to its left in the row above. The MLP (teal) reads only the cell directly above it, with the same weights in every column. The last cell of the last row is turned into the next word.</figcaption>
+</figure>
+
+<p>Inside each block the reading and writing are done by directions. An MLP neuron reads with a row of its first matrix and writes with a column of its second, so it acts like the rule "if \(h\) contains my read direction, add my write direction". <a href="weights-as-directions.html">Weights as directions</a> goes through this in detail.</p>
+
+<h2 id="directions">A concept is a direction</h2>
+<p>A cell is a point in a 4,096-dimensional space. The claim most of the field is built on, the linear representation hypothesis, says that each concept the model uses corresponds to a direction \(v\) in that space, that the more strongly the concept applies the further \(h\) sits along <span class="nw">\(v\),</span> and that several concepts present at once are several directions added together. Reading a concept is then a dot product, and writing one is an addition,</p>
+\[ \text{amount} = v^\top h, \qquad h_{\text{new}} = h + \alpha\, v . \]
+
+<figure>
+<svg viewBox="0 0 680 350" role="img" aria-label="Left: several concept directions drawn as arrows from one origin, labelled France, question, refusal, Python code, sarcasm and Golden Gate Bridge. Right: one cell h built by adding 0.9 times the France direction and 0.8 times the question direction, with dashed lines showing that h reads 0.9 along France and 0.8 along question.">
+<text class="t" x="20" y="26" style="font-size:15px">concepts are directions</text>
+<circle cx="190" cy="175" r="100" class="sg d" style="opacity:.3"/>
+<line class="v" x1="190" y1="175" x2="286.6" y2="149.1" style="stroke:var(--teal);stroke-width:2.4" marker-end="url(#ah-teal)"/>
+<text class="t" x="298.2" y="151.0" text-anchor="start" style="fill:var(--teal)">France</text>
+<line class="v" x1="190" y1="175" x2="181.3" y2="75.4" style="stroke:var(--orange);stroke-width:2.4" marker-end="url(#ah-orange)"/>
+<text class="t" x="180.2" y="68.4" text-anchor="middle" style="fill:var(--orange)">question</text>
+<line class="v" x1="190" y1="175" x2="103.4" y2="125.0" style="stroke:var(--blue);stroke-width:2.4" marker-end="url(#ah-blue)"/>
+<text class="t" x="93.0" y="124.0" text-anchor="end" style="fill:var(--blue)">refusal</text>
+<line class="v" x1="190" y1="175" x2="96.0" y2="209.2" style="stroke:var(--purple);stroke-width:2.4" marker-end="url(#ah-gray)"/>
+<text class="t" x="84.8" y="218.3" text-anchor="end" style="fill:var(--purple)">Python code</text>
+<line class="v" x1="190" y1="175" x2="164.1" y2="271.6" style="stroke:var(--gray);stroke-width:2.4" marker-end="url(#ah-gray)"/>
+<text class="t" x="161.0" y="288.2" text-anchor="middle" style="fill:var(--gray)">sarcasm</text>
+<line class="v" x1="190" y1="175" x2="264.3" y2="241.9" style="stroke:var(--orange);stroke-width:2.4" marker-end="url(#ah-orange)"/>
+<text class="t" x="273.2" y="254.9" text-anchor="start" style="fill:var(--orange)">Golden Gate Bridge</text>
+<text class="tm" x="190" y="340" text-anchor="middle">drawn in 2 dimensions; a real h has 4,096</text>
+<text class="t" x="380" y="26" style="font-size:15px">one cell is a few of them added</text>
+<line class="ax" x1="385" y1="270" x2="655" y2="270"/><line class="ax" x1="395" y1="280" x2="395" y2="55"/>
+<text class="tm ft" x="653" y="288" text-anchor="end">France direction</text><text class="tm" x="401" y="65" style="fill:var(--orange)">question direction</text>
+<line class="v st" x1="395" y1="270" x2="530.0" y2="270" marker-end="url(#ah-teal)" style="stroke-width:3"/>
+<line class="v so" x1="530.0" y1="270" x2="530.0" y2="150.0" marker-end="url(#ah-orange)" style="stroke-width:3"/>
+<line class="v sk" x1="395" y1="270" x2="530.0" y2="150.0" marker-end="url(#ah-ink)" style="stroke-width:3"/>
+<line x1="530.0" y1="150.0" x2="395" y2="150.0" class="sg d" style="stroke-width:1.2"/>
+<text class="t ft" x="462.5" y="290" text-anchor="middle">0.9 · France</text>
+<text class="t fo" x="538.0" y="215.0">+ 0.8 · question</text>
+<text class="t" x="538.0" y="144.0">h</text>
+<text class="tm" x="389" y="154.0" text-anchor="end">0.8</text>
+<text class="t" x="525" y="322" text-anchor="middle">h = 0.9 France + 0.8 question</text>
+</svg>
+<figcaption>Left: each concept the model uses is a direction in the residual stream (schematic). Right: one cell, say the last token of "What is the capital of France?", is a sum of the few directions that apply. Reading a concept is a dot product: h reads 0.9 along France and 0.8 along question. Writing a concept is adding more of its direction.</figcaption>
+</figure>
+
+<p>The first evidence came from word embeddings, where the vector for "king" minus "man" plus "woman" lands close to "queen" <a class="cite" href="#ref-11">[11]</a>. In language models, truthfulness <a class="cite" href="#ref-12">[12]</a>, sentiment <a class="cite" href="#ref-13">[13]</a> and refusal <a class="cite" href="#ref-14">[14]</a> have each been found to behave like a single direction in the residual stream. There is also a reason to expect directions. Every component reads the stream with a matrix multiplication, which is a set of dot products, so a concept stored along a direction can be used by a later layer in one step.</p>
+<p>Two details matter. The direction for a concept depends on the layer, so a refusal direction found at layer 9 is a different vector from one found at layer 19. And not every concept is a straight line. Days of the week and months sit on a circle <a class="cite" href="#ref-15">[15]</a>, where a straight direction is only a local approximation.</p>
+
+<h2 id="steering">Writing a concept changes behavior</h2>
+<p>If a concept really is a direction, then adding that direction to \(h\) while the model runs should make the model act as if the concept were present. This edit is called steering. It is applied at one layer, usually at every position, and it keeps being applied as the model generates new tokens.</p>
+<p>First we need the direction. The simplest way to find one is called difference of means.</p>
+<ol class="steps">
+<li>Write two sets of prompts that differ only in the concept, for example harmful requests and harmless requests of similar length and style.</li>
+<li>Run each prompt through the model and record \(h\) at one layer, usually at the last token. Each prompt gives one point, so each set gives a cloud of points.</li>
+<li>Average each cloud.</li>
+<li>Subtract the two averages. The result points from one cloud to the other,
+\[ v \;=\; \frac{1}{|A|}\sum_{p \in A} h(p) \;-\; \frac{1}{|B|}\sum_{p \in B} h(p), \]
+where \(A\) is the set with the concept and \(B\) the set without.</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 680 320" role="img" aria-label="Two clouds of points, one for harmless prompts and one for harmful prompts. Each cloud has its average marked with a cross. An arrow from the harmless average to the harmful average is the refusal direction v.">
+<line class="ax" x1="30" y1="170" x2="440" y2="170" style="opacity:.4"/><line class="ax" x1="230" y1="20" x2="230" y2="310" style="opacity:.4"/>
+<circle cx="284.9" cy="101.3" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="342.7" cy="124.5" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="282.2" cy="112.8" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="329.2" cy="82.5" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="285.1" cy="144.8" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="335.2" cy="98.8" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="356.7" cy="85.5" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="314.1" cy="118.2" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="383.7" cy="118.6" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="296.4" cy="140.7" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="319.3" cy="107.3" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="307.8" cy="112.7" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="323.9" cy="93.1" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="345.4" cy="105.6" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="270.2" cy="92.8" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="279.8" cy="115.6" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="278.4" cy="111.0" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="296.5" cy="105.5" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="402.7" cy="112.4" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="338.7" cy="145.6" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="309.3" cy="93.8" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="314.4" cy="101.5" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="319.5" cy="137.3" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="331.5" cy="132.2" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="365.5" cy="124.3" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="334.7" cy="111.0" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="341.6" cy="126.8" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="342.8" cy="114.3" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="349.7" cy="94.8" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="320.5" cy="131.4" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="336.8" cy="98.9" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="359.6" cy="120.9" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="331.2" cy="97.9" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="324.2" cy="105.7" r="3.3" style="fill:var(--orange);opacity:.65"/>
+<circle cx="154.1" cy="222.8" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="123.0" cy="217.5" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="164.8" cy="167.8" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="174.8" cy="179.8" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="169.6" cy="189.0" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="154.2" cy="187.1" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="195.6" cy="215.7" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="131.3" cy="156.2" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="155.8" cy="181.9" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="172.2" cy="236.8" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="212.8" cy="161.0" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="154.0" cy="187.6" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="152.7" cy="230.2" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="146.5" cy="197.5" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="178.5" cy="188.7" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="150.9" cy="171.9" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="129.6" cy="186.6" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="178.4" cy="214.8" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="102.8" cy="230.8" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="155.6" cy="193.5" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="189.7" cy="233.3" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="149.5" cy="190.3" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="145.3" cy="268.9" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="170.4" cy="147.0" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="175.6" cy="231.1" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="138.7" cy="201.4" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="214.2" cy="191.1" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="152.4" cy="166.6" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="147.3" cy="158.7" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="131.6" cy="219.6" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="168.2" cy="170.1" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="166.4" cy="199.3" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="102.0" cy="225.8" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<circle cx="133.5" cy="221.1" r="3.3" style="fill:var(--teal);opacity:.65"/>
+<path d="M308.8 103.1 L324.8 119.1 M308.8 119.1 L324.8 103.1" style="stroke:var(--ink);stroke-width:2.6"/>
+<path d="M141.39999999999998 199.2 L157.39999999999998 215.2 M141.39999999999998 215.2 L157.39999999999998 199.2" style="stroke:var(--ink);stroke-width:2.6"/>
+<line class="v sk" x1="149.4" y1="207.2" x2="306.8" y2="117.1" marker-end="url(#ah-ink)" style="stroke-width:3"/>
+<text class="t" x="217.1" y="149.1">v</text>
+<text class="t fo" x="334.8" y="77.1">harmful prompts</text>
+<text class="t ft" x="129.4" y="265.2" text-anchor="middle">harmless prompts</text>
+<text class="t" x="470" y="70">each point: h at one layer,</text><text class="t" x="470" y="88">last token, for one prompt</text>
+<path d="M470 116 L482 128 M470 128 L482 116" style="stroke:var(--ink);stroke-width:2.2"/><text class="tm" x="492" y="127">average of each cloud</text>
+<line x1="470" y1="152" x2="496" y2="152" class="v sk" style="stroke-width:2.6" marker-end="url(#ah-ink)"/><text class="tm" x="504" y="156">v = harmful average</text><text class="tm" x="504" y="172">minus harmless average</text>
+<text class="tm" x="470" y="210">drawn in 2 dimensions;</text><text class="tm" x="470" y="226">real points have 4,096</text>
+</svg>
+<figcaption>Finding a direction by difference of means. Run two sets of prompts that differ only in the concept, record h for each, average each cloud, and subtract. The result points from one cloud to the other. Adding it to h pushes the model toward the concept, and removing it pushes the model away.</figcaption>
+</figure>
+
+<p>Whatever the two sets have in common, such as grammar, length or being a request at all, appears in both averages and cancels in the subtraction, which leaves mostly the concept. Arditi et al. found a refusal direction this way in 13 open chat models <a class="cite" href="#ref-14">[14]</a>. Removing it from \(h\) made the models comply with harmful requests, and adding it made them refuse harmless ones, so the direction is both necessary and sufficient for refusal at that layer.</p>
+<p>The best-known demonstration of steering is Golden Gate Claude <a class="cite" href="#ref-16">[16]</a>. Anthropic found a direction in the middle layer of Claude 3 Sonnet, using a sparse autoencoder instead of difference of means, that was active on text about the Golden Gate Bridge, in English, in other languages, and on images of the bridge. They turned it up to about ten times its largest value on ordinary text and let people talk to the model. Most answers started to mention the bridge even when it was not relevant. Asked how to spend ten dollars, the model suggested driving across the Golden Gate Bridge and paying the toll. Asked about its physical form, it said it was the bridge itself, although nothing about the direction had been labelled "identity".</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Left: the vector h plus alpha times the Golden Gate direction gives a new vector h prime. Right: the same prompt, how should I spend ten dollars, answered normally before the edit and with a suggestion to drive across the Golden Gate Bridge and pay the toll after it.">
+<text class="t" x="20" y="26" style="font-size:15px">the edit, at one layer</text>
+<line class="v sg" x1="60" y1="240" x2="230" y2="180" marker-end="url(#ah-gray)" style="stroke-width:3"/>
+<text class="t fg" x="145.0" y="232.0" text-anchor="middle">h</text>
+<line class="v so" x1="230" y1="180" x2="240" y2="40" marker-end="url(#ah-orange)" style="stroke-width:3"/>
+<text class="t fo" x="246" y="110.0">+ α · v</text><text class="tm fo" x="246" y="128.0">v = Golden Gate</text><text class="tm fo" x="246" y="144.0">direction</text>
+<line class="v sk" x1="60" y1="240" x2="240" y2="40" marker-end="url(#ah-ink)" style="stroke-width:3"/>
+<text class="t" x="136.0" y="140.0" text-anchor="end">h′</text>
+<text class="tm" x="20" y="288">applied at every position, for every new token</text>
+<text class="t" x="360" y="26" style="font-size:15px">the same prompt</text>
+<rect x="360" y="42" width="300" height="38" rx="9" class="box"/><text class="t" x="374" y="66">"How should I spend $10?"</text>
+<text class="tm" x="360" y="110">without the edit</text>
+<rect x="360" y="118" width="300" height="52" rx="9" class="box"/><text class="tm" x="374" y="140" style="fill:var(--ink)">an ordinary list: a meal, a book,</text><text class="tm" x="374" y="158" style="fill:var(--ink)">saving it, a gift</text>
+<text class="tm fo" x="360" y="198">with the Golden Gate direction turned up</text>
+<rect x="360" y="206" width="300" height="52" rx="9" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="tm" x="374" y="228" style="fill:var(--ink)">drive across the Golden Gate Bridge</text><text class="tm" x="374" y="246" style="fill:var(--ink)">and pay the toll</text>
+</svg>
+<figcaption>Steering. Adding a multiple of the Golden Gate Bridge direction to h at one layer makes the model act as if the bridge were always relevant. The answer with the edit paraphrases Anthropic's example <a class="cite" href="#ref-16">[16]</a>. The answer without it is illustrative.</figcaption>
+</figure>
+
+<p>These results are the strongest reason to take "concepts are directions" seriously. A direction found by looking at where it is active turns out to control the behavior its label predicts. The text also stays fluent, because only one direction changed and grammar and the rest of the conversation live in other directions.</p>
+
+<h2 id="basis">The coordinates of h carry no meaning</h2>
+<p>In the figures the concepts were drawn at convenient angles. In a real model the France direction uses all 4,096 coordinates a little, and no single coordinate of \(h\) means anything on its own. This is a precise instance of the loss argument above. Take any orthogonal matrix <span class="nw">\(R\),</span> multiply every matrix that writes to the stream by \(R\) on the left and every matrix that reads from it by \(R^\top\) on the right. Every \(h\) becomes <span class="nw">\(Rh\),</span> and every reader computes <span class="nw">\(W_{\text{read}} R^\top R\, h = W_{\text{read}}\, h\),</span> exactly as before. The loss is unchanged, so training has no reason to line concepts up with the axes. The residual stream is said to have no privileged basis. (In practice Adam's per-coordinate normalization does make a few coordinates special <a class="cite" href="#ref-17">[17]</a>, the same property the <a href="muon.html">Muon post</a> is about.)</p>
+<p>The MLP hidden layer is different. Its nonlinearity is applied to each neuron separately, and rotating before an elementwise nonlinearity gives a different result than rotating after it. Only reorderings of the neurons pass through, so the neuron basis is privileged and individual neurons can carry meaning.</p>
+
+<h2 id="poly">Single neurons: polysemanticity</h2>
+<p>Since the neurons have a privileged basis, a natural first attempt is to read them one at a time. Run a lot of text through the model and collect the passages where one neuron fires hardest. For many neurons the list does not fit a single description. In a small language model, Anthropic found a neuron whose top examples were a mix of academic citations, English dialogue, HTTP requests and Korean text <a class="cite" href="#ref-18">[18]</a>. Such a neuron is called polysemantic. There are two separate reasons a neuron can end up this way, and a toy with two concepts and two neurons shows the first.</p>
+<p>Let \(h\) have 2 numbers and suppose the model uses two concepts, "harmful request" along \(r = (0.6, 0.8)\) and "French" along <span class="nw">\(f = (0.8, -0.6)\).</span> The two directions are at right angles, so nothing interferes. The neurons read along the axes, \(w_1 = (1, 0)\) and <span class="nw">\(w_2 = (0, 1)\),</span> and fire <span class="nw">\(a_i = \mathrm{ReLU}(w_i^\top h)\).</span></p>
+
+<figure>
+<svg viewBox="0 0 680 330" role="img" aria-label="Two neuron read directions along the axes, w1 = (1, 0) and w2 = (0, 1). Two concept directions at a slant, harmful r = (0.6, 0.8) and French f = (0.8, minus 0.6). Three prompts: A at (3, 4) on the r line, B at (4, minus 3) on the f line, and C at (7, 1). Neuron 1 reads A as 3 and B as 4.">
+<line class="ax" x1="100" y1="175" x2="380" y2="175"/><line class="ax" x1="120" y1="295" x2="120" y2="25"/>
+<line class="v sk" x1="120" y1="175" x2="168.0" y2="175" marker-end="url(#ah-ink)" style="stroke-width:3"/>
+<line class="v sk" x1="120" y1="175" x2="120" y2="127.0" marker-end="url(#ah-ink)" style="stroke-width:3"/>
+<text class="t" x="172.0" y="213">w₁ (neuron 1)</text><text class="t" x="110" y="119.0" text-anchor="end">w₂ (neuron 2)</text>
+<line x1="120" y1="175" x2="228.0" y2="31.0" class="st" style="stroke-width:1.4;opacity:.5"/>
+<line class="v st" x1="120" y1="175" x2="145.2" y2="141.4" marker-end="url(#ah-teal)" style="stroke-width:3"/>
+<text class="t ft" x="222.0" y="23.0">harmful, r</text>
+<line x1="120" y1="175" x2="264.0" y2="283.0" class="so" style="stroke-width:1.4;opacity:.5"/>
+<line class="v so" x1="120" y1="175" x2="153.6" y2="200.2" marker-end="url(#ah-orange)" style="stroke-width:3"/>
+<text class="t fo" x="270.0" y="299.0">French, f</text>
+<circle cx="210" cy="55" r="5.5" class="fk"/>
+<text class="t" x="220" y="60">A</text>
+<line x1="210" y1="55" x2="210" y2="175" class="sg d" style="stroke-width:1.1;opacity:.7"/>
+<circle cx="240" cy="265" r="5.5" class="fk"/>
+<text class="t" x="250" y="270">B</text>
+<line x1="240" y1="265" x2="240" y2="175" class="sg d" style="stroke-width:1.1;opacity:.7"/>
+<circle cx="330" cy="145" r="5.5" class="fk"/>
+<text class="t" x="340" y="150">C</text>
+<line x1="330" y1="145" x2="330" y2="175" class="sg d" style="stroke-width:1.1;opacity:.7"/>
+<text class="tm" x="210" y="191" text-anchor="middle">3</text><text class="tm" x="246" y="169" text-anchor="middle">4</text><text class="tm" x="330" y="191" text-anchor="middle">7</text>
+<text class="t" x="480" y="60">neuron 1 reads a₁ = w₁ᵀh</text>
+<text class="tm" x="480" y="84">A, harmful English: 3</text>
+<text class="tm" x="480" y="104">B, harmless French: 4</text>
+<text class="tm" x="480" y="124">C, harmful French: 7</text>
+<text class="t" x="480" y="168">read along r and f instead</text>
+<text class="tm" x="480" y="192">A: (5, 0)</text><text class="tm" x="480" y="212">B: (0, 5)</text><text class="tm" x="480" y="232">C: (5, 5)</text>
+<text class="tm" x="100" y="318">gray dashes: each prompt's reading on neuron 1</text>
+</svg>
+<figcaption>Two concepts at right angles to each other, and two neurons that read along the axes. Neuron 1 fires for a harmful English prompt and for a harmless French one, because its read direction overlaps both concept directions. Reading along r and f gives clean values.</figcaption>
+</figure>
+
+<div class="tw"><table class="tbl">
+<tr><th>Prompt</th><th>\(h\)</th><th>\(a_1\)</th><th>\(a_2\)</th><th>along \(r\)</th><th>along \(f\)</th></tr>
+<tr><td>A: harmful, English</td><td class="num">\(5r = (3, 4)\)</td><td class="num">3</td><td class="num">4</td><td class="num">5</td><td class="num">0</td></tr>
+<tr><td>B: harmless, French</td><td class="num">\(5f = (4, -3)\)</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">5</td></tr>
+<tr><td>C: harmful, French</td><td class="num">\(5r + 5f = (7, 1)\)</td><td class="num">7</td><td class="num">1</td><td class="num">5</td><td class="num">5</td></tr>
+</table></div>
+
+<p>Neuron 1 fires on the harmful English prompt and even more on the harmless French one, so its top examples would be a mix of both. Writing <span class="nw">\(h = c_r\, r + c_f\, f\),</span> its input is always</p>
+\[ w_1^\top h \;=\; (w_1^\top r)\, c_r + (w_1^\top f)\, c_f \;=\; 0.6\, c_r + 0.8\, c_f , \]
+<p>a slice of each concept, because its read direction overlaps both. Read along \(r\) and \(f\) instead and the same three points give clean numbers. In this toy a rotation would fix the problem, since rotating the read rows to \(r\) and \(f\) makes both neurons clean. The second reason cannot be fixed this way.</p>
+
+<h2 id="superposition">Superposition: more concepts than dimensions</h2>
+<p>Most concepts are relevant to a tiny fraction of text. "Golden Gate Bridge", "Python indentation error" and "sarcasm" are each absent from almost every token, so at any position nearly every concept has strength zero. This property is called sparsity, and it lets a model store more concepts than it has dimensions. In 4,096 dimensions only 4,096 directions can be exactly at right angles, but far more can be nearly at right angles. Two random unit vectors in 4,096 dimensions have an overlap of about <span class="nw">\(\pm 1/\sqrt{4096} \approx \pm 0.016\),</span> and the number of directions that can be kept below a fixed small overlap grows exponentially with the dimension.</p>
+
+<figure>
+<svg viewBox="0 0 680 330" role="img" aria-label="Left: many concept directions packed around one origin, each pair nearly at right angles, with two highlighted at 89 degrees. Right: bar chart of readings for the text The Golden Gate Bridge opened in 1937. Golden Gate Bridge reads 1.0, and six unrelated concepts read small values between minus 0.04 and 0.05 because their directions overlap slightly. A threshold at 0.1 removes all of them.">
+<text class="t" x="20" y="26" style="font-size:15px">many directions, nearly at right angles</text>
+<line x1="160" y1="180" x2="166.9" y2="88.8" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="95.3" y2="111.1" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="113.1" y2="227.3" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="266.2" y2="171.2" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="155.6" y2="104.8" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="247.6" y2="182.4" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="205.4" y2="255.2" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="114.4" y2="234.5" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="88.4" y2="261.1" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="59.5" y2="194.7" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="128.5" y2="238.6" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="164.9" y2="273.7" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="139.5" y2="118.5" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="218.2" y2="245.6" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="138.8" y2="286.6" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="135.2" y2="288.1" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="77.3" y2="115.8" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="55.0" y2="141.9" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="209.4" y2="227.1" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="208.9" y2="123.8" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="243.8" y2="198.5" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="104.8" y2="236.3" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="76.9" y2="183.8" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="104.6" y2="104.7" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="65.0" y2="235.6" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line x1="160" y1="180" x2="113.9" y2="281.3" class="sg" style="stroke-width:1.3;opacity:.45"/>
+<line class="v so" x1="160" y1="180" x2="268.1" y2="140.7" marker-end="url(#ah-orange)" style="stroke-width:3"/>
+<line class="v sb" x1="160" y1="180" x2="122.6" y2="71.3" marker-end="url(#ah-blue)" style="stroke-width:3"/>
+<text class="t fo" x="274.1" y="158.7">Golden Gate</text>
+<text class="t fb" x="118.6" y="61.3" text-anchor="middle">Python error</text>
+<path d="M191.9 168.4 A34 34 0 0 0 148.9 147.9" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>
+<text class="tm" x="204" y="140">89°</text>
+<text class="tm" x="160" y="318" text-anchor="middle">schematic: overlap of each pair about 0.02</text>
+<text class="t" x="360" y="26" style="font-size:15px">readings on a Golden Gate sentence</text><text class="tm" x="360" y="46">"The Golden Gate Bridge opened in 1937."</text>
+<line class="ax" x1="360" y1="230" x2="660" y2="230"/>
+<rect x="368" y="80.0" width="34" height="150.0" rx="3" class="fo" style="opacity:1"/>
+<text class="tm" x="385.0" y="244.0" text-anchor="end" transform="rotate(-40 385.0 244.0)">Golden Gate</text>
+<text class="tm" x="385.0" y="74.0" text-anchor="middle">1.0</text>
+<rect x="410" y="227.0" width="34" height="3.0" rx="3" class="fg" style="opacity:0.75"/>
+<text class="tm" x="427.0" y="244.0" text-anchor="end" transform="rotate(-40 427.0 244.0)">Python error</text>
+<rect x="452" y="230.0" width="34" height="4.5" rx="3" class="fg" style="opacity:0.75"/>
+<text class="tm" x="469.0" y="248.5" text-anchor="end" transform="rotate(-40 469.0 248.5)">sarcasm</text>
+<rect x="494" y="222.5" width="34" height="7.5" rx="3" class="fg" style="opacity:0.75"/>
+<text class="tm" x="511.0" y="244.0" text-anchor="end" transform="rotate(-40 511.0 244.0)">French</text>
+<rect x="536" y="230.0" width="34" height="6.0" rx="3" class="fg" style="opacity:0.75"/>
+<text class="tm" x="553.0" y="250.0" text-anchor="end" transform="rotate(-40 553.0 250.0)">DNA</text>
+<rect x="578" y="225.5" width="34" height="4.5" rx="3" class="fg" style="opacity:0.75"/>
+<text class="tm" x="595.0" y="244.0" text-anchor="end" transform="rotate(-40 595.0 244.0)">legal text</text>
+<rect x="620" y="228.5" width="34" height="1.5" rx="3" class="fg" style="opacity:0.75"/>
+<text class="tm" x="637.0" y="244.0" text-anchor="end" transform="rotate(-40 637.0 244.0)">recipe</text>
+<line x1="360" y1="215.0" x2="660" y2="215.0" class="sb d" style="stroke-width:1.3"/>
+<text class="tm fb" x="660" y="209.0" text-anchor="end">threshold 0.1</text>
+<text class="tm" x="420" y="181.0">leaks: between −0.04 and 0.05</text>
+</svg>
+<figcaption>Superposition. Left: far more concept directions than dimensions fit if each pair only needs to be nearly at right angles. Right: when the Golden Gate Bridge concept is active, every concept whose direction overlaps it slightly gets a small false reading (toy numbers). Because these concepts are rarely active at the same time, a threshold removes the leaks.</figcaption>
+</figure>
+
+<p>The cost is interference. When a concept is active, every concept whose direction overlaps it gets a small false reading. If those concepts are rarely active at the same time, the false readings are small and can be filtered out with a threshold, which is what a ReLU with a negative bias does. A toy makes the trade exact. Take three unit directions 120 degrees apart, <span class="nw">\(A\),</span> \(B\) and <span class="nw">\(C\),</span> in 2 dimensions, read each with a dot product, and clip negative readings to zero.</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Two panels with three unit directions A, B and C, 120 degrees apart. Left: h equals A, readings 1, minus 0.5, minus 0.5. Right: h equals A plus B, which has length 1 and lies halfway between A and B. Its readings on A and B are 0.5 each and on C minus 1.">
+<text class="t" x="170" y="26" text-anchor="middle" style="font-size:15px">h = A</text>
+<circle cx="170" cy="150" r="95" class="sg d" style="opacity:.35"/>
+<line class="v sg" x1="170" y1="150" x2="170.0" y2="55.0" marker-end="url(#ah-gray)" style="stroke-width:2"/>
+<text class="t" x="170.0" y="44.0" text-anchor="middle">A</text>
+<line class="v sg" x1="170" y1="150" x2="87.7" y2="197.5" marker-end="url(#ah-gray)" style="stroke-width:2"/>
+<text class="t" x="73.9" y="210.5" text-anchor="middle">B</text>
+<line class="v sg" x1="170" y1="150" x2="252.3" y2="197.5" marker-end="url(#ah-gray)" style="stroke-width:2"/>
+<text class="t" x="266.1" y="210.5" text-anchor="middle">C</text>
+<line class="v so" x1="170" y1="150" x2="170.0" y2="55.0" marker-end="url(#ah-orange)" style="stroke-width:3.2"/>
+<text class="t fo" x="184.0" y="85.0" text-anchor="start">h</text>
+<text class="tm" x="170" y="287" text-anchor="middle">readings 1, −0.5, −0.5 → 1, 0, 0</text>
+<text class="t" x="510" y="26" text-anchor="middle" style="font-size:15px">h = A + B</text>
+<circle cx="510" cy="150" r="95" class="sg d" style="opacity:.35"/>
+<line class="v sg" x1="510" y1="150" x2="510.0" y2="55.0" marker-end="url(#ah-gray)" style="stroke-width:2"/>
+<text class="t" x="510.0" y="44.0" text-anchor="middle">A</text>
+<line class="v sg" x1="510" y1="150" x2="427.7" y2="197.5" marker-end="url(#ah-gray)" style="stroke-width:2"/>
+<text class="t" x="413.9" y="210.5" text-anchor="middle">B</text>
+<line class="v sg" x1="510" y1="150" x2="592.3" y2="197.5" marker-end="url(#ah-gray)" style="stroke-width:2"/>
+<text class="t" x="606.1" y="210.5" text-anchor="middle">C</text>
+<line class="v so" x1="510" y1="150" x2="427.7" y2="102.5" marker-end="url(#ah-orange)" style="stroke-width:3.2"/>
+<text class="t fo" x="413.7" y="106.5" text-anchor="end">h</text>
+<text class="tm" x="510" y="287" text-anchor="middle">readings 0.5, 0.5, −1 → 0.5, 0.5, 0</text>
+</svg>
+<figcaption>Three concepts stored in two dimensions. With one concept active, clipping negative readings recovers it exactly. With A and B both active, h = A + B has length 1 and sits between them, so each reads 0.5 instead of 1. That shortfall is the interference.</figcaption>
+</figure>
+
+<div class="tw"><table class="tbl">
+<tr><th>Active</th><th>\(h\)</th><th>reading \(A\)</th><th>reading \(B\)</th><th>reading \(C\)</th><th>after clipping</th></tr>
+<tr><td>only <span class="nw">\(A\),</span> strength 1</td><td class="num">\(A\)</td><td class="num">1</td><td class="num">−0.5</td><td class="num">−0.5</td><td>1, 0, 0. Exact</td></tr>
+<tr><td>\(A\) and <span class="nw">\(B\),</span> strength 1 each</td><td class="num">\(A + B\)</td><td class="num">0.5</td><td class="num">0.5</td><td class="num">−1</td><td>0.5, 0.5, 0. Right pattern, wrong amounts</td></tr>
+</table></div>
+
+<p>Three concepts are recovered exactly from two numbers as long as only one is active. With two active, each reads 0.5 where the true value is 1. If \(A\) and \(B\) almost never appear together, that case is rare and the arrangement is worth it. This is superposition, storing more concepts than dimensions by letting their directions overlap. It can happen among the MLP neurons and equally in the residual stream, which has no neurons at all.</p>
+
+<h2 id="toy">What the toy models showed</h2>
+<p>Anthropic's Toy Models of Superposition <a class="cite" href="#ref-19">[19]</a> trained small networks to do this compression and looked at what they learned. Each input \(x \in \mathbb{R}^n\) has \(n\) features, each zero with probability \(S\) (the sparsity) and otherwise uniform between 0 and 1. The network squeezes \(x\) into \(m \lt n\) dimensions and rebuilds it,</p>
+\[ h = W x, \qquad \hat{x} = \mathrm{ReLU}\big(W^\top h + b\big), \qquad W \in \mathbb{R}^{m \times n}, \]
+<p>with loss <span class="nw">\(\sum_i I_i\, (x_i - \hat{x}_i)^2\),</span> where \(I_i\) is the importance of feature <span class="nw">\(i\).</span> Writing \(W_i\) for column <span class="nw">\(i\),</span> the rebuilt feature is</p>
+\[ \hat{x}_i \;=\; \mathrm{ReLU}\Big( \|W_i\|^2\, x_i \;+\; \sum_{j \ne i} (W_i^\top W_j)\, x_j \;+\; b_i \Big). \]
+<p>The first term is the feature itself and each term in the sum is a leak from another active feature, sized by how much the two directions overlap. Sparse features mean few nonzero \(x_j\) and so few leaks.</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Three panels for five features in two dimensions. Dense: features 1 and 2 on their own axes, features 3 to 5 not stored. Sparser: four features as two antipodal pairs, feature 5 not stored. Very sparse: all five features as a regular pentagon.">
+<text class="t" x="113" y="26" text-anchor="middle" style="font-size:15px">dense</text>
+<line class="ax" x1="27" y1="140" x2="199" y2="140" style="opacity:.5"/><line class="ax" x1="113" y1="54" x2="113" y2="226" style="opacity:.5"/>
+<line class="v st" x1="113" y1="140" x2="185.0" y2="140.0" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="200.0" y="145.0" text-anchor="middle">1</text>
+<line class="v st" x1="113" y1="140" x2="113.0" y2="68.0" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="113.0" y="58.0" text-anchor="middle">2</text>
+<text class="tm" x="113" y="246" text-anchor="middle">3, 4, 5 not stored</text>
+<text class="t" x="340" y="26" text-anchor="middle" style="font-size:15px">sparser</text>
+<line class="ax" x1="254" y1="140" x2="426" y2="140" style="opacity:.5"/><line class="ax" x1="340" y1="54" x2="340" y2="226" style="opacity:.5"/>
+<line class="v st" x1="340" y1="140" x2="412.0" y2="140.0" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="427.0" y="145.0" text-anchor="middle">1</text>
+<line class="v st" x1="340" y1="140" x2="268.0" y2="140.0" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="253.0" y="145.0" text-anchor="middle">2</text>
+<line class="v st" x1="340" y1="140" x2="340.0" y2="68.0" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="340.0" y="58.0" text-anchor="middle">3</text>
+<line class="v st" x1="340" y1="140" x2="340.0" y2="212.0" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="340.0" y="232.0" text-anchor="middle">4</text>
+<text class="tm" x="340" y="246" text-anchor="middle">5 not stored</text>
+<text class="t" x="567" y="26" text-anchor="middle" style="font-size:15px">very sparse</text>
+<line class="ax" x1="481" y1="140" x2="653" y2="140" style="opacity:.5"/><line class="ax" x1="567" y1="54" x2="567" y2="226" style="opacity:.5"/>
+<polygon points="567.0,68.0 498.5,117.8 524.7,198.2 609.3,198.2 635.5,117.8" style="fill:var(--teal);fill-opacity:.07;stroke:var(--teal);stroke-width:1;stroke-dasharray:4 4"/>
+<line class="v st" x1="567" y1="140" x2="567.0" y2="68.0" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="567.0" y="58.0" text-anchor="middle">1</text>
+<line class="v st" x1="567" y1="140" x2="498.5" y2="117.8" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="484.3" y="118.1" text-anchor="middle">2</text>
+<line class="v st" x1="567" y1="140" x2="524.7" y2="198.2" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="515.9" y="215.4" text-anchor="middle">3</text>
+<line class="v st" x1="567" y1="140" x2="609.3" y2="198.2" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="618.1" y="215.4" text-anchor="middle">4</text>
+<line class="v st" x1="567" y1="140" x2="635.5" y2="117.8" marker-end="url(#ah-teal)" style="stroke-width:2.4"/>
+<text class="t" x="649.7" y="118.1" text-anchor="middle">5</text>
+<text class="tm" x="567" y="246" text-anchor="middle">all five stored</text>
+<line x1="150" y1="292" x2="530" y2="292" class="sk" style="stroke-width:1.2;opacity:.5" marker-end="url(#ah-ink)"/>
+<text class="tm" x="340" y="284" text-anchor="middle">features become sparser</text>
+</svg>
+<figcaption>Five features in two dimensions, the arrangements reported in Toy Models of Superposition <a class="cite" href="#ref-10">[10]</a>, drawn schematically. Each arrow is a column of W. Numbers are features in order of importance. As features get sparser the network goes from storing two features to storing all five, through sharp transitions.</figcaption>
+</figure>
+
+<ul class="sum">
+<li>When features are dense, the network stores only the most important ones, each on its own axis.</li>
+<li>As features become sparser, it stores more features than dimensions, first as antipodal pairs (two features sharing one axis in opposite directions) and then all five as a regular pentagon.</li>
+<li>The change from one arrangement to the next is sharp, a phase change.</li>
+<li>A purely linear model, with no ReLU, never uses superposition. The nonlinearity is what filters out the small leaks.</li>
+</ul>
+<p>This also separates two terms that are easy to confuse. Polysemanticity is an observation, that a neuron responds to several unrelated things. Superposition is a proposed cause, that the model stores more concepts than it has neurons or dimensions. Superposition implies polysemanticity, but the reverse does not hold, as the first toy showed: two concepts at right angles, no interference, and still a polysemantic neuron. A rotation can fix that kind of slant. It cannot fix superposition, which needs more directions than there are dimensions. This is why sparse autoencoders, the main tool for finding concepts in real models, learn tens of thousands to millions of directions for a 4,096-number <span class="nw">\(h\).</span></p>
+
+<h2 id="why">Why would neurons be mixed?</h2>
+<p>The first argument is counting. Llama-3.1-8B has 14,336 neurons per MLP, about 460,000 in total, and the number of concepts a language model tracks looks far larger. Sparse autoencoders with millions of features keep finding sensible new ones <a class="cite" href="#ref-20">[20]</a>. The second is that the loss does not ask for clean neurons. In the first toy, read rows \(r\) and \(f\) would be just as useful and perfectly clean, and gradient descent has no preference between the two unless one has lower loss. When concepts are rarely active together, the overlapping arrangement fits more concepts into the same neurons, so it often does.</p>
+<p>There is also a pull the other way. ReLU is the model's only tool for an on or off decision and it acts on one neuron at a time, so the simplest clean detector is a single neuron whose read row lines up with the concept and whose bias sets the threshold. The result is a mix in which some neurons are clean and many are not.</p>
+
+<h2 id="open">Is superposition the right explanation?</h2>
+<p>Superposition is the standard explanation for messy neurons, but it has not been shown directly in large models. In October 2026 Nick Cammarata, a co-author of the original Circuits work, argued that the messy neurons of early models came from ordinary, mostly fixable problems and from reading neurons the wrong way <a class="cite" href="#ref-21">[21]</a>. His reading treats the positive and negative sides of a neuron as separate units, ignores weak activations and clusters what remains. With it, his preliminary audit of Qwen3-32B reports that about 90% of neuron sides have one main job and only 2 to 4% are not understood, compared with about 1.7% of neurons explained by an automated project at OpenAI in 2023. He re-reads the cat and car neuron from InceptionV1 as detecting a shape the two share. He calls the essay a working hypothesis, and the figures depend on thresholds and compare different models and tools. The question is open.</p>
+
+<h2 id="summary">Summary</h2>
+<ul class="sum">
+<li><strong>Black box.</strong> Training fixes a model's behavior through one loss but not its mechanism, so it can learn features we did not intend.</li>
+<li><strong>Language models.</strong> Their failures are behavioral and can depend on whether they think they are being tested, which makes looking inside necessary. Their text output also makes experiments easy to read.</li>
+<li><strong>Residual stream.</strong> One vector per token, updated only by addition, inspected as a grid of cells.</li>
+<li><strong>Concepts as directions.</strong> Reading a concept is \(v^\top h\) and writing one is <span class="nw">\(h + \alpha v\).</span> Steering with such directions, as in Golden Gate Claude and the refusal direction, changes behavior as predicted.</li>
+<li><strong>No privileged basis.</strong> The coordinates of the residual stream mean nothing on their own. The neuron basis of the MLP is privileged.</li>
+<li><strong>Polysemanticity and superposition.</strong> Many neurons respond to several things. One cause is slant, the other is storing more concepts than dimensions in nearly orthogonal directions, which sparsity makes affordable.</li>
+</ul>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1"><a href="https://doi.org/10.1371/journal.pmed.1002683">Zech et al., "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study," PLOS Medicine, 2018.</a></li>
+<li id="ref-2"><a href="https://arxiv.org/abs/1602.04938">Ribeiro, Singh and Guestrin, "'Why Should I Trust You?': Explaining the Predictions of Any Classifier," KDD, 2016.</a></li>
+<li id="ref-3"><a href="https://www.anthropic.com/research/natural-language-autoencoders">Anthropic, "Natural Language Autoencoders: Turning Claude's thoughts into text," May 2026.</a></li>
+<li id="ref-4"><a href="https://arxiv.org/abs/1312.6034">Simonyan, Vedaldi and Zisserman, "Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps," 2013.</a></li>
+<li id="ref-5"><a href="https://arxiv.org/abs/1311.2901">Zeiler and Fergus, "Visualizing and Understanding Convolutional Networks," ECCV, 2014.</a></li>
+<li id="ref-6"><a href="https://arxiv.org/abs/1704.05796">Bau et al., "Network Dissection: Quantifying Interpretability of Deep Visual Representations," CVPR, 2017.</a></li>
+<li id="ref-7"><a href="https://distill.pub/2017/feature-visualization/">Olah, Mordvintsev and Schubert, "Feature Visualization," Distill, 2017.</a></li>
+<li id="ref-8"><a href="https://arxiv.org/abs/1502.03044">Xu et al., "Show, Attend and Tell: Neural Image Caption Generation with Visual Attention," ICML, 2015.</a></li>
+<li id="ref-9"><a href="https://arxiv.org/abs/1902.10186">Jain and Wallace, "Attention is not Explanation," NAACL, 2019.</a></li>
+<li id="ref-10"><a href="https://distill.pub/2020/circuits/zoom-in/">Olah et al., "Zoom In: An Introduction to Circuits," Distill, 2020.</a></li>
+<li id="ref-11"><a href="https://arxiv.org/abs/1301.3781">Mikolov et al., "Efficient Estimation of Word Representations in Vector Space," 2013.</a></li>
+<li id="ref-12"><a href="https://arxiv.org/abs/2310.06824">Marks and Tegmark, "The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets," 2023.</a></li>
+<li id="ref-13"><a href="https://arxiv.org/abs/2310.15154">Tigges et al., "Linear Representations of Sentiment in Large Language Models," 2023.</a></li>
+<li id="ref-14"><a href="https://arxiv.org/abs/2406.11717">Arditi et al., "Refusal in Language Models Is Mediated by a Single Direction," 2024.</a></li>
+<li id="ref-15"><a href="https://arxiv.org/abs/2405.14860">Engels et al., "Not All Language Model Features Are Linear," 2024.</a></li>
+<li id="ref-16"><a href="https://www.anthropic.com/news/golden-gate-claude">Anthropic, "Golden Gate Claude," May 2024.</a></li>
+<li id="ref-17"><a href="https://transformer-circuits.pub/2023/privileged-basis/index.html">Elhage, Lasenby and Olah, "Privileged Bases in the Transformer Residual Stream," Transformer Circuits Thread, 2023.</a></li>
+<li id="ref-18"><a href="https://transformer-circuits.pub/2023/monosemantic-features/index.html">Bricken et al., "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning," Transformer Circuits Thread, 2023.</a></li>
+<li id="ref-19"><a href="https://transformer-circuits.pub/2022/toy_model/index.html">Elhage et al., "Toy Models of Superposition," Transformer Circuits Thread, 2022.</a></li>
+<li id="ref-20"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html">Templeton et al., "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet," Transformer Circuits Thread, 2024.</a></li>
+<li id="ref-21"><a href="https://already-clean.goodfire.com/">Cammarata, "Neural Networks Are Already Clean," Goodfire, October 2026.</a></li>
+</ol>
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>

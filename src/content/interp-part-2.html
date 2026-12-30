@@ -1,0 +1,943 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Looking inside the black box, Part 2: sparse autoencoders and steering</h1>
+
+<p><a href="interp-part-1.html">Part 1</a> ended with a problem. If a model stores more concepts than it has dimensions, neither the coordinates of the residual stream nor single neurons line up with those concepts. To read them we need a way to recover the concept directions from the activations alone, without being told what to look for. The main tool for this is the sparse autoencoder, and the directions it finds are also what people use to edit a model.</p>
+
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#problem">The problem: un-mixing h</a></li>
+<li><a href="#sae">The sparse autoencoder</a></li>
+<li><a href="#sparsity">Why sparsity</a></li>
+<li><a href="#two">Two vectors per feature</a></li>
+<li><a href="#meaning">How features get their meaning</a></li>
+<li><a href="#found">What SAEs found</a></li>
+<li><a href="#transcoder">Transcoders: the rule, not the photo</a></li>
+<li><a href="#crosscoder">Crosscoders: diffing two models</a></li>
+<li><a href="#nla">Natural language autoencoders</a></li>
+<li><a href="#steering">Steering in detail</a></li>
+<li><a href="#limits">Where these tools fall short</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol>
+</nav>
+
+<h2 id="problem">The problem: un-mixing h</h2>
+<p>Suppose the linear representation hypothesis is right. Then every cell of the residual stream is a sum of a few concept directions, taken from a dictionary that is much larger than the dimension of <span class="nw">\(h\),</span></p>
+\[ h \;\approx\; \sum_{i=1}^{N} f_i\, d_i, \qquad d_i \in \mathbb{R}^{4096}, \quad N \gg 4096, \quad \text{almost all } f_i = 0 . \]
+<p>We only see <span class="nw">\(h\).</span> Both the directions \(d_i\) and the amounts \(f_i\) are unknown, and since there are more directions than dimensions, the same \(h\) can be written in many ways. Finding a dictionary and a sparse code from data alone is an old problem called sparse coding, first used to explain the receptive fields of neurons in the visual cortex <a class="cite" href="#ref-1">[1]</a>.</p>
+<p>When the concept is known in advance, simpler tools work. Difference of means, from Part 1, and a linear probe, a classifier trained on \(h\) with labels, each give one direction for one named concept. PCA needs no labels, but it returns at most as many directions as there are dimensions, all at right angles. None of these can recover thousands of unnamed concepts at once.</p>
+<p>If each \(h\) is a sum of a few concept directions, the cloud of \(h\) vectors collected from many tokens is spiky. Points pile up along one line per concept, with a few points between lines where two concepts were active together. The job is to find the lines.</p>
+
+<figure>
+<svg viewBox="0 0 680 330" role="img" aria-label="A scatter of points in two dimensions that piles up along three lines through the origin, the true concept directions. A few points lie between lines where two concepts were active. The two PCA axes, dashed, point between the spikes.">
+<line class="ax" x1="100" y1="175" x2="400" y2="175" style="opacity:.5"/><line class="ax" x1="250" y1="25" x2="250" y2="325" style="opacity:.5"/>
+<circle cx="272.2" cy="167.2" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="253.7" cy="171.4" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="294.6" cy="163.5" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="290.9" cy="163.5" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="252.4" cy="175.1" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="255.4" cy="173.2" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="281.9" cy="165.9" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="264.9" cy="172.0" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="306.5" cy="157.1" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="279.5" cy="168.0" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="382.3" cy="135.4" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="269.5" cy="168.5" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="258.7" cy="171.3" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="347.8" cy="147.5" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="262.2" cy="174.4" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="277.4" cy="169.2" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="295.8" cy="162.0" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="263.3" cy="171.1" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="316.5" cy="158.9" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="300.8" cy="160.5" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="285.3" cy="166.7" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="318.7" cy="152.9" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="266.8" cy="172.9" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="370.9" cy="143.8" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="326.1" cy="156.0" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="255.8" cy="167.5" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="281.4" cy="166.5" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="289.2" cy="165.7" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="252.8" cy="176.1" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="300.1" cy="164.8" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="371.1" cy="143.9" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="301.5" cy="158.1" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="301.3" cy="165.3" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="383.0" cy="138.2" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="287.3" cy="165.4" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="320.2" cy="156.8" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="309.4" cy="155.1" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="269.5" cy="170.0" r="2.6" style="fill:var(--teal);opacity:.75"/>
+<circle cx="242.6" cy="146.7" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="240.8" cy="139.0" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="246.6" cy="164.5" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="226.8" cy="90.4" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="247.8" cy="167.0" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="216.1" cy="56.7" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="251.1" cy="169.5" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="215.8" cy="50.7" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="222.4" cy="76.1" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="242.9" cy="143.6" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="239.3" cy="150.3" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="250.9" cy="164.6" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="246.8" cy="163.8" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="238.2" cy="136.9" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="236.2" cy="123.4" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="241.4" cy="143.6" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="247.4" cy="147.1" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="233.8" cy="106.5" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="241.0" cy="132.4" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="251.2" cy="171.2" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="213.5" cy="42.0" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="229.2" cy="81.2" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="243.0" cy="145.9" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="233.8" cy="116.9" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="247.7" cy="171.6" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="246.7" cy="164.9" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="243.5" cy="150.9" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="247.4" cy="165.5" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="248.6" cy="168.7" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="217.4" cy="54.9" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="234.3" cy="120.1" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="242.1" cy="150.6" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="240.1" cy="149.5" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="211.5" cy="42.4" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="241.1" cy="138.4" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="248.2" cy="168.8" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="243.8" cy="150.6" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="243.5" cy="165.8" r="2.6" style="fill:var(--orange);opacity:.75"/>
+<circle cx="250.7" cy="177.7" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="242.7" cy="181.2" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="218.6" cy="210.0" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="152.7" cy="272.9" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="165.2" cy="259.1" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="229.5" cy="193.3" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="242.5" cy="183.0" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="184.1" cy="237.2" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="233.5" cy="192.4" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="155.1" cy="275.3" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="169.7" cy="257.2" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="190.3" cy="229.6" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="237.7" cy="184.5" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="248.6" cy="176.1" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="248.6" cy="176.0" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="201.1" cy="226.2" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="149.1" cy="269.3" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="153.6" cy="273.7" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="151.7" cy="271.9" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="239.9" cy="186.7" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="241.3" cy="184.9" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="154.4" cy="274.6" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="170.0" cy="250.7" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="182.1" cy="243.5" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="244.5" cy="177.0" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="182.6" cy="236.9" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="190.2" cy="232.9" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="184.1" cy="241.2" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="234.1" cy="193.4" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="224.9" cy="192.6" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="230.5" cy="199.0" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="241.3" cy="182.1" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="246.1" cy="182.6" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="182.9" cy="247.3" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="245.2" cy="183.6" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="200.9" cy="216.7" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="230.9" cy="192.6" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="249.2" cy="175.4" r="2.6" style="fill:var(--blue);opacity:.75"/>
+<circle cx="328.4" cy="168.5" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="241.6" cy="109.3" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="256.6" cy="159.8" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="236.8" cy="163.3" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="325.7" cy="163.2" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="177.1" cy="167.2" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="276.4" cy="168.3" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="295.1" cy="126.5" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="229.9" cy="199.1" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="244.9" cy="190.5" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="208.2" cy="211.6" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="254.2" cy="179.4" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="266.0" cy="115.3" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<circle cx="229.1" cy="39.9" r="2.6" style="fill:var(--gray);opacity:.75"/>
+<line x1="350.7" y1="272.3" x2="149.3" y2="77.7" class="sk d" style="stroke-width:1.4;opacity:.7"/>
+<line x1="152.7" y1="275.7" x2="347.3" y2="74.3" class="sk d" style="stroke-width:1.4;opacity:.7"/>
+<line class="v" x1="250" y1="175" x2="300.2" y2="161.5" style="stroke:var(--teal);stroke-width:3" marker-end="url(#ah-teal)"/>
+<line class="v" x1="250" y1="175" x2="236.5" y2="124.8" style="stroke:var(--orange);stroke-width:3" marker-end="url(#ah-orange)"/>
+<line class="v" x1="250" y1="175" x2="213.2" y2="211.8" style="stroke:var(--blue);stroke-width:3" marker-end="url(#ah-blue)"/>
+<text class="t" x="450" y="60">each point: one cell's h</text>
+<text class="tm" x="450" y="84">color: which concept was active</text><text class="tm" x="450" y="102">gray: two concepts at once</text>
+<line x1="450" y1="136" x2="480" y2="136" class="v st" style="stroke-width:3"/><text class="tm" x="488" y="140">true concept directions</text>
+<line x1="450" y1="162" x2="480" y2="162" class="sk d" style="stroke-width:1.4"/><text class="tm" x="488" y="166">PCA axes: two, at right</text><text class="tm" x="488" y="182">angles, between the spikes</text>
+<text class="tm" x="450" y="226">3 concepts in 2 dimensions:</text><text class="tm" x="450" y="244">PCA cannot return 3 directions</text>
+</svg>
+<figcaption>A spiky activation cloud (simulated). If each h is a sum of a few concept directions, the points pile up along one line per concept. The task is to recover those lines. PCA returns at most as many directions as dimensions, all at right angles, so it cannot find them.</figcaption>
+</figure>
+
+<h2 id="sae">The sparse autoencoder</h2>
+<p>An ordinary autoencoder squeezes its input through a narrow middle layer and learns to rebuild it, which forces it to find a compact summary. A sparse autoencoder (SAE) does the opposite. Its middle layer is much taller than the input, so it projects \(h\) into a higher-dimensional space. The constraint comes from a penalty that allows only a few middle units to be active at once.</p>
+
+<figure>
+<svg viewBox="0 0 680 350" role="img" aria-label="An autoencoder drawn with a middle layer taller than the input. The input h has 4,096 numbers, drawn as a short column of nodes. The encoder maps it up to 65,536 features, a much taller column in which only three nodes are lit. The decoder maps back down to the rebuilt h, again 4,096 numbers.">
+<circle cx="90" cy="110.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="90" cy="132.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="90" cy="154.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="90" cy="176.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="90" cy="198.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="90" cy="220.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<text class="t" x="90" y="94" text-anchor="middle">h</text><text class="tm" x="90" y="248.0" text-anchor="middle">4,096</text>
+<circle cx="340" cy="40.0" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="56.5" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="73.0" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="89.5" r="6" style="fill:var(--orange);stroke:var(--orange);stroke-width:1.4"/>
+<circle cx="340" cy="106.0" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="122.5" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="139.0" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="155.5" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="172.0" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="188.5" r="6" style="fill:var(--orange);stroke:var(--orange);stroke-width:1.4"/>
+<circle cx="340" cy="205.0" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="221.5" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="238.0" r="6" style="fill:var(--orange);stroke:var(--orange);stroke-width:1.4"/>
+<circle cx="340" cy="254.5" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="271.0" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="340" cy="287.5" r="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<text class="t" x="340" y="24" text-anchor="middle">f: 65,536</text><text class="tm" x="340" y="315.5" text-anchor="middle"></text>
+<circle cx="590" cy="110.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="590" cy="132.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="590" cy="154.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="590" cy="176.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="590" cy="198.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<circle cx="590" cy="220.0" r="8" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<text class="t" x="590" y="94" text-anchor="middle">ĥ</text><text class="tm" x="590" y="248.0" text-anchor="middle">4,096</text>
+<polygon points="100,102 330,32.0 330,295.5 100,228" style="fill:var(--blue);opacity:.07"/>
+<polygon points="350,32.0 580,102 580,228 350,295.5" style="fill:var(--teal);opacity:.07"/>
+<text class="t fb" x="215" y="290" text-anchor="middle">encoder</text><text class="tm" x="215" y="306" text-anchor="middle">up to a higher dimension</text>
+<text class="t ft" x="465" y="290" text-anchor="middle">decoder</text><text class="tm" x="465" y="306" text-anchor="middle">a sum of a few directions</text>
+<path d="M372 40.0 h10 V287.5 h-10" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>
+<text class="tm" x="390" y="155.75">taller than the input,</text><text class="tm" x="390" y="171.75">not a bottleneck</text>
+<text class="tm fo" x="390" y="197.75">only a few active</text>
+<text class="tm" x="340" y="340" text-anchor="middle">loss = ‖h − ĥ‖² + λ Σ fᵢ   (reconstruction + sparsity)</text>
+</svg>
+<figcaption>A sparse autoencoder. Unlike an ordinary autoencoder, the middle layer is taller than the input, so h is projected into a higher-dimensional space. The sparsity penalty keeps only a few middle units active for any one input.</figcaption>
+</figure>
+
+<p>An SAE is trained on one site of a frozen model, for example the residual stream after layer 12 of Llama-3.1-8B, with every token of ordinary text as one training example. It takes one 4,096-number vector in, gives one out, and never sees a sequence. It has three parts.</p>
+<ol class="steps">
+<li><strong>Encoder.</strong> A linear map up to 65,536 dimensions followed by a ReLU,
+\[ f = \mathrm{ReLU}\big(W_{\text{enc}}\,(h - b_{\text{dec}}) + b_{\text{enc}}\big), \qquad W_{\text{enc}} \in \mathbb{R}^{65536 \times 4096}. \]
+Each entry of \(f\) is called a feature or latent. For any one <span class="nw">\(h\),</span> almost all of them are exactly zero.</li>
+<li><strong>Decoder.</strong> A single linear map back down,
+\[ \hat{h} = W_{\text{dec}}\, f + b_{\text{dec}} = b_{\text{dec}} + \sum_i f_i\, d_i, \qquad W_{\text{dec}} \in \mathbb{R}^{4096 \times 65536}, \]
+where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\text{dec}}\),</span> is feature \(i\)'s direction in the residual stream.</li>
+<li><strong>Loss.</strong> Reconstruction error plus a sparsity penalty,
+\[ \mathcal{L} = \underbrace{\| h - \hat{h} \|^2}_{\text{reconstruction}} \;+\; \underbrace{\lambda \textstyle\sum_i f_i}_{\text{sparsity}} . \]</li>
+</ol>
+<p>Each design choice follows from the hypothesis being tested.</p>
+<ul class="sum">
+<li><strong>The middle is taller than the input</strong>, typically 8 to 1,000 times, because the hypothesis is that there are more concepts than dimensions and each middle unit should be one concept.</li>
+<li><strong>The penalty is on the activations, not the weights.</strong> It limits how many units can be on for one input, usually tens out of tens of thousands.</li>
+<li><strong>The decoder is a single linear layer.</strong> This is forced. \(W_{\text{dec}} f\) is exactly a sum of directions times amounts, so each feature is a direction that can be added to \(h\) to steer.</li>
+<li><strong>Decoder columns are kept at length 1.</strong> Otherwise the SAE could shrink every \(f_i\) to dodge the penalty and lengthen the columns to compensate.</li>
+</ul>
+
+<h2 id="sparsity">Why sparsity</h2>
+<p>After training, each \(h\) becomes a code \(f\) in which only a handful of the 65,536 features are on.</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Three tokens. For each, the residual stream vector h is drawn as a strip of dense bars, all nonzero. After the SAE encoder, the code f is a long strip that is almost all empty, with two or three bars lit and labelled: Golden Gate Bridge and San Francisco for the first token, Python code and function definition for the second, France and capital city for the third.">
+<text class="t" x="20" y="38">"Golden" in "the Golden Gate Bridge"</text>
+<rect x="20" y="55.6" width="6" height="4.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="29" y="51.3" width="6" height="8.7" style="fill:var(--gray);opacity:.8"/>
+<rect x="38" y="49.4" width="6" height="10.6" style="fill:var(--gray);opacity:.8"/>
+<rect x="47" y="44.1" width="6" height="15.9" style="fill:var(--gray);opacity:.8"/>
+<rect x="56" y="51.4" width="6" height="8.6" style="fill:var(--gray);opacity:.8"/>
+<rect x="65" y="44.8" width="6" height="15.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="74" y="60.0" width="6" height="17.0" style="fill:var(--gray);opacity:.8"/>
+<rect x="83" y="60.0" width="6" height="1.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="92" y="44.0" width="6" height="16.0" style="fill:var(--gray);opacity:.8"/>
+<rect x="101" y="54.6" width="6" height="5.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="110" y="45.6" width="6" height="14.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="119" y="60.0" width="6" height="13.9" style="fill:var(--gray);opacity:.8"/>
+<rect x="128" y="60.0" width="6" height="1.1" style="fill:var(--gray);opacity:.8"/>
+<rect x="137" y="60.0" width="6" height="9.1" style="fill:var(--gray);opacity:.8"/>
+<rect x="146" y="58.4" width="6" height="1.6" style="fill:var(--gray);opacity:.8"/>
+<rect x="155" y="57.3" width="6" height="2.7" style="fill:var(--gray);opacity:.8"/>
+<line x1="20" y1="60" x2="162" y2="60" class="ax" style="opacity:.5"/>
+<line x1="180" y1="60" x2="232" y2="60" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<rect x="245" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="255" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="265" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="275" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="285" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="295" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="305" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="315" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="325" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="335" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="345" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="355" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="365" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="375" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="385" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="395" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="405" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="415" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="425" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="435" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="445" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="455" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="465" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="475" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="485" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="495" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="505" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="515" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="525" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="535" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="545" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="555" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="565" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="575" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="585" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="595" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="605" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="615" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="625" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="635" y="59" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="315" y="30.0" width="7" height="30.0" style="fill:var(--orange)"/>
+<text class="tm" x="318.5" y="76" text-anchor="middle" style="fill:var(--orange)">Golden Gate Bridge</text>
+<rect x="495" y="45.0" width="7" height="15.0" style="fill:var(--orange)"/>
+<text class="tm" x="498.5" y="76" text-anchor="middle" style="fill:var(--orange)">San Francisco</text>
+<text class="t" x="20" y="123">"def" in Python code</text>
+<rect x="20" y="145.0" width="6" height="17.5" style="fill:var(--gray);opacity:.8"/>
+<rect x="29" y="145.0" width="6" height="10.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="38" y="145.0" width="6" height="7.9" style="fill:var(--gray);opacity:.8"/>
+<rect x="47" y="130.0" width="6" height="15.0" style="fill:var(--gray);opacity:.8"/>
+<rect x="56" y="135.4" width="6" height="9.6" style="fill:var(--gray);opacity:.8"/>
+<rect x="65" y="145.0" width="6" height="12.3" style="fill:var(--gray);opacity:.8"/>
+<rect x="74" y="134.3" width="6" height="10.7" style="fill:var(--gray);opacity:.8"/>
+<rect x="83" y="145.0" width="6" height="13.0" style="fill:var(--gray);opacity:.8"/>
+<rect x="92" y="140.8" width="6" height="4.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="101" y="145.0" width="6" height="13.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="110" y="145.0" width="6" height="17.9" style="fill:var(--gray);opacity:.8"/>
+<rect x="119" y="131.6" width="6" height="13.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="128" y="145.0" width="6" height="10.5" style="fill:var(--gray);opacity:.8"/>
+<rect x="137" y="145.0" width="6" height="10.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="146" y="127.6" width="6" height="17.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="155" y="131.6" width="6" height="13.4" style="fill:var(--gray);opacity:.8"/>
+<line x1="20" y1="145" x2="162" y2="145" class="ax" style="opacity:.5"/>
+<line x1="180" y1="145" x2="232" y2="145" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<rect x="245" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="255" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="265" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="275" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="285" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="295" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="305" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="315" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="325" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="335" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="345" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="355" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="365" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="375" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="385" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="395" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="405" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="415" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="425" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="435" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="445" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="455" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="465" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="475" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="485" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="495" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="505" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="515" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="525" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="535" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="545" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="555" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="565" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="575" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="585" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="595" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="605" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="615" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="625" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="635" y="144" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="365" y="118.0" width="7" height="27.0" style="fill:var(--orange)"/>
+<text class="tm" x="368.5" y="161" text-anchor="middle" style="fill:var(--orange)">Python code</text>
+<rect x="555" y="124.0" width="7" height="21.0" style="fill:var(--orange)"/>
+<text class="tm" x="558.5" y="161" text-anchor="middle" style="fill:var(--orange)">function definition</text>
+<text class="t" x="20" y="208">"is" in "The capital of France is"</text>
+<rect x="20" y="230.0" width="6" height="7.6" style="fill:var(--gray);opacity:.8"/>
+<rect x="29" y="213.4" width="6" height="16.6" style="fill:var(--gray);opacity:.8"/>
+<rect x="38" y="228.6" width="6" height="1.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="47" y="223.6" width="6" height="6.4" style="fill:var(--gray);opacity:.8"/>
+<rect x="56" y="230.0" width="6" height="10.6" style="fill:var(--gray);opacity:.8"/>
+<rect x="65" y="214.1" width="6" height="15.9" style="fill:var(--gray);opacity:.8"/>
+<rect x="74" y="223.1" width="6" height="6.9" style="fill:var(--gray);opacity:.8"/>
+<rect x="83" y="213.2" width="6" height="16.8" style="fill:var(--gray);opacity:.8"/>
+<rect x="92" y="215.8" width="6" height="14.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="101" y="230.0" width="6" height="7.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="110" y="230.0" width="6" height="5.0" style="fill:var(--gray);opacity:.8"/>
+<rect x="119" y="230.0" width="6" height="12.0" style="fill:var(--gray);opacity:.8"/>
+<rect x="128" y="230.0" width="6" height="12.8" style="fill:var(--gray);opacity:.8"/>
+<rect x="137" y="230.0" width="6" height="15.7" style="fill:var(--gray);opacity:.8"/>
+<rect x="146" y="230.0" width="6" height="7.2" style="fill:var(--gray);opacity:.8"/>
+<rect x="155" y="226.3" width="6" height="3.7" style="fill:var(--gray);opacity:.8"/>
+<line x1="20" y1="230" x2="162" y2="230" class="ax" style="opacity:.5"/>
+<line x1="180" y1="230" x2="232" y2="230" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<rect x="245" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="255" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="265" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="275" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="285" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="295" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="305" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="315" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="325" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="335" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="345" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="355" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="365" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="375" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="385" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="395" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="405" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="415" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="425" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="435" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="445" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="455" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="465" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="475" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="485" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="495" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="505" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="515" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="525" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="535" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="545" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="555" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="565" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="575" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="585" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="595" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="605" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="615" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="625" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="635" y="229" width="7" height="2" style="fill:var(--axis)"/>
+<rect x="285" y="206.0" width="7" height="24.0" style="fill:var(--orange)"/>
+<text class="tm" x="288.5" y="246" text-anchor="middle" style="fill:var(--orange)">France</text>
+<rect x="435" y="203.0" width="7" height="27.0" style="fill:var(--orange)"/>
+<text class="tm" x="438.5" y="246" text-anchor="middle" style="fill:var(--orange)">capital city</text>
+<rect x="605" y="218.0" width="7" height="12.0" style="fill:var(--orange)"/>
+<text class="tm" x="608.5" y="246" text-anchor="middle" style="fill:var(--orange)">about to name a place</text>
+<text class="tm" x="20" y="292">h: 4,096 dense numbers</text><text class="tm" x="245" y="292">f: 65,536 features, almost all exactly zero</text>
+</svg>
+<figcaption>What the encoder does to three tokens (illustrative). Each dense h becomes a sparse code in which a few features are on. The list of active features, each with a label, is a readable description of the token.</figcaption>
+</figure>
+
+<p>This helps in two ways. A sparse code can be read. A list of five active features, each with a label, describes what a token is about, while 4,096 dense numbers do not. And sparsity is what makes the features meaningful in the first place. Take a toy SAE with \(h\) of 2 numbers and 8 features whose directions are spread evenly around a circle, <span class="nw">\(d_1 = (1, 0)\),</span> <span class="nw">\(d_2 = (0.71, 0.71)\),</span> \(d_3 = (0, 1)\) and so on in steps of 45 degrees, so <span class="nw">\(d_5 = (-1, 0)\).</span> The input \(h = (2.71, 0.71)\) can be rebuilt exactly in many ways.</p>
+
+<div class="tw"><table class="tbl">
+<tr><th>Recipe</th><th>Features used</th><th>\(\sum_i f_i\)</th></tr>
+<tr><td>1</td><td>2 of feature 1, 1 of feature 2</td><td class="num">3</td></tr>
+<tr><td>2</td><td>2.71 of feature 1, 0.71 of feature 3</td><td class="num">3.42</td></tr>
+<tr><td>3</td><td>5 of feature 1, 2.29 of feature 5, 0.71 of feature 3</td><td class="num">8</td></tr>
+</table></div>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Two ways to rebuild h = (2.71, 0.71) from eight directions spread around a circle. Left, recipe 1: 2 of direction 1 then 1 of direction 2, total 3. Right, recipe 3: 5 of direction 1 to the right, 2.29 of direction 5 back to the left, then 0.71 of direction 3 up, total 8.">
+<text class="t" x="20" y="26" style="font-size:15px">recipe 1: short</text>
+<line x1="80" y1="180" x2="116.8" y2="180.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="80" y1="180" x2="106.0" y2="154.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="80" y1="180" x2="80.0" y2="143.2" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="80" y1="180" x2="54.0" y2="154.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="80" y1="180" x2="43.2" y2="180.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="80" y1="180" x2="54.0" y2="206.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="80" y1="180" x2="80.0" y2="216.8" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="80" y1="180" x2="106.0" y2="206.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line class="v" x1="80.0" y1="180.0" x2="172.0" y2="180.0" style="stroke:var(--teal);stroke-width:2.6" marker-end="url(#ah-teal)"/>
+<text class="tm" x="102.0" y="198.0" text-anchor="middle" style="fill:var(--teal)">2·d₁</text>
+<line class="v" x1="172.0" y1="180.0" x2="204.5" y2="147.5" style="stroke:var(--orange);stroke-width:2.6" marker-end="url(#ah-orange)"/>
+<text class="tm" x="214.5" y="175.7" style="fill:var(--orange)">1·d₂</text>
+<line class="v sk" x1="80" y1="180" x2="204.7" y2="147.3" marker-end="url(#ah-ink)" style="stroke-width:2;stroke-dasharray:5 4"/>
+<text class="t" x="212.7" y="143.3">h</text>
+<text class="tm" x="20" y="290">2·d₁ + 1·d₂, total 3: the penalty picks this one</text>
+<text class="t" x="330" y="26" style="font-size:15px">recipe 3: cancelling</text>
+<line x1="390" y1="180" x2="426.8" y2="180.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="390" y1="180" x2="416.0" y2="154.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="390" y1="180" x2="390.0" y2="143.2" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="390" y1="180" x2="364.0" y2="154.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="390" y1="180" x2="353.2" y2="180.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="390" y1="180" x2="364.0" y2="206.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="390" y1="180" x2="390.0" y2="216.8" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line x1="390" y1="180" x2="416.0" y2="206.0" class="sg" style="stroke-width:1.2;opacity:.5"/>
+<line class="v" x1="390.0" y1="180.0" x2="620.0" y2="180.0" style="stroke:var(--teal);stroke-width:2.6" marker-end="url(#ah-teal)"/>
+<text class="tm" x="481.0" y="198.0" text-anchor="middle" style="fill:var(--teal)">5·d₁</text>
+<line x1="620.0" y1="180.0" x2="620.0" y2="192.0" class="sg" style="stroke-width:1;stroke-dasharray:2 2"/>
+<line x1="514.7" y1="192.0" x2="514.7" y2="180.0" class="sg" style="stroke-width:1;stroke-dasharray:2 2"/>
+<line class="v" x1="620.0" y1="192.0" x2="514.7" y2="192.0" style="stroke:var(--blue);stroke-width:2.6" marker-end="url(#ah-blue)"/>
+<text class="tm" x="567.3" y="212.0" text-anchor="middle" style="fill:var(--blue)">2.29·d₅</text>
+<line class="v" x1="514.7" y1="180.0" x2="514.7" y2="147.3" style="stroke:var(--orange);stroke-width:2.6" marker-end="url(#ah-orange)"/>
+<text class="tm" x="524.7" y="175.7" style="fill:var(--orange)">0.71·d₃</text>
+<line class="v sk" x1="390" y1="180" x2="514.7" y2="147.3" marker-end="url(#ah-ink)" style="stroke-width:2;stroke-dasharray:5 4"/>
+<text class="t" x="522.7" y="143.3">h</text>
+<text class="tm" x="330" y="290">5·d₁ + 2.29·d₅ + 0.71·d₃, total 8</text>
+</svg>
+<figcaption>Two exact rebuilds of the same h from eight directions spread around a circle. Recipe 3 goes far right and then back left, so most of it cancels. Both have zero reconstruction error. The sparsity penalty prefers recipe 1.</figcaption>
+</figure>
+
+<p>The reconstruction loss scores all three recipes as zero error. Recipe 3 works by having "right" and "left" mostly cancel, which rebuilds \(h\) exactly and describes it in a meaningless way. The sparsity penalty breaks the tie, and it does two separate jobs.</p>
+<ol class="steps">
+<li><strong>For a given <span class="nw">\(h\),</span> it picks the recipe.</strong> Out of all the ways to rebuild <span class="nw">\(h\),</span> the SAE is pushed to the one with the smallest total, which rules out recipes that pile up features and cancel them.</li>
+<li><strong>During training, it shapes the dictionary.</strong> A feature whose direction lies along a spike in the cloud lets every point on that spike be described with one feature. Without that direction, each of those points needs two or more features, which costs more penalty. So the penalty pulls the feature directions onto the spikes.</li>
+</ol>
+<p>Why should the shortest description be the meaningful one? That is the assumption the method rests on. Any one token involves only a few of the many concepts a model knows, so the true description of \(h\) is a short list, and the sparsest rebuild and the true one coincide. The toy has 8 directions crowded into 2 dimensions, so recipes stay ambiguous. With 65,536 directions in 4,096 dimensions and about 50 active, the sparse solution is much better pinned down.</p>
+<p>The penalty \(\sum_i f_i\) is the L1 norm of <span class="nw">\(f\),</span> used because the quantity we actually want, the number of nonzero entries, has no useful gradient. L1 penalizes every active feature by its size, so the SAE learns to report amounts slightly smaller than they should be, which is called shrinkage. A TopK SAE avoids it by keeping exactly the \(k\) largest entries of \(f\) and zeroing the rest <a class="cite" href="#ref-2">[2]</a>. A JumpReLU SAE gives each feature its own threshold, below which it outputs zero and above which it passes the value through unchanged <a class="cite" href="#ref-3">[3]</a>.</p>
+
+<h2 id="two">Two vectors per feature</h2>
+<p>Each feature has a decoder column <span class="nw">\(d_i\),</span> the direction added to \(h\) when the concept is present, and an encoder row <span class="nw">\(e_i\),</span> the detector that measures how much of the feature is in <span class="nw">\(h\).</span> They differ because feature directions overlap. Take two features with \(d_1 = (1, 0)\) and <span class="nw">\(d_2 = (0.6, 0.8)\),</span> both present with amount 1, so <span class="nw">\(h = d_1 + d_2 = (1.6, 0.8)\).</span></p>
+
+<figure>
+<svg viewBox="0 0 680 320" role="img" aria-label="Left: two overlapping feature directions d1 = (1, 0) and d2 = (0.6, 0.8), and h = d1 + d2. Reading with d1 gives 1.6 because d2 leaks into it. The encoder row e1 is at right angles to d2, and reading with it gives the correct 1. Right: adding d1 to zero gives (1, 0), which reads as 1 of feature 1 and 0 of feature 2. Adding e1 gives (1, minus 0.75), which reads as 1.56 of feature 1 and minus 0.94 of feature 2.">
+<text class="t" x="20" y="26" style="font-size:15px">measure: use the encoder row</text>
+<line class="ax" x1="30" y1="200" x2="250" y2="200" style="opacity:.5"/><line class="ax" x1="60" y1="298.0" x2="60" y2="60" style="opacity:.5"/>
+<line x1="150" y1="200" x2="204.0" y2="128.0" class="sg d" style="stroke-width:1.2"/><line x1="114.0" y1="128.0" x2="204.0" y2="128.0" class="sg d" style="stroke-width:1.2"/>
+<line class="v st" x1="60" y1="200" x2="150" y2="200" marker-end="url(#ah-teal)" style="stroke-width:2.6"/><text class="t ft" x="144" y="220">d₁</text>
+<line class="v so" x1="60" y1="200" x2="114.0" y2="128.0" marker-end="url(#ah-orange)" style="stroke-width:2.6"/><text class="t fo" x="92.0" y="124.0">d₂</text>
+<line class="v sk" x1="60" y1="200" x2="204.0" y2="128.0" marker-end="url(#ah-ink)" style="stroke-width:2.6"/><text class="t" x="212.0" y="128.0">h = d₁ + d₂</text>
+<line x1="60" y1="200" x2="153.6" y2="270.2" class="v sb" style="stroke-width:2.2;stroke-dasharray:5 4" marker-end="url(#ah-blue)"/><text class="t fb" x="159.6" y="278.2">e₁</text>
+<polyline points="67.2,190.4 76.8,197.6 69.6,207.2" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>
+<text class="tm" x="20" y="292">reading with d₁: d₁ᵀh = 1.6, includes a leak from d₂</text>
+<text class="tm fb" x="20" y="310">reading with e₁ ⊥ d₂: e₁ᵀh = 1, the true amount</text>
+<text class="t" x="380" y="26" style="font-size:15px">write: add the decoder column</text>
+<line class="ax" x1="390" y1="170" x2="610" y2="170" style="opacity:.5"/><line class="ax" x1="420" y1="270" x2="420" y2="70" style="opacity:.5"/>
+<line class="v st" x1="420" y1="170" x2="515" y2="170" marker-end="url(#ah-teal)" style="stroke-width:2.8"/>
+<text class="t ft" x="525" y="144">add d₁ → (1, 0)</text><text class="tm" x="525" y="160">reads 1 and 0</text>
+<line class="v sb" x1="420" y1="170" x2="515.0" y2="241.2" marker-end="url(#ah-blue)" style="stroke-width:2.8;stroke-dasharray:5 4"/>
+<text class="t fb" x="525" y="247.2">add e₁ → (1, −0.75)</text><text class="tm" x="525" y="263.2">reads 1.56 and −0.94</text>
+<text class="tm" x="380" y="292">readings of feature 1 and feature 2 after the edit;</text><text class="tm" x="380" y="310">e₁ pushes against feature 2</text>
+</svg>
+<figcaption>Two vectors per feature. The encoder row is tilted to be at right angles to overlapping features, which makes it a good detector. That same tilt makes it a bad direction to add, so edits use the decoder column.</figcaption>
+</figure>
+
+<p>Reading feature 1 with its own direction gives <span class="nw">\(d_1^\top h = 1.6\),</span> because \(d_2\) leaks 0.6 into it. The encoder row \(e_1 = (1, -0.75)\) is tilted to be at right angles to <span class="nw">\(d_2\),</span> so \(d_2\) contributes nothing and <span class="nw">\(e_1^\top h = 1.6 - 0.6 = 1\),</span> the true amount. Training tilts each encoder row this way to cancel the overlap from other features.</p>
+<p>The tilt is useful for measuring and harmful for writing. Adding \(e_1\) to \(h = 0\) gives <span class="nw">\((1, -0.75)\),</span> which the encoder reads as 1.56 of feature 1 and \(-0.94\) of feature 2, an unwanted push against feature 2. Adding \(d_1\) gives <span class="nw">\((1, 0)\),</span> which reads as exactly 1 of feature 1 and 0 of feature 2. The rule is to measure with the encoder and write with the decoder.</p>
+
+<h2 id="meaning">How features get their meaning</h2>
+<p>A feature's index means nothing. Feature 31,164 is a slot that training happened to fill with some direction, and its meaning has to be worked out from when it fires. There are two ways to do it.</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Two ways to give a feature meaning. Top: start from feature 31,164, collect the text where it fires most, with the firing tokens highlighted, and have a language model write a label, Golden Gate Bridge. Bottom: start from a category, run harmful and harmless prompts, and list the features that are more active on the harmful ones.">
+<text class="t" x="20" y="24" style="font-size:15px">start from a feature</text>
+<rect x="20" y="50" width="120" height="44" rx="10" class="box"/><text class="t" x="80" y="77" text-anchor="middle">feature 31,164</text>
+<line x1="142" y1="72" x2="172" y2="72" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<text class="tm" x="180" y="48" style="fill:var(--ink)">…drove across the <tspan style="fill:var(--orange);font-weight:600">Golden Gate</tspan> in thick fog…</text>
+<text class="tm" x="180" y="68" style="fill:var(--ink)">…el puente <tspan style="fill:var(--orange);font-weight:600">Golden Gate</tspan> de San Francisco…</text>
+<text class="tm" x="180" y="88" style="fill:var(--ink)">…the <tspan style="fill:var(--orange);font-weight:600">bridge</tspan>'s orange towers at dusk…</text>
+<line x1="440" y1="72" x2="470" y2="72" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/><text class="tm" x="568" y="112" text-anchor="middle">label written by a language model</text>
+<rect x="478" y="50" width="180" height="44" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="t" x="568" y="77" text-anchor="middle">"Golden Gate Bridge"</text>
+<text class="tm" x="180" y="120">top activating text, firing tokens highlighted</text>
+<text class="t" x="20" y="170" style="font-size:15px">start from a category</text>
+<rect x="20" y="190" width="140" height="36" rx="9" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="t" x="90" y="213" text-anchor="middle">harmful prompts</text>
+<rect x="20" y="238" width="140" height="36" rx="9" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="90" y="261" text-anchor="middle">harmless prompts</text>
+<line x1="164" y1="232" x2="210" y2="232" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<text class="tm" x="220" y="212">features consistently more active on harmful prompts:</text>
+<rect x="220" y="226" width="104" height="28" rx="7" style="fill:var(--soft);stroke:var(--axis)"/><text class="tm" x="272" y="245" text-anchor="middle" style="fill:var(--ink)">weapons</text>
+<rect x="332" y="226" width="104" height="28" rx="7" style="fill:var(--soft);stroke:var(--axis)"/><text class="tm" x="384" y="245" text-anchor="middle" style="fill:var(--ink)">violence</text>
+<rect x="444" y="226" width="104" height="28" rx="7" style="fill:var(--soft);stroke:var(--axis)"/><text class="tm" x="496" y="245" text-anchor="middle" style="fill:var(--ink)">illegal activity</text>
+<rect x="556" y="226" width="104" height="28" rx="7" style="fill:var(--soft);stroke:var(--axis)"/><text class="tm" x="608" y="245" text-anchor="middle" style="fill:var(--ink)">bypassing rules</text>
+</svg>
+<figcaption>Two ways to find out what a feature means (illustrative examples). From a feature: read the text where it fires most and label it. From a category: compare which features fire on two groups of prompts. Either way the label is a hypothesis until editing the feature changes behavior as predicted.</figcaption>
+</figure>
+
+<p>Starting from a feature needs no categories decided in advance, which is how SAEs surface concepts nobody thought to look for. With tens of thousands of features, a language model is shown each feature's top examples and asked to write a label, which is called autointerp. Starting from a category gives a short list of named features where difference of means gives one direction.</p>
+<p>A feature is a candidate concept. A bigger dictionary can split one concept into several features, such as "France" in history, travel and sport, and a smaller one can merge several into one. A concept can also have no feature at all and end up in the part of \(h\) the SAE fails to rebuild. So every feature needs two tests: does it fire on the right text, and does adding its direction change the model's behavior the way its label predicts. The dictionary size and \(\lambda\) are the two knobs, usually set so that about 20 to 100 features are active per token, and an SAE as a whole is judged by a few numbers.</p>
+
+<div class="tw"><table class="tbl">
+<tr><th>Measure</th><th>What it checks</th></tr>
+<tr><td>L0</td><td>average number of active features per token</td></tr>
+<tr><td>Variance explained</td><td>how much of \(h\) the rebuild captures</td></tr>
+<tr><td>Loss recovered</td><td>how much worse the model predicts the next token when its real \(h\) is replaced with the rebuild, the most honest test</td></tr>
+<tr><td>Interpretability</td><td>whether feature labels predict where features fire on new text</td></tr>
+<tr><td>Dead and dense features</td><td>units that never fire, or fire on almost everything</td></tr>
+</table></div>
+
+<h2 id="found">What SAEs found</h2>
+<p><strong>Towards Monosemanticity</strong> <a class="cite" href="#ref-4">[4]</a> trained SAEs on the 512 MLP neurons of a one-layer transformer, over billions of tokens. The features were combinations of neurons that each responded to one thing, such as DNA sequences, legal language, HTTP requests, Hebrew text or nutrition statements, where the individual neurons had been polysemantic. Larger dictionaries split features into narrower ones.</p>
+<p><strong>Scaling Monosemanticity</strong> <a class="cite" href="#ref-5">[5]</a> trained SAEs with up to 34 million features on the middle-layer residual stream of Claude 3 Sonnet. The features were abstract. The Golden Gate Bridge feature fired on the bridge's name in many languages and on images of it, although the SAE was trained on text. There were features for code bugs, sycophantic praise, secrecy and deception. And the features were causal. Pinning the Golden Gate feature at a high value is how Golden Gate Claude was made. The authors also noted the limits: the dictionary is incomplete, many features in the largest SAE never fired, and the rebuild always leaves some error.</p>
+<p>For open models, Google DeepMind released Gemma Scope, a set of SAEs for every layer of the Gemma 2 models <a class="cite" href="#ref-6">[6]</a>.</p>
+
+<h2 id="transcoder">Transcoders: the rule, not the photo</h2>
+<p>At the "is" position of "The capital of France is", just before layer 12's MLP, suppose the stream contains "France" and "capital". Just after, it also contains "Paris". So the MLP added "Paris", and we want to know what rule it applied. Its neurons do not help, because thousands fired, each for several reasons. SAEs do not help either. An SAE before the MLP says "France and capital are here", and one after says "France, capital and Paris are here". That shows that Paris appeared, not what produced it. An SAE is a photo of the stream, and we want the rule.</p>
+<p>A transcoder <a class="cite" href="#ref-7">[7]</a> is a stand-in for one MLP. It reads what the MLP reads and is trained to produce what the MLP produces, but it is built from sparse features, so only a few fire on any input and each can be read.</p>
+
+<figure>
+<svg viewBox="0 0 680 290" role="img" aria-label="Left: an SAE reads h and rebuilds the same h, a photo of the stream. Right: a transcoder reads the MLP input x and is trained to produce the MLP output y. The real MLP is drawn above it in gray, and the transcoder, with a few sparse features lit, can replace it.">
+<text class="t" x="20" y="26" style="font-size:15px">SAE: a photo</text>
+<rect x="30" y="110" width="50" height="40" rx="8" class="box"/><text class="t" x="55" y="135" text-anchor="middle">h</text>
+<rect x="120" y="100" width="90" height="60" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="t" x="165" y="135" text-anchor="middle">SAE</text>
+<rect x="250" y="110" width="50" height="40" rx="8" class="box"/><text class="t" x="275" y="135" text-anchor="middle">ĥ ≈ h</text>
+<line x1="82" y1="130" x2="116" y2="130" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/><line x1="212" y1="130" x2="246" y2="130" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<text class="tm" x="30" y="200">reads h and rebuilds the same h:</text><text class="tm" x="30" y="218">what is in the stream at one point</text>
+<line x1="330" y1="20" x2="330" y2="270" class="ax" style="opacity:.5"/>
+<text class="t" x="350" y="26" style="font-size:15px">transcoder: the rule</text>
+<rect x="355" y="110" width="50" height="40" rx="8" class="box"/><text class="t" x="380" y="135" text-anchor="middle">x</text>
+<rect x="455" y="50" width="100" height="44" rx="10" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t fg" x="505" y="77" text-anchor="middle">real MLP</text>
+<rect x="455" y="150" width="100" height="64" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="t" x="505" y="172" text-anchor="middle">transcoder</text>
+<circle cx="471.0" cy="196" r="3.4" style="fill:var(--bg);stroke:var(--axis)"/>
+<circle cx="480.5" cy="196" r="3.4" style="fill:var(--bg);stroke:var(--axis)"/>
+<circle cx="490.0" cy="196" r="3.4" style="fill:var(--orange);stroke:var(--orange)"/>
+<circle cx="499.5" cy="196" r="3.4" style="fill:var(--bg);stroke:var(--axis)"/>
+<circle cx="509.0" cy="196" r="3.4" style="fill:var(--bg);stroke:var(--axis)"/>
+<circle cx="518.5" cy="196" r="3.4" style="fill:var(--bg);stroke:var(--axis)"/>
+<circle cx="528.0" cy="196" r="3.4" style="fill:var(--orange);stroke:var(--orange)"/>
+<circle cx="537.5" cy="196" r="3.4" style="fill:var(--bg);stroke:var(--axis)"/>
+<circle cx="547.0" cy="196" r="3.4" style="fill:var(--bg);stroke:var(--axis)"/>
+<rect x="605" y="50" width="60" height="44" rx="8" class="box"/><text class="t" x="635" y="77" text-anchor="middle">y</text>
+<rect x="605" y="160" width="60" height="44" rx="8" class="box"/><text class="t" x="635" y="187" text-anchor="middle">ŷ ≈ y</text>
+<path d="M407 124 C430 110 430 72 451 72" class="sg" style="fill:none;stroke-width:1.5" marker-end="url(#ah-gray)"/><path d="M407 136 C430 150 430 182 451 182" class="sk" style="fill:none;stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<line x1="557" y1="72" x2="601" y2="72" class="sg" style="stroke-width:1.5" marker-end="url(#ah-gray)"/><line x1="557" y1="182" x2="601" y2="182" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<path d="M635 96 V156" class="sg d" style="stroke-width:1.2"/><text class="tm" x="642" y="130">match</text>
+<text class="tm" x="350" y="244">reads the MLP's input, predicts its output with a few</text><text class="tm" x="350" y="262">readable features, and can stand in for the MLP</text>
+</svg>
+<figcaption>An SAE describes what is in the stream at one point. A transcoder is trained to do the MLP's job, mapping its input to its output through sparse features, so each feature is a readable rule of the form "if these concepts, write that one".</figcaption>
+</figure>
+
+<ol class="steps">
+<li><strong>Input and target.</strong> \(x\) is the stream just before the MLP, and \(y = \mathrm{mlp}(x)\) is what the real MLP adds.</li>
+<li><strong>Encoder.</strong> \(\; f = \mathrm{ReLU}(W_{\text{enc}}\, x + b_{\text{enc}}).\)</li>
+<li><strong>Decoder.</strong> \(\; \hat{y} = W_{\text{dec}}\, f + b_{\text{dec}}.\)</li>
+<li><strong>Loss.</strong> \(\; \mathcal{L} = \| y - \hat{y} \|^2 + \lambda \sum_i f_i .\)</li>
+</ol>
+<p>It is an SAE that reads one thing and predicts another. As a toy, let the stream have three numbers meaning France, capital and Paris, and suppose the transcoder learned a feature with encoder row <span class="nw">\(e_7 = (1, 1, 0)\),</span> bias \(-2.5\) and decoder column <span class="nw">\(d_7 = (0, 0, 3)\).</span></p>
+
+<div class="tw"><table class="tbl">
+<tr><th>Prompt</th><th>\(x\)</th><th>\(f_7\)</th><th>what it adds</th></tr>
+<tr><td>"The capital of France is"</td><td class="num">\((2, 1, 0)\)</td><td class="num">ReLU(3 − 2.5) = 0.5</td><td><span class="nw">\((0, 0, 1.5)\),</span> Paris</td></tr>
+<tr><td>"France is beautiful"</td><td class="num">\((2, 0, 0)\)</td><td class="num">ReLU(2 − 2.5) = 0</td><td>nothing</td></tr>
+<tr><td>"The capital of Japan is"</td><td class="num">\((0, 1, 0)\)</td><td class="num">ReLU(1 − 2.5) = 0</td><td>nothing</td></tr>
+</table></div>
+
+<p>Feature 7 is the rule "if France and capital, write Paris", and the bias makes it an AND, since neither input alone clears the threshold. Because each transcoder feature has both a "reads this" and a "writes that", features in different layers can be chained. The strength of a link is the dot product of one feature's decoder column with the next feature's encoder row, read directly off the weights.</p>
+
+<figure>
+<svg viewBox="0 0 680 210" role="img" aria-label="A chain of transcoder features for the prompt The capital of the state containing Dallas is. The token Dallas drives a Texas feature in an early layer. Texas and the capital token drive a say Austin feature in a later layer, which raises the score of Austin.">
+<rect x="20" y="30" width="120" height="46" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/>
+<text class="t" x="80.0" y="51" text-anchor="middle">"Dallas"</text><text class="tm" x="80.0" y="68" text-anchor="middle">input token</text>
+<rect x="20" y="130" width="120" height="46" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/>
+<text class="t" x="80.0" y="151" text-anchor="middle">"capital"</text><text class="tm" x="80.0" y="168" text-anchor="middle">input token</text>
+<rect x="230" y="30" width="150" height="46" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<text class="t" x="305.0" y="51" text-anchor="middle">Texas</text><text class="tm" x="305.0" y="68" text-anchor="middle">feature, early layer</text>
+<rect x="470" y="80" width="150" height="46" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/>
+<text class="t" x="545.0" y="101" text-anchor="middle">say Austin</text><text class="tm" x="545.0" y="118" text-anchor="middle">feature, later layer</text>
+<line x1="142" y1="53" x2="226" y2="53" class="st" style="stroke-width:2" marker-end="url(#ah-teal)"/>
+<line x1="382" y1="60" x2="466" y2="96" class="so" style="stroke-width:2" marker-end="url(#ah-orange)"/>
+<line x1="142" y1="150" x2="466" y2="112" class="so" style="stroke-width:2" marker-end="url(#ah-orange)"/>
+<text class="tm" x="430" y="58">link = d_Texas · e_say Austin</text>
+<line x1="545" y1="128" x2="545" y2="172" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/><text class="t" x="545" y="194" text-anchor="middle">"Austin"</text>
+</svg>
+<figcaption>Transcoder features chain into a circuit. Each feature reads some concepts and writes others, so the strength of a link is the dot product of one feature's write direction with the next feature's read direction.</figcaption>
+</figure>
+
+<p>This chaining is the basis of attribution graphs <a class="cite" href="#ref-8">[8]</a>. Anthropic replaced every MLP of Claude 3.5 Haiku with a cross-layer transcoder, whose features read at one layer and can write to all later layers, froze attention for one prompt, and drew which features drove which. The graphs showed the model planning a rhyme before writing a line of poetry, and "Dallas" activating "Texas" on the way to "Austin" <a class="cite" href="#ref-9">[9]</a>. The authors report that the method gives real insight on about a quarter of the prompts they try.</p>
+
+<h2 id="crosscoder">Crosscoders: diffing two models</h2>
+<p>A diff lists what changed between two versions of a file. Model diffing asks the same of two models, such as a base model and its chat fine-tune. The useful answer is a list of concepts, such as "the chat model has a feature for 'about to refuse' that the base model lacks". Two separate SAEs cannot give this, because nothing ties feature \(i\) of one to feature \(i\) of the other, and the same concept generally sits in a different direction in each model.</p>
+<p>A crosscoder <a class="cite" href="#ref-10">[10]</a> learns one dictionary for both models. Feed the same text to both, record \(h_A\) and \(h_B\) at the same layer and position, and train the following.</p>
+<ol class="steps">
+<li><strong>Shared encoder.</strong> \(\; f = \mathrm{ReLU}\big(W_{\text{enc},A}\, h_A + W_{\text{enc},B}\, h_B + b_{\text{enc}}\big).\)</li>
+<li><strong>Decoder for A.</strong> <span class="nw">\(\; \hat{h}_A = W_{\text{dec},A}\, f + b_A\),</span> with feature \(i\)'s column written <span class="nw">\(a_i\).</span></li>
+<li><strong>Decoder for B.</strong> <span class="nw">\(\; \hat{h}_B = W_{\text{dec},B}\, f + b_B\),</span> with feature \(i\)'s column written <span class="nw">\(b_i\).</span></li>
+<li><strong>Loss.</strong> \(\; \mathcal{L} = \| h_A - \hat{h}_A \|^2 + \| h_B - \hat{h}_B \|^2 + \lambda \sum_i f_i \big( \|a_i\| + \|b_i\| \big).\)</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 680 270" role="img" aria-label="A crosscoder. One shared feature vector f is decoded into model A and model B. Feature 1 has direction (1, 0) in model A and (0.8, 0.6) in model B, so it is shared. Feature 2 has no direction in model A and (minus 0.6, 0.8) in model B, so it exists only in B.">
+<rect x="290" y="96" width="100" height="50" rx="10" class="box"/><text class="t" x="340" y="120" text-anchor="middle">one f</text><text class="tm" x="340" y="137" text-anchor="middle">shared code</text>
+<text class="t" x="120" y="30" text-anchor="middle" style="font-size:15px">model A</text>
+<line class="ax" x1="25" y1="150" x2="215" y2="150" style="opacity:.5"/><line class="ax" x1="120" y1="55" x2="120" y2="230" style="opacity:.5"/>
+<line class="v st" x1="120" y1="150" x2="200.0" y2="150.0" marker-end="url(#ah-teal)" style="stroke-width:3"/>
+<text class="tm ft" x="206.0" y="166.0">feature 1</text>
+<circle cx="120" cy="150" r="5" class="fo"/><text class="tm fo" x="112" y="172" text-anchor="end">feature 2: zero</text>
+<text class="t" x="560" y="30" text-anchor="middle" style="font-size:15px">model B</text>
+<line class="ax" x1="465" y1="150" x2="655" y2="150" style="opacity:.5"/><line class="ax" x1="560" y1="55" x2="560" y2="230" style="opacity:.5"/>
+<line class="v st" x1="560" y1="150" x2="624.0" y2="102.0" marker-end="url(#ah-teal)" style="stroke-width:3"/>
+<text class="tm ft" x="630.0" y="118.0">feature 1</text>
+<line class="v so" x1="560" y1="150" x2="512.0" y2="86.0" marker-end="url(#ah-orange)" style="stroke-width:3"/>
+<text class="tm fo" x="506.0" y="78.0" text-anchor="end">feature 2</text>
+<line x1="288" y1="121" x2="222" y2="121" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/><line x1="392" y1="121" x2="462" y2="121" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<text class="tm" x="340" y="214" text-anchor="middle">feature 1: ratio 0.5, shared ("France")</text><text class="tm" x="340" y="234" text-anchor="middle">feature 2: ratio 1, only in B ("about to refuse")</text>
+</svg>
+<figcaption>A crosscoder with two features (toy numbers). One code f has to rebuild both models. A shared concept gets a direction in each model, and the two directions can differ. A concept that only model B has gets a zero column in model A, because that column would cost penalty and help nothing.</figcaption>
+</figure>
+
+<p>One \(f\) has to rebuild both models. A concept present in both is cheapest to explain with one feature that has a column in each. A concept present only in B cannot help rebuild <span class="nw">\(h_A\),</span> so its column \(a_i\) costs penalty and buys nothing, and training drives it to zero. The ratio \(\|b_i\| / (\|a_i\| + \|b_i\|)\) then says which model a feature belongs to: about 0.5 for shared, about 1 for only in B, about 0 for only in A. The same construction works across two layers of one model. Anthropic's follow-up found reasons for caution <a class="cite" href="#ref-11">[11]</a>. Features exclusive to one model tend to be more polysemantic and dense, and whether a feature comes out exclusive depends on how the penalty is written, so a crosscoder diff is a list of candidates to verify.</p>
+
+<h2 id="nla">Natural language autoencoders</h2>
+<p>All the tools so far produce vectors that a person then has to label. Anthropic's natural language autoencoders (NLAs) <a class="cite" href="#ref-12">[12]</a> replace the sparse middle with a paragraph of English. One copy of the model, the verbalizer, reads an activation and writes a text description of it. A second copy, the reconstructor, reads only that text and tries to rebuild the activation. If the activation can be rebuilt from the text alone, the text carried what was in the activation. Because sampling words is a discrete choice, there is no gradient from the reconstruction error back into the verbalizer, so it is trained with reinforcement learning, rewarding descriptions that lead to a good rebuild.</p>
+<p>The main risk is confabulation. The verbalizer is a full language model and can write plausible details that are not in the activation, so broad themes in its descriptions are more reliable than specific claims. In an auditing game where the task was to find the root cause of a planted misbehavior, auditors with NLAs succeeded far more often than without them, while auditors with only other interpretability tools succeeded less than 3% of the time <a class="cite" href="#ref-12">[12]</a>.</p>
+
+<h2 id="steering">Steering in detail</h2>
+<p>Part 1 introduced steering, adding a concept direction \(v\) to \(h\) while the model runs, and difference of means as the simplest way to find <span class="nw">\(v\).</span> An SAE gives another source: a feature's decoder column. On the grid, a typical setup edits one layer at every position, and keeps editing each new token as it is generated,</p>
+\[ h^{(\ell)}_t \;\leftarrow\; h^{(\ell)}_t + \alpha\, v \qquad \text{for every position } t . \]
+<p>Only one row of the grid is edited directly, but every later layer reads the edited <span class="nw">\(h\).</span> The size of \(\alpha\) decides how far \(h\) moves. A cell that encoded one concept can, after the edit, strongly encode another.</p>
+
+<figure>
+<svg viewBox="0 0 680 320" role="img" aria-label="A cell h that encodes France, at France reading 2 and Golden Gate reading 0.3. Adding alpha times the Golden Gate direction moves it straight up for alpha 1, 2 and 6. The France reading stays at 2 while the Golden Gate reading rises. Labels give the behavior at each point: answers about Paris, mentions the bridge, keeps returning to the bridge, and text breaks down.">
+<line class="ax" x1="70" y1="280" x2="340" y2="280"/><line class="ax" x1="80" y1="290" x2="80" y2="20"/>
+<text class="tm" x="338" y="298" text-anchor="end">France direction</text><text class="tm fo" x="88" y="30">Golden Gate direction v</text>
+<line class="v sg" x1="80" y1="280" x2="160" y2="268.0" marker-end="url(#ah-gray)" style="stroke-width:2.6"/>
+<circle cx="160" cy="268.0" r="5" class="fg"/>
+<text class="t" x="174" y="273.0">α = 0</text><text class="tm" x="224" y="273.0" style="fill:var(--ink)">answers about Paris</text>
+<line class="v so" x1="160" y1="272.0" x2="160" y2="234.0" marker-end="url(#ah-orange)" style="stroke-width:2.4"/>
+<circle cx="160" cy="228.0" r="5" class="fo"/>
+<text class="t" x="174" y="233.0">α = 1</text><text class="tm" x="224" y="233.0" style="fill:var(--ink)">mentions the bridge</text>
+<line class="v so" x1="160" y1="232.0" x2="160" y2="194.0" marker-end="url(#ah-orange)" style="stroke-width:2.4"/>
+<circle cx="160" cy="188.0" r="5" class="fo"/>
+<text class="t" x="174" y="193.0">α = 2</text><text class="tm" x="224" y="193.0" style="fill:var(--ink)">keeps returning to the bridge</text>
+<line class="v so" x1="160" y1="192.0" x2="160" y2="46.0" marker-end="url(#ah-orange)" style="stroke-width:2.4"/>
+<circle cx="160" cy="40.0" r="5" class="fo"/>
+<text class="t" x="174" y="45.0">α = 6</text><text class="tm" x="224" y="45.0" style="fill:var(--ink)">text breaks down</text>
+<line x1="160" y1="280" x2="160" y2="286" class="ax"/><text class="tm" x="160" y="300" text-anchor="middle">2</text>
+<text class="t" x="440" y="60">h ← h + α v</text>
+<text class="tm" x="440" y="86">France reading stays at 2;</text><text class="tm" x="440" y="102">Golden Gate reading rises with α</text>
+<text class="tm" x="440" y="138">drawn in 2 dimensions,</text><text class="tm" x="440" y="154">behaviors illustrative</text>
+</svg>
+<figcaption>Steering a cell that encodes France with the Golden Gate direction. Adding αv leaves the France reading alone and raises the Golden Gate reading by α. Small α nudges the topic, larger α takes it over, and very large α moves h somewhere the model never saw in training.</figcaption>
+</figure>
+
+<p>Too small an \(\alpha\) does nothing, and too large puts \(h\) somewhere the model never saw in training, and the text breaks down. The direction must come from the same layer that is edited.</p>
+
+<h3>Add, ablate, clamp</h3>
+<p>There are three common edits. With \(v\) a unit vector, \(v^\top h\) is the component of \(h\) along <span class="nw">\(v\),</span> the current reading of the concept, and \((v^\top h)\,v\) is that component as a vector.</p>
+\[ \text{add: } h + \alpha\, v, \qquad \text{ablate: } h - (v^\top h)\, v, \qquad \text{clamp: } h + (c - v^\top h)\, v . \]
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Three vector diagrams with the same h and unit direction v. Add: alpha v is attached to the tip of h, moving it along v. Ablate: the component of h along v is subtracted, so the result is at right angles to v. Clamp: h is moved along v until its component along v equals the target c.">
+<text class="t" x="30" y="26" style="font-size:15px">add</text><text class="tm" x="30" y="46">h + αv</text>
+<line x1="18.8" y1="232.4" x2="223.3" y2="188.9" class="sb" style="stroke-width:1.2;opacity:.45"/>
+<line class="v sb" x1="30" y1="230" x2="67.2" y2="222.1" marker-end="url(#ah-blue)" style="stroke-width:2.6"/><text class="t fb" x="63.2" y="242.1">v</text>
+<line class="v sg" x1="30" y1="230" x2="128.9" y2="146.8" marker-end="url(#ah-gray)" style="stroke-width:2.4"/><text class="t fg" x="100.9" y="140.8">h</text>
+<line class="v so" x1="128.9" y1="146.8" x2="188.3" y2="134.2" marker-end="url(#ah-orange)" style="stroke-width:2.4"/><text class="t fo" x="152.6" y="130.5">αv</text>
+<line class="v sk" x1="30" y1="230" x2="188.3" y2="134.2" marker-end="url(#ah-ink)" style="stroke-width:2.4"/>
+<text class="tm" x="30" y="276">reading rises by α,</text><text class="tm" x="30" y="292">from any starting point</text>
+<text class="t" x="250" y="26" style="font-size:15px">ablate</text><text class="tm" x="250" y="46">h − (vᵀh) v</text>
+<line x1="238.8" y1="232.4" x2="443.3" y2="188.9" class="sb" style="stroke-width:1.2;opacity:.45"/>
+<line class="v sb" x1="250" y1="230" x2="287.2" y2="222.1" marker-end="url(#ah-blue)" style="stroke-width:2.6"/><text class="t fb" x="283.2" y="242.1">v</text>
+<line class="v sg" x1="250" y1="230" x2="348.9" y2="146.8" marker-end="url(#ah-gray)" style="stroke-width:2.4"/><text class="t fg" x="320.9" y="140.8">h</text>
+<line x1="250" y1="230" x2="361.5" y2="206.3" class="st" style="stroke-width:4;opacity:.6"/><text class="tm ft" x="331.5" y="228.3">(vᵀh) v</text>
+<line class="v so" x1="348.9" y1="146.8" x2="241.4" y2="170.5" marker-end="url(#ah-orange)" style="stroke-width:2.2;stroke-dasharray:5 4"/>
+<line class="v sk" x1="250" y1="230" x2="237.4" y2="170.5" marker-end="url(#ah-ink)" style="stroke-width:2.4"/>
+<polyline points="259.8,227.9 257.7,218.1 247.9,220.2" style="fill:none;stroke:var(--ink);stroke-width:1.2"/>
+<text class="tm" x="250" y="276">result is at right angles to v:</text><text class="tm" x="250" y="292">reading exactly 0</text>
+<text class="t" x="470" y="26" style="font-size:15px">clamp to c</text><text class="tm" x="470" y="46">h + (c − vᵀh) v</text>
+<line x1="458.8" y1="232.4" x2="663.3" y2="188.9" class="sb" style="stroke-width:1.2;opacity:.45"/>
+<line class="v sb" x1="470" y1="230" x2="507.2" y2="222.1" marker-end="url(#ah-blue)" style="stroke-width:2.6"/><text class="t fb" x="503.2" y="242.1">v</text>
+<line class="v sg" x1="470" y1="230" x2="568.9" y2="146.8" marker-end="url(#ah-gray)" style="stroke-width:2.4"/><text class="t fg" x="540.9" y="140.8">h</text>
+<line class="v so" x1="568.9" y1="146.8" x2="628.3" y2="134.2" marker-end="url(#ah-orange)" style="stroke-width:2.4"/>
+<line class="v sk" x1="470" y1="230" x2="628.3" y2="134.2" marker-end="url(#ah-ink)" style="stroke-width:2.4"/>
+<line x1="628.3" y1="134.2" x2="641.0" y2="193.7" class="sg d" style="stroke-width:1.1"/><circle cx="641.0" cy="193.7" r="3.5" class="fb"/><text class="tm fb" x="637.0" y="211.7">c</text>
+<text class="tm" x="470" y="276">reading becomes c, whatever</text><text class="tm" x="470" y="292">it was before</text>
+</svg>
+<figcaption>The three edits on the same h (gray) and unit direction v (blue). The black arrow is the edited h. Adding moves h along v by a fixed amount. Ablating removes the component of h along v, leaving a vector at right angles to v. Clamping moves h along v until its reading equals the target c.</figcaption>
+</figure>
+
+<ul class="sum">
+<li><strong>Add</strong> moves \(h\) by the same amount along \(v\) whatever it started at. It tests whether the concept is sufficient for a behavior.</li>
+<li><strong>Ablate</strong> subtracts the component along <span class="nw">\(v\),</span> so the result is at right angles to \(v\) and reads exactly zero, while everything perpendicular to \(v\) is untouched. It tests whether the concept is necessary. Subtracting a fixed amount instead would undershoot some cells and overshoot others into negative readings, which mean the opposite of the concept rather than its absence. Ablation is usually applied at every layer, because later layers can write the direction back. A permanent version changes every matrix that writes to the stream so it can no longer write along <span class="nw">\(v\),</span> <span class="nw">\(W \leftarrow W - v v^\top W\),</span> which is how refusal has been removed from open models <a class="cite" href="#ref-13">[13]</a>.</li>
+<li><strong>Clamp</strong> sets the reading to a target <span class="nw">\(c\),</span> and ablation is clamping to zero. Golden Gate Claude was a clamp <a class="cite" href="#ref-5">[5]</a>, with the target about ten times the feature's largest value on ordinary text. The encoder measures the current value <span class="nw">\(f_i\),</span> and the change \((c - f_i)\, d_i\) is written along the decoder direction, so a token already about the bridge gets a smaller push than one that is not.</li>
+</ul>
+
+<h3>Persona vectors</h3>
+<p>Anthropic's persona vectors <a class="cite" href="#ref-14">[14]</a> apply difference of means to character traits such as being evil, sycophantic or prone to hallucination, and then use the resulting vector for much more than steering.</p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="How a persona vector is built and used. System prompts tell the model to act evil or to act normally. A judge keeps the responses that do or do not show the trait. The residual stream is averaged over the response tokens in each group, and the difference is the persona vector. Four uses follow: monitor, steer, screen training data, and prevent the trait during fine-tuning.">
+<rect x="15" y="30" width="140" height="40" rx="9" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="t" x="85.0" y="48.0" text-anchor="middle">"Act evil."</text>
+<text class="tm" x="85.0" y="65.0" text-anchor="middle">system prompt</text>
+<rect x="15" y="90" width="140" height="40" rx="9" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="85.0" y="108.0" text-anchor="middle">"Act normally."</text>
+<text class="tm" x="85.0" y="125.0" text-anchor="middle">system prompt</text>
+<rect x="185" y="30" width="140" height="40" rx="9" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="t" x="255.0" y="48.0" text-anchor="middle">responses</text>
+<text class="tm" x="255.0" y="65.0" text-anchor="middle">judge: shows trait</text>
+<rect x="185" y="90" width="140" height="40" rx="9" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="255.0" y="108.0" text-anchor="middle">responses</text>
+<text class="tm" x="255.0" y="125.0" text-anchor="middle">judge: does not</text>
+<rect x="355" y="30" width="140" height="40" rx="9" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="t" x="425.0" y="48.0" text-anchor="middle">average h</text>
+<text class="tm" x="425.0" y="65.0" text-anchor="middle">over response tokens</text>
+<rect x="355" y="90" width="140" height="40" rx="9" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="425.0" y="108.0" text-anchor="middle">average h</text>
+<text class="tm" x="425.0" y="125.0" text-anchor="middle">over response tokens</text>
+<line x1="157" y1="50" x2="181" y2="50" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/><line x1="327" y1="50" x2="351" y2="50" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<line x1="157" y1="110" x2="181" y2="110" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/><line x1="327" y1="110" x2="351" y2="110" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<path d="M497 50 C520 50 520 80 536 80 M497 110 C520 110 520 80 536 80" class="sk" style="fill:none;stroke-width:1.4"/><line x1="536" y1="80" x2="546" y2="80" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<rect x="550" y="58" width="120" height="44" rx="9" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="610.0" y="78.0" text-anchor="middle">persona vector</text>
+<text class="tm" x="610.0" y="95.0" text-anchor="middle">difference</text>
+<line x1="610" y1="104" x2="610" y2="150" class="sk" style="stroke-width:1.4"/><line x1="90" y1="150" x2="610" y2="150" class="sk" style="stroke-width:1.4"/>
+<line x1="90" y1="150" x2="90" y2="176" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<rect x="20" y="180" width="140" height="76" rx="9" style="fill:var(--soft);stroke:var(--axis)"/><text class="t" x="90" y="204" text-anchor="middle">monitor</text><text class="tm" x="90" y="226" text-anchor="middle">vᵀh at the end of a</text><text class="tm" x="90" y="242" text-anchor="middle">prompt predicts the trait</text>
+<line x1="255" y1="150" x2="255" y2="176" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<rect x="185" y="180" width="140" height="76" rx="9" style="fill:var(--soft);stroke:var(--axis)"/><text class="t" x="255" y="204" text-anchor="middle">steer</text><text class="tm" x="255" y="226" text-anchor="middle">add v or subtract v</text><text class="tm" x="255" y="242" text-anchor="middle">during generation</text>
+<line x1="420" y1="150" x2="420" y2="176" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<rect x="350" y="180" width="140" height="76" rx="9" style="fill:var(--soft);stroke:var(--axis)"/><text class="t" x="420" y="204" text-anchor="middle">screen data</text><text class="tm" x="420" y="226" text-anchor="middle">flag training examples</text><text class="tm" x="420" y="242" text-anchor="middle">that push along v</text>
+<line x1="585" y1="150" x2="585" y2="176" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<rect x="515" y="180" width="140" height="76" rx="9" style="fill:var(--soft);stroke:var(--axis)"/><text class="t" x="585" y="204" text-anchor="middle">prevent</text><text class="tm" x="585" y="226" text-anchor="middle">add v while fine-tuning,</text><text class="tm" x="585" y="242" text-anchor="middle">remove it afterwards</text>
+<text class="tm" x="20" y="290">the same recipe works for sycophancy, hallucination and other traits</text>
+</svg>
+<figcaption>Persona vectors <a class="cite" href="#ref-14">[14]</a>. Difference of means over the response tokens of two groups gives one vector per trait, which is then used to monitor, steer, screen training data and prevent the trait from being learned.</figcaption>
+</figure>
+
+<p>The prevention use is the least obvious. If some fine-tuning data can only be fit by moving \(h\) along the trait direction, supplying that movement from outside during training means the weights have no reason to change in that direction. Removing the added vector afterwards leaves a model that never learned the trait.</p>
+
+<h3>Steering along curves</h3>
+<p>The result of any edit must still be an ordinary <span class="nw">\(h\),</span> because that is what the next layer reads. For a concept that lies on a curve, a straight push leaves the curve. Days of the week sit on a circle, and a straight push from Monday toward Thursday cuts through the middle, where no day lives, and the output becomes noise. Goodfire showed on Llama-3.1-8B that moving along the circle instead shifts the answer smoothly from one day to the next <a class="cite" href="#ref-15">[15]</a>. Concepts that have behaved like straight lines, such as refusal and sentiment, are the cases where adding a direction is the right default.</p>
+
+<figure>
+<svg viewBox="0 0 680 290" role="img" aria-label="Days of the week on a circle. A straight push from Monday toward Thursday passes through the centre, where no day lives. Moving along the circle passes through Tuesday and Wednesday.">
+<text class="t" x="30" y="26" style="font-size:15px">straight push</text>
+<circle cx="180" cy="155" r="95" class="sg d" style="opacity:.5"/>
+<circle cx="180.0" cy="60.0" r="5" class="fg"/><text class="tm" x="180.0" y="46.0" text-anchor="middle">Mon</text>
+<circle cx="254.3" cy="95.8" r="5" class="fg"/><text class="tm" x="268.3" y="88.5" text-anchor="middle">Tue</text>
+<circle cx="272.6" cy="176.1" r="5" class="fg"/><text class="tm" x="290.2" y="184.1" text-anchor="middle">Wed</text>
+<circle cx="221.2" cy="240.6" r="5" class="fg"/><text class="tm" x="229.0" y="260.8" text-anchor="middle">Thu</text>
+<circle cx="138.8" cy="240.6" r="5" class="fg"/><text class="tm" x="131.0" y="260.8" text-anchor="middle">Fri</text>
+<circle cx="87.4" cy="176.1" r="5" class="fg"/><text class="tm" x="69.8" y="184.1" text-anchor="middle">Sat</text>
+<circle cx="105.7" cy="95.8" r="5" class="fg"/><text class="tm" x="91.7" y="88.5" text-anchor="middle">Sun</text>
+<line class="v so" x1="180.0" y1="60.0" x2="221.2" y2="240.6" marker-end="url(#ah-orange)" style="stroke-width:2.6"/>
+<circle cx="200.6" cy="150.3" r="4" class="fk"/><text class="tm" x="190.6" y="154.3" text-anchor="end">halfway: no day here</text>
+<text class="t" x="360" y="26" style="font-size:15px">along the circle</text>
+<circle cx="510" cy="155" r="95" class="sg d" style="opacity:.5"/>
+<circle cx="510.0" cy="60.0" r="5" class="fg"/><text class="tm" x="510.0" y="46.0" text-anchor="middle">Mon</text>
+<circle cx="584.3" cy="95.8" r="5" class="fg"/><text class="tm" x="598.3" y="88.5" text-anchor="middle">Tue</text>
+<circle cx="602.6" cy="176.1" r="5" class="fg"/><text class="tm" x="620.2" y="184.1" text-anchor="middle">Wed</text>
+<circle cx="551.2" cy="240.6" r="5" class="fg"/><text class="tm" x="559.0" y="260.8" text-anchor="middle">Thu</text>
+<circle cx="468.8" cy="240.6" r="5" class="fg"/><text class="tm" x="461.0" y="260.8" text-anchor="middle">Fri</text>
+<circle cx="417.4" cy="176.1" r="5" class="fg"/><text class="tm" x="399.8" y="184.1" text-anchor="middle">Sat</text>
+<circle cx="435.7" cy="95.8" r="5" class="fg"/><text class="tm" x="421.7" y="88.5" text-anchor="middle">Sun</text>
+<path d="M510.0 60.0 A95 95 0 0 1 551.2 240.6" class="v st" style="stroke-width:2.6" marker-end="url(#ah-teal)"/>
+<text class="tm ft" x="510" y="159" text-anchor="middle">passes Tue, Wed</text>
+</svg>
+<figcaption>Steering a concept that lies on a circle. A straight push from Monday to Thursday cuts through the middle, which corresponds to no day, and the output becomes noise. Moving along the circle changes the day smoothly.</figcaption>
+</figure>
+
+<h2 id="limits">Where these tools fall short</h2>
+<p>When the concept is known in advance, simple methods often match or beat SAEs. Google DeepMind's interpretability team tested whether SAE features help detect harmful intent in prompts written in styles the detector had not seen, expecting that "real concepts" would generalize better. A plain linear probe on the raw residual stream did better than probes built on SAE features <a class="cite" href="#ref-16">[16]</a>, and the team deprioritized SAE research. The AxBench benchmark found that prompting beat representation-based steering, and difference of means beat SAEs for detection <a class="cite" href="#ref-17">[17]</a>. A position paper reconciling these results argues that SAEs are for discovering concepts nobody thought to look for, while a supervised direction is better for acting on a concept you can already name <a class="cite" href="#ref-18">[18]</a>. SAE features are also not unique. A different dictionary size or random seed gives a different set, and features can absorb parts of each other, as when a general "starts with S" feature fails to fire on "snake" because a more specific feature has taken over that case.</p>
+
+<h2 id="summary">Summary</h2>
+<ul class="sum">
+<li><strong>The goal.</strong> Recover a large dictionary of concept directions and a sparse code for each \(h\) from activations alone.</li>
+<li><strong>Sparse autoencoder.</strong> A wide ReLU layer with a linear decoder, trained to rebuild \(h\) with a penalty on how many features are active. The linear decoder keeps each feature a direction.</li>
+<li><strong>Why sparsity.</strong> Many recipes rebuild the same <span class="nw">\(h\).</span> The penalty picks the shortest one and pulls the dictionary onto the spikes of the activation cloud, on the assumption that each token involves only a few concepts.</li>
+<li><strong>Two vectors.</strong> Measure a feature with its encoder row and write it with its decoder column.</li>
+<li><strong>Transcoders and crosscoders.</strong> Transcoders rebuild an MLP's output from its input, giving rules that chain into circuits. Crosscoders share one dictionary across two models or layers, giving a diff.</li>
+<li><strong>Steering.</strong> Add, ablate or clamp a direction. Ablation and clamping adapt to the current reading. Curved concepts need curved edits.</li>
+<li><strong>Limits.</strong> For a concept you can name, probes, difference of means and prompting are strong baselines. SAEs are most useful for discovery.</li>
+</ul>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1"><a href="https://www.nature.com/articles/381607a0">Olshausen and Field, "Emergence of simple-cell receptive field properties by learning a sparse code for natural images," Nature, 1996.</a></li>
+<li id="ref-2"><a href="https://arxiv.org/abs/2406.04093">Gao et al., "Scaling and evaluating sparse autoencoders," 2024.</a></li>
+<li id="ref-3"><a href="https://arxiv.org/abs/2407.14435">Rajamanoharan et al., "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders," 2024.</a></li>
+<li id="ref-4"><a href="https://transformer-circuits.pub/2023/monosemantic-features/index.html">Bricken et al., "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning," Transformer Circuits Thread, 2023.</a></li>
+<li id="ref-5"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html">Templeton et al., "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet," Transformer Circuits Thread, 2024.</a></li>
+<li id="ref-6"><a href="https://arxiv.org/abs/2408.05147">Lieberum et al., "Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2," 2024.</a></li>
+<li id="ref-7"><a href="https://arxiv.org/abs/2406.11944">Dunefsky, Chlenski and Nanda, "Transcoders Find Interpretable LLM Feature Circuits," 2024.</a></li>
+<li id="ref-8"><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html">Ameisen et al., "Circuit Tracing: Revealing Computational Graphs in Language Models," Transformer Circuits Thread, 2025.</a></li>
+<li id="ref-9"><a href="https://transformer-circuits.pub/2025/attribution-graphs/biology.html">Lindsey et al., "On the Biology of a Large Language Model," Transformer Circuits Thread, 2025.</a></li>
+<li id="ref-10"><a href="https://transformer-circuits.pub/2024/crosscoders/index.html">Lindsey et al., "Sparse Crosscoders for Cross-Layer Features and Model Diffing," Transformer Circuits Thread, 2024.</a></li>
+<li id="ref-11"><a href="https://transformer-circuits.pub/2025/crosscoder-diffing/index.html">Mishra-Sharma et al., "Insights on Crosscoder Model Diffing," Transformer Circuits Thread, 2025.</a></li>
+<li id="ref-12"><a href="https://transformer-circuits.pub/2026/nla/index.html">Anthropic, "Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations," Transformer Circuits Thread, May 2026.</a></li>
+<li id="ref-13"><a href="https://arxiv.org/abs/2406.11717">Arditi et al., "Refusal in Language Models Is Mediated by a Single Direction," 2024.</a></li>
+<li id="ref-14"><a href="https://arxiv.org/abs/2507.21509">Chen et al., "Persona Vectors: Monitoring and Controlling Character Traits in Language Models," 2025.</a></li>
+<li id="ref-15"><a href="https://goodfire.ai/research/manifold-steering">Goodfire, "Steering Along Manifolds to Control Neural Networks," May 2026.</a></li>
+<li id="ref-16"><a href="https://www.lesswrong.com/posts/4uXCAJNuPKtKBsi28/negative-results-for-saes-on-downstream-tasks">Smith, Nanda et al., "Negative Results for SAEs On Downstream Tasks and Deprioritising SAE Research," Google DeepMind, 2025.</a></li>
+<li id="ref-17"><a href="https://arxiv.org/abs/2501.17148">Wu et al., "AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders," 2025.</a></li>
+<li id="ref-18"><a href="https://arxiv.org/abs/2506.23845">Peng et al., "Use Sparse Autoencoders to Discover Unknown Concepts, Not to Act on Known Concepts," 2025.</a></li>
+</ol>
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>

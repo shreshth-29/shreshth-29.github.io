@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/interp-part-1.html?raw';
+const description = 'Why trained neural networks are black boxes, why interpretability matters for language models, the residual stream, concepts as directions, steering and Golden Gate Claude, polysemantic neurons and superposition.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Looking inside the black box, Part 1: concepts as directions',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-30',
+  keywords: ['interpretability', 'mechanistic interpretability', 'residual stream', 'linear representation hypothesis', 'steering', 'Golden Gate Claude', 'superposition', 'polysemanticity'],
+  url: 'https://shreshth-29.github.io/writing/interp-part-1.html',
+};
+---
+<Base title="Looking inside the black box, Part 1: concepts as directions" root="../" ogType="article" published="2026-12-30" description={description} keywords="interpretability, mechanistic interpretability, residual stream, linear representation hypothesis, steering, Golden Gate Claude, superposition, polysemanticity" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

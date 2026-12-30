@@ -1,0 +1,372 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Looking inside the black box, Part 3: the J-lens and a global workspace</h1>
+
+<p>The tools in <a href="interp-part-2.html">Part 2</a> learn a dictionary of directions from activations and then need a label for each one. A simpler idea is to use the model's own vocabulary as the dictionary and ask, at any layer, which words a cell is pushing the model toward. The oldest version of this is the logit lens. Anthropic's J-lens fixes its main weakness by replacing one matrix with a Jacobian, and with it they found a small part of the residual stream that behaves much like the "global workspace" of a theory of consciousness. This post goes from the logit lens to the J-lens, and then to what the workspace finding does and does not mean.</p>
+
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#logit">The logit lens</a></li>
+<li><a href="#jacobian">The unembedding is a Jacobian</a></li>
+<li><a href="#middle">The Jacobian at a middle layer</a></li>
+<li><a href="#jlens">The J-lens</a></li>
+<li><a href="#mind">What a high score means</a></li>
+<li><a href="#jspace">J-space</a></li>
+<li><a href="#real">Does J-space pick out something real?</a></li>
+<li><a href="#gwt">Global workspace theory</a></li>
+<li><a href="#evidence">The evidence, property by property</a></li>
+<li><a href="#safety">Why it matters for safety</a></li>
+<li><a href="#limits">What is not claimed</a></li>
+<li><a href="#try">Trying it</a></li>
+<li><a href="#summary">Summary</a></li>
+</ol>
+</nav>
+
+<h2 id="logit">The logit lens</h2>
+<p>The last step of a language model turns the final cell into one score per vocabulary word,</p>
+\[ z = W_U\, \mathrm{norm}\big(h^{(L)}_N\big), \qquad z \in \mathbb{R}^V, \quad W_U \in \mathbb{R}^{V \times d}, \]
+<p>where \(L\) is the last layer, \(N\) the last position, \(V\) the vocabulary size and \(d\) the width of the residual stream. The logit lens <a class="cite" href="#ref-1">[1]</a> applies the same map to a middle layer, <span class="nw">\(W_U\, \mathrm{norm}(h^{(\ell)}_t)\),</span> as if the model had to answer at layer <span class="nw">\(\ell\).</span> On a prompt like "The Eiffel Tower is in the city of", the answer typically reaches the top several layers before the end.</p>
+<p>Its weakness is that it treats a middle-layer \(h\) as if it were already in the format the unembedding expects. It works in late layers and gives mostly noise in early ones. The tuned lens <a class="cite" href="#ref-2">[2]</a> trains a small affine map per layer to correct for this. The J-lens corrects it with a quantity the model already defines, and seeing why starts with reading \(W_U\) differently.</p>
+
+<h2 id="jacobian">The unembedding is a Jacobian</h2>
+<p>A Jacobian is the table of how much each output moves per unit change in each input. For the final step, the map from \(h^{(L)}_N\) to \(z\) is a matrix multiplication (ignoring the normalization just before it), so the table is the matrix itself,</p>
+\[ \frac{\partial z_i}{\partial \big(h^{(L)}_N\big)_j} = (W_U)_{ij}, \qquad \text{so} \qquad \frac{\partial z}{\partial h^{(L)}_N} = W_U . \]
+<p>Row \(i\) of \(W_U\) is the gradient of word \(i\)'s score with respect to the final cell, the direction in final-layer space that raises that word's score fastest. Reading a cell with the logit lens means taking its dot product with each of these gradients.</p>
+<p>Seen this way, the logit lens has two problems at a middle layer. First, \(W_U\) is the gradient with respect to the final layer. Layers \(\ell + 1\) to \(L\) transform \(h\) before it gets there, so using \(W_U\) directly pretends those layers do nothing. Second, it only asks about the score at the same position <span class="nw">\(t\).</span> A concept the model holds at one position for use at a later position is invisible to it.</p>
+
+<h2 id="middle">The Jacobian at a middle layer</h2>
+<p>The correct gradient for a middle-layer cell follows from the chain rule through the remaining layers. A cell at layer \(\ell\) and position \(t\) can affect the score at its own position and, through attention, at every later position <span class="nw">\(t'\),</span></p>
+\[ \frac{\partial z_{t'}}{\partial h^{(\ell)}_t} \;=\; \frac{\partial z_{t'}}{\partial h^{(L)}_{t'}}\; \frac{\partial h^{(L)}_{t'}}{\partial h^{(\ell)}_t} \;=\; W_U\, J_{\ell,\, t \to t'}, \qquad J_{\ell,\, t \to t'} = \frac{\partial h^{(L)}_{t'}}{\partial h^{(\ell)}_t} \in \mathbb{R}^{d \times d} . \]
+<ul class="sum">
+<li>For <span class="nw">\(t' = t\),</span> \(J\) is the effect straight down the same column of the grid.</li>
+<li>For <span class="nw">\(t' \gt t\),</span> it is the effect on a later column, carried there by attention.</li>
+<li>For <span class="nw">\(t' \lt t\),</span> it is zero, because earlier positions cannot see later ones.</li>
+</ul>
+<p>In the special case \(\ell = L\) and <span class="nw">\(t' = t\),</span> \(J\) is the identity and we are back at <span class="nw">\(W_U\).</span> In numbers, with \(h\) of size 2: nudge the first coordinate of the source cell by 0.01 and suppose the destination moves by <span class="nw">\((0.03, 0)\),</span> then nudge the second by 0.01 and suppose it moves by <span class="nw">\((-0.01, 0.02)\).</span> Dividing by 0.01 gives <span class="nw">\(J = \begin{bmatrix} 3 & -1 \\ 0 & 2 \end{bmatrix}\),</span> one column per nudged coordinate. In practice \(J\) is computed by backpropagation.</p>
+
+<figure>
+<svg viewBox="0 0 680 320" role="img" aria-label="Two panels. Left, the logit lens: the cell at layer l, position t, goes straight to the unembedding at the same position, skipping the later layers. Right, the J-lens: the same cell affects the final layer at position t and at later positions through the remaining layers, written as Jacobians, and each of those goes to the unembedding.">
+<text class="t" x="20" y="26" style="font-size:15px">logit lens</text>
+<text class="tm" x="123.0" y="50" text-anchor="middle">position t</text>
+<rect x="90" y="62" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.8"/>
+<text class="tm" x="123.0" y="83" text-anchor="middle">h at layer ℓ</text>
+<rect x="90" y="190" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="123.0" y="211" text-anchor="middle">layer L</text>
+<text class="tm" x="123.0" y="290" text-anchor="middle">words</text>
+<text class="tm" x="201.0" y="50" text-anchor="middle">position t+1</text>
+<rect x="168" y="62" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="201.0" y="83" text-anchor="middle"></text>
+<rect x="168" y="190" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="201.0" y="211" text-anchor="middle">layer L</text>
+<text class="tm" x="201.0" y="290" text-anchor="middle">words</text>
+<text class="tm" x="279.0" y="50" text-anchor="middle">position t+2</text>
+<rect x="246" y="62" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="279.0" y="83" text-anchor="middle"></text>
+<rect x="246" y="190" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="279.0" y="211" text-anchor="middle">layer L</text>
+<text class="tm" x="279.0" y="290" text-anchor="middle">words</text>
+<text class="tm" x="207.0" y="146" text-anchor="middle" style="opacity:.6">layers ℓ+1 … L</text>
+<path d="M103.0 96 C83.0 160 83.0 240 103.0 272" class="so d" style="stroke-width:2" marker-end="url(#ah-orange)"/>
+<text class="tm fo" x="109.0" y="262">W<tspan dy="0.32em" style="font-size:10px">U</tspan></text>
+<text class="tm fo" x="77.0" y="182" text-anchor="end">skips</text><text class="tm fo" x="77.0" y="198" text-anchor="end">later</text><text class="tm fo" x="77.0" y="214" text-anchor="end">layers</text>
+<text class="tm" x="60" y="312">same position, as if ℓ were the last layer</text>
+<text class="t" x="360" y="26" style="font-size:15px">J-lens</text>
+<text class="tm" x="433.0" y="50" text-anchor="middle">position t</text>
+<rect x="400" y="62" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.8"/>
+<text class="tm" x="433.0" y="83" text-anchor="middle">h at layer ℓ</text>
+<rect x="400" y="190" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="433.0" y="211" text-anchor="middle">layer L</text>
+<text class="tm" x="433.0" y="290" text-anchor="middle">words</text>
+<text class="tm" x="511.0" y="50" text-anchor="middle">position t+1</text>
+<rect x="478" y="62" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="511.0" y="83" text-anchor="middle"></text>
+<rect x="478" y="190" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="511.0" y="211" text-anchor="middle">layer L</text>
+<text class="tm" x="511.0" y="290" text-anchor="middle">words</text>
+<text class="tm" x="589.0" y="50" text-anchor="middle">position t+2</text>
+<rect x="556" y="62" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="589.0" y="83" text-anchor="middle"></text>
+<rect x="556" y="190" width="66" height="32" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.1"/>
+<text class="tm" x="589.0" y="211" text-anchor="middle">layer L</text>
+<text class="tm" x="589.0" y="290" text-anchor="middle">words</text>
+<text class="tm" x="517.0" y="146" text-anchor="middle" style="opacity:.6">layers ℓ+1 … L</text>
+<path d="M433.0 96 Q433.0 150 433.0 186" class="st" style="fill:none;stroke-width:2" marker-end="url(#ah-teal)"/>
+<line x1="433.0" y1="224" x2="433.0" y2="274" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<text class="tm" x="439.0" y="254">W<tspan dy="0.32em" style="font-size:10px">U</tspan></text>
+<path d="M433.0 96 Q472.0 150 511.0 186" class="st" style="fill:none;stroke-width:2" marker-end="url(#ah-teal)"/>
+<line x1="511.0" y1="224" x2="511.0" y2="274" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<path d="M433.0 96 Q511.0 150 589.0 186" class="st" style="fill:none;stroke-width:2" marker-end="url(#ah-teal)"/>
+<line x1="589.0" y1="224" x2="589.0" y2="274" class="sk" style="stroke-width:1.4" marker-end="url(#ah-ink)"/>
+<text class="tm ft" x="583.0" y="118">J for t → t′</text>
+<text class="tm" x="400" y="312">through later layers, to later positions too</text>
+</svg>
+<figcaption>The logit lens applies W<sub>U</sub> straight to a middle-layer cell. The correct gradient goes through the remaining layers and, through attention, to later positions. The J-lens averages that Jacobian over prompts and positions into one matrix per layer.</figcaption>
+</figure>
+
+<h2 id="jlens">The J-lens</h2>
+<p>Unlike <span class="nw">\(W_U\),</span> this Jacobian is not a fixed matrix. Layers \(\ell + 1\) to \(L\) contain attention and nonlinearities, so \(J\) changes with the prompt and with \(t\) and <span class="nw">\(t'\).</span> The J-lens <a class="cite" href="#ref-3">[3]</a> averages it, for each layer, over source positions <span class="nw">\(t\),</span> all later positions <span class="nw">\(t' \ge t\),</span> and about 1,000 prompts from a pretraining-like distribution,</p>
+\[ J_\ell = \mathbb{E}_{\text{prompt},\; t,\; t' \ge t}\Big[ J_{\ell,\, t \to t'} \Big], \qquad \text{J-lens readout} = \mathrm{softmax}\Big( W_U\, \mathrm{norm}\big(J_\ell\, h^{(\ell)}_t\big) \Big). \]
+<p>The result is one fixed \(d \times d\) matrix per layer with no position attached. The position enters only through which cell's \(h\) you apply it to. Averaging makes it an approximation, right on average but not exact for any one prompt. Because later positions are included, \(J_\ell\) captures what a pattern at layer \(\ell\) leads the model to say at this position or later. Setting \(J_\ell\) to the identity gives back the logit lens.</p>
+<p>The rows of \(W_U J_\ell\) are the J-lens vectors, one per vocabulary word at each layer. Row \(i\) is the direction at layer \(\ell\) that, on average, most raises the score of word \(i\) now or later. As a small example with \(h\) of size 2 and a vocabulary of 3 words,</p>
+\[ W_U = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \quad J_\ell = \begin{bmatrix} 3 & -1 \\ 0 & 2 \end{bmatrix}, \quad W_U J_\ell = \begin{bmatrix} 3 & -1 \\ 0 & 2 \\ 3 & 1 \end{bmatrix} . \]
+<p>For <span class="nw">\(h^{(\ell)}_t = (1, 1)\),</span> the J-lens scores are \((2, 2, 4)\) and the logit lens scores are <span class="nw">\(W_U h = (1, 1, 2)\).</span> Here the two happen to agree on the top word, but they disagree on how strongly, and in a real model they often disagree on which words are on top at all.</p>
+
+<h2 id="mind">What a high score means</h2>
+<p>A high J-lens score for a word does not mean the model has started writing that word. It means the concept is active in \(h\) and positioned to influence what the model says, now or later, and the model may never write it. On "The number of legs on the animal that spins webs is", the paper reports "spider" at the top of the readout in the middle layers, while the model writes "8". When told to think about citrus fruit while copying an unrelated sentence, "orange" is in the readout and the model writes only the copied sentence. A better reading of a high score is "the model has this word in mind". Only in the last few layers, where the readout collapses onto the next token, does it mean "about to write this".</p>
+
+<figure>
+<svg viewBox="0 0 680 250" role="img" aria-label="A bar for depth through the model from 0 to 100 percent. From 0 to about 37 percent the J-space is nearly empty. From about 38 to 92 percent is the workspace, holding about 25 stable abstract concepts. From about 92 to 100 percent the readout collapses onto the next token. Below, illustrative readouts for the spider prompt: noise, then animal and web, then spider web legs, then spider eight legs, then 8.">
+<rect x="40.0" y="60" width="222.0" height="44" style="fill:var(--grid);stroke:var(--axis);stroke-width:.8"/>
+<text class="t" x="151.0" y="80" text-anchor="middle">working out the input</text><text class="tm" x="151.0" y="96" text-anchor="middle">J-space nearly empty</text>
+<rect x="268.0" y="60" width="324.0" height="44" style="fill:light-dark(#DDF1F0,#173332);stroke:var(--axis);stroke-width:.8"/>
+<text class="t" x="430.0" y="80" text-anchor="middle">workspace</text><text class="tm" x="430.0" y="96" text-anchor="middle">about 25 stable concepts</text>
+<rect x="592.0" y="60" width="48.0" height="44" style="fill:light-dark(#FBE6D2,#3A2A1A);stroke:var(--axis);stroke-width:.8"/>
+<text class="t" x="616.0" y="52" text-anchor="middle">motor</text><text class="tm" x="616.0" y="122" text-anchor="middle">next token</text>
+<text class="tm" x="40.0" y="52" text-anchor="middle">0%</text>
+<text class="tm" x="268.0" y="52" text-anchor="middle">38%</text>
+
+
+<text class="t" x="40" y="24">readouts at the last token of "The number of legs on the animal that spins webs is"</text>
+<line x1="160.0" y1="106" x2="160.0" y2="150" class="sg d" style="stroke-width:1"/>
+<text class="tm" x="160.0" y="166" text-anchor="middle" style="fill:var(--ink)">noise</text>
+<line x1="310.0" y1="106" x2="310.0" y2="186" class="sg d" style="stroke-width:1"/>
+<text class="tm" x="310.0" y="202" text-anchor="middle" style="fill:var(--ink)">animal, web</text>
+<line x1="400.0" y1="106" x2="400.0" y2="150" class="sg d" style="stroke-width:1"/>
+<text class="tm" x="400.0" y="166" text-anchor="middle" style="fill:var(--ink)">spider, web, legs</text>
+<line x1="520.0" y1="106" x2="520.0" y2="186" class="sg d" style="stroke-width:1"/>
+<text class="tm" x="520.0" y="202" text-anchor="middle" style="fill:var(--ink)">spider, eight, legs</text>
+<line x1="628.0" y1="106" x2="628.0" y2="150" class="sg d" style="stroke-width:1"/>
+<text class="tm" x="628.0" y="166" text-anchor="end" style="fill:var(--ink)">8</text>
+<text class="tm" x="40" y="240">readouts are illustrative of the pattern the paper reports</text>
+</svg>
+<figcaption>Where J-space content appears, by depth (rescaled to 0 to 100). Early layers carry almost none, the middle band holds a stable set of concepts, including hidden steps such as "spider", and the last layers commit to the next token.</figcaption>
+</figure>
+
+<h2 id="jspace">J-space</h2>
+<p>There are over 100,000 J-lens vectors at each layer, in a space of a few thousand dimensions, so they span the whole space and every \(h\) lies in their span. A definition based on the span would say nothing. Instead, the paper defines J-space as the set of points that can be built from only a few J-lens vectors with positive weights,</p>
+\[ \text{J-space} = \Big\{ \sum_{i=1}^{k} c_i\, v_{w_i} \;:\; c_i \ge 0, \;\; k \le 25 \Big\}, \qquad h = \underbrace{\sum_{i} c_i\, v_{w_i}}_{\text{J-space component}} + \text{remainder}, \]
+<p>where \(v_{w_i}\) is the J-lens vector for word <span class="nw">\(w_i\).</span> These are the same two restrictions an SAE puts on its code: sparse and non-negative. The J-space component of a cell is found by sparse fitting, choosing the J-lens vector that explains the most of <span class="nw">\(h\),</span> then the next, refitting the weights each time. The output is a short list of words with weights, such as</p>
+\[ h \;\approx\; 4.1\, v_{\text{spider}} + 2.0\, v_{\text{legs}} + 1.2\, v_{\text{web}} + 0.9\, v_{\text{eight}} + \text{remainder} \]
+<p>(illustrative weights), read as "at this cell the model has spider, legs, web and eight in mind, spider most strongly". The limit of about 25 was measured rather than chosen. The number of meaningfully active J-lens vectors is near zero in early layers and levels off at about 25 through the middle of the model. The J-space component never accounts for more than about a tenth of the variance of <span class="nw">\(h\).</span></p>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="A plane with three J-lens vectors v1 = (1, 0), v2 = (0, 1) and v3 = (minus 1, minus 1). With one vector allowed at a time and positive weights, J-space is three rays from the origin. The point (3, 0) lies on a ray and is in J-space. The point (2, 2) needs two vectors and is not. The point (minus 3, 0) would need a negative weight and is not.">
+<line class="ax" x1="80" y1="160" x2="380" y2="160" style="opacity:.5"/><line class="ax" x1="230" y1="30" x2="230" y2="290" style="opacity:.5"/>
+<line x1="230" y1="160" x2="374.0" y2="160.0" class="st" style="stroke-width:5;opacity:.35;stroke-linecap:round"/>
+<line class="v st" x1="230" y1="160" x2="269.6" y2="160.0" marker-end="url(#ah-teal)" style="stroke-width:2.6"/>
+<text class="t ft" x="277.6" y="178.0" text-anchor="start">v₁</text>
+<line x1="230" y1="160" x2="230.0" y2="16.0" class="st" style="stroke-width:5;opacity:.35;stroke-linecap:round"/>
+<line class="v st" x1="230" y1="160" x2="230.0" y2="120.4" marker-end="url(#ah-teal)" style="stroke-width:2.6"/>
+<text class="t ft" x="238.0" y="114.4" text-anchor="start">v₂</text>
+<line x1="230" y1="160" x2="128.2" y2="261.8" class="st" style="stroke-width:5;opacity:.35;stroke-linecap:round"/>
+<line class="v st" x1="230" y1="160" x2="202.0" y2="188.0" marker-end="url(#ah-teal)" style="stroke-width:2.6"/>
+<text class="t ft" x="192.0" y="206.0" text-anchor="end">v₃</text>
+<circle cx="338" cy="160" r="6" class="ft"/>
+<text class="tm" x="348" y="150" text-anchor="start" style="fill:var(--ink)">(3, 0): in</text>
+<circle cx="302" cy="88" r="6" class="fo"/>
+<text class="tm" x="312" y="78" text-anchor="start" style="fill:var(--ink)">(2, 2): needs two</text>
+<circle cx="122" cy="160" r="6" class="fo"/>
+<text class="tm" x="122" y="184" text-anchor="middle" style="fill:var(--ink)">(−3, 0): negative weight</text>
+<text class="t" x="440" y="70">span of v₁, v₂, v₃: the whole plane</text>
+<text class="t ft" x="440" y="110">J-space with k = 1: three rays</text>
+<text class="tm" x="440" y="134">at most k vectors, weights ≥ 0</text>
+<text class="tm" x="440" y="174">real model: over 100,000 vectors,</text><text class="tm" x="440" y="192">k up to about 25</text>
+</svg>
+<figcaption>J-space in two dimensions with three J-lens vectors and one allowed at a time. The span of the vectors is the whole plane, so it says nothing. Requiring few vectors and positive weights leaves three rays.</figcaption>
+</figure>
+
+<p>J-space is not a subspace. One cell might use 25 words and another 25 different words, and their sum needs 50, so which vectors are in play changes from cell to cell. There is also a difference between the readout and the decomposition. Dot products of \(h\) with all J-lens vectors give a ranked list in which related words crowd the top (spider, spiders, arachnid, web), because their vectors overlap. The decomposition asks for the fewest vectors that rebuild <span class="nw">\(h\),</span> and gives the specific words that account for it. This is the same reason sparsity helps in an SAE.</p>
+<p>Compared with an SAE, the dictionary here is fixed rather than learned, with one direction per vocabulary word, and each direction gets its meaning from its effect on the output rather than from where it fires. No dictionary training is needed, only one averaged Jacobian per layer. The cost is that J-space can only represent concepts that correspond to a single token, and it aims to explain only the part of \(h\) made of such concepts.</p>
+
+<h2 id="real">Does J-space pick out something real?</h2>
+<p>A definition can always be written down. Whether it picks out something real is a question for experiments, and the paper ran several on Claude Sonnet 4.5, with key results checked on other Claude models <a class="cite" href="#ref-3">[3]</a>. A swap removes one word's J-lens vector from a cell and adds another's.</p>
+
+<div class="tw"><table class="tbl">
+<tr><th>Test</th><th>edit the J-space component</th><th>edit the remainder</th></tr>
+<tr><td>Swap a concept, check whether the model's verbal report follows (target in top 5)</td><td class="num">59%</td><td class="num">5%</td></tr>
+<tr><td>Swap a hidden reasoning step, check whether the final answer changes</td><td class="num">61%</td><td class="num">28%, falling to 6% with the J-space part held fixed</td></tr>
+</table></div>
+
+<p>Removing the J-space component heavily drops multi-hop reasoning to near zero, while Anthropic's summary notes that most of what the model does, such as speaking fluently, recalling simple facts and using correct grammar, does not depend on it <a class="cite" href="#ref-4">[4]</a>. The part of \(h\) that can be read as a few words is also the part the model uses for reporting and for multi-step reasoning. That match is the finding. The remainder, over nine tenths of <span class="nw">\(h\),</span> is not noise. It does most of the work.</p>
+
+<h2 id="gwt">Global workspace theory</h2>
+<p>To see why the authors compared this to a theory of consciousness, start with blindsight. Some patients with damage to the visual cortex say they cannot see anything in part of their visual field, and they mean it. Yet if an object is placed there and they are asked to guess where it is, they point to it far more often than chance, and are surprised to hear they were right <a class="cite" href="#ref-5">[5]</a>. Their brain processed the object, or the pointing could not be accurate, but they cannot report it or reason about it. Processing and awareness come apart.</p>
+<p>The word consciousness covers two different things here <a class="cite" href="#ref-6">[6]</a>. Access consciousness means a piece of information is available to the whole system, so you can report it, reason with it, remember it and act on it deliberately. Phenomenal consciousness means there is something it is like to have the experience. Everything in this post is about access.</p>
+<p>Global Workspace Theory, from Bernard Baars <a class="cite" href="#ref-7">[7]</a> and later developed by Stanislas Dehaene and colleagues <a class="cite" href="#ref-8">[8]</a>, explains the difference with an architecture usually pictured as a theatre.</p>
+<ul class="sum">
+<li>Most processing is done by many specialized processors working in parallel and unconsciously, the audience in the dark.</li>
+<li>The specialists cannot pass information to each other directly.</li>
+<li>There is one small shared space, the workspace or stage, with very limited capacity. Attention decides what goes on it.</li>
+<li>Whatever is on the stage is broadcast to every specialist.</li>
+<li>Getting onto the stage is a competition, and entry is sudden and all-or-nothing, which Dehaene calls ignition.</li>
+<li>Being aware of something means it is in the workspace.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 680 330" role="img" aria-label="Global workspace theory as a theatre. A small stage at the top holds a few items. Below, specialist processors for vision, language, memory, planning and pointing send content up to compete for the stage, and the stage broadcasts back down to all of them. A direct wire from vision to pointing bypasses the stage, which is how blindsight fits.">
+<rect x="230" y="34" width="220" height="62" rx="12" style="fill:light-dark(#DDF1F0,#173332);stroke:var(--teal);stroke-width:1.8"/>
+<text class="t" x="340" y="60" text-anchor="middle">workspace (the stage)</text><text class="tm" x="340" y="80" text-anchor="middle">small, contents broadcast</text>
+<rect x="20" y="210" width="100" height="44" rx="10" class="box"/><text class="t" x="70" y="237" text-anchor="middle">vision</text>
+<line x1="60" y1="208" x2="240.0" y2="100" class="sg" style="stroke-width:1.3" marker-end="url(#ah-gray)"/>
+<line x1="320.0" y1="100" x2="82" y2="206" class="st" style="stroke-width:1.6" marker-end="url(#ah-teal)"/>
+<rect x="140" y="210" width="100" height="44" rx="10" class="box"/><text class="t" x="190" y="237" text-anchor="middle">language</text>
+<line x1="180" y1="208" x2="270.0" y2="100" class="sg" style="stroke-width:1.3" marker-end="url(#ah-gray)"/>
+<line x1="350.0" y1="100" x2="202" y2="206" class="st" style="stroke-width:1.6" marker-end="url(#ah-teal)"/>
+<rect x="260" y="210" width="100" height="44" rx="10" class="box"/><text class="t" x="310" y="237" text-anchor="middle">memory</text>
+<line x1="300" y1="208" x2="300.0" y2="100" class="sg" style="stroke-width:1.3" marker-end="url(#ah-gray)"/>
+<line x1="380.0" y1="100" x2="322" y2="206" class="st" style="stroke-width:1.6" marker-end="url(#ah-teal)"/>
+<rect x="380" y="210" width="100" height="44" rx="10" class="box"/><text class="t" x="430" y="237" text-anchor="middle">planning</text>
+<line x1="420" y1="208" x2="330.0" y2="100" class="sg" style="stroke-width:1.3" marker-end="url(#ah-gray)"/>
+<line x1="410.0" y1="100" x2="442" y2="206" class="st" style="stroke-width:1.6" marker-end="url(#ah-teal)"/>
+<rect x="510" y="210" width="100" height="44" rx="10" class="box"/><text class="t" x="560" y="237" text-anchor="middle">pointing</text>
+<line x1="550" y1="208" x2="362.5" y2="100" class="sg" style="stroke-width:1.3" marker-end="url(#ah-gray)"/>
+<line x1="442.5" y1="100" x2="572" y2="206" class="st" style="stroke-width:1.6" marker-end="url(#ah-teal)"/>
+<path d="M70 256 C70 300 560 300 560 258" class="so" style="fill:none;stroke-width:2" marker-end="url(#ah-orange)"/>
+<text class="tm fo" x="315" y="318" text-anchor="middle">direct wire, never broadcast: blindsight</text>
+<text class="tm" x="20" y="40">gray: compete for the stage</text><text class="tm ft" x="20" y="58">teal: broadcast to everyone</text>
+</svg>
+<figcaption>Global workspace theory. Specialists work in parallel and share information only through a small stage whose contents are broadcast to all of them. In blindsight, vision reaches pointing by a direct wire, so the location guides the hand but is never reported. In the paper's mapping, J-space plays the stage and the rest of h the audience.</figcaption>
+</figure>
+
+<p>Blindsight then has a simple explanation. A visual specialist computed the object's location and passed it directly to the one system it is wired to, the one that guides pointing. The information never reached the stage, so speech, reasoning and memory never received it. The difference is between computed and broadcast, and computed and kept local. Because the theory is stated in terms of architecture and function, it can be tested on any system whose internals can be inspected. For a language model the question becomes whether there is a small part of \(h\) whose contents the model can report and reason with, while the rest does specialized work that is never broadcast.</p>
+
+<h2 id="evidence">The evidence, property by property</h2>
+<p>The paper maps J-space to the stage and the remainder of <span class="nw">\(h\),</span> together with the heads and neurons that work on it, to the audience. Each property of a workspace becomes a test, usually a swap or ablation of J-lens vectors.</p>
+<ul class="sum">
+<li><strong>Reportable.</strong> The model silently picks an item in a category. J-space shows the item, and swapping in another makes the model report the new one. Swapping pure J-lens vectors puts the target in the model's top 5 answers 88% of the time.</li>
+<li><strong>Can be directed.</strong> Told to think about citrus while copying an unrelated sentence, "orange" appears in J-space and never in the output.</li>
+<li><strong>Used in reasoning.</strong> In "the animal that spins webs", swapping "spider" for "ant" changes the answer from 8 to 6. Swaps of the hidden step in two-hop questions succeed 70% of the time for Sonnet 4.5.</li>
+<li><strong>One copy, many uses.</strong> Swap one concept once and every downstream question that depends on it changes together.</li>
+<li><strong>Broadcast.</strong> Through the workspace layers, the next MLP amplifies J-lens directions by about 10 times compared with random directions, while ordinary neuron output directions get no boost. A small set of attention heads, the top 1% by how well they copy J-space content, moves it between positions. Disabling them drops the model's ability to report an injected thought from 0.54 to 0.09.</li>
+<li><strong>Limited capacity.</strong> Occupancy levels off around 25 words. Reading a long list of unrelated words, the model holds about six previous items at a time, flat as the list grows.</li>
+<li><strong>Most processing bypasses it.</strong> As above, multi-hop reasoning collapses when J-space is removed, while fluent text and simple fact recall carry on. Maths word problems answered directly also collapse, while the same problems with written step-by-step reasoning are much more robust. The authors read this as the model using the page as a substitute for the workspace.</li>
+</ul>
+<p>The workspace also has a location. Early layers, up to about a third of the way through the model, carry almost no J-space content. From there until shortly before the output, J-space holds a stable set of abstract concepts. The last few layers act as "motor" layers tied to the next token.</p>
+
+<h2 id="safety">Why it matters for safety</h2>
+<p>Reading the J-lens costs one matrix multiplication per layer and outputs words, which makes it practical as a monitor. The paper reports several uses.</p>
+<ul class="sum">
+<li><strong>Test awareness.</strong> In a scenario used to evaluate whether Claude would blackmail an engineer to avoid being shut down, J-space showed words like "fake" and "fictional". Ablating the evaluation-awareness directions cut the model's spoken suspicion that it was being tested from 71% to 3%, and blackmail attempts rose from 0 of 180 runs to 13 of 180. In most ablated runs the model still declined, citing ethics. Part of the good behavior had depended on recognizing the test.</li>
+<li><strong>Hidden objectives.</strong> In models deliberately trained to have hidden goals, words such as "reward" and "bias", or deception-related words, appeared in the readout on neutral prompts. An unmodified model showed none.</li>
+<li><strong>Shaping, not just watching.</strong> A model fine-tuned on how it would answer if asked to reflect mid-task became less dishonest on a fabrication benchmark, from 0.25 to 0.07. Ablating the ethics-related J-lens vectors pushed it back to 0.22.</li>
+</ul>
+<p>This connects back to <a href="interp-part-1.html">Part 1</a>. If a model's good behavior can depend on whether it thinks it is being watched, testing behavior is not enough, and a cheap readout of what the model is considering, before it writes anything, is exactly the kind of tool interpretability was meant to provide.</p>
+
+<h2 id="limits">What is not claimed</h2>
+<ul class="sum">
+<li><strong>Single tokens only.</strong> The lens names only concepts that are one token, so a concept like "prompt injection" is split in two.</li>
+<li><strong>A bag of words.</strong> J-space is treated as a set of concepts with no structure between them, and may miss how they are bound together.</li>
+<li><strong>Boundaries chosen partly after looking.</strong> Where the workspace band ends and the motor layers begin is partly post hoc.</li>
+<li><strong>Entry is unexplained.</strong> The mechanism that decides which concepts get into J-space is not identified.</li>
+<li><strong>No loops.</strong> Brains broadcast through activity cycling over time. A transformer does it in one pass, with depth standing in for time.</li>
+<li><strong>Monitoring is not sufficient.</strong> Well-practised behavior may never pass through the workspace, and the authors do not claim J-space monitoring is enough for alignment.</li>
+<li><strong>Nothing about experience.</strong> The claim is about access, meaning what information is available for report and reasoning, and where. The authors say the experiments do not show that the model feels anything. Global Workspace Theory is also one theory among several, and others would read the same evidence differently.</li>
+</ul>
+
+<h2 id="try">Trying it</h2>
+<p>Anthropic released J-lens readouts for open-weights models on Neuronpedia, where you can type a prompt and see the top words at every layer and position <a class="cite" href="#ref-9">[9]</a>. The paper also has an interactive viewer for its own examples <a class="cite" href="#ref-3">[3]</a>, and the plain-language summary is a good place to start before the full paper <a class="cite" href="#ref-4">[4]</a>.</p>
+
+<h2 id="summary">Summary</h2>
+<ul class="sum">
+<li><strong>Logit lens.</strong> Apply the unembedding to a middle layer. It ignores what later layers and later positions do.</li>
+<li><strong>Unembedding as a Jacobian.</strong> \(W_U\) is the gradient of the word scores with respect to the final cell. The gradient for a middle cell is \(W_U\) times the Jacobian of the final layer with respect to that cell, at this position and later ones.</li>
+<li><strong>J-lens.</strong> Average that Jacobian over prompts and positions to get one matrix per layer. The rows of \(W_U J_\ell\) are J-lens vectors, one per word, and a high score means the model has that word in mind.</li>
+<li><strong>J-space.</strong> The part of \(h\) built from at most about 25 J-lens vectors with positive weights, under a tenth of the variance.</li>
+<li><strong>Workspace.</strong> Editing J-space changes what the model reports and how it reasons, while editing the rest barely does. J-space content is amplified and broadcast, has limited capacity, and is bypassed by fluent text and simple recall, matching the main properties of a global workspace. The claim is about access, not experience.</li>
+</ul>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1"><a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens">nostalgebraist, "interpreting GPT: the logit lens," LessWrong, 2020.</a></li>
+<li id="ref-2"><a href="https://arxiv.org/abs/2303.08112">Belrose et al., "Eliciting Latent Predictions from Transformers with the Tuned Lens," 2023.</a></li>
+<li id="ref-3"><a href="https://transformer-circuits.pub/2026/workspace/index.html">Anthropic, "Verbalizable Representations Form a Global Workspace in Language Models," Transformer Circuits Thread, July 2026.</a></li>
+<li id="ref-4"><a href="https://www.anthropic.com/research/global-workspace">Anthropic, "A global workspace in language models," July 2026.</a></li>
+<li id="ref-5">Weiskrantz, Warrington, Sanders and Marshall, "Visual capacity in the hemianopic field following a restricted occipital ablation," Brain, 1974.</li>
+<li id="ref-6"><a href="https://doi.org/10.1017/S0140525X00038188">Block, "On a confusion about a function of consciousness," Behavioral and Brain Sciences, 1995.</a></li>
+<li id="ref-7">Baars, "A Cognitive Theory of Consciousness," Cambridge University Press, 1988.</li>
+<li id="ref-8"><a href="https://doi.org/10.1016/S0010-0277(00)00123-2">Dehaene and Naccache, "Towards a cognitive neuroscience of consciousness: basic evidence and a workspace framework," Cognition, 2001.</a></li>
+<li id="ref-9"><a href="https://www.neuronpedia.org/jlens">Neuronpedia, J-lens readouts for open models.</a></li>
+</ol>
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>

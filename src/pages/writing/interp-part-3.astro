@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/interp-part-3.html?raw';
+const description = 'From the logit lens to the J-lens: the unembedding as a Jacobian, J-space, and the evidence that language models have something like a global workspace.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Looking inside the black box, Part 3: the J-lens and a global workspace',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2026-12-30',
+  keywords: ['J-lens', 'logit lens', 'tuned lens', 'Jacobian', 'J-space', 'global workspace theory', 'interpretability', 'Anthropic'],
+  url: 'https://shreshth-29.github.io/writing/interp-part-3.html',
+};
+---
+<Base title="Looking inside the black box, Part 3: the J-lens and a global workspace" root="../" ogType="article" published="2026-12-30" description={description} keywords="J-lens, logit lens, tuned lens, Jacobian, J-space, global workspace theory, interpretability, Anthropic" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>
