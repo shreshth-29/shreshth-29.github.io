@@ -76,35 +76,35 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 </nav>
 
 <h2 id="setup">The setup</h2>
-<p>A language model receives a <strong>prompt</strong> \(x\), for example "What is 17 × 24?", and generates a <strong>response</strong> \(y = (y_1, y_2, \dots, y_T)\) of \(T\) tokens.</p>
-<p>Generation is autoregressive. At position \(t\) the model conditions on the prompt and on the tokens generated so far, \(y_{\lt t} = (y_1, \dots, y_{t-1})\), and outputs a probability distribution over its vocabulary,</p>
+<p>A language model receives a <strong>prompt</strong> <span class="nw">\(x\),</span> for example "What is 17 × 24?", and generates a <strong>response</strong> \(y = (y_1, y_2, \dots, y_T)\) of \(T\) tokens.</p>
+<p>Generation is autoregressive. At position \(t\) the model conditions on the prompt and on the tokens generated so far, <span class="nw">\(y_{\lt t} = (y_1, \dots, y_{t-1})\),</span> and outputs a probability distribution over its vocabulary,</p>
 \[ \pi_\theta(\,\cdot \mid x,\, y_{\lt t}). \]
-<p>The token \(y_t\) is then sampled from this distribution, so tokens with higher probability are more likely to be chosen. Here \(\theta\) denotes the model's weights. In RL terminology the model is a <strong>policy</strong> \(\pi_\theta\), a mapping from a state, the prompt and the text so far, to a distribution over actions, the next token.</p>
+<p>The token \(y_t\) is then sampled from this distribution, so tokens with higher probability are more likely to be chosen. Here \(\theta\) denotes the model's weights. In RL terminology the model is a <strong>policy</strong> <span class="nw">\(\pi_\theta\),</span> a mapping from a state, the prompt and the text so far, to a distribution over actions, the next token.</p>
 <p>The probability of a full response factorizes over its tokens, so its log probability is a sum,</p>
 \[ \pi_\theta(y \mid x) \;=\; \prod_{t=1}^{T} \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big), \qquad \log \pi_\theta(y \mid x) \;=\; \sum_{t=1}^{T} \log \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big). \]
 <p>We will mostly work with the full response \(y\) rather than individual tokens, because feedback usually arrives at that level. A final answer is right or wrong, code passes or fails its tests, and a person prefers one reply over another. Nobody scores token 37 on its own.</p>
 
 <h2 id="sft">What supervised fine-tuning does</h2>
-<p>Supervised fine-tuning (SFT) uses a dataset \(\mathcal{D}\) of prompts \(x\) paired with ground-truth responses written by an expert, \(y^\star = (y^\star_1, y^\star_2, \dots, y^\star_T)\). It minimizes the negative log-likelihood of the ground-truth response, which is the token-level cross-entropy loss</p>
+<p>Supervised fine-tuning (SFT) uses a dataset \(\mathcal{D}\) of prompts \(x\) paired with ground-truth responses written by an expert, <span class="nw">\(y^\star = (y^\star_1, y^\star_2, \dots, y^\star_T)\).</span> It minimizes the negative log-likelihood of the ground-truth response, which is the token-level cross-entropy loss</p>
 \[ \mathcal{L}_{\text{SFT}}(\theta) \;=\; -\,\mathbb{E}_{(x,\,y^\star)\sim\mathcal{D}} \Big[ \sum_{t=1}^{T} \log \pi_\theta\big(y^\star_t \mid x,\, y^\star_{\lt t}\big) \Big]. \]
 <p>Two properties of this loss matter for the rest of the post.</p>
-<p>The first is that <strong>the target is fixed</strong>. At every position the model is pulled toward one specific token, \(y^\star_t\), as in cross-entropy against a one-hot label. Averaged over the dataset, this fits the model's distribution to the data distribution, so the model learns to imitate.</p>
-<p>The second is that <strong>the context is always the ground truth</strong>. The model conditions on \(y^\star_{\lt t}\), the expert's tokens so far, and never on its own output. This is called teacher forcing.</p>
+<p>The first is that <strong>the target is fixed</strong>. At every position the model is pulled toward one specific token, <span class="nw">\(y^\star_t\),</span> as in cross-entropy against a one-hot label. Averaged over the dataset, this fits the model's distribution to the data distribution, so the model learns to imitate.</p>
+<p>The second is that <strong>the context is always the ground truth</strong>. The model conditions on <span class="nw">\(y^\star_{\lt t}\),</span> the expert's tokens so far, and never on its own output. This is called teacher forcing.</p>
 
 <h2 id="rl">What RL does</h2>
-<p>In RL there is no \(y^\star\). Instead, a reward function \(R(x, y)\) assigns a scalar score to any response. It might be 1 if a math answer is correct and 0 otherwise, whether the code passes its tests, or the output of a model of human preferences. The objective is the expected reward of the policy's own responses,</p>
+<p>In RL there is no <span class="nw">\(y^\star\).</span> Instead, a reward function \(R(x, y)\) assigns a scalar score to any response. It might be 1 if a math answer is correct and 0 otherwise, whether the code passes its tests, or the output of a model of human preferences. The objective is the expected reward of the policy's own responses,</p>
 \[ J(\theta) \;=\; \mathbb{E}_{x\sim\mathcal{D},\; y\sim\pi_\theta(\cdot\mid x)} \big[ R(x, y) \big], \qquad \theta^\star \;=\; \arg\max_{\theta}\, J(\theta). \]
-<p>Here \(y\) is sampled from the current policy \(\pi_\theta\). This makes the method <strong>on-policy</strong>. The training data is generated by the model being trained, and it changes as the model changes. SFT, in contrast, learns from a fixed dataset generated by someone else.</p>
-<p>To update the weights by gradient ascent we need \(\nabla_\theta J\). Writing the expectation as a sum over responses and using the log-derivative identity \(\nabla \pi = \pi\,\nabla\log\pi\) gives</p>
+<p>Here \(y\) is sampled from the current policy <span class="nw">\(\pi_\theta\).</span> This makes the method <strong>on-policy</strong>. The training data is generated by the model being trained, and it changes as the model changes. SFT, in contrast, learns from a fixed dataset generated by someone else.</p>
+<p>To update the weights by gradient ascent we need <span class="nw">\(\nabla_\theta J\).</span> Writing the expectation as a sum over responses and using the log-derivative identity \(\nabla \pi = \pi\,\nabla\log\pi\) gives</p>
 \[ \nabla_\theta J \;=\; \sum_{y} \nabla_\theta \pi_\theta(y\mid x)\, R(x,y) \;=\; \sum_{y} \pi_\theta(y\mid x)\, \nabla_\theta \log\pi_\theta(y\mid x)\, R(x,y) \;=\; \mathbb{E}_{y\sim\pi_\theta}\big[ R(x,y)\, \nabla_\theta \log\pi_\theta(y\mid x) \big]. \]
 <p>This is the <strong>policy gradient</strong>, estimated in practice with the REINFORCE estimator <a class="cite" href="#ref-2">[2]</a>. We sample responses from the policy and increase the log probability of each one in proportion to its reward.</p>
-<p>Subtracting a baseline \(b\), such as the mean reward of the responses sampled for the same prompt, leaves the expected gradient unchanged, because</p>
+<p>Subtracting a baseline <span class="nw">\(b\),</span> such as the mean reward of the responses sampled for the same prompt, leaves the expected gradient unchanged, because</p>
 \[ \mathbb{E}_{y\sim\pi_\theta}\big[\nabla_\theta\log\pi_\theta(y\mid x)\big] \;=\; \sum_y \nabla_\theta \pi_\theta(y\mid x) \;=\; \nabla_\theta \sum_y \pi_\theta(y\mid x) \;=\; \nabla_\theta 1 \;=\; 0, \]
 <p>while greatly reducing its variance. The difference \(A = R - b\) is the <strong>advantage</strong>. Responses with a positive advantage scored above the baseline and have their log probability increased, and responses with a negative advantage have it decreased.</p>
 
 <h3>Why the baseline matters</h3>
 <p>Suppose a reward model scores four responses to the same prompt as 9, 6, 5 and 8. Without a baseline every weight in the gradient is positive, so every response has its log probability increased, including the worst one. The bad responses are only increased a little less than the good ones. The policy still moves in the right direction on average, but slowly and with high variance, and it never receives a clear signal that the response scored 5 was bad.</p>
-<p>With the mean, 7, as the baseline, the advantages become \(+2\), \(-1\), \(-2\) and \(+1\). The two responses above the baseline are reinforced and the two below it are suppressed. The signal now measures whether a response was better or worse than what the policy usually produces.</p>
+<p>With the mean, 7, as the baseline, the advantages become <span class="nw">\(+2\),</span> <span class="nw">\(-1\),</span> \(-2\) and <span class="nw">\(+1\).</span> The two responses above the baseline are reinforced and the two below it are suppressed. The signal now measures whether a response was better or worse than what the policy usually produces.</p>
 
 <h3>A worked example</h3>
 <p>Take the prompt "What is 17 × 24?" and sample four responses from the policy. The reward is 1 for the correct answer, 408, and 0 otherwise, and the baseline is the mean reward, 0.5.</p>
@@ -134,7 +134,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 \[ \mathcal{L}_{\text{SFT}}(\theta) \;=\; -\,\mathbb{E}_{{\color{#0E8A8C} (x,\,y^\star)\sim\mathcal{D}}} \Big[ {\color{#0E8A8C} 1} \cdot \sum_{t=1}^{T} \log \pi_\theta\big(y^\star_t \mid x,\, y^\star_{\lt t}\big) \Big]. \]
 <p>The two have the same structure. Both increase the log probability of a sequence of tokens, and they differ in only two places.</p>
 <ul class="sum">
-<li><strong>Whose sequence.</strong> SFT uses an expert's response \(y^\star\) from the dataset. RL uses the policy's own response \(y\), sampled on-policy.</li>
+<li><strong>Whose sequence.</strong> SFT uses an expert's response \(y^\star\) from the dataset. RL uses the policy's own response <span class="nw">\(y\),</span> sampled on-policy.</li>
 <li><strong>What weight.</strong> SFT always uses a weight of 1, so every ground-truth response is reinforced. RL uses the advantage, which is positive for responses above the baseline and negative for those below it.</li>
 </ul>
 
@@ -168,7 +168,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <h2 id="mistakes">Why your own mistakes matter</h2>
 
 <h3>1. A model trained on perfect answers has never seen its own mistakes</h3>
-<p>During SFT the model always conditions on the expert's prefix \(y^\star_{\lt t}\). At generation time there is no expert, so it conditions on its own prefix \(\hat y_{\lt t}\). The two are identical only as long as the model makes no mistakes. After its first mistake it is in a state it was never trained on, which makes the next mistake more likely, so errors compound. In imitation learning this mismatch is called distribution shift.</p>
+<p>During SFT the model always conditions on the expert's prefix <span class="nw">\(y^\star_{\lt t}\).</span> At generation time there is no expert, so it conditions on its own prefix <span class="nw">\(\hat y_{\lt t}\).</span> The two are identical only as long as the model makes no mistakes. After its first mistake it is in a state it was never trained on, which makes the next mistake more likely, so errors compound. In imitation learning this mismatch is called distribution shift.</p>
 
 <figure>
 <svg viewBox="0 0 680 270" role="img" aria-label="An expert's path from start to goal inside a shaded band of situations seen in training. The model's path follows it, makes one small mistake, leaves the band and drifts further away.">
@@ -206,7 +206,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>The usual first step is SFT on demonstrations, in which people write good responses to prompts and the model imitates them. This helps, but it has two limits. High-quality demonstrations are expensive, and for many prompts there is no single ideal response, so writing one for every kind of request does not scale. And SFT fits the distribution of the demonstrations without ever learning from the model's own behaviour, and without any way to mark a response as bad. Most alignment problems concern exactly what the model itself tends to do, such as over-explaining, evading the question, refusing too often, or failing to refuse when it should.</p>
 <p>People are much better at a simpler task, which is comparing two responses and saying which one is better. <strong>Reinforcement learning from human feedback</strong> (RLHF) is built on these comparisons.</p>
 <h3>Step 1. Train a reward model</h3>
-<p>For a prompt \(x\), the model generates two responses and a person picks the one they prefer, written \(y_w\), over the other, \(y_l\). A dataset of such triples \((x, y_w, y_l)\) is used to train a <strong>reward model</strong> \(r_\phi(x, y)\), usually a copy of the language model whose output layer is replaced by a single scalar score. Under the Bradley-Terry model, the probability that \(y_w\) is preferred is</p>
+<p>For a prompt <span class="nw">\(x\),</span> the model generates two responses and a person picks the one they prefer, written <span class="nw">\(y_w\),</span> over the other, <span class="nw">\(y_l\).</span> A dataset of such triples \((x, y_w, y_l)\) is used to train a <strong>reward model</strong> <span class="nw">\(r_\phi(x, y)\),</span> usually a copy of the language model whose output layer is replaced by a single scalar score. Under the Bradley-Terry model, the probability that \(y_w\) is preferred is</p>
 \[ P(y_w \succ y_l \mid x) \;=\; \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big), \]
 <p>and the reward model is trained by minimizing the negative log-likelihood of the human choices,</p>
 \[ \mathcal{L}_{\text{RM}}(\phi) \;=\; -\,\mathbb{E}_{(x,\,y_w,\,y_l)}\Big[ \log \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big) \Big]. \]
@@ -251,9 +251,9 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>Optimizing the policy against such a reward amplifies the problem. The policy finds whatever shortcut raises the score, whether or not it solves the task, such as padding responses, flattering the user (sycophancy), or special-casing unit tests instead of writing a correct solution. These shortcuts are often easy to find early in training because they are close to the model's existing behaviour. Once a shortcut raises the reward, the policy gradient reinforces it, it is sampled more often, and it is reinforced again. This is Goodhart's law, which says that when a measure becomes a target, it ceases to be a good measure.</p>
 
 <h3>The KL penalty as a leash</h3>
-<p>The standard mitigation is to penalize the policy for moving too far from a reference model \(\pi_{\text{ref}}\), usually the SFT model before RL. The full RLHF objective is</p>
+<p>The standard mitigation is to penalize the policy for moving too far from a reference model <span class="nw">\(\pi_{\text{ref}}\),</span> usually the SFT model before RL. The full RLHF objective is</p>
 \[ \max_\theta\;\; \mathbb{E}_{x\sim\mathcal{D},\; y\sim\pi_\theta(\cdot\mid x)}\big[ r_\phi(x, y) \big] \;-\; \beta\, \mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\big\|\,\pi_{\text{ref}}(\cdot\mid x)\big). \]
-<p>The KL divergence measures how different the policy's distribution over responses is from the reference model's. For a single sampled response it corresponds to \(\log \pi_\theta(y\mid x) - \log \pi_{\text{ref}}(y\mid x)\), so a response that the reference model would rarely produce incurs a large penalty. The coefficient \(\beta\) sets the strength of the penalty.</p>
+<p>The KL divergence measures how different the policy's distribution over responses is from the reference model's. For a single sampled response it corresponds to <span class="nw">\(\log \pi_\theta(y\mid x) - \log \pi_{\text{ref}}(y\mid x)\),</span> so a response that the reference model would rarely produce incurs a large penalty. The coefficient \(\beta\) sets the strength of the penalty.</p>
 <p>The reward model was trained on responses from the reference model, so its scores are reliable only near that distribution. Reward hacks typically lie far from it, in unusual responses the reward model never saw and therefore scores badly. The KL term acts as a leash. The policy can move toward higher reward, but every move away from the reference has a cost, so it cannot reach the regions where the reward model fails. If \(\beta\) is too small the policy hacks the reward, and if it is too large the policy barely changes.</p>
 
 <h3>RL can only reinforce what the policy already samples</h3>
@@ -281,7 +281,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <h3>Credit assignment</h3>
 <p>The reward is computed once for the entire response, and the policy gradient applies the same advantage to every token,</p>
 \[ A(x, y)\, \nabla_\theta \log\pi_\theta(y\mid x) \;=\; \sum_{t=1}^{T} {\color{#D0741F} A(x, y)}\; \nabla_\theta \log \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big), \]
-<p>so every token receives the same update whether or not it contributed. In the worked example, sample 2 began with a correct and useful step, \(17 \times 25 = 425\), and went wrong only at the end, yet its advantage of \(-0.5\) suppressed that first step along with the error. The reverse happens in correct responses, where a wasted detour or a lucky guess is reinforced because the response as a whole was correct. With responses thousands of tokens long, the policy has to infer from many samples which tokens actually mattered. This is the credit assignment problem. Process reward models, which score each intermediate step instead of only the final answer, are one approach to it <a class="cite" href="#ref-10">[10]</a>, but they are expensive to build and can themselves be exploited.</p>
+<p>so every token receives the same update whether or not it contributed. In the worked example, sample 2 began with a correct and useful step, <span class="nw">\(17 \times 25 = 425\),</span> and went wrong only at the end, yet its advantage of \(-0.5\) suppressed that first step along with the error. The reverse happens in correct responses, where a wasted detour or a lucky guess is reinforced because the response as a whole was correct. With responses thousands of tokens long, the policy has to infer from many samples which tokens actually mattered. This is the credit assignment problem. Process reward models, which score each intermediate step instead of only the final answer, are one approach to it <a class="cite" href="#ref-10">[10]</a>, but they are expensive to build and can themselves be exploited.</p>
 
 <h3>It needs a reward</h3>
 <p>Verifiable rewards exist for math and code, and learned rewards work for preferences, but open-ended tasks such as research or writing have no verifier, and human judgments there are expensive and noisy. Much current work aims at better rewards for these cases, such as detailed grading rubrics and models trained to act as judges.</p>

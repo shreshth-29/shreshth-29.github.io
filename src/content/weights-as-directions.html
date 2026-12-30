@@ -56,9 +56,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <article>
 <h1>Weights as directions</h1>
 
-<p>What does a single layer of a neural network actually do to its input? Not the formula, the idea. And when you stack many layers, what are they doing together?</p>
-<p>My answer now is almost embarrassingly simple. A layer checks which directions its input points in, and writes out new directions in return. That is it. But once I started picturing layers this way, a lot of things that felt like separate topics turned out to be the same picture: SVD, low-rank updates, why some optimizers work better than others, and how people read what a transformer is doing.</p>
-<p>This post builds that picture from one neuron up.</p>
+<p>Written as a formula, a layer of a neural network multiplies its input by a weight matrix, adds a bias and applies a nonlinearity. A more useful way to picture it is in terms of directions. Each neuron measures how much the input points along one direction, and the layer writes its output as a combination of other directions. This picture connects several ideas that are usually taught separately, including rank, SVD, LoRA, the Muon optimizer and how people read what a transformer is doing. The sections below build it up from a single neuron.</p>
 
 <style>
 .toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
@@ -85,7 +83,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 
 <h2 id="neuron">One neuron is a direction detector</h2>
-<p>Start with the smallest piece: one neuron. It takes an input with \(n\) numbers, \(x_1, x_2, \dots, x_n\). Each input reaches the neuron through a connection with its own weight, \(w_1, w_2, \dots, w_n\). The neuron adds everything up, adds a bias \(b\), and passes the result through a nonlinearity \(\varphi\).</p>
+<p>Start with the smallest piece: one neuron. It takes an input with \(n\) numbers, <span class="nw">\(x_1, x_2, \dots, x_n\).</span> Each input reaches the neuron through a connection with its own weight, <span class="nw">\(w_1, w_2, \dots, w_n\).</span> The neuron adds everything up, adds a bias <span class="nw">\(b\),</span> and passes the result through a nonlinearity <span class="nw">\(\varphi\).</span></p>
 
 <figure>
 <svg viewBox="0 0 640 280" role="img" aria-label="Inputs x1, x2, x3 to xn on the left, each connected to one neuron by a weight w1 to wn. A bias b enters from above. The neuron applies phi and outputs y.">
@@ -116,10 +114,10 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>Written out, the neuron computes</p>
 \[ z = w_1x_1 + w_2x_2 + \dots + w_nx_n + b, \qquad y = \varphi(z). \]
-<p>The most common choice for \(\varphi\) is ReLU, \(\varphi(z) = \max(0, z)\). Now look at the sum. Put the inputs into a vector \(\mathbf{x} = (x_1, \dots, x_n)\) and the weights into a vector \(\mathbf{w} = (w_1, \dots, w_n)\). The sum is exactly their dot product, which can be written as:</p>
+<p>The most common choice for \(\varphi\) is ReLU, <span class="nw">\(\varphi(z) = \max(0, z)\).</span> Now look at the sum. Put the inputs into a vector \(\mathbf{x} = (x_1, \dots, x_n)\) and the weights into a vector <span class="nw">\(\mathbf{w} = (w_1, \dots, w_n)\).</span> The sum is exactly their dot product, which can be written as:</p>
 \[ w_1x_1 + w_2x_2 + \dots + w_nx_n \;=\; \mathbf{w}\cdot\mathbf{x} \;=\; \|\mathbf{w}\|\,\|\mathbf{x}\|\cos\theta, \qquad\text{so}\qquad z = \mathbf{w}\cdot\mathbf{x} + b. \]
-<p>Here \(\theta\) is the angle between \(\mathbf{w}\) and \(\mathbf{x}\). So the dot product asks one question: <em>how much does the input point along \(\mathbf{w}\)?</em> It is large when the two point the same way, zero when they are perpendicular, and negative when they point in opposite directions. It also grows with the length of the input, so a long input that is only partly aligned can still score high.</p>
-<p>A small example makes this concrete. Take \(\mathbf{w} = (1, 1)\) and \(b = 0\), and try three inputs:</p>
+<p>Here \(\theta\) is the angle between \(\mathbf{w}\) and <span class="nw">\(\mathbf{x}\).</span> So the dot product asks one question: <em>how much does the input point along \(\mathbf{w}\)?</em> It is large when the two point the same way, zero when they are perpendicular, and negative when they point in opposite directions. It also grows with the length of the input, so a long input that is only partly aligned can still score high.</p>
+<p>A small example makes this concrete. Take \(\mathbf{w} = (1, 1)\) and <span class="nw">\(b = 0\),</span> and try three inputs:</p>
 \[ \mathbf{a} = (2,2):\ \ \mathbf{w}\cdot\mathbf{a} = 4 \qquad \mathbf{c} = (1.5,-1.5):\ \ \mathbf{w}\cdot\mathbf{c} = 0 \qquad \mathbf{d} = (-2,-2):\ \ \mathbf{w}\cdot\mathbf{d} = -4 \]
 <p>After ReLU the outputs are 4, 0 and 0. The aligned input switches the neuron on. The perpendicular and opposite inputs leave it off.</p>
 <p>So a neuron can be thought of as asking the input a question: how much do you point in this direction? The weight vector is the question.</p>
@@ -149,10 +147,10 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 </figure>
 
 <h3>The bias decides how aligned is aligned enough</h3>
-<p>The neuron fires when \(z \ge 0\), which means</p>
+<p>The neuron fires when <span class="nw">\(z \ge 0\),</span> which means</p>
 \[ \mathbf{w}\cdot\mathbf{x} \;\ge\; -b . \]
-<p>So the bias is a threshold. With \(b = 0\), anything even slightly on the right side of the line fires. With \(b = -2\), the input \((2,2)\) still fires with \(z = 2\), but a weakly aligned input like \((1, 0.5)\) gives \(z = 1.5 - 2 = -0.5\) and stays off. The direction comes from \(\mathbf{w}\). How picky the neuron is comes from \(b\).</p>
-<p>Geometrically, the points where \(\mathbf{w}\cdot\mathbf{x} + b = 0\) form a line in 2D, a plane in 3D, and a hyperplane in general. It is always perpendicular to \(\mathbf{w}\). The neuron splits its input space in two, and only cares about one side.</p>
+<p>So the bias is a threshold. With <span class="nw">\(b = 0\),</span> anything even slightly on the right side of the line fires. With <span class="nw">\(b = -2\),</span> the input \((2,2)\) still fires with <span class="nw">\(z = 2\),</span> but a weakly aligned input like \((1, 0.5)\) gives \(z = 1.5 - 2 = -0.5\) and stays off. The direction comes from <span class="nw">\(\mathbf{w}\).</span> How picky the neuron is comes from <span class="nw">\(b\).</span></p>
+<p>Geometrically, the points where \(\mathbf{w}\cdot\mathbf{x} + b = 0\) form a line in 2D, a plane in 3D, and a hyperplane in general. It is always perpendicular to <span class="nw">\(\mathbf{w}\).</span> The neuron splits its input space in two, and only cares about one side.</p>
 
 <h2 id="layer">A layer is many detectors</h2>
 <p>A layer is just many neurons looking at the same input. Each neuron has its own weight vector, its own direction, and gives its own output.</p>
@@ -189,9 +187,9 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 \[ y_1 = \varphi(\mathbf{w}_1\cdot\mathbf{x} + b_1), \qquad y_2 = \varphi(\mathbf{w}_2\cdot\mathbf{x} + b_2), \qquad \dots, \qquad y_m = \varphi(\mathbf{w}_m\cdot\mathbf{x} + b_m). \]
 <p>Writing \(m\) lines every time gets tiring, so stack the weight vectors as the rows of a matrix \(W\) with \(m\) rows and \(n\) columns. Then all \(m\) dot products are one matrix multiplication, and the whole layer is</p>
 \[ \mathbf{y} = \varphi(W\mathbf{x} + \mathbf{b}). \]
-<p>The same matrix can be read in two ways. Read it row by row and it is the \(m\) directions the neurons ask about. Each row \(\mathbf{w}_i\) has \(n\) numbers, so it lives in the input space. Read it column by column and it is \(n\) vectors \(\mathbf{c}_1, \dots, \mathbf{c}_n\). Each column has \(m\) numbers, so it lives in the output space.</p>
+<p>The same matrix can be read in two ways. Read it row by row and it is the \(m\) directions the neurons ask about. Each row \(\mathbf{w}_i\) has \(n\) numbers, so it lives in the input space. Read it column by column and it is \(n\) vectors <span class="nw">\(\mathbf{c}_1, \dots, \mathbf{c}_n\).</span> Each column has \(m\) numbers, so it lives in the output space.</p>
 \[ W \;=\; \begin{bmatrix} \text{---}\ \mathbf{w}_1\ \text{---} \\ \text{---}\ \mathbf{w}_2\ \text{---} \\ \vdots \\ \text{---}\ \mathbf{w}_m\ \text{---} \end{bmatrix} \;=\; \begin{bmatrix} | & | & & | \\ \mathbf{c}_1 & \mathbf{c}_2 & \cdots & \mathbf{c}_n \\ | & | & & | \end{bmatrix} \]
-<p>Each row is one question, and the output vector is the list of answers. Here is a layer with three rows looking at the input \(\mathbf{x} = (2, 1)\):</p>
+<p>Each row is one question, and the output vector is the list of answers. Here is a layer with three rows looking at the input <span class="nw">\(\mathbf{x} = (2, 1)\):</span></p>
 
 <figure>
 <svg viewBox="0 0 640 260" role="img" aria-label="Left: input x and three row directions w1, w2, w3. Right: bars showing their dot products 2, 1 and minus 1, with ReLU cutting the negative one to zero.">
@@ -228,10 +226,10 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <figcaption>Three rows ask three questions about the same input. The third row points away from x, so its answer is negative and ReLU switches it off.</figcaption>
 </figure>
 
-<p>With \(\mathbf{w}_1 = (1,0)\), \(\mathbf{w}_2 = (0,1)\) and \(\mathbf{w}_3 = (-1,1)\), the answers are \(2\), \(1\) and \(-1\). After ReLU the layer outputs \((2, 1, 0)\). The output is a description of the input in terms of the directions this layer cares about.</p>
+<p>With <span class="nw">\(\mathbf{w}_1 = (1,0)\),</span> \(\mathbf{w}_2 = (0,1)\) and <span class="nw">\(\mathbf{w}_3 = (-1,1)\),</span> the answers are <span class="nw">\(2\),</span> \(1\) and <span class="nw">\(-1\).</span> After ReLU the layer outputs <span class="nw">\((2, 1, 0)\).</span> The output is a description of the input in terms of the directions this layer cares about.</p>
 
 <h3>Rows read, columns write</h3>
-<p>Those two readings of \(W\) give two ways to compute the same product \(W\mathbf{x}\). They always give the same answer. They just describe it differently.</p>
+<p>Those two readings of \(W\) give two ways to compute the same product <span class="nw">\(W\mathbf{x}\).</span> They always give the same answer. They just describe it differently.</p>
 <p><strong>By rows, with inner products.</strong> Each entry of the output is the dot product of one row with the input:</p>
 \[ (W\mathbf{x})_i = \mathbf{w}_i\cdot\mathbf{x}. \]
 <p>This view tells you what the layer <em>reads</em>: which directions of the input it pays attention to. An input direction that is perpendicular to every row produces all zeros. The layer cannot see it.</p>
@@ -274,10 +272,10 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <figcaption>The same product, read by columns. W has columns c₁ = (1, 0.5) and c₂ = (−0.5, 1). The input says "1.5 of the first column, 1 of the second", and the output is exactly that mix.</figcaption>
 </figure>
 
-<p>You can check that both views agree. The rows of this \(W\) are \((1, -0.5)\) and \((0.5, 1)\). Their dot products with \(\mathbf{x} = (1.5, 1)\) are \(1.5 - 0.5 = 1\) and \(0.75 + 1 = 1.75\), the same \(\mathbf{y}\) the columns built.</p>
+<p>You can check that both views agree. The rows of this \(W\) are \((1, -0.5)\) and <span class="nw">\((0.5, 1)\).</span> Their dot products with \(\mathbf{x} = (1.5, 1)\) are \(1.5 - 0.5 = 1\) and <span class="nw">\(0.75 + 1 = 1.75\),</span> the same \(\mathbf{y}\) the columns built.</p>
 
 <h2 id="many-layers">What many layers do</h2>
-<p>Now stack layers. Call the output of layer 1 \(\mathbf{h}_1\), the output of layer 2 \(\mathbf{h}_2\), and so on. Each layer has its own matrix of directions \(W_\ell\) and its own biases \(\mathbf{b}_\ell\):</p>
+<p>Now stack layers. Call the output of layer 1 <span class="nw">\(\mathbf{h}_1\),</span> the output of layer 2 <span class="nw">\(\mathbf{h}_2\),</span> and so on. Each layer has its own matrix of directions \(W_\ell\) and its own biases <span class="nw">\(\mathbf{b}_\ell\):</span></p>
 \[ \mathbf{h}_1 = \varphi(W_1\mathbf{x} + \mathbf{b}_1), \qquad \mathbf{h}_2 = \varphi(W_2\mathbf{h}_1 + \mathbf{b}_2), \qquad \dots \]
 
 <figure>
@@ -308,25 +306,25 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <figcaption>Each column of dots is one layer's neurons. Layer 1 reads directions from x, switches some neurons on and others off, and its output h₁ is what layer 2 reads from. The formula for each layer sits under its neurons.</figcaption>
 </figure>
 
-<p>The first layer reads some directions from the input, switches some of its neurons on and others off, and writes a new vector \(\mathbf{h}_1\). The second layer does the same thing to \(\mathbf{h}_1\): it reads directions in the space of the first layer's answers, switches, and writes again. Each layer asks questions about the answers of the layer before it.</p>
-<p>The nonlinearity is what makes this more than one big matrix. Without \(\varphi\), two layers would collapse into one: \(W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}\), a single matrix with a single fixed set of directions. With ReLU in between, which neurons are on depends on the input, so different inputs end up using different combinations of directions.</p>
+<p>The first layer reads some directions from the input, switches some of its neurons on and others off, and writes a new vector <span class="nw">\(\mathbf{h}_1\).</span> The second layer does the same thing to <span class="nw">\(\mathbf{h}_1\):</span> it reads directions in the space of the first layer's answers, switches, and writes again. Each layer asks questions about the answers of the layer before it.</p>
+<p>The nonlinearity is what makes this more than one big matrix. Without <span class="nw">\(\varphi\),</span> two layers would collapse into one: <span class="nw">\(W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}\),</span> a single matrix with a single fixed set of directions. With ReLU in between, which neurons are on depends on the input, so different inputs end up using different combinations of directions.</p>
 <p>So a deep network is a very large collection of these direction checks, with the switches deciding which ones apply where.</p>
-<p>This also gives a simple way to think about training. The architecture is generic: rows, dot products, switches. What training actually learns is the content of each \(W_\ell\) and \(\mathbf{b}_\ell\), that is, which directions each layer should read, where it should write, and how picky each neuron should be. Training a network is learning a useful set of directions at every layer for the task at hand. That is also why the same simple recipe can be used for so many different problems, and why, with enough neurons, an MLP can approximate any reasonable function (the universal approximation theorem). The recipe stays the same. Only the directions change.</p>
+<p>This also gives a simple way to think about training. The architecture is generic: rows, dot products, switches. What training actually learns is the content of each \(W_\ell\) and <span class="nw">\(\mathbf{b}_\ell\),</span> that is, which directions each layer should read, where it should write, and how picky each neuron should be. Training a network is learning a useful set of directions at every layer for the task at hand. That is also why the same simple recipe can be used for so many different problems, and why, with enough neurons, an MLP can approximate any reasonable function (the universal approximation theorem). The recipe stays the same. Only the directions change.</p>
 
 <h2 id="rank">Rank: how many independent directions</h2>
 <p>Before going further, it helps to count directions properly. Take a matrix \(W\) with \(m\) rows and \(n\) columns. As before, it is either \(m\) row directions in the input space, or \(n\) column directions in the output space. Having many rows does not mean having many different directions.</p>
 <p>A row is <strong>linearly dependent</strong> on the other rows if it can be built from them by scaling and adding, that is, if</p>
 \[ \mathbf{w}_k \;=\; a_1\mathbf{w}_1 + a_2\mathbf{w}_2 + \dots \qquad (\text{a combination of the other rows, leaving out } \mathbf{w}_k) \]
-<p>for some numbers \(a_1, a_2, \dots\). If no row can be built from the others, the rows are <strong>linearly independent</strong>. The <strong>rank</strong> of \(W\) is the number of linearly independent rows. A basic fact of linear algebra is that this always equals the number of linearly independent columns, so it does not matter which view you count in. The rank is at most \(\min(m, n)\).</p>
+<p>for some numbers <span class="nw">\(a_1, a_2, \dots\).</span> If no row can be built from the others, the rows are <strong>linearly independent</strong>. The <strong>rank</strong> of \(W\) is the number of linearly independent rows. A basic fact of linear algebra is that this always equals the number of linearly independent columns, so it does not matter which view you count in. The rank is at most <span class="nw">\(\min(m, n)\).</span></p>
 <p>Start with a matrix where nothing is dependent:</p>
 \[ W = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}. \]
-<p>Pick any row, say \((0, 1, 0)\). Any combination of the other two is \(a\,(1,0,0) + b\,(0,0,1) = (a, 0, b)\), which always has a 0 in the middle. So \((0,1,0)\) can never be built from the others. The same is true for every row. Each one is a completely independent direction, a question the other rows cannot answer for it. This matrix has rank 3.</p>
+<p>Pick any row, say <span class="nw">\((0, 1, 0)\).</span> Any combination of the other two is <span class="nw">\(a\,(1,0,0) + b\,(0,0,1) = (a, 0, b)\),</span> which always has a 0 in the middle. So \((0,1,0)\) can never be built from the others. The same is true for every row. Each one is a completely independent direction, a question the other rows cannot answer for it. This matrix has rank 3.</p>
 <p>Now the opposite extreme:</p>
 \[ W = \begin{bmatrix} 1 & 2 \\ 2 & 4 \\ -1 & -2 \end{bmatrix}. \]
-<p>It has three rows, but \(\mathbf{w}_2 = 2\mathbf{w}_1\) and \(\mathbf{w}_3 = -\mathbf{w}_1\). Every row is a multiple of \((1,2)\), so this layer asks one question, three times, at different volumes. Any input perpendicular to \((1,2)\), like \((2,-1)\), gets zero from all three. The columns tell the same story from the other side: \(\mathbf{c}_2 = (2,4,-2)\) is exactly twice \(\mathbf{c}_1 = (1,2,-1)\), so every output lands on one line. The rank is 1.</p>
+<p>It has three rows, but \(\mathbf{w}_2 = 2\mathbf{w}_1\) and <span class="nw">\(\mathbf{w}_3 = -\mathbf{w}_1\).</span> Every row is a multiple of <span class="nw">\((1,2)\),</span> so this layer asks one question, three times, at different volumes. Any input perpendicular to <span class="nw">\((1,2)\),</span> like <span class="nw">\((2,-1)\),</span> gets zero from all three. The columns tell the same story from the other side: \(\mathbf{c}_2 = (2,4,-2)\) is exactly twice <span class="nw">\(\mathbf{c}_1 = (1,2,-1)\),</span> so every output lands on one line. The rank is 1.</p>
 <p>And something in between:</p>
 \[ W = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}. \]
-<p>Here \(\mathbf{w}_3 = \mathbf{w}_1 + \mathbf{w}_2\), so its answer before the nonlinearity is just the sum of the first two answers: \(\mathbf{w}_3\cdot\mathbf{x} = \mathbf{w}_1\cdot\mathbf{x} + \mathbf{w}_2\cdot\mathbf{x}\). Whatever \(\mathbf{w}_3\) does is already being done by \(\mathbf{w}_1\) and \(\mathbf{w}_2\). It adds nothing new. Only two directions are independent, so the rank is 2.</p>
+<p>Here <span class="nw">\(\mathbf{w}_3 = \mathbf{w}_1 + \mathbf{w}_2\),</span> so its answer before the nonlinearity is just the sum of the first two answers: <span class="nw">\(\mathbf{w}_3\cdot\mathbf{x} = \mathbf{w}_1\cdot\mathbf{x} + \mathbf{w}_2\cdot\mathbf{x}\).</span> Whatever \(\mathbf{w}_3\) does is already being done by \(\mathbf{w}_1\) and <span class="nw">\(\mathbf{w}_2\).</span> It adds nothing new. Only two directions are independent, so the rank is 2.</p>
 
 <figure>
 <svg viewBox="0 0 640 270" role="img" aria-label="Left: three rows all lying on one line through the origin, so rank 1, and a perpendicular input that all three ignore. Right: rows w1, w2 and w3 where w3 is w1 plus w2, so rank 2.">
@@ -357,13 +355,13 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>In deep learning terms, the rank of a weight matrix is the number of independent directions the layer can read from its input, and equally, the number of independent directions it can write into its output. A layer with 4096 rows but rank 8 is really only asking 8 questions.</p>
 
 <h2 id="lora">LoRA: change only a few directions</h2>
-<p>Rank gives a clean way to talk about fine-tuning. A large pretrained model already has a good set of directions in every layer. When you fine-tune it for a new task, you want to adjust its behaviour, not rebuild it. The observation behind LoRA is that the change a layer needs, \(\Delta W\), typically has low rank. Out of all the directions the layer could change, only a few actually need to.</p>
+<p>Rank gives a clean way to talk about fine-tuning. A large pretrained model already has a good set of directions in every layer. When you fine-tune it for a new task, you want to adjust its behaviour, not rebuild it. The observation behind LoRA is that the change a layer needs, <span class="nw">\(\Delta W\),</span> typically has low rank. Out of all the directions the layer could change, only a few actually need to.</p>
 <p>So instead of learning a full update, LoRA freezes \(W\) and forces the update to be low rank by building it out of two thin matrices:</p>
 \[ W' = W + \Delta W = W + BA, \qquad B \in \mathbb{R}^{d\times r},\quad A \in \mathbb{R}^{r\times k},\quad r \ll \min(d,k). \]
-<p>In the direction picture this is very literal. The \(r\) rows of \(A\) are the only input directions the update can read, and the \(r\) columns of \(B\) are the only output directions it can write. So \(BA\) has rank at most \(r\): the fine-tuned layer can change how it responds to at most \(r\) input directions, and only by writing along \(r\) output directions. Everything else the layer does stays exactly as it was. \(B\) starts at zero, so training begins from the original model.</p>
-<p>It is also much cheaper. If you did not freeze \(W\) and let every direction change, the update \(\Delta W\) would be a full \(d \times k\) matrix, so \(dk\) trainable numbers. With LoRA you only train \(B\) and \(A\):</p>
+<p>In the direction picture this is very literal. The \(r\) rows of \(A\) are the only input directions the update can read, and the \(r\) columns of \(B\) are the only output directions it can write. So \(BA\) has rank at most <span class="nw">\(r\):</span> the fine-tuned layer can change how it responds to at most \(r\) input directions, and only by writing along \(r\) output directions. Everything else the layer does stays exactly as it was. \(B\) starts at zero, so training begins from the original model.</p>
+<p>It is also much cheaper. If you did not freeze \(W\) and let every direction change, the update \(\Delta W\) would be a full \(d \times k\) matrix, so \(dk\) trainable numbers. With LoRA you only train \(B\) and <span class="nw">\(A\):</span></p>
 \[ \underbrace{dk}_{\text{full update}} \qquad\text{versus}\qquad \underbrace{dr + rk = r(d + k)}_{\text{LoRA}} . \]
-<p>Because \(r\) is much smaller than both \(d\) and \(k\), the second number is far smaller. For a \(4096 \times 4096\) layer with \(r = 8\), a full update has about 16.8 million numbers, while \(B\) and \(A\) together have \(8 \times (4096 + 4096) = 65{,}536\). That is 256 times fewer, for one layer. Across a whole model the savings add up: for GPT-3 175B, the LoRA paper reports about 10,000 times fewer trainable parameters and about 3 times less GPU memory than full fine-tuning with Adam.</p>
+<p>Because \(r\) is much smaller than both \(d\) and <span class="nw">\(k\),</span> the second number is far smaller. For a \(4096 \times 4096\) layer with <span class="nw">\(r = 8\),</span> a full update has about 16.8 million numbers, while \(B\) and \(A\) together have <span class="nw">\(8 \times (4096 + 4096) = 65{,}536\).</span> That is 256 times fewer, for one layer. Across a whole model the savings add up: for GPT-3 175B, the LoRA paper reports about 10,000 times fewer trainable parameters and about 3 times less GPU memory than full fine-tuning with Adam.</p>
 
 <figure>
 <svg viewBox="0 0 640 250" role="img" aria-label="The frozen matrix W plus a tall thin matrix B times a wide thin matrix A. B times A is the update Delta W. Together they give W plus Delta W, where Delta W has rank at most r.">
@@ -390,35 +388,35 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>The idea that this should work is backed by evidence. LoRA builds on Aghajanyan, Zettlemoyer and Gupta (2020), who showed empirically that fine-tuning large pretrained language models has a very low "intrinsic dimension": a tiny reparameterization works almost as well as tuning every parameter. In their headline example, optimizing only 200 parameters, randomly projected back into the full model, tuned RoBERTa to 90% of full fine-tuning performance on the MRPC task. The LoRA authors took this one step further and hypothesized that the change in the weights during fine-tuning also has a low "intrinsic rank", which is exactly what \(BA\) assumes. In practice, small ranks often work well.</p>
 
 <h3>How LoRA squeezes the gradient</h3>
-<p>To see what the low-rank constraint does during training, first look at the gradient of an ordinary layer. Take \(\mathbf{y} = W\mathbf{x}\) and a loss \(L\) that depends on the output \(\mathbf{y}\). Call the gradient of the loss with respect to the output</p>
+<p>To see what the low-rank constraint does during training, first look at the gradient of an ordinary layer. Take \(\mathbf{y} = W\mathbf{x}\) and a loss \(L\) that depends on the output <span class="nw">\(\mathbf{y}\).</span> Call the gradient of the loss with respect to the output</p>
 \[ \boldsymbol{\delta} = \frac{\partial L}{\partial \mathbf{y}}, \qquad \delta_i = \frac{\partial L}{\partial y_i}. \]
-<p>\(\boldsymbol{\delta}\) has one number per output: \(\delta_i\) says how much the loss changes if output \(y_i\) goes up a little. Backpropagation hands this vector to the layer. What the layer needs is \(\partial L / \partial W\), one number per weight. The chain rule gives it. Weight \(W_{ij}\) only affects output \(y_i\), through \(y_i = \sum_j W_{ij}x_j\), so</p>
+<p>\(\boldsymbol{\delta}\) has one number per output: \(\delta_i\) says how much the loss changes if output \(y_i\) goes up a little. Backpropagation hands this vector to the layer. What the layer needs is <span class="nw">\(\partial L / \partial W\),</span> one number per weight. The chain rule gives it. Weight \(W_{ij}\) only affects output <span class="nw">\(y_i\),</span> through <span class="nw">\(y_i = \sum_j W_{ij}x_j\),</span> so</p>
 \[ \frac{\partial L}{\partial W_{ij}} \;=\; \frac{\partial L}{\partial y_i}\,\frac{\partial y_i}{\partial W_{ij}} \;=\; \delta_i\, x_j . \]
-<p>Collect all of these into a matrix, entry \((i, j)\) equal to \(\delta_i x_j\), and you get an outer product:</p>
+<p>Collect all of these into a matrix, entry \((i, j)\) equal to <span class="nw">\(\delta_i x_j\),</span> and you get an outer product:</p>
 \[ G \;=\; \frac{\partial L}{\partial W} \;=\; \boldsymbol{\delta}\,\mathbf{x}^{\top} \;=\; \begin{bmatrix} \delta_1\,\mathbf{x}^{\top} \\ \delta_2\,\mathbf{x}^{\top} \\ \vdots \\ \delta_m\,\mathbf{x}^{\top} \end{bmatrix}. \]
-<p>Every row of \(G\) is a multiple of \(\mathbf{x}\), and every column is a multiple of \(\boldsymbol{\delta}\). So for one example the gradient has rank 1: it only reads along the input \(\mathbf{x}\) and only writes along the error \(\boldsymbol{\delta}\). For a batch, the gradients of the examples add up, \(G = \sum_k \boldsymbol{\delta}_k\mathbf{x}_k^{\top}\), and the sum can point in many directions.</p>
-<p>Now the LoRA layer, \(\mathbf{y} = W\mathbf{x} + B(A\mathbf{x})\), where only \(B\) and \(A\) are trained. The same chain rule, applied one matrix at a time, gives</p>
+<p>Every row of \(G\) is a multiple of <span class="nw">\(\mathbf{x}\),</span> and every column is a multiple of <span class="nw">\(\boldsymbol{\delta}\).</span> So for one example the gradient has rank 1: it only reads along the input \(\mathbf{x}\) and only writes along the error <span class="nw">\(\boldsymbol{\delta}\).</span> For a batch, the gradients of the examples add up, <span class="nw">\(G = \sum_k \boldsymbol{\delta}_k\mathbf{x}_k^{\top}\),</span> and the sum can point in many directions.</p>
+<p>Now the LoRA layer, <span class="nw">\(\mathbf{y} = W\mathbf{x} + B(A\mathbf{x})\),</span> where only \(B\) and \(A\) are trained. The same chain rule, applied one matrix at a time, gives</p>
 \[ \frac{\partial L}{\partial B} = G\,A^{\top}, \qquad \frac{\partial L}{\partial A} = B^{\top}G . \]
-<p>(\(B\) is an ordinary layer whose input is \(A\mathbf{x}\), so its gradient is \(\boldsymbol{\delta}(A\mathbf{x})^{\top} = G A^{\top}\). The gradient that reaches \(A\)'s output is \(B^{\top}\boldsymbol{\delta}\), so its gradient is \(B^{\top}\boldsymbol{\delta}\,\mathbf{x}^{\top} = B^{\top}G\).) After one small gradient step with learning rate \(\eta\), the effective weight \(W + BA\) changes by</p>
+<p>(\(B\) is an ordinary layer whose input is <span class="nw">\(A\mathbf{x}\),</span> so its gradient is <span class="nw">\(\boldsymbol{\delta}(A\mathbf{x})^{\top} = G A^{\top}\).</span> The gradient that reaches \(A\)'s output is <span class="nw">\(B^{\top}\boldsymbol{\delta}\),</span> so its gradient is <span class="nw">\(B^{\top}\boldsymbol{\delta}\,\mathbf{x}^{\top} = B^{\top}G\).)</span> After one small gradient step with learning rate <span class="nw">\(\eta\),</span> the effective weight \(W + BA\) changes by</p>
 \[ \Delta(BA) \;\approx\; (\Delta B)\,A + B\,(\Delta A) \;=\; -\eta\,\big(\, G\,A^{\top}A \;+\; B\,B^{\top}G \,\big). \]
-<p>Look at the two terms in the direction picture. In \(G A^{\top}A\), the gradient is multiplied on the read side by \(A^{\top}A\), which keeps only the part of \(G\) that reads along the rows of \(A\). (If the rows of \(A\) are orthonormal, \(A^{\top}A\) is exactly the projection onto them.) In \(BB^{\top}G\), the gradient is multiplied on the write side by \(BB^{\top}\), which keeps only the part that writes along the columns of \(B\). At the start of training \(B = 0\), so only the first term is there.</p>
-<p>In plain words: the full gradient \(G\) says how every direction of the layer should change. LoRA lets through only the part of it that lives in its \(r\) read directions and \(r\) write directions, and throws the rest away. The gradient is squeezed into rank \(r\).</p>
+<p>Look at the two terms in the direction picture. In <span class="nw">\(G A^{\top}A\),</span> the gradient is multiplied on the read side by <span class="nw">\(A^{\top}A\),</span> which keeps only the part of \(G\) that reads along the rows of <span class="nw">\(A\).</span> (If the rows of \(A\) are orthonormal, \(A^{\top}A\) is exactly the projection onto them.) In <span class="nw">\(BB^{\top}G\),</span> the gradient is multiplied on the write side by <span class="nw">\(BB^{\top}\),</span> which keeps only the part that writes along the columns of <span class="nw">\(B\).</span> At the start of training <span class="nw">\(B = 0\),</span> so only the first term is there.</p>
+<p>In plain words: the full gradient \(G\) says how every direction of the layer should change. LoRA lets through only the part of it that lives in its \(r\) read directions and \(r\) write directions, and throws the rest away. The gradient is squeezed into rank <span class="nw">\(r\).</span></p>
 
 <h2 id="svd">SVD: every matrix reads, scales and writes</h2>
 <p>Rank tells you how many independent directions a matrix has. It does not tell you which directions they are, or how strongly the matrix uses each one. The singular value decomposition answers both. Any matrix can be written as</p>
 \[ W \;=\; U\Sigma V^{\top} \;=\; \sum_{i=1}^{r} \sigma_i\, \mathbf{u}_i \mathbf{v}_i^{\top}, \qquad \sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0 . \]
 <p>The \(\mathbf{v}_i\) are perpendicular unit directions in the input space, the \(\mathbf{u}_i\) are perpendicular unit directions in the output space, and the \(\sigma_i\) are positive numbers called singular values. Apply this to an input and each term does three simple things:</p>
 \[ W\mathbf{x} \;=\; \sum_{i=1}^{r} \sigma_i\,(\mathbf{v}_i\cdot\mathbf{x})\,\mathbf{u}_i . \]
-<p>Term \(i\) <strong>reads</strong> how much \(\mathbf{x}\) points along \(\mathbf{v}_i\), <strong>scales</strong> that by \(\sigma_i\), and <strong>writes</strong> the result along \(\mathbf{u}_i\). That is the same reading and writing as before, except now the read directions are all perpendicular to each other, the write directions are too, and they come sorted from strongest to weakest.</p>
+<p>Term \(i\) <strong>reads</strong> how much \(\mathbf{x}\) points along <span class="nw">\(\mathbf{v}_i\),</span> <strong>scales</strong> that by <span class="nw">\(\sigma_i\),</span> and <strong>writes</strong> the result along <span class="nw">\(\mathbf{u}_i\).</span> That is the same reading and writing as before, except now the read directions are all perpendicular to each other, the write directions are too, and they come sorted from strongest to weakest.</p>
 
 
 
 <h3>A worked example</h3>
 <p>Take the matrix</p>
 \[ W = \begin{bmatrix} 2 & 2 \\ 1 & 1 \end{bmatrix}. \]
-<p>Both rows point along \((1,1)\), so this matrix only ever asks one question. Its SVD has a single term:</p>
+<p>Both rows point along <span class="nw">\((1,1)\),</span> so this matrix only ever asks one question. Its SVD has a single term:</p>
 \[ \mathbf{v}_1 = \tfrac{1}{\sqrt{2}}(1, 1), \qquad \mathbf{u}_1 = \tfrac{1}{\sqrt{5}}(2, 1), \qquad \sigma_1 = \sqrt{10} \approx 3.16, \qquad \sigma_2 = 0 . \]
-<p>You can multiply it back: \(\sqrt{10}\cdot\tfrac{1}{\sqrt5}\cdot\tfrac{1}{\sqrt2}\,(2,1)(1,1)^{\top}\) has a scale factor of exactly 1, and gives back \(W\). Now feed it two inputs:</p>
+<p>You can multiply it back: \(\sqrt{10}\cdot\tfrac{1}{\sqrt5}\cdot\tfrac{1}{\sqrt2}\,(2,1)(1,1)^{\top}\) has a scale factor of exactly 1, and gives back <span class="nw">\(W\).</span> Now feed it two inputs:</p>
 \[ \mathbf{x} = (1, 1) \;\Rightarrow\; W\mathbf{x} = (4, 2), \qquad \mathbf{x} = (1, -1) \;\Rightarrow\; W\mathbf{x} = (0, 0). \]
 <figure>
 <svg viewBox="0 0 680 270" role="img" aria-label="Worked example. Input space: x equals (1, 1) lies along v1, and x prime equals (1, minus 1) is perpendicular to it. The matrix reads along v1, scales by root 10, and writes along u1. In output space, Wx equals (4, 2) lies along u1, and Wx prime is zero.">
@@ -454,18 +452,18 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <figcaption>The worked example as a picture. W reads how much the input points along v₁, scales that by √10, and writes the result along u₁. The input x′ is perpendicular to v₁, so nothing is read and nothing is written.</figcaption>
 </figure>
 
-<p>The first input points along \(\mathbf{v}_1\), so it gets read, scaled and written along \((2,1)\). The second is perpendicular to \(\mathbf{v}_1\), so the matrix does not see it at all. That is what rank 1 means: one read direction, one write direction, and everything else is thrown away.</p>
+<p>The first input points along <span class="nw">\(\mathbf{v}_1\),</span> so it gets read, scaled and written along <span class="nw">\((2,1)\).</span> The second is perpendicular to <span class="nw">\(\mathbf{v}_1\),</span> so the matrix does not see it at all. That is what rank 1 means: one read direction, one write direction, and everything else is thrown away.</p>
 <p>This lines up with the rank from before: <strong>the number of nonzero singular values is exactly the rank</strong>, so the rank is the number of independent read and write pairs. And because the singular values come sorted, keeping only the first \(k\) terms gives the best possible rank-\(k\) approximation of the matrix. The strongest directions carry most of what the matrix does.</p>
 
 <h3>A few dominant directions</h3>
 <p>Write the SVD view of a matrix out as a sum, term by term:</p>
 \[ W\mathbf{x} \;=\; \sigma_1(\mathbf{v}_1\cdot\mathbf{x})\,\mathbf{u}_1 \;+\; \sigma_2(\mathbf{v}_2\cdot\mathbf{x})\,\mathbf{u}_2 \;+\; \dots \;+\; \sigma_r(\mathbf{v}_r\cdot\mathbf{x})\,\mathbf{u}_r . \]
-<p>In many real matrices the \(\sigma_i\) are very uneven. A few of them are large and the rest are small. The terms with large \(\sigma_i\) are the <strong>dominant directions</strong>: they do most of the work. You can drop the small terms and keep only the first \(k\),</p>
+<p>In many real matrices the \(\sigma_i\) are very uneven. A few of them are large and the rest are small. The terms with large \(\sigma_i\) are the <strong>dominant directions</strong>: they do most of the work. You can drop the small terms and keep only the first <span class="nw">\(k\),</span></p>
 \[ W_k \;=\; \sum_{i=1}^{k} \sigma_i\,\mathbf{u}_i\mathbf{v}_i^{\top}, \]
-<p>and get a rank-\(k\) matrix that behaves almost like \(W\). How much you lose is set by the singular values you dropped, and no other rank-\(k\) matrix gets closer (this is the Eckart-Young theorem). So rank tells you how many directions a matrix has, and the singular values tell you how many of them really matter.</p>
+<p>and get a rank-\(k\) matrix that behaves almost like <span class="nw">\(W\).</span> How much you lose is set by the singular values you dropped, and no other rank-\(k\) matrix gets closer (this is the Eckart-Young theorem). So rank tells you how many directions a matrix has, and the singular values tell you how many of them really matter.</p>
 <p>This idea of a few dominant directions comes back below with Muon: gradient matrices also tend to be dominated by a few strong directions, and Muon is built around exactly that.</p>
 
-<p>So every matrix does the same three things, term by term: it reads how much the input points along \(\mathbf{v}_i\), stretches that by \(\sigma_i\), and writes the result along \(\mathbf{u}_i\). The rank is how many of these terms there are, and the singular values say how strongly each one acts.</p>
+<p>So every matrix does the same three things, term by term: it reads how much the input points along <span class="nw">\(\mathbf{v}_i\),</span> stretches that by <span class="nw">\(\sigma_i\),</span> and writes the result along <span class="nw">\(\mathbf{u}_i\).</span> The rank is how many of these terms there are, and the singular values say how strongly each one acts.</p>
 
 <h2>Where this picture pays off</h2>
 <p>Here is why I find this worth the effort. Once you see weights as read and write directions, a lot of ideas in deep learning stop being separate tricks.</p>
@@ -477,10 +475,10 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>You might expect Adam to fix this, since it normalizes the update. But Adam normalizes each <em>entry</em> of the gradient separately: it divides every weight's gradient by its own running size. That equalizes coordinates, not directions. The loud directions of a weight matrix are usually spread across many entries at once, not lined up with any single coordinate, so rescaling entries one at a time cannot pull them apart.</p>
 <p>A tiny example shows how badly this can go. Take</p>
 \[ G = \begin{bmatrix} 0.6 & 0.4 \\ 0.4 & 0.6 \end{bmatrix} = 1\cdot\mathbf{u}_1\mathbf{v}_1^{\top} + 0.2\cdot\mathbf{u}_2\mathbf{v}_2^{\top}, \qquad \mathbf{u}_1 = \mathbf{v}_1 = \tfrac{1}{\sqrt2}(1,1),\quad \mathbf{u}_2 = \mathbf{v}_2 = \tfrac{1}{\sqrt2}(1,-1). \]
-<p>One loud direction with \(\sigma_1 = 1\) and one quiet direction with \(\sigma_2 = 0.2\). On its very first step, Adam's update is exactly the sign of each entry (later steps are smoother, but still entry by entry). Every entry here is positive, so that first update is \(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\), which has rank 1. The quiet direction is not just small anymore, it is gone.</p>
+<p>One loud direction with \(\sigma_1 = 1\) and one quiet direction with <span class="nw">\(\sigma_2 = 0.2\).</span> On its very first step, Adam's update is exactly the sign of each entry (later steps are smoother, but still entry by entry). Every entry here is positive, so that first update is <span class="nw">\(\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}\),</span> which has rank 1. The quiet direction is not just small anymore, it is gone.</p>
 <p>Muon keeps the directions and throws away the loudness. It orthonormalizes the update, replacing \(G\) with</p>
 \[ O = UV^{\top}, \]
-<p>the same read directions \(V\) and the same write directions \(U\), but with every singular value set to 1. In the example, \(O = \mathbf{u}_1\mathbf{v}_1^{\top} + \mathbf{u}_2\mathbf{v}_2^{\top} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\): both directions get exactly the same strength, whichever way they point. Computing an SVD every step would be slow, so Muon gets \(UV^{\top}\) approximately with a few cheap matrix multiplications (a Newton-Schulz iteration).</p>
+<p>the same read directions \(V\) and the same write directions <span class="nw">\(U\),</span> but with every singular value set to 1. In the example, <span class="nw">\(O = \mathbf{u}_1\mathbf{v}_1^{\top} + \mathbf{u}_2\mathbf{v}_2^{\top} = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\):</span> both directions get exactly the same strength, whichever way they point. Computing an SVD every step would be slow, so Muon gets \(UV^{\top}\) approximately with a few cheap matrix multiplications (a Newton-Schulz iteration).</p>
 
 <figure>
 <svg viewBox="0 0 700 290" role="img" aria-label="Three panels showing how each update stretches the unit circle. Gradient G: a thin ellipse with a long loud direction and a short quiet one. Adam, roughly the sign of each entry: a single line, the quiet direction is gone. Muon: a circle, both directions equal.">
@@ -553,14 +551,14 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <figcaption>Each token has its own vector, its residual stream, running up through the model. Attention blocks span all tokens and move information sideways between them. MLP blocks work on each token's stream on its own.</figcaption>
 </figure>
 
-<p>Write \(\mathbf{h}_i^{(\ell)}\) for the vector of token \(i\) after layer \(\ell\). Leaving out layer norms, one layer does two additions:</p>
+<p>Write \(\mathbf{h}_i^{(\ell)}\) for the vector of token \(i\) after layer <span class="nw">\(\ell\).</span> Leaving out layer norms, one layer does two additions:</p>
 \[ \tilde{\mathbf{h}}_i \;=\; \mathbf{h}_i^{(\ell-1)} + \underbrace{\mathrm{Attn}_\ell\big(\mathbf{h}_1^{(\ell-1)}, \dots, \mathbf{h}_T^{(\ell-1)}\big)_i}_{\text{what attention adds}}, \qquad \mathbf{h}_i^{(\ell)} \;=\; \tilde{\mathbf{h}}_i + \underbrace{\mathrm{MLP}_\ell\big(\tilde{\mathbf{h}}_i\big)}_{\text{what the MLP adds}} . \]
 <p>Nothing is ever replaced. Each block only adds something to the vector that is already there. Unroll this over all \(L\) layers and token \(i\)'s final vector is just its starting embedding plus everything every block added along the way:</p>
 \[ \mathbf{h}_i^{(L)} \;=\; \mathbf{h}_i^{(0)} \;+\; \sum_{\ell=1}^{L} \big(\text{attention contribution}\big)_{\ell,\,i} \;+\; \sum_{\ell=1}^{L} \big(\text{MLP contribution}\big)_{\ell,\,i} . \]
 <p>That running sum is the <strong>residual stream</strong>: one vector per token, passed from layer to layer, that every block <strong>reads</strong> from, by multiplying it with its own matrices, and <strong>writes</strong> to, by adding its output back.</p>
 <p>The two kinds of block do different jobs. Attention is the only place where tokens talk to each other: what it adds to token \(i\) is a weighted mix of information read from the other tokens' streams. It moves information sideways. The MLP looks at one token at a time, and it is exactly the picture from the start of this post. Its first matrix \(W_{\text{in}}\) has one row per neuron, and each row is a direction in the residual stream. A neuron fires when the stream points its way. Its second matrix \(W_{\text{out}}\) has one column per neuron, and each column is what that neuron writes back when it fires:</p>
 \[ \mathrm{MLP}(\mathbf{h}) \;=\; W_{\text{out}}\,\mathrm{GELU}(W_{\text{in}}\mathbf{h}) \;=\; \sum_{j} \mathrm{GELU}(\mathbf{w}^{\text{in}}_j\cdot\mathbf{h})\;\mathbf{c}^{\text{out}}_j . \]
-<p>So each neuron is one read and write pair: "if the stream points along \(\mathbf{w}^{\text{in}}_j\), add some \(\mathbf{c}^{\text{out}}_j\)."</p>
+<p>So each neuron is one read and write pair: "if the stream points along <span class="nw">\(\mathbf{w}^{\text{in}}_j\),</span> add some <span class="nw">\(\mathbf{c}^{\text{out}}_j\).</span>"</p>
 
 <figure>
 <svg viewBox="0 0 680 240" role="img" aria-label="A horizontal residual stream. An attention block and an MLP block each read from it with an arrow up and write back into it with an arrow down to a plus sign. Inside the MLP, two of five neurons are lit.">
@@ -597,12 +595,12 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 .sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
 </style>
 <ul class="sum">
-<li><strong>Neuron.</strong> It computes \(\mathbf{w}\cdot\mathbf{x} + b\), which measures how far the input points along the direction \(\mathbf{w}\). The nonlinearity switches the neuron on only when that alignment passes the threshold set by \(b\).</li>
-<li><strong>Layer.</strong> It stacks \(m\) such directions as the rows of \(W\). The rows are the input directions the layer reads, and the columns are the output directions its result is built from.</li>
+<li><strong>Neuron.</strong> It computes <span class="nw">\(\mathbf{w}\cdot\mathbf{x} + b\),</span> which measures how far the input points along the direction <span class="nw">\(\mathbf{w}\).</span> The nonlinearity switches the neuron on only when that alignment passes the threshold set by <span class="nw">\(b\).</span></li>
+<li><strong>Layer.</strong> It stacks \(m\) such directions as the rows of <span class="nw">\(W\).</span> The rows are the input directions the layer reads, and the columns are the output directions its result is built from.</li>
 <li><strong>Many layers.</strong> Each layer reads directions from the previous layer's output and writes a new vector. The nonlinearities decide which directions are active for a given input, and training learns the directions themselves.</li>
 <li><strong>Rank.</strong> The number of linearly independent directions a matrix has. It is both the number of independent directions the layer can read and the number it can write.</li>
-<li><strong>LoRA.</strong> It constrains the fine-tuning update to rank \(r\), so the update reads only \(r\) input directions and writes only \(r\) output directions, and the gradient is projected onto those directions.</li>
-<li><strong>SVD.</strong> It writes any matrix as \(\sum_i \sigma_i \mathbf{u}_i\mathbf{v}_i^{\top}\): read along orthogonal input directions \(\mathbf{v}_i\), scale by \(\sigma_i\), write along orthogonal output directions \(\mathbf{u}_i\). Often a few directions with large \(\sigma_i\) dominate.</li>
+<li><strong>LoRA.</strong> It constrains the fine-tuning update to rank <span class="nw">\(r\),</span> so the update reads only \(r\) input directions and writes only \(r\) output directions, and the gradient is projected onto those directions.</li>
+<li><strong>SVD.</strong> It writes any matrix as <span class="nw">\(\sum_i \sigma_i \mathbf{u}_i\mathbf{v}_i^{\top}\):</span> read along orthogonal input directions <span class="nw">\(\mathbf{v}_i\),</span> scale by <span class="nw">\(\sigma_i\),</span> write along orthogonal output directions <span class="nw">\(\mathbf{u}_i\).</span> Often a few directions with large \(\sigma_i\) dominate.</li>
 <li><strong>Muon.</strong> It keeps the singular directions of the gradient update and sets all their strengths to 1, so weak directions are not drowned out by dominant ones. Adam normalizes individual entries, so it cannot do this.</li>
 <li><strong>Transformer.</strong> Every block reads directions from the residual stream and adds directions back. Each MLP neuron is one read direction paired with one write direction, and attention moves information between the streams of different tokens.</li>
 </ul>
