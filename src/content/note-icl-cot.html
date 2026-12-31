@@ -1,0 +1,231 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Architectures, in-context learning and chain of thought</h1>
+<p class="series">LLM notes, 12 of 12<a href="pdf/icl-cot.pdf">Download PDF</a></p>
+<p>Notes on three connected questions: when an encoder-decoder beats a decoder-only model, how to think about in-context learning, and what chain of thought adds.</p>
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</a></li>
+<li><a href="#in-context-learning-the-final-mental-model">In-context learning: the final mental model</a></li>
+<li><a href="#chain-of-thought">Chain of thought</a></li>
+</ol>
+</nav>
+<h2 class="unnumbered" id="encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</h2>
+<p><strong>Encoder-decoder</strong> models \(p(y \mid x)\) with two stacks: a bidirectional encoder over the source, and a causal decoder with <strong>cross-attention</strong> in every layer (queries from the decoder; keys and values from the encoder’s <em>final</em> layer): \[p(y \mid x) = \prod_t p\big(y_t \mid y_{&lt;t}, \text{Enc}(x)\big), \qquad Q = h^{\text{dec}}W_Q,\quad K = h^{\text{enc}}_L W_K,\quad V = h^{\text{enc}}_L W_V .\] <strong>Decoder-only</strong> puts input and output in one sequence \([x; y]\) with one causal stack, <span class="nw">\(p(y \mid x) = \prod_t p(y_t \mid x, y_{&lt;t})\);</span> attending to the input is ordinary self-attention to the prefix.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Encoder-decoder</th>
+<th style="text-align: left;">Decoder-only</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Source tokens see</td>
+<td style="text-align: left;">the whole source</td>
+<td style="text-align: left;">only earlier tokens</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Output reads the input from</td>
+<td style="text-align: left;">the encoder’s last layer only</td>
+<td style="text-align: left;">the same layer of the prefix, at every layer</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Parameters</td>
+<td style="text-align: left;">two separate stacks</td>
+<td style="text-align: left;">one stack for reading and writing</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Attention cost (input <span class="nw">\(n\),</span> output <span class="nw">\(m\))</span></td>
+<td style="text-align: left;">\(n^2 + m^2 + mn\)</td>
+<td style="text-align: left;">\((n + m)^2\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Loss</td>
+<td style="text-align: left;">target tokens only</td>
+<td style="text-align: left;">every token (pretraining)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Caching</td>
+<td style="text-align: left;">any change to \(x\) re-encodes all of it</td>
+<td style="text-align: left;">prefix KV cache stays valid when tokens are appended</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Why decoder-only won.</strong></p>
+<ol>
+<li><p><strong>One objective that uses all text:</strong> next-token prediction needs no pairs and no corruption scheme; every token is a signal (T5 span corruption trains on about 15%).</p></li>
+<li><p><strong>Every task is one sequence:</strong> instructions, examples, chat turns, tool results and the answer are text to continue; this made prompting and ICL natural.</p></li>
+<li><p><strong>Caching and multi-turn:</strong> appending a turn keeps the cache; an encoder re-encodes everything.</p></li>
+<li><p><strong>Simplicity at scale:</strong> one homogeneous stack, all parameters used for both jobs.</p></li>
+<li><p><strong>Bidirectionality matters less than it seems:</strong> the tokens that generate the answer come after the whole input and see all of it at every layer.</p></li>
+<li><p><strong>Momentum</strong> after GPT-3.</p></li>
+</ol>
+<p><strong>Where decoder-only is weaker:</strong> long input with short output (cost); representations (embeddings, retrieval, classification still use encoders); small models on a fixed input-to-output task. Encoder-decoder survives where there is a clear source and target: translation (NLLB), speech (Whisper), T5 as the text encoder in image models.</p>
+<h3 class="unnumbered" id="decoder-only-models-for-translation">Decoder-only models for translation</h3>
+<p>They work, and lead on high-resource languages (those with a lot of digital text; resource = data, not speakers). Format: \([\text{source}; \langle\text{sep}\rangle; \text{target}]\) with loss on the target. Trained from scratch on the same parallel data at the same size, the two architectures are about equal.</p>
+<div class="qabox">
+<p><strong>Question.</strong> intuitively, why do decoder-only LLMs outperform dedicated translation models?</p>
+<p><strong>Answer.</strong> Data and scale, not the architecture. Translation needs (1) understanding the source, (2) writing the target fluently, (3) the mapping. A dedicated model learns all three from parallel pairs alone. An LLM learns (1) and (2) from monolingual text, thousands of times more plentiful, and needs parallel data only for (3), much of which it picks up from naturally occurring translations and shared multilingual representations. Hence better fluency, disambiguation from world knowledge, idioms, document-level consistency. Decoder-only is the architecture whose pretraining recipe scaled furthest. Encoder-decoders pretrained on monolingual text (mBART, mT5) benefit the same way. For low-resource languages there is little monolingual text either, so curated parallel data (NLLB) wins.</p>
+</div>
+<h3 class="unnumbered" id="why-decoder-only-representations-are-worse">Why decoder-only representations are worse</h3>
+<ol>
+<li><p><strong>The causal mask:</strong> <span class="nw">\(h_i = f(x_1, \dots, x_i)\).</span> In “the bank of the river”, the vector for “bank” is computed before “river”. Only the last token has seen everything. An encoder gives <span class="nw">\(h_i = f(x_1, \dots, x_n)\).</span></p></li>
+<li><p><strong>Pooling:</strong> mean pooling averages in under-contextualized early tokens; last-token pooling puts everything on one vector.</p></li>
+<li><p><strong>The objective:</strong> \(h_i\) is trained to predict token <span class="nw">\(i + 1\),</span> so it is shaped as a next-token predictor, not a summary of meaning.</p></li>
+</ol>
+<p>Evidence that the mask and objective are the cause, not the weights: switching a decoder to bidirectional attention with brief adaptation and contrastive training (LLM2Vec), or feeding the input twice (echo embeddings), fixes it. It does not hurt generation, because the answering tokens come after the whole input.</p>
+<p><strong>My CML model is encoder-decoder:</strong> “a translation task with a clear source and target, a small model (67M) trained from scratch on parallel data, where bidirectional source encoding helps most. At LLM scale I would use decoder-only.” It learns languages one after another with no shared pretraining, part of why forgetting is so severe.</p>
+<div class="note">
+<p><strong>In short.</strong> “An encoder-decoder reads the input bidirectionally and the decoder cross-attends to the encoder’s final layer. A decoder-only model puts input and output in one causal sequence. Decoder-only won because next-token prediction trains on every token of raw text, every task becomes text continuation so prompting and in-context learning work, the prefix cache survives across turns, and one stack is simpler to scale. The cost is causal encoding of the input, which matters for embeddings and small models but not for generation at scale.”</p>
+</div>
+<h2 class="unnumbered" id="in-context-learning-the-final-mental-model">In-context learning: the final mental model</h2>
+<p><strong>Part 1: task recognition (the main idea).</strong></p>
+<ol>
+<li><p>The weights are fixed and hold many skills from pretraining. The model knows France’s capital, language and currency.</p></li>
+<li><p>The model only ever predicts what comes next, given the context. It is never told the task.</p></li>
+<li><p>A bare query is ambiguous. “France \(\to\)” could want Paris, French or Euro, so the representation at that position does not commit to any of them.</p></li>
+<li><p>Examples change that representation. With “Japan \(\to\) Tokyo, India \(\to\) New Delhi” in front, it carries “this is about capitals” and the model answers Paris. With “Japan \(\to\) Yen” it answers Euro.</p></li>
+<li><p>Same weights, same query, different representation, different answer. Two examples cannot teach geography, but they can identify a task. So ICL is mostly task recognition.</p></li>
+</ol>
+<p><strong>Part 2: how the representation gets built (the induction-head idea).</strong></p>
+<ol>
+<li><p>A plausible mechanism is the induction head: find an earlier occurrence of the current pattern and bring forward what followed it (<span class="nw">\([A][B] \dots [A] \to [B]\))</span>. It takes two layers: a previous-token head writes into “Tokyo” the note “I came after Japan \(\to\)”; a later head at the final “\(\to\)” searches for “things that came after a country and an arrow”.</p></li>
+<li><p>At “France \(\to\)”, attention looks back at “Japan \(\to\)” and “India \(\to\)” and what followed. It does not copy “Tokyo”: it carries over what Tokyo and New Delhi have in common relative to their inputs, “capital of”. The model’s own knowledge turns that into Paris.</p></li>
+<li><p>When the answer <em>is</em> in the prompt (sentiment labels), the same look-back is literal copying: find the most similar example and copy its label.</p></li>
+<li><p>The model learned this in pretraining because text is repetitive (names, lists, tables, code): looking back at an earlier occurrence makes the next token easy to predict, so gradient descent shaped \(W_Q, W_K\) to find the occurrence and \(W_V, W_O\) to bring it forward. Both halves are needed, which is why the ability appears suddenly.</p></li>
+</ol>
+<p><strong>Evidence and nuance.</strong></p>
+<ol>
+<li><p><strong>Random</strong> labels in the examples barely hurt accuracy: recognition.</p></li>
+<li><p><strong>Flipped</strong> labels: small models ignore the flip (recognition again); <strong>large models follow it</strong>, so they can also learn a new mapping in context. Made-up labels (“\(\to\) blorp / zim”) are the pure learning case. The weights never change.</p></li>
+</ol>
+<div class="qabox">
+<p><strong>Question.</strong> how can a statistical model “learn” without updating weights?</p>
+<p><strong>Answer.</strong> The weights are one fixed function of the <em>whole</em> context, <span class="nw">\(\text{output} = f(W, \text{context})\).</span> Training improves the output by changing \(W\) (permanent). ICL improves it by changing the context (temporary): adding examples changes the vector at the query position, so the output changes. Nothing is stored. What the weights learned in pretraining is <em>how to read examples and adjust</em>; each prompt just runs that procedure.</p>
+</div>
+<p><strong>Practical:</strong> sensitive to order, choice and format; retrieving similar examples beats random; many-shot approaches fine-tuning; costs tokens on every call. Beats fine-tuning with little data, changing or many tasks, prototyping.</p>
+<p>(The Bayesian reading, prior over tasks times likelihood of each example, averaged prediction, is an interpretation I will not use here.)</p>
+<div class="note">
+<p><strong>In short.</strong> “The weights are fixed and hold many skills, but the model only predicts what comes next given the context. A bare query like ‘France, arrow’ is ambiguous: capital, language, currency. Put ‘Japan, Tokyo’ and ‘India, New Delhi’ in front and it answers Paris; put ‘Japan, Yen’ and it answers Euro. Same weights, same query. Two examples can’t teach geography, but they can identify the task, so it’s mostly task recognition, and random labels barely hurting is the evidence. For how, the plausible mechanism is induction heads: attention finds earlier occurrences of the current pattern and brings forward what followed. For classification that’s copying a similar example’s label; here it carries over the shared relation and the model’s knowledge does the rest. Large models can also learn new mappings in context, but the weights never change.”</p>
+</div>
+<h2 class="unnumbered" id="chain-of-thought">Chain of thought</h2>
+<p><strong>Three reasons it helps.</strong></p>
+<ol>
+<li><p><strong>More serial computation.</strong> One pass has fixed depth <span class="nw">\(L\);</span> each written token feeds back in, so reasoning gives depth of about <span class="nw">\(L \times T\).</span> It lets the model spend more <em>sequential</em> compute (a wider model adds only parallel compute), and more of it on harder problems. Not just extra passes: with meaningless filler tokens most of the benefit disappears.</p></li>
+<li><p><strong>A scratchpad.</strong> Intermediate results sit in the context, where attention reads them exactly.</p></li>
+<li><p><strong>Decomposition.</strong> Each step is small enough for one pass and looks like training text. “Spouse of the director of Inception?”: one pass must chain two lookups internally (multi-hop, <span class="nw">\(r_2(r_1(e))\),</span> with Nolan as the bridge entity); written out, the second hop is a one-hop question about a name in the context.</p></li>
+</ol>
+<p><strong>Two separate questions.</strong></p>
+<ul>
+<li><p><strong>What makes multi-step reasoning possible at all?</strong> Chain of thought. It supplies the extra sequential computation and the scratchpad. Without it, no amount of training gets past the depth of one forward pass.</p></li>
+<li><p><strong>What makes the reasoning good?</strong> The training signal. RLVR decides which chains the model learns to write.</p></li>
+</ul>
+<p>So a modern reasoning model is <strong>CoT trained with RL</strong>: the chain is the inference-time behaviour, RL with a verifiable reward on the final answer is how it is trained. CoT without RL is capped at imitation; RL without CoT is capped by the depth of one pass. RLVR does not ask for reasoning: it rewards outcomes, and good chains are what the model discovers to get them (R1-Zero’s reasoning grew longer unprompted). Side effect: nothing in the reward forces the chain to stay legible.</p>
+<p><strong>How CoT has been elicited, in three stages.</strong></p>
+<ol>
+<li><p><strong>2022, prompting only.</strong> Few-shot CoT (worked examples in the prompt) and zero-shot CoT (“Let’s think step by step”). No weights changed. It worked because pretraining text is full of worked solutions, so the model already knew how to write reasoning; the prompt selected that mode (task recognition again).</p></li>
+<li><p><strong>2022 to 2024, trained in by SFT.</strong> Chat models fine-tuned on responses that show their work; SFT on rationales, STaR-style filtering, distillation of traces.</p></li>
+<li><p><strong>Late 2024 on, trained in by RL as a separate thinking phase.</strong> Reward only on the final answer; a marked thinking section and a budget.</p></li>
+</ol>
+<p>The three reasons are the same in every stage; only the way reasoning is elicited changed.</p>
+<p><strong>STaR (Self-Taught Reasoner).</strong> Generate reasoning and an answer for each question; keep the cases where the final answer matches the key; fine-tune on them; repeat (each round from the original model). The model is its own data generator: rejection sampling. Rationalization: for misses, show the answer as a hint and keep the reasoning without the hint. The verifier is an <em>answer key checked automatically</em>, not a human, so STaR is a simple form of RLVR, not RLHF. Weakness: a lucky answer with wrong reasoning is reinforced. (STaR vs GRPO on four samples: RL notes, section 14.3.)</p>
+<p><strong>Faithfulness.</strong> The chain is not guaranteed to be the computation performed (biased few-shot prompts change the answer without the chain mentioning it; sometimes truncating the chain does not change the answer). <strong>CoT monitoring</strong>, a second model reading the reasoning to catch bad intent before an action runs, works only as far as the reasoning is faithful: most reliable when the task is hard enough that the chain is needed as working memory; training against the monitor can teach hiding. Measured by catch rate at a fixed false-positive rate.</p>
+<div class="note">
+<p><strong>In short.</strong> “A forward pass has fixed depth, so a fixed amount of sequential computation. Chain of thought feeds each written step back in, so depth becomes layers times tokens, and intermediate results sit in the context where attention can read them. It started in 2022 as pure prompting, which worked because the model had seen worked solutions in pretraining; then it was trained in with SFT on rationales, and now with RL that rewards only the final answer. So chain of thought is what makes multi-step reasoning possible, and RL is what makes it good. The caveat is faithfulness: the chain may not be the real computation, which matters for monitoring.”</p>
+</div>
+<nav class="notenav"><a href="encoders.html">← Encoders, BERT and T5</a><a href="../notes.html">All notes →</a></nav>
+</article>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

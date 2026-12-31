@@ -1,0 +1,641 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<main>
+<article>
+<h1>Encoders, BERT and T5</h1>
+<p class="series">LLM notes, 11 of 12<a href="pdf/encoders.pdf">Download PDF</a></p>
+<p>Notes on the transformers that are not decoder-only: the encoder and the encoder-decoder, why decoder-only models took over, BERT and how it is pretrained and fine-tuned, and T5 and BART.</p>
+<nav class="toc" aria-label="Contents">
+<p>Contents</p>
+<ol>
+<li><a href="#three-architectures-one-difference-who-can-attend-to-whom">Three architectures, one difference: who can attend to whom</a></li>
+<li><a href="#the-2017-encoder-decoder-attention-is-all-you-need">The 2017 encoder-decoder (“Attention Is All You Need”)</a></li>
+<li><a href="#inference-and-training">Inference and training</a></li>
+<li><a href="#encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</a></li>
+<li><a href="#encoder-only-bert">Encoder-only: BERT</a></li>
+<li><a href="#bert-training-masked-language-modelling">BERT training: masked language modelling</a></li>
+<li><a href="#bert-training-next-sentence-prediction">BERT training: next sentence prediction</a></li>
+<li><a href="#berts-uses-one-pretrained-encoder-a-small-head-per-task">BERT’s uses: one pretrained encoder, a small head per task</a></li>
+<li><a href="#t5-and-bart-pretrained-encoder-decoders">T5 and BART: pretrained encoder-decoders</a></li>
+</ol>
+</nav>
+<h2 id="three-architectures-one-difference-who-can-attend-to-whom">Three architectures, one difference: who can attend to whom</h2>
+<p>All three are built from the same transformer blocks.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Family</th>
+<th style="text-align: left;">Attention</th>
+<th style="text-align: left;">Trained to</th>
+<th style="text-align: left;">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Decoder-only</td>
+<td style="text-align: left;">causal: each token sees only earlier tokens</td>
+<td style="text-align: left;">predict the next token</td>
+<td style="text-align: left;">GPT, Llama</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Encoder-only</td>
+<td style="text-align: left;">bidirectional: each token sees all tokens, left and right</td>
+<td style="text-align: left;">fill in masked tokens</td>
+<td style="text-align: left;">BERT, RoBERTa</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Encoder-decoder</td>
+<td style="text-align: left;">encoder bidirectional over the input; decoder causal over the output, plus cross-attention into the encoder</td>
+<td style="text-align: left;">map an input sequence to an output sequence</td>
+<td style="text-align: left;">Transformer (2017), T5, BART</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>“The bank by the river was steep”: with a causal mask, “bank” sees only “The bank” and can’t use “river” to decide its meaning; with bidirectional attention it attends to “river” too, so its representation already reflects “river bank”. That is why encoders give better <em>representations</em> of a whole input, but can’t generate left to right: every token peeks at the future.</p>
+<h2 id="the-2017-encoder-decoder-attention-is-all-you-need">The 2017 encoder-decoder (“Attention Is All You Need”)</h2>
+<p>Built for translation. Running example: Hindi \(\to\) English, source “<span>बिल्ली बैठी</span>” (“the cat sat”).</p>
+<p><strong>The encoder: the same block as the decoder, minus the causal mask.</strong> Each layer is self-attention then MLP, each with a residual and LayerNorm (post-norm in the original, pre-norm in modern models): \[x \leftarrow \text{LN}\big(x + \text{SelfAttn}(x)\big), \qquad x \leftarrow \text{LN}\big(x + \text{MLP}(x)\big).\] No causal mask: every source token attends to every other, since the source is fully known and nothing needs hiding. The output after all \(L\) layers is one <em>contextual</em> vector per source token, <span class="nw">\(H = (h_1, \dots, h_S) \in \mathbb{R}^{S \times d}\),</span> computed <strong>once</strong> per input: the “memory” the decoder reads.</p>
+<p><strong>The decoder: the decoder you know, plus cross-attention.</strong> Each decoder layer has three sublayers, in this order: \[x \leftarrow x + \text{MaskedSelfAttn}(x) \;\to\; x \leftarrow x + \text{CrossAttn}(x, H) \;\to\; x \leftarrow x + \text{MLP}(x)\] (each with its LayerNorm).</p>
+<ol>
+<li><p><strong>Masked self-attention</strong> on what has been generated so far: target context (“I’ve produced <em>The</em>, a noun comes next”).</p></li>
+<li><p><strong>Cross-attention</strong> into the encoder representations: source information. The decoder uses its own context to form the query (“which source word gives me that noun?”).</p></li>
+<li><p><strong>MLP</strong>: processes the combined result at each position.</p></li>
+</ol>
+<p>After the last layer: unembedding and softmax over the <em>target</em> vocabulary.</p>
+<p><strong>Cross-attention in detail.</strong> Queries come from the decoder, keys and values from the encoder output, one per source token: \[q = x_{\text{dec}} W_Q, \qquad k_j = h_j W_K, \qquad v_j = h_j W_V \quad (j = 1, \dots, S),\] \[\text{CrossAttn} = \text{softmax}\!\left(\frac{q\, K^\top}{\sqrt{d&#39;}}\right) V .\] No causal mask here: the whole source is visible. When producing “cat” the query’s weight lands mostly on <span>बिल्ली</span>’s key, so its value dominates: a learned soft <strong>alignment</strong> between source and target words. Why queries from the decoder and keys/values from the encoder: the decoder is the side that <em>needs</em> information at each output position (one query per target token, so one result per target position), and the source is what gets <em>searched</em>. The \(h_j\) are not raw embeddings: after \(L\) bidirectional layers each is a contextual representation of token \(j\) given the whole source.</p>
+<p><strong>Every decoder layer reads the same final <span class="nw">\(H\).</span></strong> Decoder layer 1 does not read encoder layer 1; all decoder layers read the top of the encoder. Each decoder layer has its <em>own</em> <span class="nw">\(W_Q^{(\ell)}, W_K^{(\ell)}, W_V^{(\ell)}\),</span> so each projects the same \(H\) differently and looks for different things in it.</p>
+<h2 id="inference-and-training">Inference and training</h2>
+<p><strong>The source goes only into the encoder.</strong> The decoder never sees the Hindi tokens directly; it gets the <em>English</em> being generated and reads the Hindi only through cross-attention.</p>
+<ol>
+<li><p><strong>Encode once</strong>: “<span>बिल्ली बैठी</span>” \(\to\) \(L\) encoder layers \(\to\) <span class="nw">\(H\).</span></p></li>
+<li><p><strong>Decode step 1</strong>: input <code>&lt;bos&gt;</code>; masked self-attention over <code>&lt;bos&gt;</code>; cross-attention into <span class="nw">\(H\);</span> MLP; softmax over English \(\to\) “The”.</p></li>
+<li><p><strong>Step 2</strong>: input <code>&lt;bos&gt; The</code>; cross-attention into the same <span class="nw">\(H\),</span> now pointing mostly at <span>बिल्ली</span> \(\to\) “cat”.</p></li>
+<li><p>And so on: “sat”, then <code>&lt;eos&gt;</code>. Greedy or beam search (beam search was standard for translation).</p></li>
+</ol>
+<p>Caching: the decoder’s self-attention uses a KV cache as usual; the cross-attention keys and values <span class="nw">\(H W_K^{(\ell)}\),</span> \(H W_V^{(\ell)}\) are computed once per layer and reused at every step.</p>
+<p><strong>Training: teacher forcing.</strong> Encoder input: “<span>बिल्ली बैठी</span>”. Decoder input: the reference English shifted right, <code>&lt;bos&gt; The cat sat</code>; decoder targets <code>The cat sat &lt;eos&gt;</code>. All positions in one parallel pass, with the causal mask stopping each position from seeing later English tokens. Exactly like SFT, with the source as conditioning.</p>
+<p><strong>One loss, end to end.</strong> Next-token cross-entropy on the target tokens only, \[\mathcal{L} = -\sum_t \log p_\theta\big(y_t \mid y_{&lt;t},\, x\big),\] trains both stacks: the gradient flows through the decoder, through cross-attention into <span class="nw">\(H\),</span> and down through all encoder layers. The encoder has no loss of its own; it learns whatever representation of the source makes the decoder’s predictions best. Pretrained encoder-decoders (T5, BART) are trained on corrupted input \(\to\) original output, but it is still one decoder-side loss updating everything.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Encoder</th>
+<th style="text-align: left;">Decoder</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Gets</td>
+<td style="text-align: left;">the source, once, all at once</td>
+<td style="text-align: left;">the target so far, from <code>&lt;bos&gt;</code>, one token per step</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Self-attention</td>
+<td style="text-align: left;">bidirectional</td>
+<td style="text-align: left;">causal</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cross-attention</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">queries from decoder, keys/values from final \(H\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sublayers per layer</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Original base model: 6 encoder + 6 decoder layers, <span class="nw">\(d = 512\),</span> 8 heads, MLP hidden 2048, shared BPE vocabulary of about 37k tokens, post-norm, sinusoidal positions, label smoothing 0.1.</p>
+<p><strong>In short:</strong> “The 2017 Transformer is an encoder-decoder for translation. The encoder is the usual block without a causal mask, producing one contextual vector per source token, computed once. Each decoder layer does masked self-attention over the target so far, then cross-attention where its queries attend to keys and values from the final encoder output, then an MLP; every decoder layer reads the same final encoder states through its own projections. The source only enters the encoder; the decoder starts from BOS and is trained with teacher forcing on the shifted target, with a single next-token loss that trains both stacks end to end.”</p>
+<h2 id="encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</h2>
+<p><strong>Why encoder-decoder fits translation.</strong></p>
+<ol>
+<li><p><strong>A clean split between input and output</strong>: the source is given in full, the output is a different sequence in a different language; one stack reads, one writes.</p></li>
+<li><p><strong>Bidirectional reading of the source helps</strong>: word order differs across languages. Hindi is verb-final (<span>बिल्ली चटाई पर बैठी</span>, “cat mat on sat”), English puts the verb second (“the cat sat on the mat”); the encoder sees the whole source, including the verb at the end, before the decoder writes anything.</p></li>
+<li><p><strong>The source is encoded once</strong>: every decoding step reuses the fixed <span class="nw">\(H\),</span> so generation can be cheap (big encoder, smaller decoder).</p></li>
+<li><p><strong>The data comes as pairs</strong>: (source, target), naturally seq2seq.</p></li>
+<li><p><strong>History</strong>: neural translation came from RNN encoder-decoders with attention (Bahdanau et al., 2014); the Transformer replaced the RNNs and kept the shape.</p></li>
+</ol>
+<p><strong>Why decoder-only won in general.</strong></p>
+<ol>
+<li><p><strong>Every token is a training signal, on any text</strong>: next-token prediction uses raw text as-is, no input/output split, a loss at every position (MLM uses \(\sim\)15%; T5’s span corruption predicts only the masked spans).</p></li>
+<li><p><strong>Everything becomes “continue the text”</strong>: translation, QA, code, chat and few-shot examples all fit one format, which made in-context learning and prompting natural.</p></li>
+<li><p><strong>Conversations have no fixed boundary</strong>: today’s output is tomorrow’s input. Decoder-only keeps the whole conversation as one sequence and reuses its KV cache; an encoder-decoder would re-encode the growing history every turn.</p></li>
+<li><p><strong>One stack, one set of weights</strong> for understanding and generation: simpler to scale, train and serve, and the inference ecosystem (KV caching, speculative decoding, batching) is built around it.</p></li>
+<li><p><strong>At scale, bidirectionality matters less</strong>: a big causal model reads well enough. Wang et al. (2022), same compute: causal decoders best at zero-shot after pretraining, encoder-decoders best after multitask fine-tuning.</p></li>
+</ol>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Encoder-decoder</th>
+<th style="text-align: left;">Decoder-only</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Reads the input</td>
+<td style="text-align: left;">bidirectionally</td>
+<td style="text-align: left;">causally</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Training data</td>
+<td style="text-align: left;">input/output pairs, or corrupted \(\to\) original</td>
+<td style="text-align: left;">any raw text</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Training signal</td>
+<td style="text-align: left;">only on the output (or masked spans)</td>
+<td style="text-align: left;">every token</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Multi-turn chat</td>
+<td style="text-align: left;">re-encode the history each turn</td>
+<td style="text-align: left;">one sequence, KV cache reused</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Strengths</td>
+<td style="text-align: left;">fixed input \(\to\) output tasks</td>
+<td style="text-align: left;">generality, in-context learning, scaling</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Middle ground: prefix LM.</strong> One stack, bidirectional attention over the prompt, causal over the output (some T5 variants, UL2, PaLI).</p>
+<p><strong>Where encoder-decoders are still used.</strong> Translation systems (NLLB, Marian; large decoder-only LLMs now translate well too); speech recognition (Whisper: audio encoder + text decoder with cross-attention); summarization and rewriting (BART, T5, Flan-T5, especially small fine-tuned models); multimodal (Flamingo-style cross-attention into image features, versus LLaVA-style image tokens placed in the decoder’s sequence, the decoder-only approach).</p>
+<p><strong>In short:</strong> “Encoder-decoders suit tasks with a fixed input and a separate output, like translation or speech recognition: the encoder reads the whole source bidirectionally once, which helps with things like word-order differences, and the decoder generates while cross-attending to it. Decoder-only won for general LLMs because next-token prediction turns any raw text into training signal at every token, every task becomes text continuation, which enables in-context learning, multi-turn chat is one growing sequence with a reusable KV cache, and one stack is simpler to scale and serve. At scale the advantage of bidirectional reading mostly disappears. Encoder-decoders survive where the split is natural: translation systems, Whisper, small summarization models.”</p>
+<h2 id="encoder-only-bert">Encoder-only: BERT</h2>
+<p><strong>What it is.</strong> Just the encoder stack: bidirectional self-attention, no decoder. Every input token comes out with its own final, contextual vector after \(L\) layers (like \(H\) in the encoder-decoder): “bank” in “the bank by the river” carries “river bank”. A special token <code>[CLS]</code> is added at the start of every input, and its final vector is used as the representation of the whole input. With bidirectional attention <code>[CLS]</code> attends to every token at every layer, and since it is not a real word it has no meaning of its own to preserve, so it is free to become a summary. <strong>But it only becomes a good summary through training</strong>: nothing in the architecture makes it meaningful. In pretraining, Next Sentence Prediction is read off <code>[CLS]</code> (below); in fine-tuning a classifier sits on it; raw <code>[CLS]</code> vectors straight from pretraining are poor for “are these two sentences similar?”, which is why embedding models get extra contrastive training.</p>
+<p><strong>Notation.</strong> <span class="nw">\(h^{(\ell)}_i\):</span> superscript \((\ell)\) is the layer, subscript \(i\) the position, 0-based with <code>[CLS]</code> at position 0 so that word \(i\) sits at position <span class="nw">\(i\).</span> For a 4-word sentence, <code>[CLS] </code>\(w_1\)<code> </code>\(w_2\)<code> </code>\(w_3\)<code> </code>\(w_4\)<code> [SEP]</code>:</p>
+<div class="center">
+<div class="tw2"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Position \(i\)</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Token</td>
+<td style="text-align: left;"><code>[CLS]</code></td>
+<td style="text-align: left;">\(w_1\)</td>
+<td style="text-align: left;">\(w_2\)</td>
+<td style="text-align: left;">\(w_3\)</td>
+<td style="text-align: left;">\(w_4\)</td>
+<td style="text-align: left;"><code>[SEP]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Input embedding</td>
+<td style="text-align: left;">\(h^{(0)}_0\)</td>
+<td style="text-align: left;">\(h^{(0)}_1\)</td>
+<td style="text-align: left;">\(h^{(0)}_2\)</td>
+<td style="text-align: left;">\(h^{(0)}_3\)</td>
+<td style="text-align: left;">\(h^{(0)}_4\)</td>
+<td style="text-align: left;">\(h^{(0)}_5\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Final output</td>
+<td style="text-align: left;">\(h^{(L)}_0\)</td>
+<td style="text-align: left;">\(h^{(L)}_1\)</td>
+<td style="text-align: left;">\(h^{(L)}_2\)</td>
+<td style="text-align: left;">\(h^{(L)}_3\)</td>
+<td style="text-align: left;">\(h^{(L)}_4\)</td>
+<td style="text-align: left;">\(h^{(L)}_5\)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>\(h^{(L)}_0\) is the <code>[CLS]</code> summary, \(h^{(L)}_1, \dots, h^{(L)}_4\) the words’ contextual representations, \(h^{(L)}_5\) is <code>[SEP]</code>. <code>[SEP]</code> marks the end of a segment; two segments are used for pairs, <code>[CLS] question [SEP] passage [SEP]</code>.</p>
+<p><strong>Why not next-token prediction?</strong> Bidirectional attention with no causal mask means leakage: every position can see the token it is supposed to predict, so the model would just copy it, with zero loss and nothing learned. Next-token prediction needs a causal mask hiding the future.</p>
+<h2 id="bert-training-masked-language-modelling">BERT training: masked language modelling</h2>
+<p><strong>Idea.</strong> Hide some tokens and predict them from both sides: <code>[CLS] the [MASK] by the river was [MASK] [SEP]</code> \(\to\) “bank”, “steep”. The hidden tokens aren’t in the input, so there is nothing to copy; “by the river” (to the right) helps predict “bank”.</p>
+<p><strong>Step 1: the input.</strong> A sentence of \(n\) words \(w_1, \dots, w_n\) is wrapped in special tokens, \(T = n + 2\) positions: \[x = \big(x_0, x_1, \dots, x_{T-1}\big) = \big(\texttt{[CLS]},\ w_1,\ \dots,\ w_n,\ \texttt{[SEP]}\big).\] Running example, “the bank by the river was steep” (<span class="nw">\(n = 7\),</span> <span class="nw">\(T = 9\))</span>:</p>
+<div class="center">
+<div class="tw2"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(i\)</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">\(x_i\)</td>
+<td style="text-align: left;"><code>[CLS]</code></td>
+<td style="text-align: left;">the</td>
+<td style="text-align: left;">bank</td>
+<td style="text-align: left;">by</td>
+<td style="text-align: left;">the</td>
+<td style="text-align: left;">river</td>
+<td style="text-align: left;">was</td>
+<td style="text-align: left;">steep</td>
+<td style="text-align: left;"><code>[SEP]</code></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Step 2: choose the positions to predict.</strong> \(\mathcal{M}\) is a random subset of the real-token positions (never <code>[CLS]</code> or <code>[SEP]</code>), each chosen with probability 0.15. Example: <span class="nw">\(\mathcal{M} = \{2, 5, 7\}\).</span></p>
+<p><strong>Step 3: corrupt the input.</strong> \[\tilde x_i = \begin{cases} x_i &amp; i \notin \mathcal{M} \\ \texttt{[MASK]} &amp; i \in \mathcal{M},\ \text{prob. } 0.8 \\ \text{a random vocabulary token} &amp; i \in \mathcal{M},\ \text{prob. } 0.1 \\ x_i \ (\text{unchanged}) &amp; i \in \mathcal{M},\ \text{prob. } 0.1 \end{cases}\] Example: position 2 \(\to\) <code>[MASK]</code>, position 5 \(\to\) random “piano”, position 7 \(\to\) unchanged “steep”. The model’s actual input, the <strong>whole corrupted sequence</strong> <span class="nw">\(\tilde x = (\tilde x_0, \dots, \tilde x_{T-1})\):</span></p>
+<div class="center">
+<div class="tw2"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(i\)</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><strong>2</strong></td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><strong>5</strong></td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"><strong>7</strong></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">\(\tilde x_i\)</td>
+<td style="text-align: left;"><code>[CLS]</code></td>
+<td style="text-align: left;">the</td>
+<td style="text-align: left;"><strong><code>[MASK]</code></strong></td>
+<td style="text-align: left;">by</td>
+<td style="text-align: left;">the</td>
+<td style="text-align: left;"><strong>piano</strong></td>
+<td style="text-align: left;">was</td>
+<td style="text-align: left;"><strong>steep</strong></td>
+<td style="text-align: left;"><code>[SEP]</code></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>The model does not know which positions are in <span class="nw">\(\mathcal{M}\):</span> “piano” and “steep” look like ordinary tokens.</p>
+<p><strong>Step 4: input embeddings.</strong> Each position’s input vector is the sum of three embeddings, \[h^{(0)}_i = E[\tilde x_i] + P[i] + S[\text{seg}_i] \in \mathbb{R}^d,\] token embedding <span class="nw">\(E\),</span> learned position embedding \(P\) (up to 512), segment embedding \(S\) (A or B). Stacked: <span class="nw">\(H^{(0)} \in \mathbb{R}^{T \times d}\).</span></p>
+<p><strong>Step 5: \(L\) encoder layers with bidirectional attention.</strong> \(H^{(\ell)} = \text{EncoderLayer}(H^{(\ell-1)})\) for <span class="nw">\(\ell = 1, \dots, L\),</span> each self-attention then MLP with residuals and LayerNorm. Per head, \[A = \text{softmax}\!\left(\frac{Q K^\top}{\sqrt{d&#39;}} + M_{\text{pad}}\right),\] with no causal mask: every position attends to all \(T\) positions; \(M_{\text{pad}}\) only blocks padding when sequences in a batch differ in length.</p>
+<p><strong>Step 6: outputs.</strong> One contextual vector per position, <span class="nw">\(h^{(L)}_i\);</span> the whole-input summary is \(h^{(L)}_0\) (<code>[CLS]</code>).</p>
+<p><strong>Step 7: MLM head.</strong> At position <span class="nw">\(i\),</span> a distribution over the vocabulary computed from the whole of <span class="nw">\(\tilde x\):</span> \[p_\theta\big(X_i = v \mid \tilde x\big) = \text{softmax}\big(g(h^{(L)}_i)\, W_U + b\big)_v,\] where \(g\) is a small dense + GELU + LayerNorm layer and \(W_U\) is usually tied to the input embeddings (<span class="nw">\(W_U = E^\top\))</span>. Here \(X_i\) is “the token at position \(i\)”, treated as a random variable. <strong>Why the position must appear explicitly</strong>: in GPT, <span class="nw">\(p(x_i \mid x_{&lt;i})\),</span> the conditioning changes with \(i\) and already says which position is meant. In BERT the conditioning is <em>always the same</em> whole <span class="nw">\(\tilde x\),</span> and the model outputs a distribution at every position, so \(p(\text{bank} \mid \tilde x)\) alone would be ambiguous (“the” appears at positions 1 and 4, two different numbers). \(p_\theta(X_i = x_i \mid \tilde x)\) means “the probability that the token at position \(i\) is <span class="nw">\(x_i\),</span> given the whole corrupted sequence”.</p>
+<p><strong>Step 8: the loss</strong>, cross-entropy at the chosen positions only, against the <em>original</em> tokens: \[\mathcal{L}_{\text{MLM}} = -\frac{1}{|\mathcal{M}|}\sum_{i \in \mathcal{M}} \log p_\theta\big(X_i = x_i \mid \tilde x_0, \dots, \tilde x_{T-1}\big).\] Compare GPT: <span class="nw">\(\log p_\theta(x_i \mid x_0, \dots, x_{i-1})\),</span> only earlier tokens, uncorrupted. BERT conditions on <em>all</em> positions, corrupted at the chosen ones. For the example, one forward pass of \(\tilde x\) gives a distribution at every position, and we read three: \[\mathcal{L}_{\text{MLM}} = -\frac{1}{3}\Big[\log p_\theta(X_2 = \text{bank} \mid \tilde x) + \log p_\theta(X_5 = \text{river} \mid \tilde x) + \log p_\theta(X_7 = \text{steep} \mid \tilde x)\Big],\] each conditioned on the same whole sequence <code>[CLS] the [MASK] by the piano was steep [SEP]</code>.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Term</th>
+<th style="text-align: left;">Position \(i\) sees</th>
+<th style="text-align: left;">Must output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(i = 2\)</td>
+<td style="text-align: left;"><code>[MASK]</code> at itself; the rest of the sequence on both sides</td>
+<td style="text-align: left;">bank: fill in a blank</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">\(i = 5\)</td>
+<td style="text-align: left;">“piano” at itself; the rest of the sequence</td>
+<td style="text-align: left;">river: notice “piano” doesn’t fit and fix it</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">\(i = 7\)</td>
+<td style="text-align: left;">“steep” at itself (the answer is visible); the rest of the sequence</td>
+<td style="text-align: left;">steep: confirm a normal-looking token</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>The other six positions give no loss. Two things to notice: the same corrupted context is shared by all three predictions (position 2 predicts “bank” while seeing “piano”, not “river”, at position 5), and at position 7 the answer is visible, but since the model doesn’t know position 7 was chosen it can’t switch to copying only there; it has to keep good representations of every token.</p>
+<p><strong>Why 80/10/10 and not always <code>[MASK]</code>.</strong> <code>[MASK]</code> never appears when BERT is used later (fine-tuning, embeddings). If every chosen token became <code>[MASK]</code>, the model would learn “only build a good representation where there’s a <code>[MASK]</code>”. 10% random means the model can’t trust that a visible token is correct, so it must represent <em>every</em> token from its context; 10% unchanged keeps the representations of real tokens aligned with what the model will see later.</p>
+<p><strong>The cost.</strong> Only about 15% of positions give a learning signal per pass (in the example, 3 of 7 words; typically 1 for a sentence this short), whereas a decoder gets a next-token loss at every position. MLM learns less per token of data: one reason decoder-only pretraining scales better.</p>
+<h2 id="bert-training-next-sentence-prediction">BERT training: next sentence prediction</h2>
+<p><strong>Goal.</strong> MLM teaches relationships between tokens <em>within</em> a text, but many target tasks take two texts and ask how they relate: question answering (question, passage), natural language inference (premise, hypothesis), paraphrase detection. NSP was meant to give a pretraining signal about pairs of segments.</p>
+<p><strong>Data.</strong> From a corpus of documents, take a segment A (one or more sentences). 50% of the time B is the segment that actually follows A in the same document (label IsNext); 50% of the time B is a random segment from another document (NotNext). The labels come for free from document order. Example: A = “the bank by the river was steep”; IsNext B = “it was hard to climb”; NotNext B = “stock prices rose sharply today”.</p>
+<p><strong>Input.</strong> <code>[CLS]</code> A <code>[SEP]</code> B <code>[SEP]</code>, with segment embeddings marking which tokens belong to A and B. For A = “the bank was steep”, B = “it was hard”:</p>
+<div class="center">
+<div class="tw2"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(i\)</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">token</td>
+<td style="text-align: left;"><code>[CLS]</code></td>
+<td style="text-align: left;">the</td>
+<td style="text-align: left;">bank</td>
+<td style="text-align: left;">was</td>
+<td style="text-align: left;">steep</td>
+<td style="text-align: left;"><code>[SEP]</code></td>
+<td style="text-align: left;">it</td>
+<td style="text-align: left;">was</td>
+<td style="text-align: left;">hard</td>
+<td style="text-align: left;"><code>[SEP]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">segment</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">B</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>MLM masking is applied to this same input at the same time.</p>
+<p><strong>Forward pass and prediction.</strong> One pass through the \(L\) bidirectional layers: <code>[CLS]</code> attends to every token of both segments, and A’s tokens attend to B’s and vice versa. Then \[c = \tanh\big(W_p\, h^{(L)}_0 + b_p\big) \ \ \text{(the pooler)}, \qquad p_\theta(\text{IsNext} \mid \tilde x) = \text{softmax}\big(c\, W_{\text{NSP}}\big), \quad W_{\text{NSP}} \in \mathbb{R}^{d \times 2}.\]</p>
+<p><strong>Loss.</strong> \[\mathcal{L}_{\text{NSP}} = -\log p_\theta\big(\text{correct label} \mid \tilde x\big), \qquad \mathcal{L} = \mathcal{L}_{\text{MLM}} + \mathcal{L}_{\text{NSP}} .\] The same forward pass serves both: MLM reads the chosen positions, NSP reads position 0. NSP is the only loss read from position 0, which is what pushes \(h^{(L)}_0\) toward being a summary of the pair.</p>
+<p><strong>Why it was dropped.</strong> It is too easy, for the wrong reason: a NotNext segment comes from a different document, so it is usually about a different topic (“river bank” vs “stock prices”); the model can score well by detecting a topic mismatch without learning whether B actually follows A. Packing two segments into one input also made training segments shorter. RoBERTa (2019) removed NSP, trained on full-length contiguous text, and did better downstream. ALBERT replaced it with <strong>sentence order prediction</strong>: two consecutive segments from the same document, either in order or swapped; same topic either way, so the model must learn order and coherence.</p>
+<p><strong>In short:</strong> “BERT is an encoder-only transformer with bidirectional attention, so it can’t do next-token prediction: every position would see its own target. Instead it uses masked language modelling: choose 15% of positions, replace 80% of those with a mask token, 10% with a random token and leave 10% unchanged, run the whole corrupted sequence through the encoder, and apply cross-entropy at the chosen positions against the original tokens, so each prediction conditions on context from both sides. Only those positions give signal, which makes it less data-efficient than next-token prediction. The original BERT added next-sentence prediction, a binary classifier on the <code>[CLS]</code> output for whether segment B follows segment A, which is what trained <code>[CLS]</code>; it was dropped because random B segments are usually off-topic, so it reduces to topic detection.”</p>
+<h2 id="berts-uses-one-pretrained-encoder-a-small-head-per-task">BERT’s uses: one pretrained encoder, a small head per task</h2>
+<p>The recipe is always the same: take pretrained BERT, add a small head on its outputs, and fine-tune <em>all</em> the weights on a few thousand labelled examples. In 2018 this beat task-specific models on almost everything (GLUE, SQuAD).</p>
+<p><strong>1. Sequence classification</strong> (sentiment, spam, NLI). Read the <code>[CLS]</code> output: \[c = \tanh\big(W_p\, h^{(L)}_0 + b_p\big), \qquad p_\theta(y \mid x) = \text{softmax}\big(c\, W_c\big), \qquad \mathcal{L} = -\log p_\theta(y_{\text{true}} \mid x).\] Single sentence: <code>[CLS] the movie was great [SEP]</code> \(\to\) positive. Pair tasks use two segments: <code>[CLS] premise [SEP] hypothesis [SEP]</code> \(\to\) entailment, neutral or contradiction.</p>
+<p><strong>2. Token classification</strong> (named entities, part of speech). A label for every token, read from each position: \[p_\theta(\text{tag}_i \mid x) = \text{softmax}\big(h^{(L)}_i\, W_{\text{tag}}\big).\] “Sundar Pichai visited Paris” \(\to\) PER PER O LOC. When a word is split into subwords, the label usually goes on the first one.</p>
+<p><strong>3. Extractive question answering</strong> (SQuAD). Input <code>[CLS] question [SEP] passage [SEP]</code>; the answer is a span of the passage, so learn a start vector \(s\) and an end vector <span class="nw">\(e\):</span> \[p_{\text{start}}(i) = \text{softmax}_i\big(h^{(L)}_i \cdot s\big), \qquad p_{\text{end}}(j) = \text{softmax}_j\big(h^{(L)}_j \cdot e\big).\] The predicted span is the \((i, j)\) with \(j \ge i\) maximizing <span class="nw">\(p_{\text{start}}(i)\, p_{\text{end}}(j)\);</span> the loss is <span class="nw">\(-\log p_{\text{start}}(i^*) - \log p_{\text{end}}(j^*)\).</span> “Where was the bank?” + “…the bank by the river was steep …” \(\to\) “by the river”.</p>
+<p><strong>4. Embeddings and retrieval (bi-encoder).</strong> Turn a whole text into one vector, e.g. by mean-pooling the token outputs, \(u = \frac{1}{T}\sum_i h^{(L)}_i\) (or use <code>[CLS]</code>), and compare texts by cosine similarity. Raw pretrained BERT is poor at this: MLM never trained it to put similar <em>texts</em> close together. So it is fine-tuned contrastively on (query, relevant passage) pairs, with the other passages in the batch as negatives: \[\mathcal{L} = -\log \frac{\exp\big(\text{sim}(q, d^+)/\tau\big)}{\sum_{j} \exp\big(\text{sim}(q, d_j)/\tau\big)},\] pulling each query toward its own passage and away from the others (Sentence-BERT, then E5, BGE: the embedding models behind RAG).</p>
+<p><strong>5. Reranking (cross-encoder).</strong> Feed query and document together, <code>[CLS] query [SEP] document [SEP]</code>, and output one relevance score from <span class="nw">\(h^{(L)}_0\);</span> query and document tokens attend to each other at every layer.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Bi-encoder</th>
+<th style="text-align: left;">Cross-encoder</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">How</td>
+<td style="text-align: left;">embed query and document separately, compare by cosine</td>
+<td style="text-align: left;">one pass over (query, document) together, one score</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Speed</td>
+<td style="text-align: left;">fast: document vectors precomputed, searched with a vector index</td>
+<td style="text-align: left;">slow: a full forward pass per pair at query time</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: left;">good</td>
+<td style="text-align: left;">better: tokens of both interact</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Role</td>
+<td style="text-align: left;">stage 1: retrieve the top 100 from millions</td>
+<td style="text-align: left;">stage 2: rerank those 100</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>A cross-encoder can’t be stage 1: with millions of documents it would need millions of forward passes per query, and nothing can be precomputed. That is exactly the setup of my two-stage reranker. (For document embeddings, a bidirectional encoder’s vectors summarize the whole document from both directions, whereas a causal decoder’s last-token vector is shaped for predicting the next token.)</p>
+<p><strong>Variants, just names to know.</strong> RoBERTa (no NSP, more data, longer training); ALBERT (shared weights, sentence-order prediction); DistilBERT (distilled, smaller and faster); ELECTRA (replaced-token detection: a small generator swaps some tokens and the encoder classifies every token as original or replaced, so every token gives signal); DeBERTa (disentangled position attention); ModernBERT (2024: RoPE, 8k context, modern architecture).</p>
+<p><strong>In short:</strong> “BERT is pretrained once and then fine-tuned end to end with a small head per task: a classifier on the pooled <code>[CLS]</code> vector for sentence and pair classification, a per-token classifier for NER, start and end vectors over the passage tokens for extractive QA. For retrieval it’s fine-tuned contrastively into a bi-encoder, embedding queries and documents separately so documents can be precomputed and searched with a vector index, while a cross-encoder reads query and document together for more accurate scores, so it’s used to rerank the top candidates: the standard two-stage retrieve-then-rerank setup.”</p>
+<h2 id="t5-and-bart-pretrained-encoder-decoders">T5 and BART: pretrained encoder-decoders</h2>
+<p>Both are encoder-decoders, pretrained by corrupting text and learning to fix it.</p>
+<p><strong>T5 (Google, 2019), “Text-to-Text Transfer Transformer”.</strong> Every task is text in, text out, with a prefix naming the task:</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Input</th>
+<th style="text-align: left;">Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>translate English to German: the cat sat</code></td>
+<td style="text-align: left;"><code>die Katze saß</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>summarize: &lt;article&gt;</code></td>
+<td style="text-align: left;"><code>&lt;summary&gt;</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>cola sentence: the cat sat mat on</code></td>
+<td style="text-align: left;"><code>unacceptable</code></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Even classification produces a word: one model, one loss (next-token cross-entropy on the output), every task. Trained on C4 (cleaned Common Crawl), relative position biases, sizes 60M to 11B.</p>
+<p><strong>Is T5 multitask?</strong> The format makes it so, but the core pretraining is unsupervised. Text-to-text means any task can be mixed into the same run with the same loss, only the prefix changes. The paper compared span-corruption pretraining followed by per-task fine-tuning against mixing supervised tasks (translation, summarization, classification) into training; the final T5 models were pretrained on a mixture of span corruption and supervised tasks. T5 v1.1 went back to span corruption only. Flan-T5 is the heavily multitask version, instruction-tuned on more than 1<span>,</span>000 tasks, and still a strong small model.</p>
+<p><strong>Pretraining: span corruption with sentinels.</strong> Replace random <em>spans</em> (about 15% of tokens, average length 3) with <strong>sentinel</strong> tokens; the decoder outputs only the missing spans, each after its sentinel:</p>
+<div class="center">
+<div class="tw2"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original</td>
+<td style="text-align: left;">the bank <strong>by the</strong> river was <strong>steep</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Encoder input</td>
+<td style="text-align: left;"><code>the bank &lt;X&gt; river was &lt;Y&gt;</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Decoder target</td>
+<td style="text-align: left;"><code>&lt;X&gt; by the &lt;Y&gt; steep &lt;Z&gt;</code></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>A <strong>sentinel</strong> is a special placeholder token that marks where a span was removed and labels it; T5’s vocabulary reserves 100 of them, <code>&lt;extra_id_0&gt;</code> … <code>&lt;extra_id_99&gt;</code> (written <code>&lt;X&gt;</code>, <code>&lt;Y&gt;</code>, <code>&lt;Z&gt;</code> here). In the input, each removed span, of any length, becomes one sentinel; in the output, the decoder writes each sentinel followed by the tokens it replaced (“<code>&lt;X&gt;</code> is ‘by the’, <code>&lt;Y&gt;</code> is ‘steep’ ”), and the final <code>&lt;Z&gt;</code> marks the end. They are numbered rather than all the same so the output can say <em>which</em> gap each span fills, and the original can be reconstructed exactly. (The word comes from programming: a sentinel value is a special marker, like an end-of-list marker, not real data.) The targets are short, so pretraining is cheap per example.</p>
+<p><strong>Span corruption vs BERT’s MLM</strong>, same sentence. BERT: input <code>the bank [MASK] [MASK] river was [MASK]</code>, predict “by”, “the”, “steep” at the masked positions of the encoder output. T5: input <code>the bank &lt;X&gt; river was &lt;Y&gt;</code>, the decoder generates <code>&lt;X&gt; by the &lt;Y&gt; steep &lt;Z&gt;</code>.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">BERT MLM</th>
+<th style="text-align: left;">T5 span corruption</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">What’s hidden</td>
+<td style="text-align: left;">individual tokens, each chosen independently (15%)</td>
+<td style="text-align: left;">contiguous spans (\(\sim\)15% of tokens, average length 3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Replaced with</td>
+<td style="text-align: left;">one <code>[MASK]</code> per token, plus 80/10/10</td>
+<td style="text-align: left;">one sentinel per span, no random or unchanged tokens</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Knows how many tokens are missing?</td>
+<td style="text-align: left;">yes: one mask per missing token</td>
+<td style="text-align: left;">no: a sentinel hides a span of unknown length, which must also be worked out</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">How it predicts</td>
+<td style="text-align: left;">a classifier at each masked position, independently</td>
+<td style="text-align: left;">the decoder generates the spans autoregressively, each token conditioned on the earlier ones</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Where the loss is</td>
+<td style="text-align: left;">masked positions of the encoder output</td>
+<td style="text-align: left;">the decoder’s target (sentinels + span tokens)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Input length</td>
+<td style="text-align: left;">unchanged</td>
+<td style="text-align: left;">shorter: each span collapses to one token</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Why “independently” matters: if “New York” is masked as two <code>[MASK]</code>s, BERT predicts each separately and could output “New” and “Francisco”, each plausible on its own; T5’s decoder predicts the next token <em>given</em> “New”, so multi-token phrases come out coherent. Predicting whole phrases is harder and closer to generation, and collapsing spans shortens the input: the T5 paper found span corruption slightly better than BERT-style masking, at lower cost.</p>
+<p><strong>BART (Meta, 2019).</strong> A denoising autoencoder: corrupt the input, and the decoder reconstructs the <em>whole original</em> text. Corruptions tried: token masking (as in BERT), token deletion, <strong>text infilling</strong> (a span replaced by a <em>single</em> <code>[MASK]</code>, so the model must also work out how many tokens are missing), <strong>sentence permutation</strong> (shuffle the sentences), document rotation. The best combination was text infilling plus sentence shuffling. Encoder input <code>the bank [MASK] river was steep</code> \(\to\) decoder target <code>the bank by the river was steep</code>, all of it. Strong at generation, especially summarization (BART-large on CNN/DailyMail); mBART is the multilingual version, used for translation.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">T5</th>
+<th style="text-align: left;">BART</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Architecture</td>
+<td style="text-align: left;">encoder-decoder</td>
+<td style="text-align: left;">encoder-decoder</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Corruption</td>
+<td style="text-align: left;">spans \(\to\) sentinel tokens</td>
+<td style="text-align: left;">infilling, sentence shuffling, and more</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Decoder predicts</td>
+<td style="text-align: left;">only the missing spans</td>
+<td style="text-align: left;">the whole original text</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Framing</td>
+<td style="text-align: left;">everything text-to-text, task prefixes</td>
+<td style="text-align: left;">pretrain, then fine-tune per task</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Known for</td>
+<td style="text-align: left;">multitask and instruction tuning (Flan-T5)</td>
+<td style="text-align: left;">summarization, generation</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>In short:</strong> “T5 and BART are pretrained encoder-decoders trained by corrupting text and decoding a fix. T5 casts every task as text-to-text with a task prefix and pretrains with span corruption: contiguous spans are replaced by numbered sentinel tokens, and the decoder generates only the missing spans, so unlike BERT it must infer span lengths and predicts multi-token phrases autoregressively rather than each masked token independently. BART is a denoising autoencoder: infilling and sentence shuffling on the input, and the decoder regenerates the whole original, which makes it strong at summarization. Flan-T5 is T5 after large-scale instruction tuning.”</p>
+<nav class="notenav"><a href="precision.html">← Numerical precision</a><a href="icl-cot.html">Architectures, in-context learning and chain of thought →</a></nav>
+</article>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

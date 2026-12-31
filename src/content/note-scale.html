@@ -11,7 +11,12 @@ html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nw{white-space:nowrap}
 </style>
-<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
 
 
 
@@ -77,122 +82,127 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <main>
 <article>
 <h1>Parameters, FLOPs, memory and scaling laws</h1>
-<p class="series">LLM notes, 6 of 9</p>
-<p>Most questions about training or serving a model come down to a few counts: how many parameters it has, how many FLOPs a token costs, how much memory training needs, and how loss changes with model and data size. These notes derive the standard formulas and check them against real models.</p>
+<p class="series">LLM notes, 9 of 12<a href="pdf/scale.pdf">Download PDF</a></p>
+<p>Notes on the standard counts for a transformer: parameters, FLOPs per token, training memory and scaling laws, each checked against real models.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
-<li><a href="#params">Parameter count</a></li>
+<li><a href="#parameter-count">Parameter count</a></li>
 <li><a href="#flops">FLOPs</a></li>
 <li><a href="#memory">Memory</a></li>
-<li><a href="#scaling">Scaling laws</a></li>
+<li><a href="#scaling-laws">Scaling laws</a></li>
 </ol>
 </nav>
-<h2 id="params">Parameter count</h2>
-<p>Per layer of a GPT-style model with MLP width <span class="nw">\(4d\):</span></p>
+<h2 class="unnumbered" id="parameter-count">Parameter count</h2>
+<p>Per layer (GPT-style, MLP width <span class="nw">\(4d\))</span>:</p>
+<div class="center">
 <div class="tw2"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
-<th>Part</th>
-<th>Matrices</th>
-<th>Parameters</th>
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">Matrices</th>
+<th style="text-align: left;">Parameters</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Attention</td>
-<td><span class="nw">\(W_Q, W_K, W_V, W_O\),</span> each \(d \times d\) (all heads together)</td>
-<td>\(4d^2\)</td>
+<td style="text-align: left;">Attention</td>
+<td style="text-align: left;"><span class="nw">\(W_Q, W_K, W_V, W_O\),</span> each \(d \times d\) (all heads together)</td>
+<td style="text-align: left;">\(4d^2\)</td>
 </tr>
 <tr class="even">
-<td>MLP</td>
-<td>\(d \times 4d\) and \(4d \times d\)</td>
-<td>\(8d^2\)</td>
+<td style="text-align: left;">MLP</td>
+<td style="text-align: left;">\(d \times 4d\) and \(4d \times d\)</td>
+<td style="text-align: left;">\(8d^2\)</td>
 </tr>
 <tr class="odd">
-<td>LayerNorms, biases</td>
-<td>vectors</td>
-<td>negligible</td>
+<td style="text-align: left;">LayerNorms, biases</td>
+<td style="text-align: left;">vectors</td>
+<td style="text-align: left;">negligible</td>
 </tr>
 <tr class="even">
-<td>Layer total</td>
-<td></td>
-<td>\(12 d^2\)</td>
+<td style="text-align: left;">Layer total</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">\(12 d^2\)</td>
 </tr>
 </tbody>
 </table></div>
-<p>\[N \approx 12\,L\,d^2 + V d \quad (\text{plus another } Vd \text{ if } W_U \text{ is not tied to the embedding})\]</p>
+</div>
+<p>\[N \approx 12\,L\,d^2 + V d \;(\text{embedding, plus another } Vd \text{ if } W_U \text{ is not tied}).\] <strong>Checks.</strong></p>
 <ul>
-<li><strong>GPT-2 small</strong> (<span class="nw">\(L = 12\),</span> <span class="nw">\(d = 768\),</span> <span class="nw">\(V = 50{,}257\),</span> tied): \(12 \cdot 12 \cdot 768^2 = 84.9\)M, embeddings 38.6M, positions 0.8M, 124M in total.</li>
-<li><strong>GPT-3</strong> (<span class="nw">\(L = 96\),</span> <span class="nw">\(d = 12{,}288\))</span>: \(12 \cdot 96 \cdot 12{,}288^2 = 173.9\)B, against the stated 175B.</li>
-<li><strong>Llama 2 7B</strong>, whose SwiGLU MLP has three \(d \times 11{,}008\) matrices: attention \(4 \cdot 4096^2 = 67.1\)M, MLP \(3 \cdot 4096 \cdot 11{,}008 = 135.3\)M, so 202.4M per layer and 6.48B over 32 layers, plus untied embeddings \(2 \cdot 32{,}000 \cdot 4096 = 0.26\)B, 6.74B in total.</li>
+<li><p>GPT-2 small (<span class="nw">\(L = 12\),</span> <span class="nw">\(d = 768\),</span> <span class="nw">\(V = 50{,}257\),</span> tied): \(12 \cdot 12 \cdot 768^2 = 84.9\)M, embeddings \(38.6\)M, positions \(0.8\)M. Total 124M. Correct.</p></li>
+<li><p>GPT-3 (<span class="nw">\(L = 96\),</span> <span class="nw">\(d = 12{,}288\))</span>: \(12 \cdot 96 \cdot 12{,}288^2 = 173.9\)B. Correct (175B).</p></li>
+<li><p>Llama 2 7B (SwiGLU MLP has three \(d \times 11{,}008\) matrices): attention \(4 \cdot 4096^2 = 67.1\)M, MLP \(3 \cdot 4096 \cdot 11{,}008 = 135.3\)M, per layer \(202.4\)M, times 32 \(= 6.48\)B, plus untied embeddings \(2 \cdot 32{,}000 \cdot 4096 = 0.26\)B. Total \(6.74\)B. Correct.</p></li>
 </ul>
-<h2 id="flops">FLOPs</h2>
-<p>Multiplying a \(1 \times a\) vector by an \(a \times b\) matrix costs \(2ab\) FLOPs, a multiply and an add per weight, so each parameter costs 2 FLOPs per token in the forward pass.</p>
+<h2 class="unnumbered" id="flops">FLOPs</h2>
+<p>Multiplying a \(1 \times a\) vector by an \(a \times b\) matrix costs \(2ab\) FLOPs (a multiply and an add per weight). So each parameter costs 2 FLOPs per token in the forward pass.</p>
 <ul>
-<li>Forward: about \(2N\) FLOPs per token.</li>
-<li>Backward: about twice the forward, for gradients with respect to activations and to weights.</li>
-<li>Training: about \(6N\) per token, so \(C \approx 6ND\) for \(D\) training tokens.</li>
-<li>Inference: about \(2N\) per generated token.</li>
+<li><p>Forward: about \(2N\) FLOPs per token.</p></li>
+<li><p>Backward: about twice the forward (gradients with respect to activations and to weights).</p></li>
+<li><p><strong>Training: about \(6N\) per token, total \(C \approx 6ND\)</strong> for \(D\) training tokens.</p></li>
+<li><p>Inference: about \(2N\) per generated token.</p></li>
 </ul>
-<p>Attention scores are extra. Per token per layer, \(QK^\top\) and \(AV\) cost about \(4Td\) FLOPs against \(24d^2\) for the matrix multiplies, so attention dominates only when <span class="nw">\(T &gt; 6d\),</span> which is 24,576 tokens for <span class="nw">\(d = 4096\).</span> At normal context lengths the weights dominate compute. The real cost of attention at long context is memory: the \(T \times T\) matrix and the KV cache.</p>
-<h3 id="training-llama-2-7b-on-2t-tokens">Training Llama 2 7B on 2T tokens</h3>
-<p>\[C = 6 \times 6.7 \times 10^9 \times 2 \times 10^{12} = 8.0 \times 10^{22} \text{ FLOPs}\]</p>
-<p>An A100 peaks at 312 TFLOP/s in bf16. At 40% utilization that is about \(1.25 \times 10^{14}\) FLOP/s, so</p>
-<p>\[\frac{8.0 \times 10^{22}}{1.25 \times 10^{14}} = 6.4 \times 10^8 \text{ GPU-seconds} \approx 178{,}000 \text{ GPU-hours}.\]</p>
-<p>Meta reported 184k GPU-hours, so the estimate holds.</p>
-<h2 id="memory">Memory</h2>
-<p>For inference, weights take 2 bytes per parameter in bf16: 14 GB for 7B and 140 GB for 70B (two 80 GB GPUs), plus the KV cache.</p>
-<p>Training with Adam in mixed precision takes about 16 bytes per parameter before activations:</p>
+<p><strong>Attention scores are extra.</strong> Per token per layer, \(QK^\top\) and \(AV\) cost about \(4Td\) FLOPs, against \(24d^2\) for the matrix multiplies. Attention dominates only when <span class="nw">\(4Td &gt; 24d^2\),</span> that is <span class="nw">\(T &gt; 6d\).</span> For \(d = 4096\) that is <span class="nw">\(T &gt; 24{,}576\).</span> So at normal context lengths the weights dominate compute. The real problem with attention at long context is the <em>memory</em> of the \(T \times T\) matrix and the cache, which is what flash attention and GQA address.</p>
+<p><strong>Worked example: training Llama 2 7B on 2T tokens.</strong> \[C = 6 \times 6.7 \times 10^9 \times 2 \times 10^{12} = 8.0 \times 10^{22} \text{ FLOPs}.\] A100 bf16 peak is 312 TFLOP/s. At 40% utilization (MFU) that is about \(1.25 \times 10^{14}\) FLOP/s. \[\frac{8.0 \times 10^{22}}{1.25 \times 10^{14}} = 6.4 \times 10^8 \text{ GPU-seconds} \approx 178{,}000 \text{ GPU-hours}.\] Meta reported 184k GPU-hours. The back-of-envelope works.</p>
+<h2 class="unnumbered" id="memory">Memory</h2>
+<p><strong>Inference:</strong> weights at 2 bytes per parameter in bf16. 7B \(\to\) 14 GB, 70B \(\to\) 140 GB (two 80 GB GPUs), plus the KV cache.</p>
+<p><strong>Training with Adam in mixed precision:</strong> about 16 bytes per parameter before activations.</p>
+<div class="center">
 <div class="tw2"><table>
 <thead>
 <tr class="header">
-<th>Item</th>
-<th>Bytes per parameter</th>
+<th style="text-align: left;">Item</th>
+<th style="text-align: right;">Bytes per parameter</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>bf16 weights</td>
-<td>2</td>
+<td style="text-align: left;">bf16 weights</td>
+<td style="text-align: right;">2</td>
 </tr>
 <tr class="even">
-<td>bf16 gradients</td>
-<td>2</td>
+<td style="text-align: left;">bf16 gradients</td>
+<td style="text-align: right;">2</td>
 </tr>
 <tr class="odd">
-<td>fp32 master weights</td>
-<td>4</td>
+<td style="text-align: left;">fp32 master weights</td>
+<td style="text-align: right;">4</td>
 </tr>
 <tr class="even">
-<td>Adam first moment \(m\) (fp32)</td>
-<td>4</td>
+<td style="text-align: left;">Adam first moment \(m\) (fp32)</td>
+<td style="text-align: right;">4</td>
 </tr>
 <tr class="odd">
-<td>Adam second moment \(v\) (fp32)</td>
-<td>4</td>
+<td style="text-align: left;">Adam second moment \(v\) (fp32)</td>
+<td style="text-align: right;">4</td>
 </tr>
 <tr class="even">
-<td>Total</td>
-<td>16</td>
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">16</td>
 </tr>
 </tbody>
 </table></div>
-<p>7B therefore needs 112 GB, more than one 80 GB GPU. That is why ZeRO and FSDP shard these states across GPUs, and why LoRA (no optimizer state for frozen weights) and QLoRA (4-bit frozen weights) make fine-tuning fit on one GPU. Activations scale with batch, sequence length, width and depth, and activation checkpointing reduces them by recomputing in the backward pass. The details are in <a href="precision.html">numerical precision</a>.</p>
-<h2 id="scaling">Scaling laws</h2>
+</div>
+<p>7B \(\to\) 112 GB, already more than one 80 GB GPU. That is why ZeRO / FSDP shard these states across GPUs, and why LoRA (no optimizer state for frozen weights) and QLoRA (4-bit frozen weights) make fine-tuning fit on one GPU. Activations scale with batch \(\times\) \(T\) \(\times\) \(d\) \(\times\) \(L\) and are reduced with activation checkpointing (recompute in the backward pass).</p>
+<h2 class="unnumbered" id="scaling-laws">Scaling laws</h2>
 <p>Test loss falls as a smooth power law in parameters <span class="nw">\(N\),</span> data \(D\) and compute <span class="nw">\(C\),</span> over many orders of magnitude.</p>
-<p><strong>Kaplan et al. (2020)</strong> fit power laws in each and, for a fixed compute budget, recommended growing the model much faster than the data, <span class="nw">\(N \propto C^{0.73}\).</span> This is the GPT-3 era: 175B parameters on 300B tokens.</p>
-<p><strong>Chinchilla (Hoffmann et al., 2022)</strong> fit</p>
-<p>\[L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}, \qquad \alpha \approx 0.34,\; \beta \approx 0.28,\; E \approx 1.69.\]</p>
-<p>\(E\) is the irreducible loss, the entropy of text, and the other two terms are the penalties for a finite model and finite data. Minimizing \(L\) subject to \(6ND = C\) makes \(N\) and \(D\) both grow like <span class="nw">\(C^{0.5}\),</span> so they scale equally, about 20 tokens per parameter. Chinchilla (70B, 1.4T tokens) beat Gopher (280B, 300B tokens) at the same compute. Kaplan’s result differed mainly because the learning-rate schedule was not matched to each run’s length, which made short runs on big models look better.</p>
-<p>Modern models are trained far past this point. Chinchilla is optimal for training compute only, but a model is trained once and served many times, and serving cost scales with <span class="nw">\(N\),</span> so it pays to train a smaller model for longer. Llama 3 8B saw 15T tokens, about 1,900 tokens per parameter, and its loss was still improving.</p>
-<p>Some abilities seem to appear suddenly at scale (Wei et al., 2022). Schaeffer et al. (2023) argued that much of this is an artifact of all-or-nothing metrics like exact match, which jump while per-token loss improves smoothly. Loss is predictable, and specific downstream abilities are less so.</p>
-<nav class="notenav"><a href="kv-cache.html">← The KV cache</a><a href="moe.html">Mixture of experts →</a></nav>
+<p><strong>Kaplan et al. (OpenAI, 2020).</strong> Power laws in each of <span class="nw">\(N\),</span> <span class="nw">\(D\),</span> <span class="nw">\(C\).</span> For a fixed compute budget, recommended growing the model much faster than the data (<span class="nw">\(N \propto C^{0.73}\))</span>. This is the GPT-3 era: 175B parameters on 300B tokens.</p>
+<p><strong>Chinchilla, Hoffmann et al. (DeepMind, 2022).</strong> Fit \[L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}}, \qquad \alpha \approx 0.34,\; \beta \approx 0.28,\; E \approx 1.69 .\] \(E\) is the irreducible loss (entropy of text), the other two terms are the penalty for a finite model and finite data. Minimizing \(L\) subject to \(6ND = C\) gives \(N\) and \(D\) both growing like <span class="nw">\(C^{0.5}\):</span> scale them equally, about <strong>20 tokens per parameter</strong>. Chinchilla (70B, 1.4T tokens) beat Gopher (280B, 300B tokens) at the same compute. Kaplan’s result differed mainly because the learning-rate schedule was not matched to each run’s length, which made short runs on big models look better.</p>
+<p><strong>Why modern models ignore Chinchilla.</strong> Chinchilla is optimal for <em>training</em> compute only. A model is trained once but served billions of times, and serving cost scales with <span class="nw">\(N\).</span> So it pays to train a smaller model far longer. Llama 3 8B saw 15T tokens, about 1<span>,</span>900 tokens per parameter, and loss was still improving.</p>
+<p><strong>Emergence.</strong> Some abilities seem to appear suddenly at scale (Wei et al., 2022). Schaeffer et al. (2023) argued much of this is a measurement artifact: all-or-nothing metrics like exact match jump, while per-token loss improves smoothly. Loss is predictable, specific downstream abilities are less so.</p>
+<div class="qabox">
+<p><strong>Question.</strong> How many FLOPs to train an \(N\)-parameter model on \(D\) tokens?</p>
+<p><strong>Answer.</strong> About <span class="nw">\(6ND\):</span> 2 for the forward pass and 4 for the backward pass, per parameter per token.</p>
+</div>
+<div class="qabox">
+<p><strong>Question.</strong> When does attention dominate the FLOPs?</p>
+<p><strong>Answer.</strong> When context \(T\) is above about <span class="nw">\(6d\).</span> Below that, the weight matrices dominate.</p>
+</div>
+<div class="qabox">
+<p><strong>Question.</strong> What does Chinchilla say and why do people overtrain?</p>
+<p><strong>Answer.</strong> Compute-optimal is about 20 tokens per parameter. People train past that because a smaller model is cheaper to serve forever.</p>
+</div>
+<nav class="notenav"><a href="block.html">← Inside the block: MLPs, normalization and the modern decoder</a><a href="precision.html">Numerical precision →</a></nav>
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

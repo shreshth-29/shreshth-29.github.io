@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import article from '../../content/note-tokenization.html?raw';
-const description = "Notes on tokenization: subwords, byte pair encoding worked by hand, byte-level BPE, WordPiece, Unigram, SentencePiece, vocabulary size, tokenizer failure modes, special tokens, EOS, attention sinks and left padding for generation.";
-const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tokenization and special tokens", "description": "Notes on tokenization: subwords, byte pair encoding worked by hand, byte-level BPE, WordPiece, Unigram, SentencePiece, vocabulary size, tokenizer failure modes, special tokens, EOS, attention sinks and left padding for generation.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/tokenization.html"};
+const description = "Notes on tokenization: pre-tokenization, bytes and UTF-8, byte pair encoding worked by hand, encoding, embedding matrices, vocabulary size, failure modes, WordPiece, Unigram, SentencePiece, special tokens, attention sinks, left padding and SFT loss masking.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tokenization", "description": "Notes on tokenization: pre-tokenization, bytes and UTF-8, byte pair encoding worked by hand, encoding, embedding matrices, vocabulary size, failure modes, WordPiece, Unigram, SentencePiece, special tokens, attention sinks, left padding and SFT loss masking.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/tokenization.html"};
 ---
-<Base title="Tokenization and special tokens \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Base title="Tokenization \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
 <Fragment set:html={article} />
 </Base>

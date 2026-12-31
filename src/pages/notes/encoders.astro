@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-encoders.html?raw';
+const description = "Notes on encoder-only and encoder-decoder transformers: cross-attention, why decoder-only won, BERT pretraining and fine-tuning, T5 and BART.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Encoders, BERT and T5", "description": "Notes on encoder-only and encoder-decoder transformers: cross-attention, why decoder-only won, BERT pretraining and fine-tuning, T5 and BART.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/encoders.html"};
+---
+<Base title="Encoders, BERT and T5 \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

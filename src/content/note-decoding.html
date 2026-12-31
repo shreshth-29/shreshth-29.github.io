@@ -11,7 +11,12 @@ html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nw{white-space:nowrap}
 </style>
-<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
 
 
 
@@ -77,74 +82,327 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <main>
 <article>
 <h1>Decoding and sampling</h1>
-<p class="series">LLM notes, 4 of 9</p>
-<p>At each step of generation the model gives a vector of logits over the vocabulary, and something has to turn it into a choice of token. These notes cover temperature, greedy and beam search, top-k, top-p and min-p, repetition penalties, a sampler in code, speculative decoding and constrained decoding.</p>
+<p class="series">LLM notes, 4 of 12<a href="pdf/decoding.pdf">Download PDF</a></p>
+<p>Notes on turning the logits at each step into a token: temperature, greedy decoding and beam search, why sampling needs truncation, top-k, top-p and min-p, what modern LLMs actually use, a sampler in code, why decoding is memory bound (worked through on an H100), and speculative decoding.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
+<li><a href="#setup">Setup</a></li>
 <li><a href="#temperature">Temperature</a></li>
-<li><a href="#beam">Greedy and beam search</a></li>
-<li><a href="#topk">Top-k and top-p</a></li>
-<li><a href="#penalties">Min-p and penalties</a></li>
-<li><a href="#code">A sampler in code</a></li>
-<li><a href="#speculative">Speculative decoding</a></li>
-<li><a href="#constrained">Constrained decoding</a></li>
+<li><a href="#greedy-decoding">Greedy decoding</a></li>
+<li><a href="#beam-search">Beam search</a></li>
+<li><a href="#why-sampling-needs-truncation">Why sampling needs truncation</a></li>
+<li><a href="#top-k">Top-k</a></li>
+<li><a href="#top-p-nucleus">Top-p (nucleus)</a></li>
+<li><a href="#min-p-and-penalties">Min-p and penalties</a></li>
+<li><a href="#do-models-actually-sample-what-modern-llms-use-my-question">Do models actually sample? What modern LLMs use (my question)</a></li>
+<li><a href="#sampler-code">Sampler code</a></li>
+<li><a href="#why-decoding-is-memory-bound">Why decoding is memory bound</a></li>
+<li><a href="#memory-bound-slowly-my-walkthrough-h100">Memory bound, slowly: my walkthrough (H100)</a></li>
+<li><a href="#speculative-decoding">Speculative decoding</a></li>
+<li><a href="#self-checks">Self-checks</a></li>
 </ol>
 </nav>
-<h2 id="temperature">Temperature</h2>
-<p>Take the last row of logits \(z \in \mathbb{R}^V\) and set <span class="nw">\(p = \operatorname{softmax}(z/\tau)\).</span> For <span class="nw">\(z = (2, 1, 0)\):</span></p>
+<h2 class="unnumbered" id="setup">Setup</h2>
+<p>At each generation step, take the last position’s logits <span class="nw">\(z\).</span> A decoding strategy turns \(z\) into the next token.</p>
+<div class="center">
 <div class="tw2"><table>
 <thead>
 <tr class="header">
-<th>\(\tau\)</th>
-<th>Scaled logits</th>
-<th>Exponentials</th>
-<th>Probabilities</th>
+<th style="text-align: left;">Family</th>
+<th style="text-align: left;">Goal</th>
+<th style="text-align: left;">Methods</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>0.5</td>
-<td>(4, 2, 0)</td>
-<td>54.60, 7.39, 1.00, sum 62.99</td>
-<td>0.867, 0.117, 0.016</td>
+<td style="text-align: left;">Search (deterministic)</td>
+<td style="text-align: left;">a high-probability sequence</td>
+<td style="text-align: left;">greedy, beam search</td>
 </tr>
 <tr class="even">
-<td>1</td>
-<td>(2, 1, 0)</td>
-<td>7.39, 2.72, 1.00, sum 11.11</td>
-<td>0.665, 0.245, 0.090</td>
-</tr>
-<tr class="odd">
-<td>2</td>
-<td>(1, 0.5, 0)</td>
-<td>2.72, 1.65, 1.00, sum 5.37</td>
-<td>0.506, 0.307, 0.186</td>
+<td style="text-align: left;">Sampling (random)</td>
+<td style="text-align: left;">a natural-looking sequence</td>
+<td style="text-align: left;">temperature, top-k, top-p, min-p</td>
 </tr>
 </tbody>
 </table></div>
-<p>Low \(\tau\) sharpens toward the argmax (\(\tau \to 0\) is greedy) and high \(\tau\) flattens toward uniform. Temperature never changes the ranking, only how peaked the distribution is.</p>
-<h2 id="beam">Greedy and beam search</h2>
-<p>Greedy decoding always takes the argmax. It is deterministic and cheap, but it falls into repetition loops easily, because a repeated phrase becomes more likely once it is in context.</p>
-<p>Beam search keeps the \(B\) partial sequences with the highest total log probability. At each step it extends each by every token and keeps the best \(B\) overall. It finds higher-likelihood sequences than greedy, which helps on tasks with one right answer such as translation. It is bad for open-ended text, because the highest-likelihood text is bland and repetitive and human text is not the most likely text (Holtzman et al., 2019). It also needs length normalization, since every extra token adds a negative log probability and short outputs would win.</p>
-<p>Greedy decoding is deterministic in exact arithmetic, but on a GPU, floating-point non-associativity and batching can still change results slightly.</p>
-<h2 id="topk">Top-k and top-p</h2>
-<p><strong>Top-k</strong> keeps the \(k\) most likely tokens, renormalizes and samples. Because \(k\) is fixed, it lets in junk when the model is sure (one token at 0.95) and can cut good options when the model is unsure (many reasonable words).</p>
-<p><strong>Top-p</strong>, or nucleus sampling, keeps the smallest set of top tokens whose cumulative probability reaches <span class="nw">\(p\).</span> With \(p = 0.8\) and sorted probabilities <span class="nw">\((0.50, 0.20, 0.15, 0.10, 0.05)\),</span> the cumulative sums are 0.50, 0.70, <strong>0.85</strong>, 0.95 and 1.00, so the first three are kept (the third is the one that crosses 0.8), and renormalizing by 0.85 gives <span class="nw">\((0.588, 0.235, 0.176)\).</span> If the model were confident, say <span class="nw">\((0.92, 0.03, \dots)\),</span> the set would be just the first token. The set size adapts to the shape of the distribution, which is the point.</p>
-<h2 id="penalties">Min-p and penalties</h2>
+</div>
+<h2 class="unnumbered" id="temperature">Temperature</h2>
+<p>\[p_i(\tau) = \frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}}, \qquad \frac{p_i}{p_j} = e^{(z_i - z_j)/\tau}.\] Every logit gap is scaled by <span class="nw">\(1/\tau\),</span> and softmax turns gaps into ratios exponentially. \(\tau &lt; 1\) sharpens, \(\tau &gt; 1\) flattens, \(\tau \to 0\) is greedy, \(\tau \to \infty\) is uniform. <strong>Ranking never changes.</strong></p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">\(\tau\)</th>
+<th style="text-align: left;">\(z/\tau\)</th>
+<th style="text-align: left;">exponentials</th>
+<th style="text-align: left;">\(p\)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0.5</td>
+<td style="text-align: left;">\((4, 2, 0)\)</td>
+<td style="text-align: left;">54.60, 7.39, 1.00 (sum 62.99)</td>
+<td style="text-align: left;">\((0.867, 0.117, 0.016)\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">\((2, 1, 0)\)</td>
+<td style="text-align: left;">7.39, 2.72, 1.00 (sum 11.11)</td>
+<td style="text-align: left;">\((0.665, 0.245, 0.090)\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">\((1, 0.5, 0)\)</td>
+<td style="text-align: left;">2.72, 1.65, 1.00 (sum 5.37)</td>
+<td style="text-align: left;">\((0.506, 0.307, 0.186)\)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h2 class="unnumbered" id="greedy-decoding">Greedy decoding</h2>
+<p>Always take <span class="nw">\(\arg\max_i z_i\).</span> Deterministic and cheap, but:</p>
+<ol>
+<li><p><strong>Short-sighted:</strong> commits to the locally best token, follows one path, never revisits.</p></li>
+<li><p><strong>Repetition loops:</strong> once a phrase appears, repeating it becomes likely.</p></li>
+</ol>
+<p><strong>Tree example.</strong></p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Step 1</th>
+<th style="text-align: left;">prob</th>
+<th style="text-align: left;">step 2 options</th>
+<th style="text-align: left;">probs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">0.5</td>
+<td style="text-align: left;">x, y, z</td>
+<td style="text-align: left;">0.4, 0.3, 0.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">0.4</td>
+<td style="text-align: left;">x, y, z</td>
+<td style="text-align: left;">0.9, 0.05, 0.05</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">…</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Greedy picks A (<span class="nw">\(0.5 &gt; 0.4\))</span>, then x: <span class="nw">\(P(A, x) = 0.20\).</span> It misses \(P(B, x) = 0.4 \times 0.9 = 0.36\) because B is never explored.</p>
+<h2 class="unnumbered" id="beam-search">Beam search</h2>
+<p>Keep the \(B\) best partial sequences, scored by \(\sum_s \log p(t_s \mid t_{&lt;s})\) (logs avoid underflow).</p>
+<p><strong>\(B = 2\) on the tree.</strong> Step 1: keep A, B. Step 2:</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Candidate</th>
+<th style="text-align: left;">prob</th>
+<th style="text-align: left;">log prob</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A x</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;">\(-1.61\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A y, A z</td>
+<td style="text-align: left;">0.15</td>
+<td style="text-align: left;">\(-1.90\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>B x</strong></td>
+<td style="text-align: left;"><strong>0.36</strong></td>
+<td style="text-align: left;">\(\mathbf{-1.02}\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B y, B z</td>
+<td style="text-align: left;">0.02</td>
+<td style="text-align: left;">\(-3.91\)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Keep B x and A x, answer B x. Greedy is beam search with <span class="nw">\(B = 1\).</span></p>
+<p><strong>Length normalization:</strong> every <span class="nw">\(\log p \le 0\),</span> so each extra token lowers the score and short sequences win. Divide by <span class="nw">\(\text{length}^\alpha\),</span> \(\alpha \approx 0.6\) to 1.</p>
+<p><strong>Why not for chat</strong> (Holtzman et al. 2019): the most likely text is bland and repetitive, human text contains surprising lower-probability words. Beam search suits translation, summarization and short structured outputs.</p>
+<h3 class="unnumbered" id="beam-search-in-detail-my-questions">Beam search in detail (my questions)</h3>
+<div class="qabox">
+<p><strong>Question.</strong> B is the width. Do we consider beams of width B for every vocabulary token? And how do we take the top two?</p>
+<p><strong>Answer.</strong> \(B\) is the number of partial sequences carried forward, a hyperparameter like \(k\) in top-k; taking the top \(B\) is what width means (\(B = 1\) is greedy). Each step: extend every one of the \(B\) sequences by every token (\(B \times V\) candidates), score each by the whole sequence’s summed log probability, keep the \(B\) best overall.</p>
+</div>
+<p><span class="nw">\(B = 2\),</span> vocabulary <span class="nw">\(\{x, y, z\}\).</span> Step 1: A 0.5, B 0.4, C 0.1, keep [A], [B]. Step 2, six candidates:</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Candidate</th>
+<th style="text-align: left;">score</th>
+<th style="text-align: left;">Candidate</th>
+<th style="text-align: left;">score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A x</td>
+<td style="text-align: left;">0.20</td>
+<td style="text-align: left;"><strong>B x</strong></td>
+<td style="text-align: left;"><strong>0.36</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A y</td>
+<td style="text-align: left;">0.15</td>
+<td style="text-align: left;">B y</td>
+<td style="text-align: left;">0.02</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A z</td>
+<td style="text-align: left;">0.15</td>
+<td style="text-align: left;">B z</td>
+<td style="text-align: left;">0.02</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>New beam: [B x], [A x]. The survivors do not have to come from different parents: if A’s extensions had scored 0.30 and 0.25, both new beams would extend A and B would be dropped. \(B\) never multiplies, only the scoring step looks at <span class="nw">\(B \times V\).</span></p>
+<div class="qabox">
+<p><strong>Question.</strong> are the candidate tokens controlled by top-p?</p>
+<p><strong>Answer.</strong> No. Standard beam search is a search, not sampling: every token is considered. Since only the top \(B\) can survive, it suffices to take each beam’s top \(B\) tokens (\(B \times B\) candidates), an exact shortcut, not a truncation. Top-k and top-p only apply in sampled variants (“beam sampling”, <code>num_beams</code> with <code>do_sample=True</code>).</p>
+</div>
+<div class="qabox">
+<p><strong>Question.</strong> what controls the length?</p>
+<p><strong>Answer.</strong> Nothing fixed: each step adds one token per beam. A beam that emits EOS is moved to a finished list; <code>max_new_tokens</code> caps it; early stopping ends the search once \(B\) sequences have finished and none of the rest can beat them. Finished sequences are compared after dividing by <span class="nw">\(\text{length}^\alpha\):</span> length 2 with log prob \(-1.0\) beats length 5 with \(-2.0\) raw, but normalized (<span class="nw">\(\alpha = 1\))</span> it is \(-0.50\) vs <span class="nw">\(-0.40\),</span> so the longer one wins.</p>
+</div>
+<div class="qabox">
+<p><strong>Question.</strong> at the end we pick one of \(B\) and are done. Isn’t that cost saving?</p>
+<p><strong>Answer.</strong> Against exhaustive search (\(V^T\) sequences, impossible), yes. Against greedy, no: it grows \(B\) sequences with \(B\) KV caches and discards <span class="nw">\(B - 1\),</span> so about \(B\) times the compute and memory. Latency stays near greedy because the beams are batched and decode is memory bound (weights read once per step for all <span class="nw">\(B\))</span>.</p>
+</div>
+<p><strong>Where beam search is used today.</strong> Token level, where there is roughly one best output: machine translation (fairseq, OpenNMT, Marian, width 4 or 5), speech recognition (Whisper’s CLI defaults to beam size 5; CTC and transducer decoders with LM fusion), seq2seq summarization (BART, T5), constrained decoding over a prefix tree of valid outputs (entity linking such as GENRE, generative retrieval and recommendation decoding item IDs). The modern twist: <strong>step-level beam search</strong> for reasoning, sampling candidate steps, scoring partial solutions with a process reward model, keeping the top \(B\) (test-time compute, Snell et al. 2024). Not used for chat, creative writing or RL rollouts.</p>
+<h2 class="unnumbered" id="why-sampling-needs-truncation">Why sampling needs truncation</h2>
+<p>Sampling from the full softmax brings variety, but with 50k to 200k tokens the junk tail, each token tiny, together holds noticeable mass (many small slices add up, as in the attention-sink leak). Fix: cut the tail, renormalize, sample.</p>
+<h2 class="unnumbered" id="top-k">Top-k</h2>
+<p>Keep the \(k\) most likely tokens. \((0.50, 0.20, 0.15, 0.10, 0.05)\) with <span class="nw">\(k = 2\):</span> keep <span class="nw">\((0.50, 0.20)\),</span> divide by <span class="nw">\(0.70\):</span> <span class="nw">\((0.714, 0.286)\).</span></p>
+<p><strong>Problem:</strong> \(k\) is fixed and ignores the shape. Confident (one token at 0.95): \(k = 50\) lets in 49 junk tokens. Unsure (many good words): \(k = 50\) may cut good options.</p>
+<h2 class="unnumbered" id="top-p-nucleus">Top-p (nucleus)</h2>
+<p>Keep the <strong>smallest set of top tokens, in sorted order, whose total reaches \(p\)</strong>, including the token that crosses <span class="nw">\(p\).</span> Renormalize by the <strong>sum of the kept tokens</strong>.</p>
+<p><span class="nw">\(p = 0.8\),</span> <span class="nw">\((0.50, 0.20, 0.15, 0.10, 0.05)\):</span> cumulative 0.50, 0.70, <strong>0.85</strong>, 0.95, 1.00. Keep 3, divide by 0.85: <span class="nw">\((0.588, 0.235, 0.176)\).</span></p>
+<p>Adapts to the shape: confident \((0.92, 0.03, \dots)\) keeps 1 token; ten tokens near 0.09 keeps about 9. <strong>Top-p adapts the kept set to the model’s confidence.</strong></p>
+<h2 class="unnumbered" id="min-p-and-penalties">Min-p and penalties</h2>
+<p><strong>Min-p:</strong> keep <span class="nw">\(p_i \ge p_{\min} \cdot p_{\max}\).</span> With <span class="nw">\(p_{\min} = 0.1\):</span> top 0.9 gives cutoff 0.09, top 0.2 gives cutoff 0.02. Behaves well at high temperature.</p>
+<p><strong>Repetition penalty (CTRL):</strong> for tokens already in context, divide positive logits by <span class="nw">\(\theta &gt; 1\),</span> multiply negative ones.<br />
+<strong>Frequency and presence penalties:</strong> <span class="nw">\(z_t \leftarrow z_t - \alpha\,\text{count}(t) - \beta\,\mathbb{1}[\text{count}(t) &gt; 0]\).</span></p>
+<p><strong>Order (Hugging Face):</strong> penalties, temperature, top-k, top-p, softmax, sample.</p>
+<h2 class="unnumbered" id="do-models-actually-sample-what-modern-llms-use-my-question">Do models actually sample? What modern LLMs use (my question)</h2>
+<div class="qabox">
+<p><strong>Question.</strong> do we ever SAMPLE based on the probabilities for the tokens?</p>
+<p><strong>Answer.</strong> Yes. In most chat products sampling is the default: the model draws the next token at random in proportion to the (reshaped) probabilities, rather than always taking the top one.</p>
+</div>
+<p><strong>How the draw works.</strong> “The cat sat on the” gives mat 0.5, floor 0.3, sofa 0.2. Stack them on <span class="nw">\([0, 1]\):</span> mat <span class="nw">\([0, 0.5)\),</span> floor <span class="nw">\([0.5, 0.8)\),</span> sofa <span class="nw">\([0.8, 1]\).</span> Draw a uniform random number, say 0.62: it lands in floor’s range, so the next token is “floor”. (This is <code>torch.multinomial</code> in the sampler code.) Greedy would always say “mat”.</p>
+<p><strong>Why sample at all.</strong></p>
 <ul>
-<li><strong>Min-p</strong> keeps tokens with <span class="nw">\(p_i \ge p_{\min} \cdot p_{\max}\),</span> so the cutoff scales with the model’s confidence. It works well at high temperature.</li>
-<li><strong>Repetition penalty</strong> (CTRL): for tokens already in the context, divide positive logits by \(\theta &gt; 1\) and multiply negative ones.</li>
-<li><strong>Frequency and presence penalties</strong>: subtract \(\alpha\) times the count of a token so far, plus \(\beta\) if it has appeared at all, from its logit.</li>
+<li><p>Greedy text is bland and repetitive and can loop; the most likely token at each step does not give the most natural whole text.</p></li>
+<li><p>Diversity: brainstorming, creative writing, a “regenerate” button.</p></li>
+<li><p>RL needs it: rollouts at temperature about 1, so a group has different answers and advantages are not all zero (RL notes, section 1).</p></li>
+<li><p>Test-time methods need it: best-of-N and majority vote only work if the samples differ.</p></li>
 </ul>
-<p>The usual order in Hugging Face is penalties, temperature, top-k, top-p, then sampling.</p>
-<h2 id="code">A sampler in code</h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<div class="qabox">
+<p><strong>Question.</strong> so even with beam search, the probability chains that get formed are not deterministic?</p>
+<p><strong>Answer.</strong> Standard beam search <strong>is</strong> deterministic: same input, same output. It keeps the top \(B\) partial sequences by score at every step, with no random draw (section 4: it finds B x at 0.36 where greedy stops at A x, 0.20, every time). Random variants exist but are rare.</p>
+</div>
+<p><strong>What modern LLMs actually use.</strong></p>
+<ol>
+<li><p><strong>Temperature plus top-p</strong> (chat default): temperature 0.7 to 1.0, top-p 0.9 to 0.95, sometimes top-k.</p></li>
+<li><p><strong>Min-p</strong>, popular in open-source serving: adapts to confidence like top-p, simpler to tune.</p></li>
+<li><p><strong>Repetition, frequency and presence penalties</strong> against loops.</p></li>
+<li><p><strong>Reasoning models sample too:</strong> greedy on long chains of thought tends to repeat itself; DeepSeek recommends about temperature 0.6 and top-p 0.95 for R1.</p></li>
+<li><p><strong>Greedy (temperature 0)</strong> for one-right-answer tasks, extraction and reproducible evals.</p></li>
+<li><p><strong>Constrained (structured) decoding</strong> for JSON and function calls: tokens that would break the format get probability 0 before sampling, so the output is always valid.</p></li>
+<li><p><strong>On top of sampling:</strong> best-of-N, majority vote.</p></li>
+</ol>
+<p>Speculative decoding (section 13) is a speed trick, not a sampling strategy: same output distribution, faster.</p>
+<p><strong>Quality depends on the task.</strong> Open-ended text: temperature plus top-p is usually best; greedy is bland and loops. One right answer (maths, extraction, classification): greedy or low temperature is often best. Roughly-one-best-output tasks (translation): beam search.</p>
+<p><strong>Tuning: the knobs and how sensitive each is.</strong></p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">knob</th>
+<th style="text-align: left;">typical</th>
+<th style="text-align: left;">tuning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">greedy</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;">nothing to tune</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">temperature</td>
+<td style="text-align: left;">\(\tau\)</td>
+<td style="text-align: left;">0.7 to 1.0 (chat), about 0.6 (reasoning)</td>
+<td style="text-align: left;">easy, interacts with the others</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">top-k</td>
+<td style="text-align: left;">\(k\)</td>
+<td style="text-align: left;">40 to 50</td>
+<td style="text-align: left;">hard: right \(k\) depends on each distribution’s shape; admits junk when confident, cuts good options when flat</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">top-p</td>
+<td style="text-align: left;">\(p\)</td>
+<td style="text-align: left;">0.9 to 0.95</td>
+<td style="text-align: left;">robust: the kept set adapts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">min-p</td>
+<td style="text-align: left;">min fraction</td>
+<td style="text-align: left;">0.05 to 0.1</td>
+<td style="text-align: left;">robust, good at high temperature</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">beam</td>
+<td style="text-align: left;">width <span class="nw">\(B\),</span> length penalty \(\alpha\)</td>
+<td style="text-align: left;">\(B = 4\) or 5, \(\alpha\) 0.6 to 1</td>
+<td style="text-align: left;">moderate; wider is not always better (very wide beams give shorter, blander text, the “beam search curse”)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">penalties</td>
+<td style="text-align: left;">repetition, frequency, presence</td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">easy to overdo</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Cost:</strong> greedy and sampling cost the same (the draw is negligible; top-p adds a sort over <span class="nw">\(V\))</span>; beam is about \(B\) times the compute and memory.</p>
+<p><strong>In short:</strong> “Greedy takes the argmax: fast, deterministic, good for one-right-answer tasks, bland for open text. Temperature divides logits by <span class="nw">\(\tau\),</span> reshaping without changing the ranking; pure sampling is diverse but hits the junk tail, so we truncate. Top-k uses a fixed <span class="nw">\(k\),</span> wrong for both confident and flat steps; top-p keeps the smallest sorted set reaching \(p\) and renormalizes, so it adapts. Beam keeps the \(B\) best partial sequences by length-normalized log probability: deterministic, good for translation, about \(B\) times the cost. Chat defaults: temperature 0.7 to 1, top-p 0.9 to 0.95.”</p>
+<p><strong>Why beam search faded for chat:</strong> expensive (several sequences, each with its own KV cache), and the highest-probability whole text is bland and generic. It still suits roughly-one-correct-output tasks: translation, speech recognition.</p>
+<h2 class="unnumbered" id="sampler-code">Sampler code</h2>
+<div class="sourceCode" id="cb1" data-language="Python"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sample(logits, temperature<span class="op">=</span><span class="fl">1.0</span>, top_k<span class="op">=</span><span class="dv">0</span>, top_p<span class="op">=</span><span class="fl">1.0</span>):</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># logits: (B, V) for the last position</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> temperature <span class="op">==</span> <span class="dv">0</span>:</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> logits.argmax(dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> logits.argmax(dim<span class="op">=-</span><span class="dv">1</span>)                       <span class="co"># greedy</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    logits <span class="op">=</span> logits <span class="op">/</span> temperature</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> top_k <span class="op">&gt;</span> <span class="dv">0</span>:</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        kth <span class="op">=</span> torch.topk(logits, top_k, dim<span class="op">=-</span><span class="dv">1</span>).values[:, <span class="op">-</span><span class="dv">1</span>, <span class="va">None</span>]</span>
@@ -152,22 +410,594 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> top_p <span class="op">&lt;</span> <span class="fl">1.0</span>:</span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        sorted_logits, idx <span class="op">=</span> torch.sort(logits, descending<span class="op">=</span><span class="va">True</span>, dim<span class="op">=-</span><span class="dv">1</span>)</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        probs <span class="op">=</span> sorted_logits.softmax(dim<span class="op">=-</span><span class="dv">1</span>)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        mass_before <span class="op">=</span> probs.cumsum(dim<span class="op">=-</span><span class="dv">1</span>) <span class="op">-</span> probs</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        mass_before <span class="op">=</span> probs.cumsum(dim<span class="op">=-</span><span class="dv">1</span>) <span class="op">-</span> probs         <span class="co"># mass strictly before each token</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        sorted_logits <span class="op">=</span> sorted_logits.masked_fill(mass_before <span class="op">&gt;=</span> top_p, <span class="bu">float</span>(<span class="st">&quot;-inf&quot;</span>))</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        logits <span class="op">=</span> torch.full_like(logits, <span class="bu">float</span>(<span class="st">&quot;-inf&quot;</span>)).scatter(<span class="op">-</span><span class="dv">1</span>, idx, sorted_logits)</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    probs <span class="op">=</span> logits.softmax(dim<span class="op">=-</span><span class="dv">1</span>)</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.multinomial(probs, num_samples<span class="op">=</span><span class="dv">1</span>).squeeze(<span class="op">-</span><span class="dv">1</span>)</span></code></pre></div>
-<p>The top-p line removes a token when the mass before it already reaches <span class="nw">\(p\),</span> so the token that crosses \(p\) is kept and the top token is always kept. Ties at the \(k\)-th value keep a few extra tokens, and \(\tau = 0\) is handled separately to avoid dividing by zero.</p>
-<h2 id="speculative">Speculative decoding</h2>
-<p>Decoding is slow because each step is a tiny forward pass that has to read every weight from memory (see the <a href="kv-cache.html">KV cache notes</a>). In speculative decoding a small draft model \(q\) proposes \(\gamma\) tokens cheaply, and the big model \(p\) scores all \(\gamma\) positions in one pass.</p>
+<p><strong>Why <code>mass_before</code>, not the cumulative sum:</strong></p>
 <ul>
-<li>Accept a draft token \(x\) with probability <span class="nw">\(\min\big(1, p(x)/q(x)\big)\).</span></li>
-<li>At the first rejection, sample a replacement from <span class="nw">\(\max(0, p - q)\),</span> renormalized, and discard the rest of the draft.</li>
-<li>If every draft token is accepted, take one bonus token from <span class="nw">\(p\).</span></li>
+<li><p>keeps the crossing token: with cumulative <span class="nw">\(\ge p\),</span> the token that crosses \(p\) would be removed and the set would fall short of <span class="nw">\(p\);</span></p></li>
+<li><p>never removes the top token: if it alone has 0.95 and <span class="nw">\(p = 0.9\),</span> the naive rule removes every token. <code>mass_before</code> for the top token is always 0.</p></li>
 </ul>
-<p>This rule makes the output distribution exactly <span class="nw">\(p\),</span> so quality is unchanged. The speedup is typically 2 to 3 times when the draft agrees often. Medusa (extra heads on the big model), EAGLE and lookahead decoding are variants.</p>
-<h2 id="constrained">Constrained decoding</h2>
-<p>For JSON or any grammar, set the logits of every token that would make the output invalid to \(-\infty\) at each step. A finite state machine over the grammar tracks what is allowed, and the output is guaranteed to have valid structure.</p>
+<p>Edge cases: \(\tau = 0\) handled separately; ties at the \(k\)-th value keep extra tokens; filtering with \(-\infty\) lets the final softmax renormalize.</p>
+<h2 class="unnumbered" id="why-decoding-is-memory-bound">Why decoding is memory bound</h2>
+<h3 class="unnumbered" id="two-kinds-of-loading">Two kinds of loading</h3>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Memory</th>
+<th style="text-align: left;">Size (A100)</th>
+<th style="text-align: left;">Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">HBM, the GPU’s main memory</td>
+<td style="text-align: left;">80 GB</td>
+<td style="text-align: left;">about 2 TB/s</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">on-chip (SRAM, registers) next to the cores</td>
+<td style="text-align: left;">tens of MB</td>
+<td style="text-align: left;">much faster</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Loading the model (disk to HBM) happens once. But cores only compute on on-chip numbers, and 14 GB does not fit, so <strong>every forward pass streams all weights from HBM to the cores</strong>. Library analogy: the book is brought to the library once, but the desk holds a few pages, so every token means reading every page again.</p>
+<p>The bottleneck needs both parts: (1) weights re-read every token because on-chip memory is too small; (2) each weight read is used for very little math.</p>
+<h3 class="unnumbered" id="why-one-2-byte-weight-gives-2-flops">Why one 2-byte weight gives 2 FLOPs</h3>
+<p>One linear layer for one token: <span class="nw">\(y = xW\),</span> <span class="nw">\(y_j = \sum_i x_i W_{ij}\).</span> Example: <span class="nw">\(y_1 = x_1 W_{11} + x_2 W_{21}\).</span> Weight \(W_{21}\) is used once: one multiply (<span class="nw">\(x_2 W_{21}\))</span> and one add (into <span class="nw">\(y_1\))</span>, so 2 FLOPs, and not again for this token. In fp16 it is 2 bytes: <strong>1 FLOP per byte</strong>. This is also why a forward pass costs about \(2N\) FLOPs per token.</p>
+<h3 class="unnumbered" id="b-model-one-token-a100">7B model, one token, A100</h3>
+<p>\[\text{read: } \frac{14 \times 10^9 \text{ bytes}}{2 \times 10^{12} \text{ B/s}} = 7 \text{ ms}, \qquad \text{math: } \frac{14 \times 10^9 \text{ FLOPs}}{312 \times 10^{12} \text{ FLOP/s}} \approx 0.045 \text{ ms}.\] Reading takes about 150 times longer. Speed is set by how fast bytes move: at batch 1, about \(1/7\text{ ms} \approx 140\) tokens/s.</p>
+<h3 class="unnumbered" id="arithmetic-intensity">Arithmetic intensity</h3>
+<p>\[\text{intensity} = \frac{\text{FLOPs done}}{\text{bytes read}}, \qquad \text{GPU balance point} = \frac{312 \times 10^{12}}{2 \times 10^{12}} \approx 156 \text{ FLOPs/byte}.\] Conveyor analogy: the conveyor (memory) delivers parts, the worker (compute) processes them. Little work per part: worker idles, conveyor bound (memory bound). Lots of work per part: worker is the limit (compute bound). Below 156 memory bound, above compute bound (the roofline model). Decoding one token has intensity 1, so the cores idle about 99% of the time. The only fix is more work per byte fetched: use each weight for more tokens while it is on-chip.</p>
+<h3 class="unnumbered" id="batching">Batching</h3>
+<p>A decoding batch of \(B\) is \(B\) separate sequences, each needing its own next token. Stack their newest tokens as rows of <span class="nw">\(X \in \mathbb{R}^{B \times d}\),</span> <span class="nw">\(Y = XW\).</span> Each weight is read once and used for all \(B\) rows: \(2B\) FLOPs per 2 bytes, <strong>intensity \(B\)</strong>. One pass gives \(B\) tokens, one per sequence.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Phase</th>
+<th style="text-align: left;">uses per weight read</th>
+<th style="text-align: left;">bound by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">decode, batch 1</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">memory</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">decode, batch \(B\)</td>
+<td style="text-align: left;">\(B\)</td>
+<td style="text-align: left;">memory until \(B \approx 156\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">prefill / training, \(T\) tokens</td>
+<td style="text-align: left;">\(T\)</td>
+<td style="text-align: left;">compute</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Catch: each sequence has its own KV cache, not shared across the batch, so cache reads grow with \(B\) and context length.</p>
+<h3 class="unnumbered" id="only-the-newest-token-goes-through-the-layers">Only the newest token goes through the layers</h3>
+<div class="qabox">
+<p><strong>Question.</strong> in <span class="nw">\(X\),</span> where are the other tokens? Is it because we only care about the last token?</p>
+<p><strong>Answer.</strong> Yes. With a KV cache each decode step feeds only each sequence’s newest token. (1) Only the last row’s logits are used. (2) Earlier positions never change, because of the causal mask, so recomputing them gives the same numbers.</p>
+</div>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Operation</th>
+<th style="text-align: left;">acts on</th>
+<th style="text-align: left;">shapes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(W_Q, W_K, W_V\)</td>
+<td style="text-align: left;">newest token per sequence</td>
+<td style="text-align: left;">\(B \times d\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">append new \(k, v\) to cache</td>
+<td style="text-align: left;">per sequence</td>
+<td style="text-align: left;">cache \(T \to T+1\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">attention</td>
+<td style="text-align: left;">new \(q\) vs all cached \(K, V\) of its sequence</td>
+<td style="text-align: left;">\((1 \times d&#39;)\) vs \((T \times d&#39;)\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="nw">\(W_O\),</span> MLP</td>
+<td style="text-align: left;">newest token</td>
+<td style="text-align: left;">\(B \times d\)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>The weight matrices only ever see \(B\) rows. Attention still sees the whole history through the cache, read rather than recomputed. Without a cache, \(X\) would be \(B \times T \times d\) and almost all work would be recomputation. The prompt is processed once in prefill (all tokens, compute bound), then decode is one token per sequence (memory bound).</p>
+<h2 class="unnumbered" id="memory-bound-slowly-my-walkthrough-h100">Memory bound, slowly: my walkthrough (H100)</h2>
+<h3 class="unnumbered" id="where-things-live">Where things live</h3>
+<div class="qabox">
+<p><strong>Question.</strong> the model is loaded into GPU memory, VRAM. But calculations happen in on-chip memory, HBM?</p>
+<p><strong>Answer.</strong> One fix: <strong>HBM is the VRAM</strong>. It is DRAM stacked next to the chip but off the compute die. The calculations happen in the SMs (streaming multiprocessors), whose tensor cores work on data in registers and on-chip SRAM.</p>
+</div>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Level (H100)</th>
+<th style="text-align: left;">What it is</th>
+<th style="text-align: left;">Size</th>
+<th style="text-align: left;">Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">HBM</td>
+<td style="text-align: left;">the VRAM, off the compute die</td>
+<td style="text-align: left;">80 GB</td>
+<td style="text-align: left;">about 3.35 TB/s</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">L2 cache</td>
+<td style="text-align: left;">on-chip</td>
+<td style="text-align: left;">about 50 MB</td>
+<td style="text-align: left;">much faster</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SRAM (shared memory, L1)</td>
+<td style="text-align: left;">inside each of the 132 SMs</td>
+<td style="text-align: left;">about 228 KB each</td>
+<td style="text-align: left;">very fast</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">registers</td>
+<td style="text-align: left;">where tensor cores read operands</td>
+<td style="text-align: left;">tiny</td>
+<td style="text-align: left;">fastest</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>The weights live permanently in HBM (a 7B in bf16 is 14 GB). To use them, a temporary copy streams on-chip, is used, and is discarded.</p>
+<h3 class="unnumbered" id="the-toy-computing-one-query-row-by-row">The toy: computing one query, row by row</h3>
+<p><strong>Setup.</strong> Tokens \(t_1, t_2, t_3\) generated; their \(k\) and \(v\) are cached in HBM. \(t_3\)’s current vector is <span class="nw">\(x_3 = (a, b, c, d)\),</span> 4 numbers. \(W_Q\) is a \(4 \times 4\) grid in HBM. Goal: <span class="nw">\(q_3 = W_Q x_3\),</span> each entry = one row of \(W_Q\) times <span class="nw">\(x_3\),</span> summed.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Time</th>
+<th style="text-align: left;">Arrives from HBM</th>
+<th style="text-align: left;">Chip computes</th>
+<th style="text-align: left;">Then</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">row 1 of \(W_Q\)</td>
+<td style="text-align: left;">row 1 \(\cdot\, x_3\) \(\to\) entry 1 of \(q_3\)</td>
+<td style="text-align: left;">throw row 1 away</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">row 2</td>
+<td style="text-align: left;">row 2 \(\cdot\, x_3\) \(\to\) entry 2</td>
+<td style="text-align: left;">throw away</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">row 3</td>
+<td style="text-align: left;">row 3 \(\cdot\, x_3\) \(\to\) entry 3</td>
+<td style="text-align: left;">throw away</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">row 4</td>
+<td style="text-align: left;">row 4 \(\cdot\, x_3\) \(\to\) entry 4</td>
+<td style="text-align: left;">throw away</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Key observation: each number of \(W_Q\) that arrives is multiplied once, by one number of <span class="nw">\(x_3\),</span> then thrown away.</strong> Bringing a row from HBM is slow (waiting for a delivery truck); multiplying 4 numbers is nearly instant. So the chip mostly waits. That is all “very little math” means: each fetched number is used just once before being discarded.</p>
+<p><strong>Why only once:</strong> with the KV cache there is only <strong>one</strong> new vector this step, <span class="nw">\(x_3\).</span> The work for \(t_1, t_2\) was done earlier and saved, so there is nothing else for row 1 to multiply.</p>
+<p><strong>Contrast 1, prefill:</strong> the prompt \(t_1, t_2, t_3\) is processed together the first time, so row 1 is multiplied with <span class="nw">\(x_1, x_2, x_3\):</span> <strong>3 uses per delivery</strong>.<br />
+<strong>Contrast 2, batching 8 users:</strong> 8 conversations each have a current token; row 1 is multiplied with all 8 vectors: <strong>8 uses per delivery</strong>, same delivery time.<br />
+<strong>The cache is the same story:</strong> each cached \(k\) is used once (one dot product with <span class="nw">\(q_3\))</span>, each \(v\) once (weighted and added).</p>
+<p><strong>Analogy:</strong> a chef who chops in 1 second, but each ingredient arrives by truck in 1 minute. Decode: one truck, one ingredient, one dish, the chef mostly waits. Prefill or batching: the same ingredient goes into many dishes per truck.</p>
+<h3 class="unnumbered" id="the-temporary-copy-tiling">The temporary copy: tiling</h3>
+<div class="qabox">
+<p><strong>Question.</strong> the temporary copy still needs all the weights, how do they bypass this?</p>
+<p><strong>Answer.</strong> They don’t: every weight still crosses from HBM each step, which is exactly why it is bandwidth bound. What they avoid is needing all of it on-chip at once: weights stream through in small tiles.</p>
+</div>
+<p>One layer <span class="nw">\(y = W x\),</span> \(W\) is \(4096 \times 4096\) in bf16 \(= 32\) MB, \(x\) is 8 KB (stays on-chip). Split \(W\) into \(128 \times 128\) tiles of 32 KB, \(32 \times 32 = 1{,}024\) tiles. Each SM loops: load one tile into SRAM, multiply by the matching 128-slice of <span class="nw">\(x\),</span> add into running partial sums kept in registers, discard, load the next (while computing on one tile, the next is already loading: double buffering). 132 SMs share the 1<span>,</span>024 tiles, about 8 each. All 32 MB passes through, at most a few hundred KB are on-chip at any moment. Like reading a 1<span>,</span>000-page book at a desk that holds two pages, keeping a running summary in your head. FlashAttention uses the same tiling for attention.</p>
+<h3 class="unnumbered" id="latency-vs-throughput">Latency vs throughput</h3>
+<div class="qabox">
+<p><strong>Question.</strong> so the time to decode is fixed by hardware?</p>
+<p><strong>Answer.</strong> Mostly, with two corrections: the bytes depend on the model, and software changes how much work each byte does.</p>
+</div>
+<p>\[\text{time per token (small batch)} \approx \frac{\text{bytes read per step (weights + KV cache)}}{\text{memory bandwidth}}\] 7B in bf16 on an H100: \(14 \text{ GB} / 3.35 \text{ TB/s} \approx 4.2\) ms, at most about 240 tokens/s for one user. (H100: about 990 TFLOPS dense bf16, so about 300 FLOPs per byte are needed to be compute bound; the A100 numbers above give 156.)</p>
+<div class="qabox">
+<p><strong>Question.</strong> say a step takes 1 second because of bandwidth. With a batch of 8 we get 8 tokens in that second, so throughput is 8 per second, but latency is still 1 second?</p>
+<p><strong>Answer.</strong> Exactly. The weights are read once per step and used for all 8 sequences. Throughput: 8 tokens/s. Latency: each user still waits about 1 second per token. Batching multiplies the work per read; it does not make a read faster.</p>
+</div>
+<h3 class="unnumbered" id="what-happens-with-large-batches">What happens with large batches</h3>
+<div class="qabox">
+<p><strong>Question.</strong> the parallel computation starts being problematic?</p>
+<p><strong>Answer.</strong> No, the GPU just runs out of spare capacity. Two limits, and at long context the second usually hits first.</p>
+</div>
+<p><strong>1. Compute catches up.</strong> Keep the 1-second weight read; say batch 1 needs \(1/300\) s of math.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Batch</th>
+<th style="text-align: left;">math time</th>
+<th style="text-align: left;">memory time</th>
+<th style="text-align: left;">step time</th>
+<th style="text-align: left;">throughput</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">\(1/300\) s</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;">1 token/s</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">\(8/300\) s</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;">8 tokens/s</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">300</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;">300 tokens/s</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">600</td>
+<td style="text-align: left;">2 s</td>
+<td style="text-align: left;">1 s</td>
+<td style="text-align: left;"><strong>2 s</strong></td>
+<td style="text-align: left;">300 tokens/s</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Below about 300 the math hides inside the read; past it the step slows, throughput stops growing, and each user waits longer. Nothing is broken: the tensor cores are fully busy (compute bound).</p>
+<p><strong>2. The KV cache (usually first).</strong> Each sequence has its own cache, stored in HBM and read every step. Llama 2 7B without GQA: about 0.5 MB per token, so 2 GB per sequence at 4k; \(80 - 14 = 66\) GB leaves room for at most about 32 sequences, and each step reads about 64 GB of KV against 14 GB of weights. Capacity runs out long before batch 300, and the step time grows with batch even before compute bound (<a href="kv-cache.html">KV cache notes</a>). Fixes: GQA, KV quantization, PagedAttention.</p>
+<p><strong>Smaller issues:</strong> sequences finish at different times, so naive batching leaves slots idle (continuous batching swaps a new request in as soon as one finishes); filling a big batch can make requests queue before the first token.</p>
+<h3 class="unnumbered" id="kv-quantization-helps-latency-too">KV quantization helps latency too</h3>
+<div class="qabox">
+<p><strong>Question.</strong> KV quantization helps memory so we can batch more (throughput), but latency is still a function of the GPU hardware?</p>
+<p><strong>Answer.</strong> Mostly, but it also lowers latency: each step reads the cache too, so fewer KV bytes means a faster step, even for one user, especially at long context.</p>
+</div>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">KV precision (7B, 1 user, 32k)</th>
+<th style="text-align: left;">KV</th>
+<th style="text-align: left;">weights</th>
+<th style="text-align: left;">read per step</th>
+<th style="text-align: left;">time per token</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">bf16</td>
+<td style="text-align: left;">16 GB</td>
+<td style="text-align: left;">14 GB</td>
+<td style="text-align: left;">30 GB</td>
+<td style="text-align: left;">about 9 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">int8</td>
+<td style="text-align: left;">8 GB</td>
+<td style="text-align: left;">14 GB</td>
+<td style="text-align: left;">22 GB</td>
+<td style="text-align: left;">about 6.6 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">int4</td>
+<td style="text-align: left;">4 GB</td>
+<td style="text-align: left;">14 GB</td>
+<td style="text-align: left;">18 GB</td>
+<td style="text-align: left;">about 5.4 ms</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>At short context the cache is small next to the weights (2 GB vs 14 GB at 4k), so the gain is mainly capacity, hence throughput. Weight quantization cuts latency at any length, since weights are read every step. Hardware fixes the speed of reading; software decides how much there is to read.</p>
+<h3 class="unnumbered" id="in-short">In short</h3>
+<div class="qabox">
+<p><strong>Question.</strong> the main problem is repeated reading of weights in a streaming fashion?</p>
+<p><strong>Answer.</strong> Yes, with one refinement: the streaming itself is not the problem, each read doing very little work is. Every new token re-reads all weights and the KV cache, at small batch each fetched number is used about once, and generation is sequential (token \(t + 1\) needs token <span class="nw">\(t\))</span>, so many tokens of one sequence cannot share a read.</p>
+</div>
+<div class="qabox">
+<p><strong>Question.</strong> there is a memory-bandwidth problem; how does the KV cache solve it? (8 Dec)</p>
+<p><strong>Answer.</strong> It does not. The premise is the wrong way round. The KV cache solves a <strong>compute</strong> problem: without it, generating token \(t\) re-runs the whole prefix (\(t\) token-passes, \(T^2\) in total); with it, each step processes one new token (\(T\) in total), exactly, because earlier \(K\) and \(V\) never change under the causal mask. What it leaves behind is the bandwidth problem: each step now does very little arithmetic but still reads all the weights and the whole cache, and each number fetched is used about once.</p>
+</div>
+<p>\[\text{time per token} \approx \frac{\text{bytes of weights} + \text{bytes of cache}}{\text{memory bandwidth}}\] So the cache <em>trades compute for memory traffic</em>. What actually helps the bandwidth problem: batching (weights read once for every sequence), GQA or MQA (smaller cache), quantization (fewer bytes per weight and per cached value), speculative decoding (several tokens per pass over the weights).</p>
+<p>The fixes either <strong>read less</strong> (weight quantization, GQA, KV quantization) or <strong>do more per read</strong> (batching: more sequences per read; speculative decoding: more tokens per read).</p>
+<p><strong>In short:</strong> “Decode is slow because every token re-reads all the weights and the KV cache from memory but does very little math with them. So the fixes either shrink what is read or do more work per read.”</p>
+<h2 class="unnumbered" id="speculative-decoding">Speculative decoding</h2>
+<h3 class="unnumbered" id="the-idea">The idea</h3>
+<p>Loading weights is expensive and math is nearly free, so one pass over 5 tokens costs about the same as over 1 (7B: about 7.2 ms vs 7.05 ms). Normal generation cannot use this because token 2 depends on token 1. <strong>Generating is serial, checking is parallel.</strong></p>
+<h3 class="unnumbered" id="greedy-version">Greedy version</h3>
+<p>Target: big model (7B, about 7 ms per pass). Draft: small model, same tokenizer (0.7B, about 0.7 ms). Text so far “The cat”, <span class="nw">\(\gamma = 3\).</span></p>
+<ol>
+<li><p>The draft guesses 3 tokens one at a time: <strong>sat</strong>, <strong>on</strong>, <strong>a</strong>.</p></li>
+<li><p>The target checks all 3 in one pass (teacher forcing):</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Position</th>
+<th style="text-align: left;">target argmax for next</th>
+<th style="text-align: left;">draft guess</th>
+<th style="text-align: left;">match</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">cat</td>
+<td style="text-align: left;">sat</td>
+<td style="text-align: left;">sat</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sat</td>
+<td style="text-align: left;">on</td>
+<td style="text-align: left;">on</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">on</td>
+<td style="text-align: left;">the</td>
+<td style="text-align: left;">a</td>
+<td style="text-align: left;">no</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a</td>
+<td style="text-align: left;">(bonus token)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table></div>
+</div></li>
+<li><p>Accept up to the first mismatch, then use the target’s own token: output “sat on the”, 3 tokens from 1 target pass. If all match, the last row gives a free bonus token, \(\gamma + 1\) tokens.</p></li>
+</ol>
+<p><strong>Discard after the first mismatch:</strong> later guesses and the target’s later rows were all computed assuming the rejected token. Drop their KV cache entries too.</p>
+<p><strong>Guarantee:</strong> every kept token is one the target agreed with or chose itself, so output is identical to the target’s own greedy decoding.</p>
+<p><strong>Time:</strong> target alone, 3 tokens = 21 ms. Speculative: \(3 \times 0.7 + 7.2 \approx 9.3\) ms, about 2.3x. A wrong first guess still yields 1 token, so it is never slower in tokens per target pass.</p>
+<h3 class="unnumbered" id="how-one-pass-gives-all-predictions">How one pass gives all predictions</h3>
+<div class="qabox">
+<p><strong>Question.</strong> to get the target’s predictions, don’t we need 3 passes?</p>
+<p><strong>Answer.</strong> No, because the inputs are already known. In generation each pass’s input depends on the previous output (“sat” exists only after pass 1), so passes are serial. In verification the draft has written the guesses down, so the input [The, cat, sat, on, a] exists up front. One pass returns one row of logits per position, exactly like training (<a href="attention.html">attention notes</a>). The causal mask makes the row for “sat” see only “The cat sat”, identical to running that prefix alone.</p>
+</div>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Generating</th>
+<th style="text-align: left;">Verifying</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">inputs come from</td>
+<td style="text-align: left;">the model’s own previous outputs</td>
+<td style="text-align: left;">already written by the draft</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">parallel?</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes, one pass</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">same as</td>
+<td style="text-align: left;">the inference loop</td>
+<td style="text-align: left;">training with teacher forcing</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Analogy: solving a 3-step problem is serial; grading a written-out solution can be done at once.</p>
+<div class="qabox">
+<p><strong>Question.</strong> so the verification is just a mask and a matrix multiplication? (8 Dec)</p>
+<p><strong>Answer.</strong> Yes. Feed the target [prefix, sat, on, a] in one pass. The causal mask (\(\text{mask}_{ij} = -\infty\) for <span class="nw">\(j &gt; i\))</span> means position \(i\) attends only to positions <span class="nw">\(\le i\),</span> so the output at each position is the next-token distribution given only what came before it. Every layer is a matrix operation over all positions at once, so all the distributions come out together.</p>
+</div>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Position holds</th>
+<th style="text-align: left;">Output there</th>
+<th style="text-align: left;">Used to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">last prefix token (cat)</td>
+<td style="text-align: left;">\(p(\cdot \mid \text{The cat})\)</td>
+<td style="text-align: left;">sat</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sat</td>
+<td style="text-align: left;">\(p(\cdot \mid \text{The cat sat})\)</td>
+<td style="text-align: left;">on</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">on</td>
+<td style="text-align: left;">\(p(\cdot \mid \text{The cat sat on})\)</td>
+<td style="text-align: left;">a</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a</td>
+<td style="text-align: left;">\(p(\cdot \mid \text{The cat sat on a})\)</td>
+<td style="text-align: left;">the bonus token</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>With the KV cache.</strong> The prefix is already cached, so the pass only computes queries for the new tokens, as a small batch of positions that attend to the cached keys and values and to each other under the mask. Generating 3 tokens normally is 3 passes, each reading all the weights. Verifying 3 tokens is 1 pass reading all the weights, with a few positions in it. The weights are read once either way: that is the whole saving.</p>
+<p><strong>Why acceptance stops at the first rejection.</strong> The distribution at “on” assumes “sat” was right. If “sat” is rejected, every output after it was conditioned on a wrong token and is thrown away.</p>
+<h3 class="unnumbered" id="sampling-version">Sampling version</h3>
+<p>Goal: tokens distributed exactly as samples from <span class="nw">\(p\).</span> “Always accept” gives <span class="nw">\(q\),</span> wrong. “Sample from \(p\) and accept if equal” is correct but wastes most guesses. \[\text{accept } x \text{ with probability } \min\!\left(1, \frac{p(x)}{q(x)}\right),\]\[\text{if rejected, sample from } r(x) \propto \max\big(0, p(x) - q(x)\big).\] <strong>Intuition:</strong> the draft proposes some tokens too often (<span class="nw">\(q &gt; p\))</span>: accept only a fraction <span class="nw">\(p/q\),</span> trimming them to <span class="nw">\(p\).</span> Others too rarely (<span class="nw">\(q \le p\))</span>: always accept, and the shortfall is topped up by the residual. Trim the over-proposed, top up the under-proposed.</p>
+<p><strong>Worked example.</strong></p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Token</th>
+<th style="text-align: left;">\(p\)</th>
+<th style="text-align: left;">\(q\)</th>
+<th style="text-align: left;">\(\min(p, q)\)</th>
+<th style="text-align: left;">\(\max(0, p - q)\)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a</td>
+<td style="text-align: left;">0.6</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;">0.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">b</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;">0.6</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">c</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;">0</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Guess a (30%): always accept, 0.3 to a. Guess c (10%): always accept, 0.1 to c. Guess b (60%): accept with <span class="nw">\(0.3/0.6 = 0.5\),</span> giving 0.3 to b; rejected 0.3 of the time, residual <span class="nw">\((0.3, 0, 0) \to (1, 0, 0)\),</span> giving 0.3 to a. Totals <span class="nw">\(P(a) = 0.6\),</span> <span class="nw">\(P(b) = 0.3\),</span> <span class="nw">\(P(c) = 0.1\),</span> exactly <span class="nw">\(p\).</span> Acceptance rate <span class="nw">\(\sum \min(p, q) = 0.7\).</span></p>
+<p><strong>Proof.</strong> \[P(\text{out} = x) = \underbrace{q(x)\min\!\left(1, \tfrac{p(x)}{q(x)}\right)}_{\min(q, p)} + \underbrace{P(\text{reject})\, r(x)}_{\max(0,\, p - q)} = p(x),\] since \(P(\text{reject}) = 1 - \sum_y \min(p, q) = \sum_y \max(0, p - q)\) (using <span class="nw">\(\sum p = 1\))</span>, which cancels \(r\)’s normalizer.</p>
+<p><strong>In the loop:</strong> accept guesses left to right with <span class="nw">\(\min(1, p/q)\);</span> at the first rejection resample from the residual; discard the rest; bonus token from \(p\) if all accepted. \(q\) comes from the draft passes, \(p\) from the single verification pass. Greedy is the special case where \(p\) puts all mass on the argmax.</p>
+<div class="qabox">
+<p><strong>Question.</strong> so the big model never generates anything, just the scores? And if a draft token is rejected, how is it resampled? (8 Dec)</p>
+<p><strong>Answer.</strong> Almost. The target never generates token by token, but each verification pass gives its <em>full distribution</em> \(p\) over the vocabulary at every position. Tokens are sampled from that in two places: the corrected token after a rejection, and the bonus token when everything is accepted. The resample needs <strong>no extra forward pass</strong>: at the rejected position both \(q\) (from the draft) and \(p\) (from the verification pass) are already there.</p>
+</div>
+<p>\[r(x) = \frac{\max\big(0,\; p(x) - q(x)\big)}{\sum_{x&#39;} \max\big(0,\; p(x&#39;) - q(x&#39;)\big)}\] The residual puts probability only on tokens the draft under-proposed, in proportion to how much.</p>
+<p><strong>Second worked example (the rejected token cannot come back).</strong></p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Token</th>
+<th style="text-align: left;">\(q\) (draft)</th>
+<th style="text-align: left;">\(p\) (target)</th>
+<th style="text-align: left;">\(p - q\)</th>
+<th style="text-align: left;">\(\max(0, p - q)\)</th>
+<th style="text-align: left;">\(r\)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">sat</td>
+<td style="text-align: left;">0.6</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;">\(-0.3\)</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">slept</td>
+<td style="text-align: left;">0.3</td>
+<td style="text-align: left;">0.5</td>
+<td style="text-align: left;">\(+0.2\)</td>
+<td style="text-align: left;">0.2</td>
+<td style="text-align: left;">0.67</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ran</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;">0.2</td>
+<td style="text-align: left;">\(+0.1\)</td>
+<td style="text-align: left;">0.1</td>
+<td style="text-align: left;">0.33</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>The draft proposes “sat”. Accept with probability <span class="nw">\(\min(1, 0.3/0.6) = 0.5\).</span> If rejected, sample from <span class="nw">\(r\):</span> “slept” with 0.67, “ran” with 0.33.</p>
+<p>Check “sat”: <span class="nw">\(0.6 \times 0.5 = 0.3 = p(\text{sat})\).</span> Check “slept”: proposed and accepted, <span class="nw">\(0.3 \times 1 = 0.3\);</span> plus “sat” rejected (probability <span class="nw">\(0.6 \times 0.5 = 0.3\))</span> and then resampled as “slept”, <span class="nw">\(0.3 \times 0.67 = 0.2\);</span> total <span class="nw">\(0.5 = p(\text{slept})\).</span> Accepted tokens cover the part of \(p\) that overlaps with <span class="nw">\(q\);</span> the resample fills in the rest.</p>
+<p>After the resample, everything to the right is discarded and the next round starts from the prefix plus the corrected token.</p>
+<p><strong>What decides the speedup.</strong> The acceptance rate (high on easy, predictable text; low on hard reasoning) and the draft’s cost (it should be 10 to 100 times smaller). Costs: two models in memory, wasted work on rejected tokens, less benefit at large batch.</p>
+<h3 class="unnumbered" id="speedup">Speedup</h3>
+<p>With per-token acceptance \(\alpha\) (assumed independent): \[\mathbb{E}[\text{tokens per target pass}] = \frac{1 - \alpha^{\gamma+1}}{1 - \alpha}, \qquad \alpha = 0.8,\ \gamma = 4: \ \frac{1 - 0.328}{0.2} = 3.36 .\] Draft cost eats into this: typically 2 to 3x. Best at small batch (memory bound). At large batch decode becomes compute bound and gains shrink.</p>
+<h3 class="unnumbered" id="variants">Variants</h3>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variant</th>
+<th style="text-align: left;">draft from</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">classic (Leviathan et al. 2023, Chen et al. 2023)</td>
+<td style="text-align: left;">separate small model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Medusa</td>
+<td style="text-align: left;">extra heads on the target, candidates checked as a tree</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EAGLE</td>
+<td style="text-align: left;">light head reading the target’s hidden features</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">prompt lookup</td>
+<td style="text-align: left;">n-grams copied from the prompt (code edits, RAG)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>In short:</strong> “Decoding is memory-bandwidth bound: each step reads all weights to produce one token, so checking several tokens in one pass costs about the same as one. A small draft model proposes \(\gamma\) tokens, the target scores them all in one pass. Each is accepted with probability <span class="nw">\(\min(1, p/q)\);</span> at the first rejection we resample from \(\max(0, p - q)\) normalized and discard the rest. The output distribution is exactly the target’s, and real speedups are about 2 to 3x.”</p>
+<h2 class="unnumbered" id="self-checks">Self-checks</h2>
+<p><strong>Temperature: <span class="nw">\(z = (3, 1)\),</span> ratio at \(\tau = 1\) and \(0.5\)?</strong><br />
+My answer: \(e^2\) and <span class="nw">\(e^4\).</span> Correct: \(p \approx (0.881, 0.119)\) and <span class="nw">\((0.982, 0.018)\).</span> Halving \(\tau\) squares the ratio.</p>
+<p><strong>Why does greedy miss \((B, x)\)?</strong><br />
+My answer: B is not sampled initially. Correction: greedy does not sample. It commits to the locally best A and never explores B.</p>
+<p><strong>Why does beam search without length normalization prefer short answers?</strong><br />
+My answer (correct): sum of log probs gets more negative with length. Every <span class="nw">\(\log p \le 0\),</span> so an early EOS stops collecting penalties.</p>
+<p><strong>Why does top-p usually beat top-k?</strong><br />
+My answer: top-k ignores the shape of the distribution. Fuller: top-p adapts the kept set to the model’s confidence.</p>
+<p><strong><span class="nw">\(p = 0.9\),</span> sorted <span class="nw">\((0.6, 0.25, 0.1, 0.05)\):</span> which are kept?</strong><br />
+My answer: 0.6, 0.25, 0.05, divide by 0.9 (wrong). Correct: keep in sorted order without skipping; cumulative 0.60, 0.85, <strong>0.95</strong> (crosses), so keep \((0.6, 0.25, 0.1)\) and divide by their sum 0.95: <span class="nw">\((0.632, 0.263, 0.105)\).</span></p>
+<p><strong>Why is decoding memory bound?</strong><br />
+My answer: weights are loaded from HBM to the compute cores repeatedly, so loading becomes the bottleneck, not computation. Addition: needs both parts, re-reading (on-chip too small) and little math per weight read (about 1 FLOP/byte vs 156 needed).</p>
 <nav class="notenav"><a href="position-encoding.html">← Position encoding</a><a href="kv-cache.html">The KV cache →</a></nav>
 </article>
 </main>

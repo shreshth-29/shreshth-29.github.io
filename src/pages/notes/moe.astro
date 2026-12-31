@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import article from '../../content/note-moe.html?raw';
-const description = "Notes on mixture of experts: router and top-k gating worked through, Mixtral total vs active parameters, router collapse, the Switch Transformer auxiliary loss, z-loss, capacity factor, DeepSeek-V3 bias balancing, shared and fine-grained experts, expert parallelism.";
-const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mixture of experts", "description": "Notes on mixture of experts: router and top-k gating worked through, Mixtral total vs active parameters, router collapse, the Switch Transformer auxiliary loss, z-loss, capacity factor, DeepSeek-V3 bias balancing, shared and fine-grained experts, expert parallelism.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/moe.html"};
+const description = "Notes on mixture of experts: routing worked through, total vs active parameters, the compute vs memory trade-off, which models use MoE, and load balancing.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mixture of experts", "description": "Notes on mixture of experts: routing worked through, total vs active parameters, the compute vs memory trade-off, which models use MoE, and load balancing.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/moe.html"};
 ---
 <Base title="Mixture of experts \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
 <Fragment set:html={article} />

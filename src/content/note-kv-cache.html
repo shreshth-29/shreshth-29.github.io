@@ -11,7 +11,12 @@ html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nw{white-space:nowrap}
 </style>
-<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
 
 
 
@@ -77,82 +82,352 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <main>
 <article>
 <h1>The KV cache</h1>
-<p class="series">LLM notes, 5 of 9</p>
-<p>Generating text one token at a time repeats almost all of its work unless the keys and values of earlier tokens are kept. These notes cover why the cache works, prefill versus decode, why decoding is limited by memory bandwidth, how big the cache gets, the ways to shrink it, and the serving systems built around it.</p>
+<p class="series">LLM notes, 5 of 12<a href="pdf/kv-cache.pdf">Download PDF</a></p>
+<p>Notes on the KV cache, starting from what it takes to generate one token: the naive way and why it wastes work, caching \(K\) and <span class="nw">\(V\),</span> how big the cache gets, why it becomes the bottleneck, and how MQA and GQA shrink it.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
-<li><a href="#redundancy">The redundancy</a></li>
-<li><a href="#phases">Prefill and decode</a></li>
-<li><a href="#size">Cache size</a></li>
-<li><a href="#shrink">Shrinking the cache</a></li>
-<li><a href="#serving">Serving systems</a></li>
+<li><a href="#the-example-what-it-takes-to-generate-one-token">The example: what it takes to generate one token</a></li>
+<li><a href="#the-naive-way-and-why-it-is-wasteful">The naive way and why it is wasteful</a></li>
+<li><a href="#the-fix-cache-k-and-v">The fix: cache \(K\) and \(V\)</a></li>
+<li><a href="#how-big-is-it">How big is it</a></li>
+<li><a href="#why-it-becomes-the-bottleneck">Why it becomes the bottleneck</a></li>
+<li><a href="#mqa-and-gqa-shrink-the-cache-by-sharing-k-and-v">MQA and GQA: shrink the cache by sharing \(K\) and \(V\)</a></li>
+<li><a href="#in-short">In short</a></li>
 </ol>
 </nav>
-<h2 id="redundancy">The redundancy</h2>
-<p><a href="attention.html#inference">Generation</a> runs the model on \(T\) tokens, keeps the last row, appends a token and runs again on \(T+1\) tokens. Because of the causal mask, the keys and values of positions \(1, \dots, T\) at every layer do not depend on anything after them, so they are identical in the next pass, and recomputing them is wasted work.</p>
-<p>The fix is to store \(K\) and \(V\) for every layer and head. At each new step only the new token goes through the layers. At each layer it computes its <span class="nw">\(q\),</span> \(k\) and <span class="nw">\(v\),</span> appends \(k\) and \(v\) to the cache, and attends with its one query against all cached keys and values.</p>
-<p>Queries are not cached because a query is only used by its own position, and old positions never produce output again. Only the newest token’s query is ever needed.</p>
-<h2 id="phases">Prefill and decode</h2>
+<h2 class="unnumbered" id="the-example-what-it-takes-to-generate-one-token">The example: what it takes to generate one token</h2>
+<p>A trained model gets the prompt \[\texttt{&lt;bos&gt; Hi my name is}\] (BOS goes at the start). One forward pass, embedding then \(L \times\) (attention + MLP) then unembedding, gives logits. We sample one token: <strong>Mark</strong>. The text is now <code>&lt;bos&gt; Hi my name is Mark</code>, and we want the next token.</p>
+<p><strong>Only the last position’s logits are used.</strong> The next token comes from the last row of the logits, the row at Mark’s position. At every layer, the attention output at that position is \[\boxed{\;\text{out}_{\text{Mark}} = \text{softmax}\!\left(\frac{q_{\text{Mark}}\, K^\top}{\sqrt{d&#39;}}\right) V\;}\]</p>
+<ul>
+<li><p><span class="nw">\(q_{\text{Mark}}\):</span> only Mark’s query, at that layer;</p></li>
+<li><p><span class="nw">\(K, V\):</span> the keys and values of <em>all</em> tokens so far at that layer, including Mark’s own.</p></li>
+</ul>
+<p>That output goes through the MLP and on to the next layer, which does the same. After the last layer, Mark’s vector goes through the unembedding to give the next-token logits.</p>
+<p><strong>So: old queries are not needed, but old keys and values are.</strong></p>
+<div class="center">
 <div class="tw2"><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
 <thead>
 <tr class="header">
-<th></th>
-<th>Prefill</th>
-<th>Decode</th>
+<th style="text-align: left;">Vector</th>
+<th style="text-align: left;">Who uses it</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Input</td>
-<td>the whole prompt at once</td>
-<td>one token per step</td>
+<td style="text-align: left;">Mark’s \(q\)</td>
+<td style="text-align: left;">Mark, to score against every earlier token</td>
 </tr>
 <tr class="even">
-<td>Work</td>
-<td>large matrix multiplies, all positions in parallel</td>
-<td>matrix-vector products</td>
+<td style="text-align: left;">old tokens’ \(k\)</td>
+<td style="text-align: left;">compared against Mark’s <span class="nw">\(q\):</span> needed</td>
 </tr>
 <tr class="odd">
-<td>Bottleneck</td>
-<td>compute</td>
-<td>memory bandwidth (reading weights and cache)</td>
+<td style="text-align: left;">old tokens’ \(v\)</td>
+<td style="text-align: left;">read back according to those scores: needed</td>
 </tr>
 <tr class="even">
-<td>Latency metric</td>
-<td>time to first token</td>
-<td>time per output token</td>
+<td style="text-align: left;">old tokens’ \(q\)</td>
+<td style="text-align: left;">nobody</td>
 </tr>
 </tbody>
 </table></div>
-<p>A 7B model in fp16 is 14 GB. Every decode step must read all 14 GB from GPU memory to do about \(2 \times 7\text{B} = 14\) GFLOPs for one token. An A100 reads about 2 TB/s and computes about 300 TFLOP/s, so the reading takes about 7 ms and the math about 0.05 ms, and the GPU is idle almost all the time. Batching helps because one read of the weights is shared by every sequence in the batch.</p>
-<h2 id="size">Cache size</h2>
-<p>\[\text{bytes per token} = 2\;(\text{K and V}) \times L \times n_{kv} \times d&#39; \times \text{bytes per number}\]</p>
-<p>For Llama 2 7B (<span class="nw">\(L = 32\),</span> \(n_{kv} = 32\) heads, <span class="nw">\(d&#39; = 128\),</span> fp16):</p>
-<p>\[2 \times 32 \times 32 \times 128 \times 2 = 524{,}288 \text{ bytes} = 0.5 \text{ MB per token}.\]</p>
-<p>A 4096-token sequence needs 2 GB, and a batch of 16 such sequences needs 32 GB, more than the 14 GB of weights. At long context and large batch, the cache fills the GPU before the weights do.</p>
-<p>Llama 3 8B uses grouped-query attention with \(n_{kv} = 8\) (32 query heads share 8 key-value heads), so \(2 \times 32 \times 8 \times 128 \times 2 = 128\) KB per token, 4 times smaller.</p>
-<h2 id="shrink">Shrinking the cache</h2>
+</div>
+<p>Library analogy: each new reader (a query) arrives with a question, searches the catalogue (the keys) and reads the books (the values). The catalogue and books stay on the shelves for future readers. Old readers’ questions are useless once they have left.</p>
+<h2 class="unnumbered" id="the-naive-way-and-why-it-is-wasteful">The naive way and why it is wasteful</h2>
+<p>Generate by re-running the whole text each time:</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pass</th>
+<th style="text-align: left;">Input</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><code>&lt;bos&gt; Hi my name is</code> \(\to\) Mark</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><code>&lt;bos&gt; Hi my name is Mark</code> \(\to\) …</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><code>&lt;bos&gt; Hi my name is Mark and</code> \(\to\) …</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">…</td>
+<td style="text-align: left;">until EOS</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Every pass recomputes \(q, k, v\) for <em>every</em> earlier token at <em>every</em> layer. But those values <strong>never change</strong>: because of the causal mask, a token’s vectors at every layer depend only on the tokens before it, and appending a new token at the end cannot affect them. Layer 5’s \(k, v\) for “name” depend on layer 4’s output for “name”, which also never changes.</p>
+<p>The old \(q\)’s also never change, but they are not needed (section 1). The old \(k\)’s and \(v\)’s are needed, never change, and are recomputed every pass for nothing.</p>
+<p><strong>How much waste.</strong> Generating token \(t\) the naive way processes \(t\) tokens. With a 5-token prompt and 100 generated tokens: \[\text{naive: } \sum_{t=5}^{104} t \approx \frac{(5 + 104) \times 100}{2} = 5{,}450 \text{ token-passes}, \qquad \text{cached: } 5 + 100 = 105 .\] About 50x fewer, and the gap grows quadratically with length.</p>
+<h2 class="unnumbered" id="the-fix-cache-k-and-v">The fix: cache \(K\) and \(V\)</h2>
+<p>Store every token’s \(k\) and \(v\) at every layer and head once computed. Then each new token only needs its own <span class="nw">\(q, k, v\).</span></p>
+<p><strong>The full loop.</strong></p>
+<ol>
+<li><p><strong>Prefill.</strong> Run the whole prompt <code>&lt;bos&gt; Hi my name is</code> in one parallel pass. Store \(K\) and \(V\) for all 5 tokens at every layer. Sample <strong>Mark</strong>.</p></li>
+<li><p><strong>Decode.</strong> Feed only Mark. At each layer:</p>
 <ul>
-<li><strong>MQA</strong> (multi-query): all query heads share one K and V head. The cache is \(n\) times smaller, with some quality loss.</li>
-<li><strong>GQA</strong> (grouped-query): groups of query heads share a K and V head. The middle ground, used by Llama 2 70B, Llama 3 and Mistral.</li>
-<li><strong>MLA</strong> (DeepSeek V2 and V3): cache one small latent vector per token and reconstruct K and V from it with up-projections. It is smaller than GQA with multi-head quality.</li>
-<li><strong>Quantized cache:</strong> store K and V in 8 or 4 bits.</li>
-<li><strong>Sliding window:</strong> keep only the last \(W\) tokens (Mistral 7B, <span class="nw">\(W = 4096\))</span>, plus the <a href="tokenization.html#special">attention-sink</a> tokens at the start.</li>
+<li><p>compute Mark’s \(q, k, v\) (the weight matrices only see this one token);</p></li>
+<li><p>append \(k, v\) to that layer’s cache;</p></li>
+<li><p>attend with \(q_{\text{Mark}}\) over all cached <span class="nw">\(K, V\);</span></p></li>
+<li><p>MLP, next layer.</p></li>
 </ul>
-<p>GQA helps inference much more than training. Training is compute-bound and has no cache, while GQA mainly shrinks the cache and the memory read at each decode step.</p>
-<h2 id="serving">Serving systems</h2>
+<p>Sample the next token.</p></li>
+<li><p><strong>Repeat</strong> step 2 with each new token until EOS (or the end-of-turn token, or max tokens).</p></li>
+</ol>
+<p>Each query is computed once, used once, and discarded. Each \(k, v\) is computed once and kept. <strong>Trade-off: no recomputation, paid for with memory that grows with every token.</strong></p>
+<p><strong>Details.</strong></p>
 <ul>
-<li><strong>PagedAttention (vLLM).</strong> Reserving one contiguous max-length buffer per request wastes most of the memory. Instead the cache lives in fixed-size blocks with a block table, like virtual memory pages. Almost nothing is wasted, and requests with a shared prefix, such as the same system prompt, can share blocks.</li>
-<li><strong>Continuous batching.</strong> When one request finishes, a new one joins the batch at the next step instead of waiting for the whole batch to finish.</li>
-<li><strong>Prefix caching.</strong> The cache of a repeated prompt prefix is reused across requests.</li>
+<li><p>With RoPE the cached keys are already rotated, since a key’s rotation depends only on its own position.</p></li>
+<li><p>Prefill is compute bound (many tokens per pass). Decode is memory bound (one token per sequence per pass).</p></li>
 </ul>
-<nav class="notenav"><a href="decoding.html">← Decoding and sampling</a><a href="scale.html">Parameters, FLOPs, memory and scaling laws →</a></nav>
+<div class="qabox">
+<p><strong>Question.</strong> the query is never cached, is it always recomputed? It also does not depend on new tokens.</p>
+<p><strong>Answer.</strong> Right, it never changes either. It is not cached because it is never needed again, and it is not recomputed either. A token’s query is only used for that token’s own attention output, computed when it was the newest token. Later tokens look at earlier keys and values, never earlier queries.</p>
+</div>
+<div class="qabox">
+<p><strong>Question.</strong> is this an inference thing?</p>
+<p><strong>Answer.</strong> Yes, generation specifically. Training (pretraining, SFT) uses teacher forcing: the whole sequence in one parallel pass, nothing to reuse across steps. \(K\) and \(V\) are stored in training, but as activations for the backward pass. Exception: RL post-training (PPO, GRPO) generates rollouts, which is inference inside training and uses a KV cache, often the slowest part (hence vLLM in RLHF pipelines).</p>
+</div>
+<h2 class="unnumbered" id="how-big-is-it">How big is it</h2>
+<p>Build it up:</p>
+<ol>
+<li><p>one token, one head, one layer: \(k\) and <span class="nw">\(v\),</span> each \(d&#39;\) numbers <span class="nw">\(\Rightarrow 2d&#39;\);</span></p></li>
+<li><p>all \(n\) heads: \(2 n d&#39; = 2d\) (one \(d\)-vector for <span class="nw">\(K\),</span> one for <span class="nw">\(V\))</span>;</p></li>
+<li><p>all \(L\) layers: <span class="nw">\(2 L n d&#39;\);</span></p></li>
+<li><p>in bytes, fp16 = 2 bytes: <span class="nw">\(2 L n d&#39; \cdot 2\);</span></p></li>
+<li><p>times tokens \(T\) and batch <span class="nw">\(B\).</span></p></li>
+</ol>
+<p>\[\boxed{\text{KV cache} = 2 \cdot L \cdot n_{kv} \cdot d&#39; \cdot b \cdot T \cdot B}\] with \(n_{kv}\) the number of key/value heads (\(= n\) in standard attention) and \(b\) bytes per number.</p>
+<p><strong>Llama 2 7B</strong> (<span class="nw">\(L = 32\),</span> <span class="nw">\(n = 32\),</span> <span class="nw">\(d&#39; = 128\),</span> fp16): \[2 \times 32 \times 32 \times 128 \times 2 = 524{,}288 \text{ bytes} \approx 0.5 \text{ MB per token}.\]</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">KV cache</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">our prompt, 5 tokens</td>
+<td style="text-align: left;">\(\approx 2.5\) MB, then \(+0.5\) MB per generated token</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 sequence, \(T = 4096\)</td>
+<td style="text-align: left;">2 GB</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">16 sequences, \(T = 4096\)</td>
+<td style="text-align: left;"><strong>32 GB</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">the weights, for comparison</td>
+<td style="text-align: left;">14 GB</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>At realistic batch and context, the cache is bigger than the model.</p>
+<h2 class="unnumbered" id="why-it-becomes-the-bottleneck">Why it becomes the bottleneck</h2>
+<p><strong>1. Space.</strong> Cache plus weights must fit in GPU memory. On an 80 GB GPU: \((80 - 14)/2 \approx 33\) sequences at 4k context, only about 4 at 32k. Longer context means fewer users served at once.</p>
+<p><strong>2. Speed.</strong> Every decode step reads the whole cache. Batch 16 at 4k reads \(14\) GB of weights \(+ 32\) GB of cache \(= 46\) GB per step: the cache is most of the traffic, and decoding is memory bound.</p>
+<p><strong>Batching helps the weights, not the cache.</strong> Weights are read once and used by all \(B\) sequences (intensity <span class="nw">\(\approx B\))</span>. Each sequence’s cache is read only for its own query. Per head and layer, \(q K^\top\) and \(AV\) cost \(2Td&#39; + 2Td&#39; = 4Td&#39;\) FLOPs while reading \(K\) and \(V\) costs \(2 \cdot T d&#39; \cdot 2 = 4Td&#39;\) bytes: \[\text{intensity} \approx 1 \text{ FLOP per byte, whatever the batch size.}\] So the attention part of decoding is always memory bound, and its cost grows with context length.</p>
+<div class="qabox">
+<p><strong>Question.</strong> does the KV cache solve the memory-bandwidth problem? (8 Dec)</p>
+<p><strong>Answer.</strong> No, it is the other way round. The cache solves a <strong>compute</strong> problem (no recomputation of the prefix: \(T\) token-passes in place of <span class="nw">\(T^2\))</span> and in doing so makes decoding memory-bandwidth bound: each step is one token of arithmetic but a full read of the weights and of the cache. It trades compute for memory traffic. The bandwidth problem is then attacked by reading less (GQA, MQA, quantized weights and cache) or doing more per read (batching, speculative decoding). Full walkthrough in my decoding notes, sections 11 to 13.</p>
+</div>
+<p><strong>In short:</strong> “The KV cache trades compute for memory. It turns quadratic recomputation into one token per step, but then each step is limited by how fast you can read the weights and the cache from memory. That is why batching, GQA and quantization are what speed up decoding.”</p>
+<h2 class="unnumbered" id="mqa-and-gqa-shrink-the-cache-by-sharing-k-and-v">MQA and GQA: shrink the cache by sharing \(K\) and \(V\)</h2>
+<p>The factor \(n_{kv}\) is there because every head has its own \(k\) and <span class="nw">\(v\).</span> Idea: <strong>fewer K/V heads than query heads</strong>.</p>
+<ul>
+<li><p><strong>MHA</strong> (standard): 32 query heads, 32 K/V heads.</p></li>
+<li><p><strong>MQA</strong> (multi-query): 32 query heads share <strong>1</strong> K/V head. Cache 32x smaller, some quality loss since all heads read the same keys and values.</p></li>
+<li><p><strong>GQA</strong> (grouped-query): query heads in groups, each group shares one K/V head. Llama 3 8B: 32 query heads in 8 groups of 4, so 8 K/V heads. Cache 4x smaller, quality close to MHA. Used by Llama 2 70B, Llama 3, Mistral.</p></li>
+</ul>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">K/V heads</th>
+<th style="text-align: left;">per token</th>
+<th style="text-align: left;">16 seqs \(\times\) 4096 tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">MHA</td>
+<td style="text-align: left;">32</td>
+<td style="text-align: left;">0.5 MB</td>
+<td style="text-align: left;">32 GB</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GQA (groups of 4)</td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">0.125 MB</td>
+<td style="text-align: left;"><strong>8 GB</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MQA</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">0.016 MB</td>
+<td style="text-align: left;">1 GB</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>(<span class="nw">\(L = 32\),</span> <span class="nw">\(d&#39; = 128\),</span> fp16.) Each head keeps its <strong>own query</strong>, so heads still look for different things; they read from shared keys and values. GQA mainly helps inference (training is compute bound and has no cache).</p>
+<h3 class="unnumbered" id="mha-vs-gqa-vs-mqa-with-a-toy-my-question">MHA vs GQA vs MQA with a toy (my question)</h3>
+<div class="qabox">
+<p><strong>Question.</strong> can you illustrate MQA and GQA, as opposed to plain MHA, with a toy example like mine?</p>
+<p><strong>Answer.</strong> Same setup: tokens \(t_1, t_2, t_3\) generated, computing the step for <span class="nw">\(t_3\),</span> and the layer has <strong>4 heads</strong>.</p>
+</div>
+<p><strong>MHA: every head has its own key and value.</strong></p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">head 1</th>
+<th style="text-align: left;">head 2</th>
+<th style="text-align: left;">head 3</th>
+<th style="text-align: left;">head 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(t_1\)</td>
+<td style="text-align: left;">\(k_{1a}, v_{1a}\)</td>
+<td style="text-align: left;">\(k_{1b}, v_{1b}\)</td>
+<td style="text-align: left;">\(k_{1c}, v_{1c}\)</td>
+<td style="text-align: left;">\(k_{1d}, v_{1d}\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">\(t_2\)</td>
+<td style="text-align: left;">\(k_{2a}, v_{2a}\)</td>
+<td style="text-align: left;">\(k_{2b}, v_{2b}\)</td>
+<td style="text-align: left;">\(k_{2c}, v_{2c}\)</td>
+<td style="text-align: left;">\(k_{2d}, v_{2d}\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">\(t_3\)</td>
+<td style="text-align: left;">\(k_{3a}, v_{3a}\)</td>
+<td style="text-align: left;">\(k_{3b}, v_{3b}\)</td>
+<td style="text-align: left;">\(k_{3c}, v_{3c}\)</td>
+<td style="text-align: left;">\(k_{3d}, v_{3d}\)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Cache: 4 heads \(\times\) (<span class="nw">\(k + v\))</span> \(\times\) 3 tokens \(= 24\) vectors. Head 1’s query \(q_{3a}\) compares only with \(k_{1a}, k_{2a}, k_{3a}\) and mixes head 1’s values. Each cached key is used by <strong>one</strong> query head.</p>
+<p><strong>MQA: all heads share one key and value.</strong></p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">shared by heads 1 to 4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(t_1\)</td>
+<td style="text-align: left;">\(k_1, v_1\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">\(t_2\)</td>
+<td style="text-align: left;">\(k_2, v_2\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">\(t_3\)</td>
+<td style="text-align: left;">\(k_3, v_3\)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Cache: 6 vectors, 4 times smaller. Each head still has its <strong>own query</strong> (<span class="nw">\(q_{3a}, q_{3b}, q_{3c}, q_{3d}\))</span>, so the heads still attend differently: head 1 might put weights \((0.7, 0.2, 0.1)\) on \(t_1, t_2, t_3\) and head 2 <span class="nw">\((0.1, 0.1, 0.8)\),</span> over the same keys. Each cached key is used by <strong>4</strong> query heads.</p>
+<p><strong>GQA: one key and value per group.</strong> Heads 1, 2 form group A, heads 3, 4 group B.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">group A (heads 1, 2)</th>
+<th style="text-align: left;">group B (heads 3, 4)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">\(t_1\)</td>
+<td style="text-align: left;">\(k_{1A}, v_{1A}\)</td>
+<td style="text-align: left;">\(k_{1B}, v_{1B}\)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">\(t_2\)</td>
+<td style="text-align: left;">\(k_{2A}, v_{2A}\)</td>
+<td style="text-align: left;">\(k_{2B}, v_{2B}\)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">\(t_3\)</td>
+<td style="text-align: left;">\(k_{3A}, v_{3A}\)</td>
+<td style="text-align: left;">\(k_{3B}, v_{3B}\)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Cache: 12 vectors, 2 times smaller. Each cached key is used by 2 query heads.</p>
+<div class="center">
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">query heads</th>
+<th style="text-align: left;">K/V heads</th>
+<th style="text-align: left;">cached vectors, 3 tokens</th>
+<th style="text-align: left;">each cached key used by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">MHA</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;">1 head</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GQA</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">2 heads</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MQA</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">4 heads</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Why it matters for decoding.</strong> Every step reads the whole cache from HBM, so a smaller cache means (1) less to deliver per step, a faster step at long context, and (2) more conversations fit, more batching. It also connects to section 5: in MHA each cached \(k\) is fetched and used by one query (about 1 FLOP per byte); with groups of \(g\) heads it is fetched once and used by \(g\) queries, so decode attention does about \(g\) times more work per byte read.</p>
+<p><strong>Trade-off: quality.</strong> Fewer distinct keys and values give the heads less freedom. MQA saves the most but loses some quality and can be less stable to train; GQA keeps nearly all of MHA’s quality with most of the savings, which is why it is standard (Llama 3 8B: 32 query heads sharing 8 K/V heads, cache 4 times smaller).</p>
+<p><strong>One sentence:</strong> MHA caches a key and value per head, MQA one shared pair for all heads, GQA one pair per group; fewer pairs means less to read each step and more conversations in memory, at a small cost in quality.</p>
+<h3 class="unnumbered" id="kv-quantization">KV quantization</h3>
+<p>Store the cache in int8 or int4 instead of bf16. It raises capacity (more sequences, more throughput) and, because each step reads the cache, also cuts latency at long context: one 7B user at 32k reads 30 GB per step in bf16 (about 9 ms on an H100) vs 18 GB with an int4 cache (about 5.4 ms). Details in my decoding notes (memory-bound walkthrough).</p>
+<h2 class="unnumbered" id="in-short">In short</h2>
+<p>“At each decode step the next token’s logits depend only on the newest token’s query and on the keys and values of all tokens so far. Old tokens’ \(k\) and \(v\) never change because of the causal mask, so instead of rerunning the whole prefix every step we cache them at every layer: prefill the prompt once, then feed one token at a time, appending its <span class="nw">\(k, v\).</span> Queries are not cached because they are never used again. The cache costs \(2 L n_{kv} d&#39; \cdot b\) bytes per token, about 0.5 MB for Llama 2 7B, so at realistic batch and context it outgrows the weights and, since each sequence’s cache is read only by its own query, decode attention stays memory bound. GQA and MQA shrink it by sharing \(K\) and \(V\) across query heads.”</p>
+<nav class="notenav"><a href="decoding.html">← Decoding and sampling</a><a href="context-length.html">Context length →</a></nav>
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

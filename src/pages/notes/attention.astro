@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import article from '../../content/note-attention.html?raw';
-const description = "Notes on attention and the decoder-only transformer: why Q, K and V, the bilinear view of attention as rules, scaling by sqrt(d), the causal mask, multi-head attention, the residual stream, direct logit attribution, the loss and batching.";
-const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Attention and the decoder-only transformer", "description": "Notes on attention and the decoder-only transformer: why Q, K and V, the bilinear view of attention as rules, scaling by sqrt(d), the causal mask, multi-head attention, the residual stream, direct logit attribution, the loss and batching.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/attention.html"};
+const description = "Notes on attention and the decoder-only transformer: query, key and value as three roles, the bilinear form, scaling by sqrt(d), the causal mask, multi-head attention, LayerNorm vs BatchNorm, the residual stream, direct logit attribution, the loss and batching.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Attention and the decoder-only transformer", "description": "Notes on attention and the decoder-only transformer: query, key and value as three roles, the bilinear form, scaling by sqrt(d), the causal mask, multi-head attention, LayerNorm vs BatchNorm, the residual stream, direct logit attribution, the loss and batching.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/attention.html"};
 ---
 <Base title="Attention and the decoder-only transformer \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
 <Fragment set:html={article} />
