@@ -92,6 +92,19 @@ details.qa>summary{padding:12px 0;font-weight:500}
 details.qa>div{padding:0 0 10px 22px}
 blockquote.aside{margin:1.2em 0}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
 <h1>Decoding and sampling: notes</h1>
@@ -203,7 +216,7 @@ def sample(logits, temperature=1.0, top_k=0, top_p=1.0):
 <details class="qa"><summary>State the acceptance rule and why it gives exactly the target's distribution.</summary><div>
 <p>Accept \(x\) with probability <span class="nw">\(\min(1, p(x)/q(x))\).</span> If rejected, sample from <span class="nw">\(r(x) \propto \max(0, p(x) - q(x))\).</span></p>
 \[ P(x) = \min(p(x), q(x)) + P(\text{reject})\, r(x) = p(x) \]
-<p>since <span class="nw">\(P(\text{reject}) = \sum_y \max(0, p(y) - q(y))\).</span> Example: <span class="nw">\(p = (0.6, 0.3, 0.1)\),</span> <span class="nw">\(q = (0.3, 0.6, 0.1)\).</span> Guess a, always accept (0.3 to a). Guess c, always accept (0.1). Guess b, accept with probability 0.5 (0.3 to b), and the rejected 0.3 resamples to a. Totals 0.6, 0.3, 0.1. The acceptance rate is <span class="nw">\(\sum \min(p, q) = 0.7\).</span></p>
+<p>since <span class="nw">\(P(\text{reject}) = \sum_y \max(0, p(y) - q(y))\).</span> Example. <span class="nw">\(p = (0.6, 0.3, 0.1)\),</span> <span class="nw">\(q = (0.3, 0.6, 0.1)\).</span> Guess a, always accept (0.3 to a). Guess c, always accept (0.1). Guess b, accept with probability 0.5 (0.3 to b), and the rejected 0.3 resamples to a. Totals 0.6, 0.3, 0.1. The acceptance rate is <span class="nw">\(\sum \min(p, q) = 0.7\).</span></p>
 </div></details>
 <details class="qa"><summary>Does the resample after a rejection need another forward pass?</summary><div>
 <p>No. At the rejected position both \(q\) (from the draft) and \(p\) (from the verification pass) are already computed. The residual puts probability only on tokens the draft under-proposed. The rejected token can never come back, since its residual is 0.</p>
@@ -229,7 +242,7 @@ def sample(logits, temperature=1.0, top_k=0, top_p=1.0):
 </ul>
 </div></details>
 
-<p>Related: the post <a href="../writing/decoding.html">Decoding and sampling</a>, the <a href="compute-and-memory.html">compute and memory note</a>.</p>
+<p>Related. The post <a href="../writing/decoding.html">Decoding and sampling</a>, the <a href="compute-and-memory.html">compute and memory note</a>.</p>
 <nav class="notenav"><a href="long-context.html">← Long context</a><a href="compute-and-memory.html">Compute and memory →</a></nav>
 
 </article>

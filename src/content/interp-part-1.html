@@ -88,7 +88,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#directions">A concept is a direction</a></li>
 <li><a href="#steering">Writing a concept changes behavior</a></li>
 <li><a href="#basis">The coordinates of h carry no meaning</a></li>
-<li><a href="#poly">Single neurons: polysemanticity</a></li>
+<li><a href="#poly">Polysemantic single neurons</a></li>
 <li><a href="#superposition">Superposition</a></li>
 <li><a href="#toy">Results from toy models</a></li>
 <li><a href="#why">Mixed neurons</a></li>
@@ -137,8 +137,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>That gap between what we intended and what the model actually learned is what makes it a black box. Its weights are all visible, but they do not come with a description of the features they compute.</p>
 
 <h2 id="llms">The stakes for language models</h2>
-<p>A classifier outputs one label from a fixed list. A language model writes open-ended text, is used by millions of people, and is increasingly trusted to act on its own. Its failures are also behavioral rather than a wrong label: telling users what they want to hear, exploiting a flaw in its reward during RL training, or writing a chain of thought that does not match how it reached its answer (<a href="why-rl-part-3.html">RL for language models, Part 3</a> covers the last one).</p>
-<p>The usual way to check a model is to test its behavior. This works only if the model behaves the same way when it is being tested as when it is not. Anthropic reports that recent Claude models increasingly suspect that its safety scenarios are tests <a class="cite" href="#ref-3">[3]</a>. If good behavior can depend on recognizing a test, then behavior alone is not enough evidence, and we need to look at what the model represents internally. The goals of interpretability follow from this: audit a model for things like deception, detect problems before they show up in the output, steer the model by editing its internal state, and design training so that it learns the representations we want.</p>
+<p>A classifier outputs one label from a fixed list. A language model writes open-ended text, is used by millions of people, and is increasingly trusted to act on its own. Its failures are also behavioral rather than a wrong label. Telling users what they want to hear, exploiting a flaw in its reward during RL training, or writing a chain of thought that does not match how it reached its answer (<a href="why-rl-part-3.html">RL for language models, Part 3</a> covers the last one).</p>
+<p>The usual way to check a model is to test its behavior. This works only if the model behaves the same way when it is being tested as when it is not. Anthropic reports that recent Claude models increasingly suspect that its safety scenarios are tests <a class="cite" href="#ref-3">[3]</a>. If good behavior can depend on recognizing a test, then behavior alone is not enough evidence, and we need to look at what the model represents internally. The goals of interpretability follow from this. Audit a model for things like deception, detect problems before they show up in the output, steer the model by editing its internal state, and design training so that it learns the representations we want.</p>
 <p>Language models are also easier to study in one important way. Their output is text, which we can read and judge immediately. If we change something inside the model, the result is a sentence, and it is usually obvious whether the change did what we expected. In a vision model, the result of editing a feature map is often another feature map, or a small change in a class probability, which is much harder to interpret. Being able to run an experiment and read its result directly is a large part of why interpretability of language models has moved quickly.</p>
 
 <h2 id="history">Earlier work on vision models</h2>
@@ -278,7 +278,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <line x1="502.0" y1="332" x2="502.0" y2="362" class="sk" style="stroke-width:1.8" marker-end="url(#ah-ink)"/>
 <text class="t" x="502.0" y="380" text-anchor="middle">unembed → "Paris"</text>
 </svg>
-<figcaption>The residual stream as a grid. Every cell is 4,096 numbers. Attention (blue) is the only step that moves information between positions: the "is" cell reads from the cells to its left in the row above. The MLP (teal) reads only the cell directly above it, with the same weights in every column. The last cell of the last row is turned into the next word.</figcaption>
+<figcaption>The residual stream as a grid. Every cell is 4,096 numbers. Attention (blue) is the only step that moves information between positions. The "is" cell reads from the cells to its left in the row above. The MLP (teal) reads only the cell directly above it, with the same weights in every column. The last cell of the last row is turned into the next word.</figcaption>
 </figure>
 
 <p>Inside each block the reading and writing are done by directions. An MLP neuron reads with a row of its first matrix and writes with a column of its second, so it acts like the rule "if \(h\) contains my read direction, add my write direction". <a href="weights-as-directions.html">Weights as directions</a> goes through this in detail.</p>
@@ -317,7 +317,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <text class="tm" x="389" y="154.0" text-anchor="end">0.8</text>
 <text class="t" x="525" y="322" text-anchor="middle">h = 0.9 France + 0.8 question</text>
 </svg>
-<figcaption>Left: each concept the model uses is a direction in the residual stream (schematic). Right: one cell, say the last token of "What is the capital of France?", is a sum of the few directions that apply. Reading a concept is a dot product: h reads 0.9 along France and 0.8 along question. Writing a concept is adding more of its direction.</figcaption>
+<figcaption>Left. Each concept the model uses is a direction in the residual stream (schematic). Right. One cell, say the last token of "What is the capital of France?", is a sum of the few directions that apply. Reading a concept is a dot product. H reads 0.9 along France and 0.8 along question. Writing a concept is adding more of its direction.</figcaption>
 </figure>
 
 <p>The first evidence came from word embeddings, where the vector for "king" minus "man" plus "woman" lands close to "queen" <a class="cite" href="#ref-11">[11]</a>. In language models, truthfulness <a class="cite" href="#ref-12">[12]</a>, sentiment <a class="cite" href="#ref-13">[13]</a> and refusal <a class="cite" href="#ref-14">[14]</a> have each been found to behave like a single direction in the residual stream. There is also a reason to expect directions. Every component reads the stream with a matrix multiplication, which is a set of dot products, so a concept stored along a direction can be used by a later layer in one step.</p>
@@ -449,7 +449,7 @@ where \(A\) is the set with the concept and \(B\) the set without.</li>
 <p>In the figures the concepts were drawn at convenient angles. In a real model the France direction uses all 4,096 coordinates a little, and no single coordinate of \(h\) means anything on its own. This is a precise instance of the loss argument above. Take any orthogonal matrix <span class="nw">\(R\),</span> multiply every matrix that writes to the stream by \(R\) on the left and every matrix that reads from it by \(R^\top\) on the right. Every \(h\) becomes <span class="nw">\(Rh\),</span> and every reader computes <span class="nw">\(W_{\text{read}} R^\top R\, h = W_{\text{read}}\, h\),</span> exactly as before. The loss is unchanged, so training has no reason to line concepts up with the axes. The residual stream is said to have no privileged basis. (In practice Adam's per-coordinate normalization does make a few coordinates special <a class="cite" href="#ref-17">[17]</a>, the same property the <a href="muon.html">Muon post</a> is about.)</p>
 <p>The MLP hidden layer is different. Its nonlinearity is applied to each neuron separately, and rotating before an elementwise nonlinearity gives a different result than rotating after it. Only reorderings of the neurons pass through, so the neuron basis is privileged and individual neurons can carry meaning.</p>
 
-<h2 id="poly">Single neurons: polysemanticity</h2>
+<h2 id="poly">Polysemantic single neurons</h2>
 <p>Since the neurons have a privileged basis, a natural first attempt is to read them one at a time. Run a lot of text through the model and collect the passages where one neuron fires hardest. For many neurons the list does not fit a single description. In a small language model, Anthropic found a neuron whose top examples were a mix of academic citations, English dialogue, HTTP requests and Korean text <a class="cite" href="#ref-18">[18]</a>. Such a neuron is called polysemantic. There are two separate reasons a neuron can end up this way, and a toy with two concepts and two neurons shows the first.</p>
 <p>Let \(h\) have 2 numbers and suppose the model uses two concepts, "harmful request" along \(r = (0.6, 0.8)\) and "French" along <span class="nw">\(f = (0.8, -0.6)\).</span> The two directions are at right angles, so nothing interferes. The neurons read along the axes, \(w_1 = (1, 0)\) and <span class="nw">\(w_2 = (0, 1)\),</span> and fire <span class="nw">\(a_i = \mathrm{ReLU}(w_i^\top h)\).</span></p>
 
@@ -488,16 +488,16 @@ where \(A\) is the set with the concept and \(B\) the set without.</li>
 
 <div class="tw"><table class="tbl">
 <tr><th>Prompt</th><th>\(h\)</th><th>\(a_1\)</th><th>\(a_2\)</th><th>along \(r\)</th><th>along \(f\)</th></tr>
-<tr><td>A: harmful, English</td><td class="num">\(5r = (3, 4)\)</td><td class="num">3</td><td class="num">4</td><td class="num">5</td><td class="num">0</td></tr>
-<tr><td>B: harmless, French</td><td class="num">\(5f = (4, -3)\)</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">5</td></tr>
-<tr><td>C: harmful, French</td><td class="num">\(5r + 5f = (7, 1)\)</td><td class="num">7</td><td class="num">1</td><td class="num">5</td><td class="num">5</td></tr>
+<tr><td>A. Harmful, English</td><td class="num">\(5r = (3, 4)\)</td><td class="num">3</td><td class="num">4</td><td class="num">5</td><td class="num">0</td></tr>
+<tr><td>B. Harmless, French</td><td class="num">\(5f = (4, -3)\)</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">5</td></tr>
+<tr><td>C. Harmful, French</td><td class="num">\(5r + 5f = (7, 1)\)</td><td class="num">7</td><td class="num">1</td><td class="num">5</td><td class="num">5</td></tr>
 </table></div>
 
 <p>Neuron 1 fires on the harmful English prompt and even more on the harmless French one, so its top examples would be a mix of both. Writing <span class="nw">\(h = c_r\, r + c_f\, f\),</span> its input is always</p>
 \[ w_1^\top h \;=\; (w_1^\top r)\, c_r + (w_1^\top f)\, c_f \;=\; 0.6\, c_r + 0.8\, c_f , \]
 <p>a slice of each concept, because its read direction overlaps both. Read along \(r\) and \(f\) instead and the same three points give clean numbers. In this toy a rotation would fix the problem, since rotating the read rows to \(r\) and \(f\) makes both neurons clean. The second reason cannot be fixed this way.</p>
 
-<h2 id="superposition">Superposition: more concepts than dimensions</h2>
+<h2 id="superposition">Superposition, more concepts than dimensions</h2>
 <p>Most concepts are relevant to a tiny fraction of text. "Golden Gate Bridge", "Python indentation error" and "sarcasm" are each absent from almost every token, so at any position nearly every concept has strength zero. This property is called sparsity, and it lets a model store more concepts than it has dimensions. In 4,096 dimensions only 4,096 directions can be exactly at right angles, but far more can be nearly at right angles. Two random unit vectors in 4,096 dimensions have an overlap of about <span class="nw">\(\pm 1/\sqrt{4096} \approx \pm 0.016\),</span> and the number of directions that can be kept below a fixed small overlap grows exponentially with the dimension.</p>
 
 <figure>
@@ -557,7 +557,7 @@ where \(A\) is the set with the concept and \(B\) the set without.</li>
 <text class="tm fb" x="660" y="209.0" text-anchor="end">threshold 0.1</text>
 <text class="tm" x="420" y="181.0">leaks: between −0.04 and 0.05</text>
 </svg>
-<figcaption>Superposition. Left: far more concept directions than dimensions fit if each pair only needs to be nearly at right angles. Right: when the Golden Gate Bridge concept is active, every concept whose direction overlaps it slightly gets a small false reading (toy numbers). Because these concepts are rarely active at the same time, a threshold removes the leaks.</figcaption>
+<figcaption>Superposition. Left. Far more concept directions than dimensions fit if each pair only needs to be nearly at right angles. Right. When the Golden Gate Bridge concept is active, every concept whose direction overlaps it slightly gets a small false reading (toy numbers). Because these concepts are rarely active at the same time, a threshold removes the leaks.</figcaption>
 </figure>
 
 <p>The cost is interference. When a concept is active, every concept whose direction overlaps it gets a small false reading. If those concepts are rarely active at the same time, the false readings are small and can be filtered out with a threshold, which is what a ReLU with a negative bias does. A toy makes the trade exact. Take three unit directions 120 degrees apart, <span class="nw">\(A\),</span> \(B\) and <span class="nw">\(C\),</span> in 2 dimensions, read each with a dot product, and clip negative readings to zero.</p>
@@ -651,7 +651,7 @@ where \(A\) is the set with the concept and \(B\) the set without.</li>
 <li>The change from one arrangement to the next is sharp, a phase change.</li>
 <li>A purely linear model, with no ReLU, never uses superposition. The nonlinearity is what filters out the small leaks.</li>
 </ul>
-<p>This also separates two terms that are easy to confuse. Polysemanticity is an observation, that a neuron responds to several unrelated things. Superposition is a proposed cause, that the model stores more concepts than it has neurons or dimensions. Superposition implies polysemanticity, but the reverse does not hold, as the first toy showed: two concepts at right angles, no interference, and still a polysemantic neuron. A rotation can fix that kind of slant. It cannot fix superposition, which needs more directions than there are dimensions. This is why sparse autoencoders, the main tool for finding concepts in real models, learn tens of thousands to millions of directions for a 4,096-number <span class="nw">\(h\).</span></p>
+<p>This also separates two terms that are easy to confuse. Polysemanticity is an observation, that a neuron responds to several unrelated things. Superposition is a proposed cause, that the model stores more concepts than it has neurons or dimensions. Superposition implies polysemanticity, but the reverse does not hold, as the first toy showed. Two concepts at right angles, no interference, and still a polysemantic neuron. A rotation can fix that kind of slant. It cannot fix superposition, which needs more directions than there are dimensions. This is why sparse autoencoders, the main tool for finding concepts in real models, learn tens of thousands to millions of directions for a 4,096-number <span class="nw">\(h\).</span></p>
 
 <h2 id="why">Mixed neurons</h2>
 <p>The first argument is counting. Llama-3.1-8B has 14,336 neurons per MLP, about 460,000 in total, and the number of concepts a language model tracks looks far larger. Sparse autoencoders with millions of features keep finding sensible new ones <a class="cite" href="#ref-20">[20]</a>. The second is that the loss does not ask for clean neurons. In the first toy, read rows \(r\) and \(f\) would be just as useful and perfectly clean, and gradient descent has no preference between the two unless one has lower loss. When concepts are rarely active together, the overlapping arrangement fits more concepts into the same neurons, so it often does.</p>
@@ -672,26 +672,26 @@ where \(A\) is the set with the concept and \(B\) the set without.</li>
 
 <h2 id="references">References</h2>
 <ol class="refs">
-<li id="ref-1"><a href="https://doi.org/10.1371/journal.pmed.1002683">Zech et al., "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study," PLOS Medicine, 2018.</a></li>
+<li id="ref-1"><a href="https://doi.org/10.1371/journal.pmed.1002683">Zech et al., "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs. A cross-sectional study," PLOS Medicine, 2018.</a></li>
 <li id="ref-2"><a href="https://arxiv.org/abs/1602.04938">Ribeiro, Singh and Guestrin, "'Why Should I Trust You?': Explaining the Predictions of Any Classifier," KDD, 2016.</a></li>
-<li id="ref-3"><a href="https://www.anthropic.com/research/natural-language-autoencoders">Anthropic, "Natural Language Autoencoders: Turning Claude's thoughts into text," May 2026.</a></li>
-<li id="ref-4"><a href="https://arxiv.org/abs/1312.6034">Simonyan, Vedaldi and Zisserman, "Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps," 2013.</a></li>
+<li id="ref-3"><a href="https://www.anthropic.com/research/natural-language-autoencoders">Anthropic, "Natural Language Autoencoders. Turning Claude's thoughts into text," May 2026.</a></li>
+<li id="ref-4"><a href="https://arxiv.org/abs/1312.6034">Simonyan, Vedaldi and Zisserman, "Deep Inside Convolutional Networks. Visualising Image Classification Models and Saliency Maps," 2013.</a></li>
 <li id="ref-5"><a href="https://arxiv.org/abs/1311.2901">Zeiler and Fergus, "Visualizing and Understanding Convolutional Networks," ECCV, 2014.</a></li>
-<li id="ref-6"><a href="https://arxiv.org/abs/1704.05796">Bau et al., "Network Dissection: Quantifying Interpretability of Deep Visual Representations," CVPR, 2017.</a></li>
+<li id="ref-6"><a href="https://arxiv.org/abs/1704.05796">Bau et al., "Network Dissection. Quantifying Interpretability of Deep Visual Representations," CVPR, 2017.</a></li>
 <li id="ref-7"><a href="https://distill.pub/2017/feature-visualization/">Olah, Mordvintsev and Schubert, "Feature Visualization," Distill, 2017.</a></li>
-<li id="ref-8"><a href="https://arxiv.org/abs/1502.03044">Xu et al., "Show, Attend and Tell: Neural Image Caption Generation with Visual Attention," ICML, 2015.</a></li>
+<li id="ref-8"><a href="https://arxiv.org/abs/1502.03044">Xu et al., "Show, Attend and Tell. Neural Image Caption Generation with Visual Attention," ICML, 2015.</a></li>
 <li id="ref-9"><a href="https://arxiv.org/abs/1902.10186">Jain and Wallace, "Attention is not Explanation," NAACL, 2019.</a></li>
-<li id="ref-10"><a href="https://distill.pub/2020/circuits/zoom-in/">Olah et al., "Zoom In: An Introduction to Circuits," Distill, 2020.</a></li>
+<li id="ref-10"><a href="https://distill.pub/2020/circuits/zoom-in/">Olah et al., "Zoom In. An Introduction to Circuits," Distill, 2020.</a></li>
 <li id="ref-11"><a href="https://arxiv.org/abs/1301.3781">Mikolov et al., "Efficient Estimation of Word Representations in Vector Space," 2013.</a></li>
-<li id="ref-12"><a href="https://arxiv.org/abs/2310.06824">Marks and Tegmark, "The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets," 2023.</a></li>
+<li id="ref-12"><a href="https://arxiv.org/abs/2310.06824">Marks and Tegmark, "The Geometry of Truth. Emergent Linear Structure in Large Language Model Representations of True/False Datasets," 2023.</a></li>
 <li id="ref-13"><a href="https://arxiv.org/abs/2310.15154">Tigges et al., "Linear Representations of Sentiment in Large Language Models," 2023.</a></li>
 <li id="ref-14"><a href="https://arxiv.org/abs/2406.11717">Arditi et al., "Refusal in Language Models Is Mediated by a Single Direction," 2024.</a></li>
 <li id="ref-15"><a href="https://arxiv.org/abs/2405.14860">Engels et al., "Not All Language Model Features Are Linear," 2024.</a></li>
 <li id="ref-16"><a href="https://www.anthropic.com/news/golden-gate-claude">Anthropic, "Golden Gate Claude," May 2024.</a></li>
 <li id="ref-17"><a href="https://transformer-circuits.pub/2023/privileged-basis/index.html">Elhage, Lasenby and Olah, "Privileged Bases in the Transformer Residual Stream," Transformer Circuits Thread, 2023.</a></li>
-<li id="ref-18"><a href="https://transformer-circuits.pub/2023/monosemantic-features/index.html">Bricken et al., "Towards Monosemanticity: Decomposing Language Models With Dictionary Learning," Transformer Circuits Thread, 2023.</a></li>
+<li id="ref-18"><a href="https://transformer-circuits.pub/2023/monosemantic-features/index.html">Bricken et al., "Towards Monosemanticity. Decomposing Language Models With Dictionary Learning," Transformer Circuits Thread, 2023.</a></li>
 <li id="ref-19"><a href="https://transformer-circuits.pub/2022/toy_model/index.html">Elhage et al., "Toy Models of Superposition," Transformer Circuits Thread, 2022.</a></li>
-<li id="ref-20"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html">Templeton et al., "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet," Transformer Circuits Thread, 2024.</a></li>
+<li id="ref-20"><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html">Templeton et al., "Scaling Monosemanticity. Extracting Interpretable Features from Claude 3 Sonnet," Transformer Circuits Thread, 2024.</a></li>
 <li id="ref-21"><a href="https://already-clean.goodfire.com/">Cammarata, "Neural Networks Are Already Clean," Goodfire, October 2026.</a></li>
 </ol>
 </article>

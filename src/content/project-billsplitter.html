@@ -85,8 +85,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Contents</p>
 <ol>
 <li><a href="#problem">What makes Indian bills hard</a></li>
-<li><a href="#v1">The first version: a model writes everything</a></li>
-<li><a href="#design">The current design: the model only reads</a></li>
+<li><a href="#v1">The first version, where a model writes everything</a></li>
+<li><a href="#design">The current design, where the model only reads</a></li>
 <li><a href="#checks">The bill checks itself</a></li>
 <li><a href="#results">How well it reads</a></li>
 <li><a href="#data">Training data without real bills</a></li>
@@ -101,8 +101,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>A typical bill from a restaurant with a bar has GST on food, printed as CGST and SGST at 2.5% each or 9% each, and VAT on alcohol at anything from 5% to 30% depending on the state. It may add a service charge, which may or may not be taxed, apply a discount to food only or to everything, and round the total up, down or to the nearest rupee. None of the tax scope is printed. Which items count as liquor, which taxes apply to which items and whether the service charge was taxed all have to be worked out from the amounts.</p>
 <p>The printing varies too. Bills are 32 to 48 characters wide, columns come in different orders, item names wrap mid-word onto a second line or get cut off, and thermal paper fades and curls. A photo taken across a dinner table adds angle, shadows and blur.</p>
 
-<h2 id="v1">The first version: a model writes everything</h2>
-<p>The first design asked a vision model to turn the photo straight into the full JSON the app needs: items, quantities, rates, amounts, which items are liquor, every tax and charge and what each applies to. I fine-tuned Gemma 4 E4B with QLoRA on synthetic bills for this. It reached 0.94 item-exact accuracy on synthetic validation bills, but on real bills it stayed at about 0.7, the same as the untrained model.</p>
+<h2 id="v1">The first version, where a model writes everything</h2>
+<p>The first design asked a vision model to turn the photo straight into the full JSON the app needs. Items, quantities, rates, amounts, which items are liquor, every tax and charge and what each applies to. I fine-tuned Gemma 4 E4B with QLoRA on synthetic bills for this. It reached 0.94 item-exact accuracy on synthetic validation bills, but on real bills it stayed at about 0.7, the same as the untrained model.</p>
 <figure>
 <svg viewBox="0 0 680 230" role="img" aria-label="A printed bill where CHICKEN TIKKA wraps onto a second line MASALA that carries the price 420. The version 1 model paired the first half of the name with the price of the next row.">
 <rect x="10" y="20" width="300" height="150" rx="8" class="box"/>
@@ -124,7 +124,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 <p>Reading the errors showed one dominant mistake. Whenever an item name wrapped onto a second line, or a section heading appeared between items, the model paired names with the wrong row's prices. Fine-tuning did not fix it, and a model that sometimes moves a price to the wrong item cannot be trusted with money.</p>
 
-<h2 id="design">The current design: the model only reads</h2>
+<h2 id="design">The current design, where the model only reads</h2>
 <p>The current design asks much less of the model. A reader, which can be a small OCR engine or a vision model, only has to say what is printed on each line. Everything else is code.</p>
 <figure>
 <svg viewBox="0 0 680 270" role="img" aria-label="Photo, then a reader that only copies the printed lines, then code that builds rows, taxes and categories, then arithmetic checks. A bill that passes is confirmed and goes straight to the tick table. A bill that fails is flagged with the rows to look at.">
@@ -146,7 +146,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The code builds each row from that row's own printed line, so a price cannot slip to a neighbouring item, and joins wrapped names back together. It uses quantity times rate equals amount, and the printed subtotal, to work out the column layout and to repair single misread digits. Then it decides which lines are taxes, charges and discounts, what their rates are and which category each tax covers. It labels each item food or liquor by finding the split of items that makes the printed tax amounts come out right, with a keyword list as the tie-break. Given a perfect reading, this step reproduces the totals, taxes, tax scope and charges of every labelled bill and over 99% of item categories.</p>
 
 <h2 id="checks">The bill checks itself</h2>
-<p>A bill prints enough redundant numbers to check its own reading. Before a bill counts as confirmed, three things must hold:</p>
+<p>A bill prints enough redundant numbers to check its own reading. Before a bill counts as confirmed, three things must hold.</p>
 <ol class="steps">
 <li><strong>Every row multiplies out.</strong> \(\; \text{qty}_i \times \text{rate}_i = \text{amount}_i \) for every item <span class="nw">\(i\).</span></li>
 <li><strong>The items add up.</strong> <span class="nw">\(\; \sum_i \text{amount}_i = \text{printed subtotal} \).</span></li>
@@ -155,14 +155,14 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>A confirmed bill goes straight to the tick table. A bill that fails comes back flagged with the rows to look at, and the person can edit a line or retake the photo. The number I watch most is how many bills are confirmed but wrong, which has to stay at zero, because a wrong bill that looks right is the only case where nobody would catch the error. A test changes every single digit of every quantity, rate and amount on the real bills, and each change is either caught by the checks or makes no difference to the split.</p>
 
 <h2 id="results">How well it reads</h2>
-<p>With the small CPU OCR engine RapidOCR, which takes about 4 seconds per photo, and no vision model at all:</p>
+<p>With the small CPU OCR engine RapidOCR, which takes about 4 seconds per photo, and no vision model at all.</p>
 <div class="tw"><table class="tbl">
-<tr><th>bills</th><th>read right</th><th>confirmed</th><th>confirmed but wrong</th></tr>
+<tr><th>Bills</th><th>read right</th><th>confirmed</th><th>confirmed but wrong</th></tr>
 <tr><td>4 real photos</td><td class="num">3</td><td class="num">3</td><td class="num">0</td></tr>
 <tr><td>60 synthetic, validation</td><td class="num">26</td><td class="num">25</td><td class="num">0</td></tr>
 <tr><td>54 synthetic, test (fonts never seen)</td><td class="num">14</td><td class="num">13</td><td class="num">0</td></tr>
 </table></div>
-<p>The real bill it misses is a blurred photo that the OCR cannot read at all, and it is flagged. On synthetic photos the OCR often drops a lone quantity digit or glues two columns together, which the arithmetic cannot always repair, so most of those bills are flagged as well. No bill was confirmed with a wrong reading. The hosted app therefore runs a chain: the fast OCR first, and a vision model, OvisOCR3, on a GPU only for photos whose OCR result does not add up. Four real bills is a smoke test, not an evaluation, and more labelled real bills are the main thing the numbers need.</p>
+<p>The real bill it misses is a blurred photo that the OCR cannot read at all, and it is flagged. On synthetic photos the OCR often drops a lone quantity digit or glues two columns together, which the arithmetic cannot always repair, so most of those bills are flagged as well. No bill was confirmed with a wrong reading. The hosted app therefore runs a chain. The fast OCR first, and a vision model, OvisOCR3, on a GPU only for photos whose OCR result does not add up. Four real bills is a smoke test, not an evaluation, and more labelled real bills are the main thing the numbers need.</p>
 
 <h2 id="data">Training data without real bills</h2>
 <p>People take the paper bill home and throw it away, so I had almost no real photos. The training data had to come from somewhere else.</p>
@@ -174,7 +174,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The fine-tuning script trains a LoRA adapter on OvisOCR3, the 0.8B model the app already uses, to copy a bill's printed lines. It scores scene bills in formats training has seen, scene bills in formats it has not, synthetic bills, the US receipts and finally the real bills, so I can see whether it learns the task or only the generator. The plan after that is to distill the fine-tuned reader into a smaller model for speed and memory.</p>
 
 <h2 id="split">The split</h2>
-<p>Each person can have a different share of each line. With \(w_{p,i}\) the weight person \(p\) has on item \(i\) (1 and 1 means half each, 0 means they did not have it), the rules are:</p>
+<p>Each person can have a different share of each line. With \(w_{p,i}\) the weight person \(p\) has on item \(i\) (1 and 1 means half each, 0 means they did not have it), the rules are.</p>
 <ol class="steps">
 <li><strong>Items.</strong> Each item is shared by weight,
 \[ a_{p,i} = \text{amount}_i \cdot \frac{w_{p,i}}{\sum_q w_{q,i}}. \]</li>
@@ -228,12 +228,12 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 
 <h2 id="app">The app</h2>
-<p>After the photo is read, the app shows a table with one row per item and one column per person. A few defaults save most of the ticking: non-veg dishes start ticked for the non-vegetarians, veg dishes for everyone, and drinks for nobody. Per-person switches handle "veg only" and "didn't drink", and a tip line works like a dish that everyone shares. A bill can span several photos.</p>
+<p>After the photo is read, the app shows a table with one row per item and one column per person. A few defaults save most of the ticking. Non-veg dishes start ticked for the non-vegetarians, veg dishes for everyone, and drinks for nobody. Per-person switches handle "veg only" and "didn't drink", and a tip line works like a dish that everyone shares. A bill can span several photos.</p>
 <p>There are two ways to split. In "I'll split it", one person ticks everything and sends the group a WhatsApp message with each person's amount and a link to the breakdown. In "Everyone ticks their own", each person opens the link, picks their name, ticks their own column and taps "I'm done", and the person who made the link finalises it. Pages stay in step by checking for changes every two seconds, and each person's column is a separate record so two people ticking at once do not overwrite each other. Links expire after seven days. Each person who owes money gets a button that opens their UPI app with the payee and amount filled in, and the app is honest that it cannot see whether anyone actually paid.</p>
 <p>The app runs on Modal. The page and the OCR run on a CPU container, the vision model on a T4 GPU that wakes only for bills the OCR cannot confirm, and both stop when idle.</p>
 
 <h2 id="next">Next steps</h2>
-<p>The fine-tuning run on the real model is next, then distillation into a smaller reader. After the reading is reliable, I want to add the input I first imagined: a voice note in English mixed with Hindi, such as "Riya didn't drink, and after the District discount we paid 4,200", turned into the same assignments the tick table makes.</p>
+<p>The fine-tuning run on the real model is next, then distillation into a smaller reader. After the reading is reliable, I want to add the input I first imagined. A voice note in English mixed with Hindi, such as "Riya didn't drink, and after the District discount we paid 4,200", turned into the same assignments the tick table makes.</p>
 
 <h2 id="references">References</h2>
 <ol class="refs">

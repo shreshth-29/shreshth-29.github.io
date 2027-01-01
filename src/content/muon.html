@@ -79,8 +79,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <nav class="toc" aria-label="Contents">
 <p>Already know why Adam struggles with coupled weights? Skip ahead to <a href="#muon">what Muon does</a>.</p>
 <ol>
-<li><a href="#valley">The setup: a narrow valley</a></li>
-<li><a href="#adam">Adam: a step of about η for every weight</a></li>
+<li><a href="#valley">The setup, a narrow valley</a></li>
+<li><a href="#adam">Adam takes a step of about η for every weight</a></li>
 <li><a href="#rotated">Rotate the valley</a></li>
 <li><a href="#muon">The Muon update</a></li>
 <li><a href="#data">The source of coupling</a></li>
@@ -89,12 +89,12 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#mine">Results from my runs</a></li>
 <li><a href="#unsure">Food for thought</a></li>
 <li><a href="#summary">Summary</a></li>
-<li><a href="#appendix">Appendix I: why steep and flat are eigenvectors</a></li>
-<li><a href="#appendix-2">Appendix II: why curvature sets the learning rate</a></li>
+<li><a href="#appendix">Appendix I. Why steep and flat are eigenvectors</a></li>
+<li><a href="#appendix-2">Appendix II. Why curvature sets the learning rate</a></li>
 </ol>
 </nav>
 
-<h2 id="valley">The setup: a narrow valley</h2>
+<h2 id="valley">The setup, a narrow valley</h2>
 <p>Take a loss with two weights,</p>
 \[ L(w_1, w_2) = \tfrac12\left(w_1^2 + 100\,w_2^2\right), \qquad \nabla L = \begin{pmatrix} g_1 \\ g_2 \end{pmatrix} = \begin{pmatrix} w_1 \\ 100\,w_2 \end{pmatrix}, \qquad H = \begin{pmatrix} 1 & 0 \\ 0 & 100 \end{pmatrix}. \]
 <p>\(H\) is the Hessian, the matrix of second derivatives, which describes the curvature. Its two eigenvalues are 1 and 100, with eigenvectors \((1, 0)\) and <span class="nw">\((0, 1)\).</span> So the loss is a long, narrow valley, flat along \(w_1\) with curvature 1 and steep along \(w_2\) with curvature 100. The minimum is at <span class="nw">\((0, 0)\).</span></p>
@@ -131,7 +131,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The steepest direction caps the learning rate. A step that is the right size for the flat direction is far too large for the steep one, so the weight overshoots the valley floor, lands on the other side, and bounces back with an even larger gradient. To stay stable, \(\eta\) has to be small enough for the steepest direction, which here means below 0.02. (Along a direction with curvature <span class="nw">\(\lambda\),</span> one gradient step multiplies the distance to the minimum by <span class="nw">\(1 - \eta\lambda\).</span> It converges only if <span class="nw">\(|1 - \eta\lambda| \lt 1\),</span> that is <span class="nw">\(\eta \lt 2/\lambda\),</span> and it zigzags when <span class="nw">\(\eta\lambda \gt 1\).</span> <a href="#appendix-2">Appendix II</a> derives this.)</p>
 <p>A learning rate that small is tiny for the flat direction. At <span class="nw">\(\eta = 0.019\),</span> \(w_1\) shrinks by only 1.9% per step. After 100 steps the gradient along the steep direction has fallen to about 0.003, while the gradient along the flat direction is still 0.15. One weight has converged and the other has hardly started. Real loss surfaces have millions of directions whose curvatures differ by far more than 100.</p>
 
-<h2 id="adam">Adam: a step of about η for every weight</h2>
+<h2 id="adam">Adam takes a step of about η for every weight</h2>
 <p>Adam keeps two running averages for every weight, and every operation below is element by element,</p>
 \[ m \leftarrow \beta_1 m + (1-\beta_1)\, g, \qquad v \leftarrow \beta_2 v + (1-\beta_2)\, g^2, \qquad w \leftarrow w - \eta\, \frac{\hat m}{\sqrt{\hat v} + \epsilon}, \]
 <p>where \(\hat m\) and \(\hat v\) are \(m\) and \(v\) corrected for starting at zero, and typically \(\beta_1 = 0.9\) and <span class="nw">\(\beta_2 = 0.999\).</span> The first average, <span class="nw">\(m\),</span> is momentum, a smoothed gradient. The second, <span class="nw">\(v\),</span> is a running estimate of each weight's squared gradient, so \(\sqrt{v}\) is that weight's typical gradient size, its running RMS. Dividing the gradient by its own RMS gives a number of typical size 1, for every weight. Each weight's step is therefore roughly \(\eta\) in magnitude, however curved the loss is along that weight.</p>
@@ -310,7 +310,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>so \(G\mathbf{x}\) is how much one step changes what the layer does to <span class="nw">\(\mathbf{x}\).</span> Since \(G\) is built from \(\boldsymbol\delta\,\mathbf{x}_{\text{train}}^\top\) terms, inputs that look like common training inputs have their outputs changed a lot, and rare patterns barely change.</p>
 <p>A batch of two examples shows where uneven singular values come from. With <span class="nw">\(\mathbf{x}_1 = (1, 1)\),</span> \(\boldsymbol\delta_1 = (3, 3)\) and <span class="nw">\(\mathbf{x}_2 = (1, -1)\),</span> <span class="nw">\(\boldsymbol\delta_2 = (1, -1)\),</span></p>
 \[ G = \tfrac12\left[\begin{pmatrix} 3 & 3 \\ 3 & 3 \end{pmatrix} + \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}\right] = \begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}. \]
-<p>Its singular value decomposition, <span class="nw">\(G = U\Sigma V^\top = \sum_i \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top\),</span> splits it into read directions <span class="nw">\(\mathbf{v}_i\),</span> stretches \(\sigma_i\) and write directions <span class="nw">\(\mathbf{u}_i\).</span> Here \(G\) is symmetric, so the read and write directions coincide: \((1, 1)\) is stretched by \(\sigma_1 = 3\) and \((1, -1)\) by <span class="nw">\(\sigma_2 = 1\).</span> The input \((1, 1)\) came with an error three times as large, so the update changes the output for inputs along \((1, 1)\) three times as much as for inputs along <span class="nw">\((1, -1)\).</span></p>
+<p>Its singular value decomposition, <span class="nw">\(G = U\Sigma V^\top = \sum_i \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top\),</span> splits it into read directions <span class="nw">\(\mathbf{v}_i\),</span> stretches \(\sigma_i\) and write directions <span class="nw">\(\mathbf{u}_i\).</span> Here \(G\) is symmetric, so the read and write directions coincide. \((1, 1)\) is stretched by \(\sigma_1 = 3\) and \((1, -1)\) by <span class="nw">\(\sigma_2 = 1\).</span> The input \((1, 1)\) came with an error three times as large, so the update changes the output for inputs along \((1, 1)\) three times as much as for inputs along <span class="nw">\((1, -1)\).</span></p>
 
 <p>This is also where the example gradient in the previous section comes from. A direction is loud when it lines up with input patterns that are common in the batch, and quiet when its input patterns are rare, which is why boosting quiet directions mostly means letting rare patterns learn at the same rate as common ones.</p>
 
@@ -336,7 +336,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><strong>The embedding</strong> is a lookup table, not a linear map applied to a dense input. Only the rows of tokens in the batch get a gradient, and their sizes mostly reflect how frequent those tokens are. Equalizing them would give rare tokens very large updates.</li>
 <li><strong>The output head</strong> is a real linear map, so excluding it is an empirical choice. Its gradient is dominated by output-token frequency, and it drives the logits directly.</li>
 </ul>
-<p>There is also a cleaner reason why Muon fits hidden matrices. For a linear layer, <span class="nw">\(\|\Delta W\mathbf{x}\| \le \sigma_{\max}(\Delta W)\,\|\mathbf{x}\|\),</span> so the largest singular value of an update bounds how much it can change the layer's output for any input. Bernstein and Newhouse showed that, with momentum switched off, these optimizers are steepest descent under a particular norm. Here steepest descent is in the slope sense: the step that decreases the loss fastest for a step of fixed size, where size is measured by that norm. Muon's orthogonalized update corresponds to measuring the step by its largest singular value, the spectral norm, while Adam corresponds to a per-coordinate norm <a class="cite" href="#ref-2">[2]</a>. The spectral norm is natural for a map from inputs to outputs and meaningless for a bias vector or a lookup table. You can read more about this view, and how it covers SGD, Adam and Shampoo as well, in their paper <a class="cite" href="#ref-2">[2]</a>.</p>
+<p>There is also a cleaner reason why Muon fits hidden matrices. For a linear layer, <span class="nw">\(\|\Delta W\mathbf{x}\| \le \sigma_{\max}(\Delta W)\,\|\mathbf{x}\|\),</span> so the largest singular value of an update bounds how much it can change the layer's output for any input. Bernstein and Newhouse showed that, with momentum switched off, these optimizers are steepest descent under a particular norm. Here steepest descent is in the slope sense. The step that decreases the loss fastest for a step of fixed size, where size is measured by that norm. Muon's orthogonalized update corresponds to measuring the step by its largest singular value, the spectral norm, while Adam corresponds to a per-coordinate norm <a class="cite" href="#ref-2">[2]</a>. The spectral norm is natural for a map from inputs to outputs and meaningless for a bias vector or a lookup table. You can read more about this view, and how it covers SGD, Adam and Shampoo as well, in their paper <a class="cite" href="#ref-2">[2]</a>.</p>
 
 <h3>Results at scale</h3>
 <p>Keller Jordan introduced Muon in late 2024 through the NanoGPT speedrun, where switching from AdamW to Muon set a new record in October 2024 by training about 35% faster, and Muon stayed in every record set after that <a class="cite" href="#ref-1">[1]</a>. His blog post covers the design choices, the Newton-Schulz coefficients and the speedrun results in more detail <a class="cite" href="#ref-1">[1]</a>. Moonshot AI then scaled it up. They found two changes necessary at scale, adding weight decay and adjusting the per-parameter update scale, and in their scaling-law experiments Muon reached the same loss as AdamW with about 52% of the training FLOPs, roughly twice the compute efficiency <a class="cite" href="#ref-3">[3]</a>. Their later Kimi K2, a 1-trillion-parameter mixture-of-experts model, was pretrained on 15.5 trillion tokens with a Muon variant called MuonClip, which adds a clip on the attention query and key weights to prevent instability, and the run had no loss spikes <a class="cite" href="#ref-4">[4]</a>.</p>
@@ -372,7 +372,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ul>
 
 
-<h2 id="appendix">Appendix I: why steep and flat are eigenvectors</h2>
+<h2 id="appendix">Appendix I. Why steep and flat are eigenvectors</h2>
 <p>Stand at a point \(w\) and take a step of length \(t\) along a unit vector <span class="nw">\(v\).</span> By the multivariable Taylor expansion, the change in loss is</p>
 \[ \Delta L(v) \;=\; L(w + t v) - L(w) \;=\; t\, g^\top v \;+\; \tfrac12\, t^2\, v^\top H v \;+\; O(t^3), \qquad g = \nabla L(w),\quad H = \nabla^2 L(w). \]
 <p>The first term contains the slope along <span class="nw">\(v\),</span> and the second the curvature along <span class="nw">\(v\),</span> how fast that slope changes,</p>
@@ -381,7 +381,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 \[ \nabla_v \Big[\, v^\top H v - \mu\,(v^\top v - 1) \Big] \;=\; 2 H v - 2 \mu v \;=\; 0 \quad\Longrightarrow\quad H v = \mu v . \]
 <p>So they are eigenvectors of <span class="nw">\(H\),</span> and the curvature along them is <span class="nw">\(v^\top H v = \mu\, v^\top v = \mu\),</span> the eigenvalue. The largest eigenvalue gives the steepest direction and the smallest gives the flattest. (Maximizing the slope term \(g^\top v\) instead gives the gradient direction, <span class="nw">\(v = g/\|g\|\),</span> which is generally not an eigenvector. At a minimum, where <span class="nw">\(g = 0\),</span> only the curvature term is left.)</p>
 
-<h2 id="appendix-2">Appendix II: why curvature sets the learning rate</h2>
+<h2 id="appendix-2">Appendix II. Why curvature sets the learning rate</h2>
 <p>Along the eigenvectors of \(H\) the quadratic loss has no cross terms. It is a sum of independent parabolas, <span class="nw">\(\tfrac12 \sum_i \lambda_i z_i^2\),</span> where \(z_i\) is the distance from the minimum along eigenvector <span class="nw">\(e_i\),</span> so each direction can be studied on its own. Along one of them,</p>
 \[ L(z) = \tfrac12 \lambda z^2, \qquad \frac{dL}{dz} = \lambda z, \qquad z \;\leftarrow\; z - \eta \lambda z \;=\; (1 - \eta\lambda)\, z . \]
 <p>After \(k\) steps,</p>
@@ -396,11 +396,11 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="references">References</h2>
 <ol class="refs">
-<li id="ref-1"><a href="https://kellerjordan.github.io/posts/muon/">Jordan, "Muon: An optimizer for hidden layers in neural networks," December 2024.</a></li>
-<li id="ref-2"><a href="https://arxiv.org/abs/2409.20325">Bernstein and Newhouse, "Old Optimizer, New Norm: An Anthology," 2024.</a></li>
+<li id="ref-1"><a href="https://kellerjordan.github.io/posts/muon/">Jordan, "Muon. An optimizer for hidden layers in neural networks," December 2024.</a></li>
+<li id="ref-2"><a href="https://arxiv.org/abs/2409.20325">Bernstein and Newhouse, "Old Optimizer, New Norm. An Anthology," 2024.</a></li>
 <li id="ref-3"><a href="https://arxiv.org/abs/2502.16982">Liu et al., "Muon is Scalable for LLM Training" (Moonlight), 2025.</a></li>
-<li id="ref-4"><a href="https://arxiv.org/abs/2507.20534">Kimi Team, "Kimi K2: Open Agentic Intelligence," 2025.</a></li>
-<li id="ref-5"><a href="https://arxiv.org/abs/1802.09568">Gupta, Koren and Singer, "Shampoo: Preconditioned Stochastic Tensor Optimization," ICML, 2018.</a></li>
+<li id="ref-4"><a href="https://arxiv.org/abs/2507.20534">Kimi Team, "Kimi K2. Open Agentic Intelligence," 2025.</a></li>
+<li id="ref-5"><a href="https://arxiv.org/abs/1802.09568">Gupta, Koren and Singer, "Shampoo. Preconditioned Stochastic Tensor Optimization," ICML, 2018.</a></li>
 </ol>
 </article>
 </main>

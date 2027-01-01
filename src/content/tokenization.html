@@ -113,8 +113,8 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="problem">Text has to become numbers</h2>
-<p>A language model works with vectors. The first layer of every model is an embedding table: a matrix with one row per entry of a fixed vocabulary, and the input picks rows by their index. So before anything else, arbitrary text (any language, code, emoji, typos) has to be turned into a sequence of integers from a fixed, finite set. That step is <strong>tokenization</strong>, and the integers are <strong>token ids</strong>.</p>
-<p>The design question is granularity: how big should one token be?</p>
+<p>A language model works with vectors. The first layer of every model is an embedding table. A matrix with one row per entry of a fixed vocabulary, and the input picks rows by their index. So before anything else, arbitrary text (any language, code, emoji, typos) has to be turned into a sequence of integers from a fixed, finite set. That step is <strong>tokenization</strong>, and the integers are <strong>token ids</strong>.</p>
+<p>The design question is granularity. How big should one token be?</p>
 
 <h2 id="unit">Choosing the unit</h2>
 <figure>
@@ -165,15 +165,15 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>Tokens per text</td><td>fewest</td><td>a few more</td><td>about 4 times more</td></tr>
 <tr><td>Meaning per token</td><td>high</td><td>medium to high</td><td>very low</td></tr>
 </table></div>
-<p>Words give short sequences, but the vocabulary is open-ended: every name, typo and new word is a problem, and rare words appear too seldom to learn good vectors for. Characters cover everything, but sequences get about four times longer. That is expensive: attention grows with the square of the length, every token costs a full forward pass, the context window holds four times less text, and early layers have to spend capacity assembling letters into words.</p>
+<p>Words give short sequences, but the vocabulary is open-ended. Every name, typo and new word is a problem, and rare words appear too seldom to learn good vectors for. Characters cover everything, but sequences get about four times longer. That is expensive. Attention grows with the square of the length, every token costs a full forward pass, the context window holds four times less text, and early layers have to spend capacity assembling letters into words.</p>
 <p><strong>Subwords</strong> are the middle ground. Common words are a single token, rare words split into known, reusable pieces ("unhappiness" into un, happi, ness), and nothing is ever unknown. Every modern LLM uses subwords, almost always learned with <strong>byte pair encoding (BPE)</strong> starting from bytes.</p>
 
 <h2 id="bytes">Text as bytes</h2>
-<p>Computers store text as bytes, numbers from 0 to 255. Three layers sit between a character and its bytes:</p>
+<p>Computers store text as bytes, numbers from 0 to 255. Three layers sit between a character and its bytes.</p>
 <ul class="sum">
-<li><strong>ASCII</strong> (1963): 128 characters, English only, one byte each. "h" is 104, "u" is 117, "g" is 103, so "hug" is stored as 104, 117, 103.</li>
-<li><strong>Unicode</strong>: the catalogue. A number (code point) for every character in every script, about 150,000 of them.</li>
-<li><strong>UTF-8</strong> (1992): how code points are written as bytes, 1 to 4 bytes per character. ASCII characters keep their single byte, so any ASCII file is valid UTF-8.</li>
+<li><strong>ASCII</strong> (1963). 128 characters, English only, one byte each. "h" is 104, "u" is 117, "g" is 103, so "hug" is stored as 104, 117, 103.</li>
+<li><strong>Unicode</strong>. The catalogue. A number (code point) for every character in every script, about 150,000 of them.</li>
+<li><strong>UTF-8</strong> (1992). How code points are written as bytes, 1 to 4 bytes per character. ASCII characters keep their single byte, so any ASCII file is valid UTF-8.</li>
 </ul>
 <figure>
 <svg viewBox="0 0 680 210" role="img" aria-label="Characters and their UTF-8 bytes: b is one byte, 98; é is two bytes; Hindi ka is three bytes; an emoji is four bytes.">
@@ -197,9 +197,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <rect x="530" y="162" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="553" y="180" text-anchor="middle" style="font-size:12.5px">128</text>
 <text class="tm" x="586" y="180">4 bytes</text>
 </svg>
-<figcaption>English letters are one byte; other scripts take two to four.</figcaption>
+<figcaption>English letters are one byte. Other scripts take two to four.</figcaption>
 </figure>
-<p>This is why modern tokenizers start from bytes. Any text is a sequence of values from 0 to 255, so 256 base tokens cover everything, with no unknown token, instead of 150,000 Unicode characters. The cost is already visible in the figure: a Hindi character starts as three base tokens where an English letter starts as one. That asymmetry comes back in the <a href="#fertility">fertility section</a>.</p>
+<p>This is why modern tokenizers start from bytes. Any text is a sequence of values from 0 to 255, so 256 base tokens cover everything, with no unknown token, instead of 150,000 Unicode characters. The cost is already visible in the figure. A Hindi character starts as three base tokens where an English letter starts as one. That asymmetry comes back in the <a href="#fertility">fertility section</a>.</p>
 
 <h2 id="pipeline">The pipeline</h2>
 <figure>
@@ -232,7 +232,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </ol>
 
 <h2 id="pretok">Pre-tokenization</h2>
-<p>Before BPE sees anything, a regex cuts the raw text into chunks: words with their leading space, numbers, punctuation and contraction endings. BPE can only build tokens <em>inside</em> a chunk, never across two.</p>
+<p>Before BPE sees anything, a regex cuts the raw text into chunks. Words with their leading space, numbers, punctuation and contraction endings. BPE can only build tokens <em>inside</em> a chunk, never across two.</p>
 <figure>
 <svg viewBox="0 0 680 136" role="img" aria-label="I'm 25 years old! is cut into chunks: I, apostrophe m, space 25, space years, space old, exclamation mark.">
 <text class="t" x="20" y="28" style="font-family:ui-monospace,Menlo,monospace">I'm 25 years old!</text>
@@ -254,11 +254,11 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Pre-tokenization of one sentence with the GPT-2 rules.</figcaption>
 </figure>
-<p>The GPT-2 regex:</p>
+<p>The GPT-2 regex.</p>
 <pre><code>'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+</code></pre>
-<p>The options are tried left to right at each point and the first match wins: contraction endings, then "optional space plus letters", "optional space plus digits", "optional space plus other symbols", then leftover whitespace. These are design choices written by hand, not learned:</p>
+<p>The options are tried left to right at each point and the first match wins. Contraction endings, then "optional space plus letters", "optional space plus digits", "optional space plus other symbols", then leftover whitespace. These are design choices written by hand, not learned.</p>
 <ul class="sum">
-<li><strong>Each space joins the word after it.</strong> A mid-sentence word always looks the same ("␣there"). Side effect: "there" at the start of a text and "␣there" are different tokens. Nothing is lost, since joining the chunks gives back the exact text.</li>
+<li><strong>Each space joins the word after it.</strong> A mid-sentence word always looks the same ("␣there"). Side effect. "there" at the start of a text and "␣there" are different tokens. Nothing is lost, since joining the chunks gives back the exact text.</li>
 <li><strong>Contraction endings are split off</strong>, so 'm, 's, 're are learned once and work after any word.</li>
 <li><strong>Punctuation is its own chunk</strong>, so "dog" is not learned again as "dog.", "dog!" and "dog,".</li>
 </ul>
@@ -266,7 +266,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="bpe">Byte pair encoding by hand</h2>
 <p>BPE builds the vocabulary bottom-up. Start with the base symbols, count every <em>adjacent</em> pair inside the chunks, merge the most frequent pair into a new token, rewrite the corpus, and repeat until the vocabulary reaches its target size.</p>
-<p>Take a tiny corpus whose chunks are hug, hugs, bug, bugs, each seen once. The base tokens are h, u, g, s, b. Three rules: only adjacent pairs count (a token must be a contiguous piece of text, so "h g" in "hug" is not a pair), only pairs inside a chunk count ("s b" between hugs and bug is not a pair), and order matters ("u g" is not "g u").</p>
+<p>Take a tiny corpus whose chunks are hug, hugs, bug, bugs, each seen once. The base tokens are h, u, g, s, b. Three rules. Only adjacent pairs count (a token must be a contiguous piece of text, so "h g" in "hug" is not a pair), only pairs inside a chunk count ("s b" between hugs and bug is not a pair), and order matters ("u g" is not "g u").</p>
 <div class="tw"><table class="tbl">
 <tr><th>Pair (round 1)</th><th>Appears in</th><th>Count</th></tr>
 <tr><td>h u</td><td>hug, hugs</td><td class="num">2</td></tr>
@@ -375,24 +375,24 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>Five merges, round by round. After each merge the vocabulary grows by one token (old tokens stay, other words may still need them) and the corpus is rewritten with the new token.</figcaption>
 </figure>
 <p>Ties are broken by a fixed rule, such as the pair seen first. Real corpora count each distinct chunk with its frequency (hug 10 times, pug 5, pun 12), and pair counts are weighted by those frequencies. GPT-2 stopped after 50,000 merges.</p>
-<p>When training ends, the rewritten corpus is thrown away; it was scratch work. The tokenizer keeps two things:</p>
+<p>When training ends, the rewritten corpus is thrown away. It was scratch work. The tokenizer keeps two things.</p>
 <ol>
-<li>the <strong>ordered merge list</strong>: (u, g), (h, ug), (b, ug), (hug, s), (bug, s);</li>
-<li>the <strong>vocabulary</strong>, token string to id: the 256 bytes first, then each merge in the order learned, then special tokens.</li>
+<li>The <strong>ordered merge list</strong>. (u, g), (h, ug), (b, ug), (hug, s), (bug, s).</li>
+<li>The <strong>vocabulary</strong>, token string to id. The 256 bytes first, then each merge in the order learned, then special tokens.</li>
 </ol>
 <p>An id is only a row number.</p>
 <h3>Why BPE works</h3>
 <ul class="sum">
 <li><strong>It is compression.</strong> BPE was invented as a compression algorithm (Gage, 1994). Frequent strings get their own token, so the vocabulary is spent where text repeats.</li>
 <li><strong>Rare words split into reusable pieces</strong>, and those pieces are seen often, so they are learned well.</li>
-<li><strong>Shorter sequences</strong>: less compute per text and more text per context window.</li>
+<li><strong>Shorter sequences</strong>. Less compute per text and more text per context window.</li>
 <li><strong>No linguistics needed.</strong> Only counting, so it works on any language, code or emoji.</li>
 <li><strong>One knob.</strong> The vocabulary size moves between the character and word extremes.</li>
 </ul>
-<p>Its flaws: frequency is not meaning ("strawberry" may become str, aw, berry), merges are greedy (the best pair at each step, no global optimum), and the tokenizer's training data decides which languages get efficient tokens.</p>
+<p>Its flaws. Frequency is not meaning ("strawberry" may become str, aw, berry), merges are greedy (the best pair at each step, no global optimum), and the tokenizer's training data decides which languages get efficient tokens.</p>
 
 <h2 id="encode">Encoding new text</h2>
-<p>Suppose the vocabulary contains h, ug, hug and hugs. How is "hugs" split? Not by choosing from the vocabulary, but by <strong>replaying the merges in learned order</strong>: split the chunk into bytes, repeatedly apply the adjacent pair with the earliest merge in the list, and stop when no pair in the chunk is in the list.</p>
+<p>Suppose the vocabulary contains h, ug, hug and hugs. How is "hugs" split? Not by choosing from the vocabulary, but by <strong>replaying the merges in learned order</strong>. Split the chunk into bytes, repeatedly apply the adjacent pair with the earliest merge in the list, and stop when no pair in the chunk is in the list.</p>
 <figure>
 <svg viewBox="0 0 680 210" role="img" aria-label="Encoding hugs: start from h u g s, apply merge 1 to get h ug s, merge 2 to get hug s, merge 4 to get hugs.">
 <rect x="30" y="14" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
@@ -424,22 +424,22 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <text class="tm" x="260" y="165">no pair left in the list: done</text>
 <text class="tm" x="30" y="198">Always apply the pair with the earliest merge in the learned list, wherever it sits in the chunk.</text>
 </svg>
-<figcaption>Encoding one chunk. The merge list has tens of thousands of entries; only a few apply to any given chunk.</figcaption>
+<figcaption>Encoding one chunk. The merge list has tens of thousands of entries. Only a few apply to any given chunk.</figcaption>
 </figure>
-<p>Other chunks: hug becomes [hug], ugh becomes [ug, h], shug becomes [s, hug], gush becomes [g, u, s, h]. The same chunk always gives the same tokens, so real tokenizers cache common chunks.</p>
+<p>Other chunks. Hug becomes [hug], ugh becomes [ug, h], shug becomes [s, hug], gush becomes [g, u, s, h]. The same chunk always gives the same tokens, so real tokenizers cache common chunks.</p>
 <details class="more">
 <summary>Greedy longest match is not BPE encoding</summary>
-<p>If we kept only BPE's final vocabulary and tokenized by "take the longest vocabulary entry from the left", would we get the same tokens? No. Characters a, b, c, d; merges in order (1) b+c, (2) bc+d, (3) a+b. Vocabulary: a, b, c, d, bc, bcd, ab.</p>
+<p>If we kept only BPE's final vocabulary and tokenized by "take the longest vocabulary entry from the left", would we get the same tokens? No. Characters a, b, c, d. Merges in order (1) b+c, (2) bc+d, (3) a+b. Vocabulary. A, b, c, d, bc, bcd, ab.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Method on "abcd"</th><th>Steps</th><th>Result</th></tr>
 <tr><td>BPE</td><td>a b c d, then a bc d, then a bcd (merge 3 no longer applies)</td><td>a | bcd</td></tr>
 <tr><td>greedy longest match</td><td>longest prefix "ab", then "c", then "d"</td><td>ab | c | d</td></tr>
 </table></div>
-<p>BPE works by <em>priority</em> (earliest merge first, wherever it sits); greedy works by <em>position</em> (leftmost first, longest wins). The merge order is information the vocabulary alone does not keep, which is why you must always use the exact tokenizer a model was trained with.</p>
+<p>BPE works by <em>priority</em> (earliest merge first, wherever it sits). Greedy works by <em>position</em> (leftmost first, longest wins). The merge order is information the vocabulary alone does not keep, which is why you must always use the exact tokenizer a model was trained with.</p>
 </details>
 
 <h2 id="embed">From ids to vectors</h2>
-<p>The embedding table \(E\) belongs to the model. The tokenizer only fixes its number of rows: \(E\) is \(V \times d\) (GPT-2: 50,257 by 768; Llama 3 8B: 128,256 by 4096).</p>
+<p>The embedding table \(E\) belongs to the model. The tokenizer only fixes its number of rows. \(E\) is \(V \times d\) (GPT-2. 50,257 by 768. Llama 3 8B. 128,256 by 4096).</p>
 <figure>
 <svg viewBox="0 0 680 172" role="img" aria-label="A one-hot vector with a 1 in position 2, times the embedding table E, picks out row 2 of E.">
 <text class="t" x="20" y="30">token id 2</text>
@@ -466,9 +466,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <li><strong>Only rows that appear get gradients.</strong> A token that is rare in the training data keeps a nearly random row. That is where glitch tokens come from.</li>
 <li>This row is the \(E[t_i]\) in \(h_i = E[t_i] + P[i]\) from the <a href="attention.html#pipeline">attention post</a>.</li>
 </ul>
-<p>At the other end, the <strong>unembedding</strong> \(W_U\) (<span class="nw">\(d \times V\))</span> turns the final hidden state into one score per token. It is a \(V\)-way linear classifier: each column is a template for one token, and the score is how well the hidden state lines up with it. With \(h = (2, 1)\) and templates cat <span class="nw">\((1, 0)\),</span> dog <span class="nw">\((1, 1)\),</span> the <span class="nw">\((-1, 0)\),</span> the scores are 2, 3, −2 and the softmax gives about (0.27, 0.73, 0.005), so "dog" wins.</p>
+<p>At the other end, the <strong>unembedding</strong> \(W_U\) (<span class="nw">\(d \times V\))</span> turns the final hidden state into one score per token. It is a \(V\)-way linear classifier. Each column is a template for one token, and the score is how well the hidden state lines up with it. With \(h = (2, 1)\) and templates cat <span class="nw">\((1, 0)\),</span> dog <span class="nw">\((1, 1)\),</span> the <span class="nw">\((-1, 0)\),</span> the scores are 2, 3, −2 and the softmax gives about (0.27, 0.73, 0.005), so "dog" wins.</p>
 <details class="more">
-<summary>Two vectors per token: why embedding and unembedding are usually separate</summary>
+<summary>Two vectors per token. Why embedding and unembedding are usually separate</summary>
 <p>Tying means using the same vector for a token on both sides (<span class="nw">\(W_U = E^\top\))</span>, as GPT-2 did. Most large models keep them separate because they do different jobs.</p>
 <ol>
 <li><strong>Different meanings.</strong> The input vector for "York" should say "a city, comes after New". The output vector for "York" must line up with hidden states of contexts that <em>predict</em> York, ones that just saw "New". Different spaces.</li>
@@ -481,33 +481,33 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>Llama 3 8B</td><td>128k × 4096 ≈ 525M per copy</td><td>about 6.5% per copy</td><td>untied</td></tr>
 <tr><td>70B scale</td><td>128k × 8192 ≈ 1.05B per copy</td><td>about 1.5%</td><td>untied</td></tr>
 </table></div>
-<p>Small models tie to save parameters; large models untie for flexibility.</p>
+<p>Small models tie to save parameters. Large models untie for flexibility.</p>
 </details>
 
 <h2 id="vocab">The vocabulary size trade-off</h2>
 <div class="tw"><table class="tbl">
 <tr><th>Bigger vocabulary</th><th>Smaller vocabulary</th></tr>
-<tr><td>fewer tokens per text: more text fits in the context window</td><td>longer sequences</td></tr>
+<tr><td>fewer tokens per text. More text fits in the context window</td><td>longer sequences</td></tr>
 <tr><td>less compute per text and fewer decode steps</td><td>more steps</td></tr>
 <tr><td>larger \(E\) and \(W_U\) (\(V \times d\) each)</td><td>smaller tables</td></tr>
 <tr><td>larger softmax at every position</td><td>cheaper output layer</td></tr>
 <tr><td>rare tokens seen less, undertrained rows</td><td>every token well trained</td></tr>
 </table></div>
-<p>GPT-2 used 50k, Llama 2 32k, Llama 3 128k, GPT-4o about 200k. Llama 3's tokenizer uses up to about 15% fewer tokens than Llama 2's for the same English text, and much fewer for other languages. Its embedding table is about 525M parameters: a real share of 8B, small for 70B. So big vocabularies pay off more for big models.</p>
+<p>GPT-2 used 50k, Llama 2 32k, Llama 3 128k, GPT-4o about 200k. Llama 3's tokenizer uses up to about 15% fewer tokens than Llama 2's for the same English text, and much fewer for other languages. Its embedding table is about 525M parameters. A real share of 8B, small for 70B. So big vocabularies pay off more for big models.</p>
 <details class="more">
-<summary>Worked example: doubling the vocabulary from 64k to 128k (<span class="nw">\(d = 4096\),</span> untied)</summary>
+<summary>Worked example. Doubling the vocabulary from 64k to 128k (<span class="nw">\(d = 4096\),</span> untied)</summary>
 <ol>
-<li><strong>Parameters.</strong> Each of \(E\) and \(W_U\) grows by \(64{,}000 \times 4096 \approx 262\)M, about 524M in total: about 6.5% of an 8B model, about half of a 1B model.</li>
+<li><strong>Parameters.</strong> Each of \(E\) and \(W_U\) grows by \(64{,}000 \times 4096 \approx 262\)M, about 524M in total. About 6.5% of an 8B model, about half of a 1B model.</li>
 <li><strong>Tokens per document drop, but modestly.</strong> The extra 64k tokens are the least frequent merges (the common ones were already in the first 64k), so each saves tokens only on rare occurrences.</li>
-<li><strong>Compute per document is mixed.</strong> Fewer tokens saves on everything per token. But the output layer grows: about \(2 \times 4096 \times 64\text{k} \approx 0.5\) GFLOPs per token becomes about 1 GFLOP, against about 16 GFLOPs per token for an 8B model. The training logits tensor (batch × length × <span class="nw">\(V\))</span> doubles. Net: about a wash for big models, possibly a cost for small ones.</li>
+<li><strong>Compute per document is mixed.</strong> Fewer tokens saves on everything per token. But the output layer grows. About \(2 \times 4096 \times 64\text{k} \approx 0.5\) GFLOPs per token becomes about 1 GFLOP, against about 16 GFLOPs per token for an 8B model. The training logits tensor (batch × length × <span class="nw">\(V\))</span> doubles. Net. About a wash for big models, possibly a cost for small ones.</li>
 <li><strong>Rare words</strong> get shorter but undertrained tokens. It pays off only with enough data.</li>
 </ol>
 </details>
 
 <h2 id="fertility">Fertility and languages</h2>
-<p><strong>Fertility</strong> is the average number of tokens per word. On GPT-style tokenizers it is about 1.3 for English and 3 to 10 for many other languages. The chain behind that:</p>
+<p><strong>Fertility</strong> is the average number of tokens per word. On GPT-style tokenizers it is about 1.3 for English and 3 to 10 for many other languages. The chain behind that.</p>
 <ol class="steps">
-<li><strong>Merges are learned from frequency.</strong> If the tokenizer's corpus is mostly English, the frequent pairs are English pairs: "the", "ing", "tion" and whole common words become single tokens.</li>
+<li><strong>Merges are learned from frequency.</strong> If the tokenizer's corpus is mostly English, the frequent pairs are English pairs. "the", "ing", "tion" and whole common words become single tokens.</li>
 <li><strong>Other scripts get few merges.</strong> A pair of Devanagari characters is rare in that corpus, so it rarely wins a merge before the fixed vocabulary runs out.</li>
 <li><strong>Byte-level BPE makes it worse.</strong> An English letter is 1 byte but a Devanagari character is 3, so unmerged Hindi falls back to up to 3 tokens per character.</li>
 </ol>
@@ -545,10 +545,10 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Petrov et al. (2023) measured up to about 15 times more tokens for the same content across languages.</figcaption>
 </figure>
-<p>High fertility costs money (APIs charge per token), context (a 128k window holds several times less Hindi), speed (one decode step per token) and quality (meaning assembled from many fragments). Fixes: train the tokenizer on a balanced multilingual corpus, use a larger vocabulary (Gemma uses 256k partly for multilingual coverage), or extend an existing tokenizer with new tokens and continued pretraining. The tokenizer is only half of it, though: a balanced tokenizer can still sit on English-heavy pretraining data, and the two problems compound. Unequal cost and quality across languages is also a fairness issue.</p>
+<p>High fertility costs money (APIs charge per token), context (a 128k window holds several times less Hindi), speed (one decode step per token) and quality (meaning assembled from many fragments). Fixes. Train the tokenizer on a balanced multilingual corpus, use a larger vocabulary (Gemma uses 256k partly for multilingual coverage), or extend an existing tokenizer with new tokens and continued pretraining. The tokenizer is only half of it, though. A balanced tokenizer can still sit on English-heavy pretraining data, and the two problems compound. Unequal cost and quality across languages is also a fairness issue.</p>
 
 <h2 id="failures">Failure modes</h2>
-<p>One framing covers most of them: <strong>the model sees ids, not characters</strong>, so anything that needs character-level detail is harder.</p>
+<p>One framing covers most of them. <strong>The model sees ids, not characters</strong>, so anything that needs character-level detail is harder.</p>
 <figure>
 <svg viewBox="0 0 680 88" role="img" aria-label="strawberry becomes tokens str, aw, berry, then three ids. The model never sees the letters.">
 <text class="t" x="20" y="34" style="font-family:ui-monospace,Menlo,monospace">strawberry</text>
@@ -569,7 +569,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 <ol>
 <li><strong>Spelling and counting letters.</strong> The letters are not in the input.</li>
-<li><strong>Arithmetic.</strong> Without rules, BPE merges frequent numbers ("2024", "1999") into single tokens while rare numbers split oddly, so the same digits look different in different numbers. Fixes: split every digit (Llama 1 and 2) or use chunks of at most three digits (GPT-4, Llama 3). Chunks run left to right, so 12345 becomes [123, 45], which does not line up with place value; Singh and Strouse (2024) found right-to-left chunking ([12, 345]) improved arithmetic.</li>
+<li><strong>Arithmetic.</strong> Without rules, BPE merges frequent numbers ("2024", "1999") into single tokens while rare numbers split oddly, so the same digits look different in different numbers. Fixes. Split every digit (Llama 1 and 2) or use chunks of at most three digits (GPT-4, Llama 3). Chunks run left to right, so 12345 becomes [123, 45], which does not line up with place value. Singh and Strouse (2024) found right-to-left chunking ([12, 345]) improved arithmetic.</li>
 <li><strong>Leading spaces.</strong> "␣Hello" and "Hello" are different ids. A prompt that ends in a space forces an unusual split, because the next word would normally carry that space.</li>
 <li><strong>Glitch tokens.</strong> "SolidGoldMagikarp" was common in the tokenizer's data but almost absent from the model's training data, so its embedding row was barely trained, and prompting with it produced bizarre output.</li>
 <li><strong>Code whitespace.</strong> GPT-2 spent one token per space, so indented code wasted tokens. GPT-4's tokenizer merges runs of whitespace.</li>
@@ -585,35 +585,35 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>Unknown character</td><td>never (byte-level)</td><td>whole word becomes [UNK]</td><td>byte fallback in SentencePiece</td></tr>
 <tr><td>Used by</td><td>GPT, Llama, Gemma, Qwen</td><td>BERT</td><td>T5, ALBERT</td></tr>
 </table></div>
-<p><strong>SentencePiece</strong> is a library, not an algorithm: it runs BPE or Unigram on raw text, with the space as an ordinary symbol ("▁Hello"), so it works for languages without spaces and decodes losslessly.</p>
+<p><strong>SentencePiece</strong> is a library, not an algorithm. It runs BPE or Unigram on raw text, with the space as an ordinary symbol ("▁Hello"), so it works for languages without spaces and decodes losslessly.</p>
 <details class="more">
-<summary>WordPiece in detail: the scoring rule as a likelihood ratio</summary>
+<summary>WordPiece in detail. The scoring rule as a likelihood ratio</summary>
 <p>WordPiece marks every non-initial piece with "##" (hug becomes h, ##u, ##g) and merges the pair with the highest</p>
 \[ \text{score}(a, b) = \frac{\text{count}(ab)}{\text{count}(a)\,\text{count}(b)} \]
-<p>The top is how often the pieces sit together (all BPE uses). The bottom is large when the pieces are common on their own. So the score asks: when I see these pieces, are they usually together?</p>
+<p>The top is how often the pieces sit together (all BPE uses). The bottom is large when the pieces are common on their own. So the score asks. When I see these pieces, are they usually together?</p>
 <p>On the corpus hug ×10, pug ×5, pun ×12, bun ×4, hugs ×5, every pair containing ##u scores about 0.028, because ##u appears 36 times and sits in the denominator. The pair (##g, ##s) scores \(5/(20 \times 5) = 0.05\) and wins, since ##s never appears without ##g. BPE would have merged (##u, ##g), the most frequent pair.</p>
-<p>Under a model where each piece has probability count over total, the score is exactly how much more likely one occurrence of the pair becomes when the two pieces are treated as one:</p>
+<p>Under a model where each piece has probability count over total, the score is exactly how much more likely one occurrence of the pair becomes when the two pieces are treated as one.</p>
 \[ \frac{P(ab)}{P(a)\,P(b)} = N \cdot \frac{\text{count}(ab)}{\text{count}(a)\,\text{count}(b)} \]
-<p>\(N\) is the same for every pair, so ranking by the ratio is ranking by the score. Its log is pointwise mutual information: how many times more often than chance the pieces appear together. To encode a new word, WordPiece takes the longest vocabulary piece from the left, repeatedly; if some part matches nothing, the whole word becomes [UNK].</p>
+<p>\(N\) is the same for every pair, so ranking by the ratio is ranking by the score. Its log is pointwise mutual information. How many times more often than chance the pieces appear together. To encode a new word, WordPiece takes the longest vocabulary piece from the left, repeatedly. If some part matches nothing, the whole word becomes [UNK].</p>
 </details>
 <details class="more">
-<summary>Unigram in detail: start large and prune</summary>
-<p>Every piece has a probability, pieces are independent, and a split's probability is the product of its pieces' probabilities. With candidate pieces and counts out of 210 (hug 15, hu 15, ug 20, h 15, u 36, g 20, …), the splits of "hug" score:</p>
+<summary>Unigram in detail. Start large and prune</summary>
+<p>Every piece has a probability, pieces are independent, and a split's probability is the product of its pieces' probabilities. With candidate pieces and counts out of 210 (hug 15, hu 15, ug 20, h 15, u 36, g 20, …), the splits of "hug" score.</p>
 \[ \text{h, u, g: } \tfrac{15}{210}\cdot\tfrac{36}{210}\cdot\tfrac{20}{210} = 0.0012 \]
 \[ \text{hu, g: } 0.0068 \]
 \[ \text{h, ug: } 0.0068 \]
 \[ \text{hug: } \tfrac{15}{210} = 0.071 \]
-<p>Every extra piece multiplies in a number below 1, so splits with fewer pieces tend to win. For long words the best split is found with Viterbi. The loss is the negative log-likelihood of the corpus under the best splits. Then each piece is valued by how much the loss rises without it: deleting "hug" makes the word hug about 10.5 times less likely (loss up by <span class="nw">\(10 \times \ln 10.5 = 23.5\))</span>, while deleting "pu" costs nothing, since pug can still be p, ug. Remove the 10 to 20% of pieces you would miss least, re-estimate, and repeat until the target size. Because every split has a probability, Unigram can also <em>sample</em> splits during training (subword regularization).</p>
+<p>Every extra piece multiplies in a number below 1, so splits with fewer pieces tend to win. For long words the best split is found with Viterbi. The loss is the negative log-likelihood of the corpus under the best splits. Then each piece is valued by how much the loss rises without it. Deleting "hug" makes the word hug about 10.5 times less likely (loss up by <span class="nw">\(10 \times \ln 10.5 = 23.5\))</span>, while deleting "pu" costs nothing, since pug can still be p, ug. Remove the 10 to 20% of pieces you would miss least, re-estimate, and repeat until the target size. Because every split has a probability, Unigram can also <em>sample</em> splits during training (subword regularization).</p>
 </details>
 <p>BPE won for LLMs because byte-level BPE never has an unknown token, it decodes back to the exact text (spaces, case, indentation), which a model that writes needs, and merging the most frequent pair is the most direct way to compress. There is no strong evidence that it gives better quality at the same vocabulary size. Tokenizer-free byte models (the Byte Latent Transformer, 2024) are an active research direction but not yet used in frontier models.</p>
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">
-<li>The <a href="../notes/tokenization.html">tokenization note</a>: special tokens and chat templates, attention sinks, left padding, loss masking in SFT, extending a tokenizer, and interview questions.</li>
-<li>Next in the series: <a href="attention.html">Attention and the decoder-only transformer</a>.</li>
+<li>The <a href="../notes/tokenization.html">tokenization note</a>. Special tokens and chat templates, attention sinks, left padding, loss masking in SFT, extending a tokenizer, and interview questions.</li>
+<li>Next in the series. <a href="attention.html">Attention and the decoder-only transformer</a>.</li>
 <li><a href="https://arxiv.org/abs/1508.07909">Sennrich, Haddow and Birch, "Neural Machine Translation of Rare Words with Subword Units," 2016</a> (BPE for NLP).</li>
 <li><a href="https://arxiv.org/abs/2305.15425">Petrov et al., "Language Model Tokenizers Introduce Unfairness Between Languages," 2023.</a></li>
-<li><a href="https://arxiv.org/abs/2402.14903">Singh and Strouse, "Tokenization counts: the impact of tokenization on arithmetic in frontier LLMs," 2024.</a></li>
+<li><a href="https://arxiv.org/abs/2402.14903">Singh and Strouse, "Tokenization counts. The impact of tokenization on arithmetic in frontier LLMs," 2024.</a></li>
 <li><a href="https://arxiv.org/abs/1808.06226">Kudo and Richardson, "SentencePiece," 2018.</a></li>
 </ul>
 

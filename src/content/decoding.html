@@ -102,18 +102,18 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <nav class="toc" aria-label="Contents">
 <ol>
-<li><a href="#setup">From logits to a token</a></li>
+<li><a href="#setup">Turning logits into a token</a></li>
 <li><a href="#temperature">Temperature</a></li>
 <li><a href="#greedy">Greedy decoding</a></li>
 <li><a href="#beam">Beam search</a></li>
 <li><a href="#sampling">Sampling</a></li>
-<li><a href="#truncation">Cutting the tail: top-k, top-p, min-p</a></li>
+<li><a href="#truncation">Cutting the tail with top-k, top-p and min-p</a></li>
 <li><a href="#practice">What models use in practice</a></li>
 <li><a href="#spec">Speculative decoding</a></li>
 </ol>
 </nav>
 
-<h2 id="setup">From logits to a token</h2>
+<h2 id="setup">Turning logits into a token</h2>
 <p>The model gives a score for every token in the vocabulary at each step. A decoding strategy turns those scores into the next token. Then the token is appended and the model runs again. There are two families.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Family</th><th>Goal</th><th>Methods</th></tr>
@@ -252,7 +252,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <li>Best-of-N and majority vote only work if the samples differ.</li>
 </ul>
 
-<h2 id="truncation">Cutting the tail: top-k, top-p, min-p</h2>
+<h2 id="truncation">Cutting the tail with top-k, top-p and min-p</h2>
 <p>Sampling from the full softmax has a problem. A vocabulary has 50k to 200k tokens. Each junk token has a tiny probability, but together they hold a noticeable share of the mass. So now and then a junk token gets sampled and derails the text. The fix is to cut the tail, renormalize, and then sample.</p>
 <figure>
 <svg viewBox="0 0 680 208" role="img" aria-label="One distribution 0.50, 0.20, 0.15, 0.10, 0.05 cut three ways. Top-k with k 2 keeps two tokens. Top-p with p 0.8 keeps three, since the running total crosses 0.8 at the third. Min-p with threshold 0.05 keeps all five.">
@@ -428,8 +428,8 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">
-<li>The <a href="../notes/decoding.html">decoding note</a>: beam search details, sampler code, and interview questions.</li>
-<li>Previous: <a href="long-context.html">Long context</a>. Next: <a href="scaling-laws.html">Scaling laws</a>.</li>
+<li>The <a href="../notes/decoding.html">decoding note</a>. Beam search details, sampler code, and interview questions.</li>
+<li>Previous. <a href="long-context.html">Long context</a>. Next. <a href="scaling-laws.html">Scaling laws</a>.</li>
 <li><a href="https://arxiv.org/abs/1904.09751">Holtzman et al., "The Curious Case of Neural Text Degeneration," 2019</a> (top-p).</li>
 <li><a href="https://arxiv.org/abs/2211.17192">Leviathan, Kalman and Matias, "Fast Inference from Transformers via Speculative Decoding," 2023.</a></li>
 <li><a href="https://arxiv.org/abs/2302.01318">Chen et al., "Accelerating Large Language Model Decoding with Speculative Sampling," 2023.</a></li>

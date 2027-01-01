@@ -92,6 +92,19 @@ details.qa>summary{padding:12px 0;font-weight:500}
 details.qa>div{padding:0 0 10px 22px}
 blockquote.aside{margin:1.2em 0}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
 <h1>Position encoding: notes</h1>
@@ -105,49 +118,49 @@ blockquote.aside{margin:1.2em 0}
 
 <h2 id="sin">Sinusoidal</h2>
 <details class="qa"><summary>Why does a transformer need position information at all?</summary><div>
-<p>Scores \(q_i \cdot k_j\) depend only on the two vectors, the output is a weighted sum, and the MLP and norms act per token, so attention sees a bag of tokens. Without a mask, shuffling the input shuffles the outputs (permutation equivariance). With a causal mask some order leaks (position \(t\) sees \(t\) tokens), but within what one token sees, order is still lost: the final "." in "dog bites man ." and "man bites dog ." gets identical output.</p>
+<p>Scores \(q_i \cdot k_j\) depend only on the two vectors, the output is a weighted sum, and the MLP and norms act per token, so attention sees a bag of tokens. Without a mask, shuffling the input shuffles the outputs (permutation equivariance). With a causal mask some order leaks (position \(t\) sees \(t\) tokens), but within what one token sees, order is still lost. The final "." in "dog bites man ." and "man bites dog ." gets identical output.</p>
 </div></details>
 <details class="qa"><summary>Why a sin and cos pair, not sin alone?</summary><div>
-<p>Sin alone is not unique within a cycle (<span class="nw">\(\sin 0.5 = \sin 2.64\))</span>, and a shift needs the cos value: <span class="nw">\(\sin(w(m+k)) = \sin(wm)\cos(wk) + \cos(wm)\sin(wk)\).</span> The pair is a point on the unit circle; a shift is a rotation (a fixed linear map), and \(p(a) \cdot p(b) = \cos(w\Delta)\) depends only on the gap.</p>
+<p>Sin alone is not unique within a cycle (<span class="nw">\(\sin 0.5 = \sin 2.64\))</span>, and a shift needs the cos value. <span class="nw">\(\sin(w(m+k)) = \sin(wm)\cos(wk) + \cos(wm)\sin(wk)\).</span> The pair is a point on the unit circle. A shift is a rotation (a fixed linear map), and \(p(a) \cdot p(b) = \cos(w\Delta)\) depends only on the gap.</p>
 </div></details>
 <details class="qa"><summary>Each position technically only needs 2 numbers. Why use \(d\)?</summary><div>
-<p>For uniqueness, yes: one slow pair (<span class="nw">\(w = 1/10000\))</span> does not wrap for about 63,000 positions. But unique is not enough. Slow pair only: positions 5 and 6 differ by 0.0001, invisible next to the embedding. Fast pair only (<span class="nw">\(w = 1\))</span>: neighbours differ by 0.959, but positions 44 apart differ by 0.018. Each frequency is useful for gaps from about \(1/w\) to <span class="nw">\(\pi/w\),</span> so you need one per distance scale.</p>
+<p>For uniqueness, yes. One slow pair (<span class="nw">\(w = 1/10000\))</span> does not wrap for about 63,000 positions. But unique is not enough. Slow pair only. Positions 5 and 6 differ by 0.0001, invisible next to the embedding. Fast pair only (<span class="nw">\(w = 1\))</span>. Neighbours differ by 0.959, but positions 44 apart differ by 0.018. Each frequency is useful for gaps from about \(1/w\) to <span class="nw">\(\pi/w\),</span> so you need one per distance scale.</p>
 </div></details>
 <details class="qa"><summary>Why not give every pair the same frequency?</summary><div>
-<p>Then the pairs are copies. The distance becomes <span class="nw">\(\sqrt{d/2} \cdot 2|\sin(w\Delta/2)|\),</span> the same shape in <span class="nw">\(\Delta\):</span> the same wrap points (not unique) and the same ratio between near and far distances (still blurry). All \(d\) numbers are fixed by one angle, so the vector carries one number's worth of position.</p>
+<p>Then the pairs are copies. The distance becomes <span class="nw">\(\sqrt{d/2} \cdot 2|\sin(w\Delta/2)|\),</span> the same shape in <span class="nw">\(\Delta\).</span> The same wrap points (not unique) and the same ratio between near and far distances (still blurry). All \(d\) numbers are fixed by one angle, so the vector carries one number's worth of position.</p>
 </div></details>
 <details class="qa"><summary>Derive <span class="nw">\(w_j = 1/10000^{2j/d}\).</span></summary><div>
-<p>Fastest \(w = 1\) (neighbours about 57° apart; faster aliases), slowest about \(1/10000\) (one turn is about 62,800 positions, beyond the longest text). Each pair covers gaps in a fixed ratio \(1/w\) to <span class="nw">\(\pi/w\),</span> so space the frequencies geometrically: \(d/2\) equal factors from 1 to 1/10000 gives factor \(= 10000^{2/d}\) and <span class="nw">\(w_j = 1/10000^{2j/d}\).</span> Without the \(d\) in the exponent (e.g. <span class="nw">\(1/10000^j\))</span> most slots would be frozen. For \(d = 8\) the frequencies are 1, 0.1, 0.01, 0.001.</p>
+<p>Fastest \(w = 1\) (neighbours about 57° apart. Faster aliases), slowest about \(1/10000\) (one turn is about 62,800 positions, beyond the longest text). Each pair covers gaps in a fixed ratio \(1/w\) to <span class="nw">\(\pi/w\),</span> so space the frequencies geometrically. \(d/2\) equal factors from 1 to 1/10000 gives factor \(= 10000^{2/d}\) and <span class="nw">\(w_j = 1/10000^{2j/d}\).</span> Without the \(d\) in the exponent (e.g. <span class="nw">\(1/10000^j\))</span> most slots would be frozen. For \(d = 8\) the frequencies are 1, 0.1, 0.01, 0.001.</p>
 </div></details>
 <details class="qa"><summary>Why is evenly spaced worse than geometric?</summary><div>
 <p>Four slots at 1, 0.67, 0.33, 0.0001 leave every gap from about 9 to 10,000 uncovered. Geometric spacing with factor 10 gives one slot per decade of gaps.</p>
 </div></details>
 <details class="qa"><summary>Sinusoidal is a formula defined for every position. Why does it extrapolate poorly?</summary><div>
 <ol>
-<li><strong>The slow pairs reach angles never seen.</strong> With \(d = 512\) and 2,048 training positions, the fastest pair goes round about 326 times (every angle familiar), but the slowest reaches only about 12°; at position 8,192 it is at 49°. <span class="nw">\(W_Q\),</span> \(W_K\) and the MLPs only learned that range.</li>
+<li><strong>The slow pairs reach angles never seen.</strong> With \(d = 512\) and 2,048 training positions, the fastest pair goes round about 326 times (every angle familiar), but the slowest reaches only about 12°. At position 8,192 it is at 49°. <span class="nw">\(W_Q\),</span> \(W_K\) and the MLPs only learned that range.</li>
 <li><strong>Additive encoding mixes absolute position into content</strong>, and the model uses absolute patterns if they help in training.</li>
-<li><strong>A new combination:</strong> fast pairs at familiar angles with slow pairs at unfamiliar ones, a point never seen.</li>
+<li><strong>A new combination.</strong> Fast pairs at familiar angles with slow pairs at unfamiliar ones, a point never seen.</li>
 </ol>
 <p>The ALiBi paper showed sinusoidal perplexity blowing up soon after the training length.</p>
 </div></details>
 <details class="qa"><summary>What is wrong with adding position to the embedding?</summary><div>
-<p>The score expands into word-word, word-position, position-word and position-position terms, so the same word pair scores differently at different absolute positions; the distance-only property is destroyed by \(W_Q\) and \(W_K\) (<span class="nw">\(\text{pos}_a W_Q W_K^\top \text{pos}_b^\top\))</span>; position must survive every layer in the residual stream; and it extrapolates poorly.</p>
+<p>The score expands into word-word, word-position, position-word and position-position terms, so the same word pair scores differently at different absolute positions. The distance-only property is destroyed by \(W_Q\) and \(W_K\) (<span class="nw">\(\text{pos}_a W_Q W_K^\top \text{pos}_b^\top\))</span>. Position must survive every layer in the residual stream. And it extrapolates poorly.</p>
 </div></details>
 
 <h2 id="rope">RoPE</h2>
 <details class="qa"><summary>Explain RoPE and show the score depends only on the gap.</summary><div>
-<p>After \(W_Q\) and <span class="nw">\(W_K\),</span> rotate each 2D pair of \(q\) (position <span class="nw">\(m\))</span> and \(k\) (position <span class="nw">\(n\))</span> by \(m w_j\) and <span class="nw">\(n w_j\).</span> Using \(R(a)^\top = R(-a)\) and <span class="nw">\(R(-a)R(b) = R(b-a)\):</span></p>
+<p>After \(W_Q\) and <span class="nw">\(W_K\),</span> rotate each 2D pair of \(q\) (position <span class="nw">\(m\))</span> and \(k\) (position <span class="nw">\(n\))</span> by \(m w_j\) and <span class="nw">\(n w_j\).</span> Using \(R(a)^\top = R(-a)\) and <span class="nw">\(R(-a)R(b) = R(b-a)\).</span></p>
 \[ \tilde q^\top \tilde k = q^\top R_m^\top R_n\, k = q^\top R_{n-m}\, k \]
 <p>Content enters through <span class="nw">\(q, k\),</span> position only through <span class="nw">\(n - m\).</span> \(v\) is not rotated.</p>
 </div></details>
 <details class="qa"><summary>What property do we want, in terms of position?</summary><div>
-<p>A property of the score, not the vectors: the score between the query at \(a\) and the key at \(b\) should depend on content and on \(a - b\) only. "cat" 3 tokens before "sat" should score the same at (5, 2) as at (500, 497). The rotated vectors themselves do depend on absolute position; the absolute part cancels inside the dot product. With \(q = k = (1, 0)\) and <span class="nw">\(\theta = 0.5\):</span> (3, 1) rotates by 1.5 and 0.5 rad, (10, 8) by 5.0 and 4.0 rad, both 1.0 rad apart, score <span class="nw">\(\cos 1.0 = 0.54\).</span></p>
+<p>A property of the score, not the vectors. The score between the query at \(a\) and the key at \(b\) should depend on content and on \(a - b\) only. "cat" 3 tokens before "sat" should score the same at (5, 2) as at (500, 497). The rotated vectors themselves do depend on absolute position. The absolute part cancels inside the dot product. With \(q = k = (1, 0)\) and <span class="nw">\(\theta = 0.5\).</span> (3, 1) rotates by 1.5 and 0.5 rad, (10, 8) by 5.0 and 4.0 rad, both 1.0 rad apart, score <span class="nw">\(\cos 1.0 = 0.54\).</span></p>
 </div></details>
 <details class="qa"><summary>Doesn't the cos term change the size of the score?</summary><div>
-<p>\(q^\top R_{n-m} k\) is a scalar, the score, and in 2D it equals <span class="nw">\(\|q\|\,\|k\|\cos(\varphi + (n-m)\theta)\).</span> So yes, the score changes with the offset, which is exactly what we want. What RoPE preserves is the <em>length of the vectors</em>: content is not distorted. Position shifts the angle, which also contains the content angle <span class="nw">\(\varphi\),</span> so a head can make the score peak at a chosen offset. With <span class="nw">\(\|q\| = 2\),</span> <span class="nw">\(\|k\| = 3\),</span> <span class="nw">\(\varphi = 0\),</span> <span class="nw">\(\theta = 0.5\):</span> offsets 0, 1, 2, 4 give 6.0, 5.3, 3.2, −2.5.</p>
+<p>\(q^\top R_{n-m} k\) is a scalar, the score, and in 2D it equals <span class="nw">\(\|q\|\,\|k\|\cos(\varphi + (n-m)\theta)\).</span> So yes, the score changes with the offset, which is exactly what we want. What RoPE preserves is the <em>length of the vectors</em>. Content is not distorted. Position shifts the angle, which also contains the content angle <span class="nw">\(\varphi\),</span> so a head can make the score peak at a chosen offset. With <span class="nw">\(\|q\| = 2\),</span> <span class="nw">\(\|k\| = 3\),</span> <span class="nw">\(\varphi = 0\),</span> <span class="nw">\(\theta = 0.5\).</span> Offsets 0, 1, 2, 4 give 6.0, 5.3, 3.2, −2.5.</p>
 </div></details>
 <details class="qa"><summary>Does the RoPE angle depend on the layer, head or token?</summary><div>
-<p>No: only on position \(m\) and pair index <span class="nw">\(j\).</span> One \(T \times d'/2\) table of cos and sin is computed once and reused by all layers and heads, and the KV cache can store keys already rotated, since a key's rotation depends only on its own position.</p>
+<p>No. Only on position \(m\) and pair index <span class="nw">\(j\).</span> One \(T \times d'/2\) table of cos and sin is computed once and reused by all layers and heads, and the KV cache can store keys already rotated, since a key's rotation depends only on its own position.</p>
 </div></details>
 <details class="qa"><summary>Order of operations for RoPE in one head?</summary><div>
 <ol>
@@ -159,7 +172,7 @@ blockquote.aside{margin:1.2em 0}
 </ol>
 </div></details>
 <details class="qa"><summary>Why pairs? Why a 2×2 rotation?</summary><div>
-<p>A length-preserving operation with a continuous angle needs a plane; in 1D the only options are ×1 and ×(−1). It is also the same circle as the sinusoidal code, where a shift by \(k\) rotated the point by <span class="nw">\(kw\).</span> Scaling (<span class="nw">\(q a^m\),</span> <span class="nw">\(k a^{-n}\))</span> also gives a relative score but grows or shrinks without limit. In complex form, rotation is multiplication by <span class="nw">\(e^{i\theta}\).</span></p>
+<p>A length-preserving operation with a continuous angle needs a plane. In 1D the only options are ×1 and ×(−1). It is also the same circle as the sinusoidal code, where a shift by \(k\) rotated the point by <span class="nw">\(kw\).</span> Scaling (<span class="nw">\(q a^m\),</span> <span class="nw">\(k a^{-n}\))</span> also gives a relative score but grows or shrinks without limit. In complex form, rotation is multiplication by <span class="nw">\(e^{i\theta}\).</span></p>
 </div></details>
 <details class="qa"><summary>Is RoPE applied to all dimensions?</summary><div>
 <p>Usually, but it need not be. GPT-NeoX applied rotary to only a quarter of each head's dimensions, leaving the rest position-free.</p>
@@ -171,21 +184,21 @@ blockquote.aside{margin:1.2em 0}
 <div class="tw"><table class="tbl">
 <tr><th>Property</th><th>How RoPE gets it</th></tr>
 <tr><td>unique positions</td><td>each pair rotates at its own <span class="nw">\(w_j\),</span> the same geometric spread</td></tr>
-<tr><td>content not distorted</td><td>rotation preserves length; sinusoidal adds a vector that mixes into content</td></tr>
-<tr><td>relative by construction</td><td>score depends only on <span class="nw">\(n - m\);</span> additive expands into cross terms</td></tr>
+<tr><td>content not distorted</td><td>rotation preserves length. Sinusoidal adds a vector that mixes into content</td></tr>
+<tr><td>relative by construction</td><td>score depends only on <span class="nw">\(n - m\).</span> Additive expands into cross terms</td></tr>
 <tr><td>decay with distance</td><td>cosines fall out of phase as the offset grows, so far tokens interact more weakly on average (a soft bias)</td></tr>
 <tr><td>applied where it matters</td><td>only to \(q\) and <span class="nw">\(k\),</span> in every layer</td></tr>
 </table></div>
 </div></details>
 
 <h2 id="other">Other schemes</h2>
-<details class="qa"><summary>Learned absolute positions: pros and cons?</summary><div>
+<details class="qa"><summary>Learned absolute positions. Pros and cons?</summary><div>
 <p>A table with one row per position up to \(T_{\max}\) (GPT-2 1024, BERT 512). Works well within range, but there is no row beyond <span class="nw">\(T_{\max}\),</span> so it cannot extend at all.</p>
 </div></details>
 <details class="qa"><summary>Can a model work with no position encoding (NoPE)?</summary><div>
-<p>A causal decoder can, because the mask leaks position: a uniform head reading only BOS writes \(1/t\) at position <span class="nw">\(t\).</span> Kazemnejad et al. (2023) found NoPE generalized to longer sequences as well as or better than explicit encodings, on small models and synthetic tasks. Caveats: precision (\(1/1000\) vs <span class="nw">\(1/1001\))</span>, it also fails past some length, it needs the causal mask (an encoder still needs a PE), and large models still use RoPE.</p>
+<p>A causal decoder can, because the mask leaks position. A uniform head reading only BOS writes \(1/t\) at position <span class="nw">\(t\).</span> Kazemnejad et al. (2023) found NoPE generalized to longer sequences as well as or better than explicit encodings, on small models and synthetic tasks. Caveats. Precision (\(1/1000\) vs <span class="nw">\(1/1001\))</span>, it also fails past some length, it needs the causal mask (an encoder still needs a PE), and large models still use RoPE.</p>
 </div></details>
-<details class="qa"><summary>Absolute vs relative position: which models use which?</summary><div>
+<details class="qa"><summary>Absolute vs relative position. Which models use which?</summary><div>
 <div class="tw"><table class="tbl">
 <tr><th>Approach</th><th>Where position goes</th><th>Examples</th></tr>
 <tr><td>Absolute</td><td>added to the embedding once</td><td>sinusoidal (2017), learned (GPT-2, BERT)</td></tr>
@@ -196,13 +209,13 @@ blockquote.aside{margin:1.2em 0}
 <h2 id="short">Short answers</h2>
 <details class="qa"><summary>Show the one-paragraph answers</summary><div>
 <ul class="sum">
-<li><strong>Sinusoidal.</strong> A single sin/cos pair makes positions unique but is clear at only one distance scale: fast pairs alias at long range, slow pairs cannot separate neighbours. So use \(d/2\) pairs with geometrically spaced frequencies from 1 to 1/10000. Each pair acts like a digit, the difference depends only on the gap, and a shift is a rotation.</li>
-<li><strong>RoPE.</strong> Additive encoding mixes content and position and the distance property is destroyed by \(W_Q\) and <span class="nw">\(W_K\).</span> RoPE rotates \(q\) and \(k\) by angles proportional to position, so the score is <span class="nw">\(q^\top R_{n-m} k\):</span> content plus relative distance, no cross terms, applied in every layer, residual stream stays pure content.</li>
+<li><strong>Sinusoidal.</strong> A single sin/cos pair makes positions unique but is clear at only one distance scale. Fast pairs alias at long range, slow pairs cannot separate neighbours. So use \(d/2\) pairs with geometrically spaced frequencies from 1 to 1/10000. Each pair acts like a digit, the difference depends only on the gap, and a shift is a rotation.</li>
+<li><strong>RoPE.</strong> Additive encoding mixes content and position and the distance property is destroyed by \(W_Q\) and <span class="nw">\(W_K\).</span> RoPE rotates \(q\) and \(k\) by angles proportional to position, so the score is <span class="nw">\(q^\top R_{n-m} k\).</span> Content plus relative distance, no cross terms, applied in every layer, residual stream stays pure content.</li>
 <li><strong>NoPE.</strong> Not strictly necessary in a causal decoder, because the mask leaks position, but explicit encodings make position easy to use.</li>
 </ul>
 </div></details>
 
-<p>Related: the post <a href="../writing/position-encoding.html">Position encoding</a>, the <a href="long-context.html">long context note</a>.</p>
+<p>Related. The post <a href="../writing/position-encoding.html">Position encoding</a>, the <a href="long-context.html">long context note</a>.</p>
 <nav class="notenav"><a href="tokenization.html">← Tokenization</a><a href="long-context.html">Long context →</a></nav>
 
 </article>

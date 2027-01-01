@@ -117,34 +117,34 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="nolimit">No limit in the formula</h2>
-<p>Look at one attention head:</p>
+<p>Look at one attention head.</p>
 \[ \text{out}_i = \operatorname{softmax}\!\Big(\frac{q_i K^\top}{\sqrt{d'}}\Big)\, V \]
-<p><span class="nw">\(W_Q\),</span> \(W_K\) and \(W_V\) are <span class="nw">\(d \times d'\):</span> no weight's shape depends on the sequence length. The softmax runs over however many keys there are, 5 or 500,000. So the formula lets any token look at any earlier token.</p>
+<p><span class="nw">\(W_Q\),</span> \(W_K\) and \(W_V\) are <span class="nw">\(d \times d'\).</span> No weight's shape depends on the sequence length. The softmax runs over however many keys there are, 5 or 500,000. So the formula lets any token look at any earlier token.</p>
 <p>But training uses fixed-length chunks. Documents are cut or packed into sequences of \(T_{\text{train}}\) tokens, say 4,096. Inside a chunk nothing is restricted, but distances beyond \(T_{\text{train}}\) never appear, so the model never learns what to do with them. <strong>The real limit comes from training, not from the attention formula.</strong></p>
 
 <h2 id="limits">The real limits</h2>
 <div class="tw"><table class="tbl">
 <tr><th>Limit</th><th>Why</th></tr>
-<tr><td>Position encoding</td><td>Learned absolute positions (GPT-2) are a table with 1,024 rows: position 1,025 has no vector. RoPE has no table, but past \(T_{\text{train}}\) queries and keys see rotation angles never seen in training.</td></tr>
+<tr><td>Position encoding</td><td>Learned absolute positions (GPT-2) are a table with 1,024 rows. Position 1,025 has no vector. RoPE has no table, but past \(T_{\text{train}}\) queries and keys see rotation angles never seen in training.</td></tr>
 <tr><td>Compute</td><td>The scores are <span class="nw">\(T \times T\).</span> Going from 4k to 32k is 8 times the tokens and 64 times the attention FLOPs.</td></tr>
-<tr><td>Memory</td><td>The KV cache grows linearly: about 0.5 MB per token for Llama 2 7B, so 32k tokens is 16 GB for one sequence.</td></tr>
+<tr><td>Memory</td><td>The KV cache grows linearly. About 0.5 MB per token for Llama 2 7B, so 32k tokens is 16 GB for one sequence.</td></tr>
 </table></div>
 <p>Compute and memory are engineering walls, covered in the <a href="../notes/compute-and-memory.html">compute and memory note</a>. This post is mostly about the first limit, which is what breaks a model suddenly, and about what remains once it is fixed.</p>
 
 <h2 id="local">Most context is local, some is not</h2>
 <p>Most of the time a model does not need to look far back. Most attention weight lands on nearby tokens (plus a sink token), "The cat sat on the ___" needs only the last few words, and perplexity improves a lot from 100 to 1,000 tokens of context and much less after that. That is why local attention works, as the <a href="#sparse">sparse attention section</a> shows.</p>
-<p>But sometimes you do need to look far back, and these cases are why long context exists:</p>
+<p>But sometimes you do need to look far back, and these cases are why long context exists.</p>
 <ul class="sum">
-<li>code that calls a function defined 3,000 lines earlier;</li>
-<li>"according to the contract above, what is the termination clause?";</li>
-<li>finding one fact in a long document, or answering across several documents;</li>
-<li>long agent trajectories where the instructions were given at the start;</li>
-<li>a chat, where the whole conversation so far is re-read as context every turn.</li>
+<li>Code that calls a function defined 3,000 lines earlier.</li>
+<li>"according to the contract above, what is the termination clause?".</li>
+<li>Finding one fact in a long document, or answering across several documents.</li>
+<li>Long agent trajectories where the instructions were given at the start.</li>
+<li>A chat, where the whole conversation so far is re-read as context every turn.</li>
 </ul>
 
 <h2 id="rope">RoPE past the training length</h2>
-<p>Take a RoPE model trained at 4,096 and give it a 16k prompt. The weights work at any length and memory is fine. What breaks is position: a query at position 10,000 comparing with a key at position 100 sees a gap of 9,900, which never occurred in training. It can still compute a score; it just never learned what that score should mean. Perplexity shoots up just past 4k.</p>
-<p>Not every pair breaks, though. Pair \(j\) rotates by \(w_j \Delta\) for a gap <span class="nw">\(\Delta\).</span> With <span class="nw">\(d' = 128\):</span></p>
+<p>Take a RoPE model trained at 4,096 and give it a 16k prompt. The weights work at any length and memory is fine. What breaks is position. A query at position 10,000 comparing with a key at position 100 sees a gap of 9,900, which never occurred in training. It can still compute a score. It just never learned what that score should mean. Perplexity shoots up just past 4k.</p>
+<p>Not every pair breaks, though. Pair \(j\) rotates by \(w_j \Delta\) for a gap <span class="nw">\(\Delta\).</span> With <span class="nw">\(d' = 128\).</span></p>
 <figure>
 <svg viewBox="0 0 680 250" role="img" aria-label="Two circles. The fastest RoPE pair covered its whole circle during training, so any angle is familiar. The slowest pair only covered a small arc up to 0.47 radians, and a gap of 9,900 tokens points at 1.14 radians, outside what it saw.">
 <text class="t" x="170" y="22" text-anchor="middle">fastest pair, w = 1</text>
@@ -161,14 +161,14 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>The fastest pair went round its circle hundreds of times in training, so every angle is familiar. The slowest pair only ever saw a small arc.</figcaption>
 </figure>
 <ul class="sum">
-<li><strong>Fastest pair</strong>, <span class="nw">\(w = 1\):</span> one full turn every 6.3 tokens. At a gap of 9,900 it lands somewhere it has seen many times. Fine.</li>
-<li><strong>Slowest pair</strong>, <span class="nw">\(w \approx 1/8660\):</span> at a gap of 4,096, the most it ever saw, it had turned \(4096/8660 \approx 0.47\) rad. At 9,900 it is at 1.14 rad, an angle it never saw.</li>
+<li><strong>Fastest pair</strong>, <span class="nw">\(w = 1\).</span> One full turn every 6.3 tokens. At a gap of 9,900 it lands somewhere it has seen many times. Fine.</li>
+<li><strong>Slowest pair</strong>, <span class="nw">\(w \approx 1/8660\).</span> At a gap of 4,096, the most it ever saw, it had turned \(4096/8660 \approx 0.47\) rad. At 9,900 it is at 1.14 rad, an angle it never saw.</li>
 </ul>
-<p>The rule: a pair whose wavelength (<span class="nw">\(2\pi/w_j\),</span> tokens per turn) is shorter than \(T_{\text{train}}\) completed full circles in training, so every angle is familiar. A pair whose wavelength is longer only saw part of its circle. <strong>Only the slow pairs break, and they are exactly the ones that encode long-range position.</strong> It is like a clock you have only watched for 20 minutes: you have seen the second hand everywhere, but the hour hand has barely moved, so when it points somewhere new you cannot read it.</p>
+<p>The rule. A pair whose wavelength (<span class="nw">\(2\pi/w_j\),</span> tokens per turn) is shorter than \(T_{\text{train}}\) completed full circles in training, so every angle is familiar. A pair whose wavelength is longer only saw part of its circle. <strong>Only the slow pairs break, and they are exactly the ones that encode long-range position.</strong> It is like a clock you have only watched for 20 minutes. You have seen the second hand everywhere, but the hour hand has barely moved, so when it points somewhere new you cannot read it.</p>
 
 <h2 id="unseen">Why an unseen angle gives wrong answers</h2>
-<p>There is no memory of past scores; the model just computes scores for the current input. So why does an unfamiliar angle matter? Because the <em>weights</em> were trained to produce useful scores on inputs like the training data, and nothing checked them anywhere else. Past the training length the scores are not just unusual numbers. They rank the wrong tokens.</p>
-<p>The mechanism: during training the slowest pair turns at most 0.47 rad, so its contribution \(\|q_j\|\,\|k_j\|\cos(\varphi_j + \Delta w_j)\) barely moves. The model learns to use it as a nearly constant <em>content</em> channel. For related tokens it learns \(q_j\) and \(k_j\) pointing the same way (<span class="nw">\(\varphi_j = 0\))</span>, say with <span class="nw">\(\|q_j\|\,\|k_j\| = 10\):</span></p>
+<p>There is no memory of past scores. The model just computes scores for the current input. So why does an unfamiliar angle matter? Because the <em>weights</em> were trained to produce useful scores on inputs like the training data, and nothing checked them anywhere else. Past the training length the scores are not just unusual numbers. They rank the wrong tokens.</p>
+<p>The mechanism. During training the slowest pair turns at most 0.47 rad, so its contribution \(\|q_j\|\,\|k_j\|\cos(\varphi_j + \Delta w_j)\) barely moves. The model learns to use it as a nearly constant <em>content</em> channel. For related tokens it learns \(q_j\) and \(k_j\) pointing the same way (<span class="nw">\(\varphi_j = 0\))</span>, say with <span class="nw">\(\|q_j\|\,\|k_j\| = 10\).</span></p>
 <figure>
 <svg viewBox="0 0 680 250" role="img" aria-label="Contribution of the slowest RoPE pair to the score for two related tokens, 10 times cosine of the gap times 1/8660. It stays near 10 over the training range up to 4,096, falls to 4.2 at gap 9,900 and reverses to minus 10 near gap 27,200.">
 <rect x="70.0" y="20" width="71.0" height="180" style="fill:var(--teal);opacity:.12"/>
@@ -191,14 +191,14 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 <div class="tw"><table class="tbl">
 <tr><th>Gap</th><th>Angle</th><th>Contribution</th></tr>
-<tr><td>up to 4,096 (training)</td><td>up to 0.47</td><td>at least 8.9: a strong match, as learned</td></tr>
-<tr><td>9,900</td><td>1.14</td><td>4.2: the match weakens</td></tr>
-<tr><td>27,200</td><td>about \(\pi\)</td><td>−10: the match is reversed</td></tr>
+<tr><td>up to 4,096 (training)</td><td>up to 0.47</td><td>at least 8.9. A strong match, as learned</td></tr>
+<tr><td>9,900</td><td>1.14</td><td>4.2. The match weakens</td></tr>
+<tr><td>27,200</td><td>about \(\pi\)</td><td>−10. The match is reversed</td></tr>
 </table></div>
-<p>An unrelated token that the model learned to push away (<span class="nw">\(\varphi_j = \pi\),</span> contribution −10) gets +10 at a gap of 27,200. So the relevant key is suppressed and an irrelevant one boosted, the softmax faithfully turns these wrong scores into weights, and attention mixes the wrong values. Then it compounds: the next layer receives a hidden state it never saw, and errors stack over 30 or more layers. The general principle is the same as fitting a curve on \(x\) between 0 and 1 and evaluating it at 5: inside the training region the fit was forced to be accurate, outside it nothing constrains it.</p>
+<p>An unrelated token that the model learned to push away (<span class="nw">\(\varphi_j = \pi\),</span> contribution −10) gets +10 at a gap of 27,200. So the relevant key is suppressed and an irrelevant one boosted, the softmax faithfully turns these wrong scores into weights, and attention mixes the wrong values. Then it compounds. The next layer receives a hidden state it never saw, and errors stack over 30 or more layers. The general principle is the same as fitting a curve on \(x\) between 0 and 1 and evaluating it at 5. Inside the training region the fit was forced to be accurate, outside it nothing constrains it.</p>
 
 <h2 id="pi">Position interpolation</h2>
-<p>The first fix (Chen et al., 2023) squeezes positions back into the trained range. To go from 4,096 to 16,384, divide every position by 4:</p>
+<p>The first fix (Chen et al., 2023) squeezes positions back into the trained range. To go from 4,096 to 16,384, divide every position by 4.</p>
 \[ m \;\to\; m \times \frac{4096}{16384} = \frac{m}{4} \]
 <figure>
 <svg viewBox="0 0 680 204" role="img" aria-label="Position interpolation: positions 0 to 16,384 are divided by 4 so they fall in the trained range 0 to 4,096, at the cost of neighbouring tokens being only a quarter position apart.">
@@ -221,10 +221,10 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>A query at 10,000 acts as if it were at 2,500, a key at 100 as if at 25. Every angle on every pair is back in the training range.</figcaption>
 </figure>
-<p>After a short fine-tune on long documents (about 1,000 steps), it works. The cost: neighbours are now 0.25 apart instead of 1. The fast pairs, which cleanly separated "one back" from "two back", now see tiny angle differences, so local position gets blurrier. And the fast pairs were never the problem. Squeezing them only hurts.</p>
+<p>After a short fine-tune on long documents (about 1,000 steps), it works. The cost. Neighbours are now 0.25 apart instead of 1. The fast pairs, which cleanly separated "one back" from "two back", now see tiny angle differences, so local position gets blurrier. And the fast pairs were never the problem. Squeezing them only hurts.</p>
 
 <h2 id="yarn">NTK-aware scaling and YaRN</h2>
-<p>The better idea: stretch only the slow pairs (the ones that would go out of range) and leave the fast ones alone (they were already fully covered and carry local detail).</p>
+<p>The better idea. Stretch only the slow pairs (the ones that would go out of range) and leave the fast ones alone (they were already fully covered and carry local detail).</p>
 <figure>
 <svg viewBox="0 0 680 240" role="img" aria-label="Frequency scaling per RoPE pair when extending from 4k to 16k. Position interpolation scales every pair by one quarter. NTK-aware leaves the fastest pair alone and scales smoothly down to one quarter for the slowest. YaRN leaves every pair that completed many turns untouched and fully interpolates the pairs that never completed a turn.">
 <line class="ax" x1="80" y1="190" x2="520" y2="190"/><line class="ax" x1="80" y1="20" x2="80" y2="190"/>
@@ -242,25 +242,25 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 <ul class="sum">
 <li><strong>NTK-aware scaling</strong> raises the RoPE base, which leaves the fastest pair unchanged, fully interpolates the slowest, and moves smoothly in between. It works reasonably even without fine-tuning for modest extensions.</li>
-<li><strong>YaRN</strong> decides per pair, by how many full turns the pair completed in the training context: pairs that went round many times are untouched, pairs that never completed a turn are fully interpolated, and there is a ramp in between. It also adds a temperature to counter <a href="#dilution">dilution</a>. With a little fine-tuning it took Llama from 4k to 64k and 128k.</li>
+<li><strong>YaRN</strong> decides per pair, by how many full turns the pair completed in the training context. Pairs that went round many times are untouched, pairs that never completed a turn are fully interpolated, and there is a ramp in between. It also adds a temperature to counter <a href="#dilution">dilution</a>. With a little fine-tuning it took Llama from 4k to 64k and 128k.</li>
 </ul>
 <details class="more">
 <summary>The formulas</summary>
-<p>Pair \(i\) has frequency \(\theta_i = b^{-2i/d}\) (<span class="nw">\(b = 10000\))</span> and wavelength <span class="nw">\(\lambda_i = 2\pi/\theta_i\).</span> Training length <span class="nw">\(L\),</span> target \(L' = sL\) (example: <span class="nw">\(L = 4096\),</span> <span class="nw">\(s = 4\))</span>.</p>
-<p><strong>Position interpolation:</strong></p>
+<p>Pair \(i\) has frequency \(\theta_i = b^{-2i/d}\) (<span class="nw">\(b = 10000\))</span> and wavelength <span class="nw">\(\lambda_i = 2\pi/\theta_i\).</span> Training length <span class="nw">\(L\),</span> target \(L' = sL\) (example. <span class="nw">\(L = 4096\),</span> <span class="nw">\(s = 4\))</span>.</p>
+<p><strong>Position interpolation.</strong></p>
 \[ \theta_i' = \theta_i / s \quad \text{for every } i \]
-<p><strong>NTK-aware:</strong> raise the base,</p>
+<p><strong>NTK-aware.</strong> Raise the base,</p>
 \[ b' = b \cdot s^{\,d/(d-2)} \]
 \[ \theta_i' = (b')^{-2i/d} = \theta_i \cdot s^{-2i/(d-2)} \]
-<p>First pair (<span class="nw">\(i = 0\))</span>: factor 1, unchanged. Last pair (<span class="nw">\(i = d/2 - 1\))</span>: factor <span class="nw">\(1/s\),</span> full interpolation. Check: the last pair becomes <span class="nw">\(2.5 \times 10^{-5}\),</span> and \(16384 \times 2.5 \times 10^{-5} = 0.41\) rad, its training value. Weakness: middle pairs are scaled by index, not by need.</p>
-<p><strong>YaRN, frequencies.</strong> With <span class="nw">\(r_i = L/\lambda_i\),</span> the number of full turns pair \(i\) completed in training:</p>
+<p>First pair (<span class="nw">\(i = 0\))</span>. Factor 1, unchanged. Last pair (<span class="nw">\(i = d/2 - 1\))</span>. Factor <span class="nw">\(1/s\),</span> full interpolation. Check. The last pair becomes <span class="nw">\(2.5 \times 10^{-5}\),</span> and \(16384 \times 2.5 \times 10^{-5} = 0.41\) rad, its training value. Weakness. Middle pairs are scaled by index, not by need.</p>
+<p><strong>YaRN, frequencies.</strong> With <span class="nw">\(r_i = L/\lambda_i\),</span> the number of full turns pair \(i\) completed in training.</p>
 \[ \gamma(r) = \begin{cases} 0 & r < \alpha \\ \dfrac{r - \alpha}{\beta - \alpha} & \alpha \le r \le \beta \\ 1 & r > \beta \end{cases} \]
 \[ \theta_i' = \big(1 - \gamma(r_i)\big)\frac{\theta_i}{s} + \gamma(r_i)\,\theta_i \]
 <p>For Llama, \(\alpha = 1\) and <span class="nw">\(\beta = 32\).</span></p>
 <p><strong>YaRN, temperature.</strong></p>
 \[ \operatorname{softmax}\!\Big(\frac{q^\top k}{t\sqrt{d}}\Big) \]
 \[ \sqrt{1/t} = 0.1 \ln(s) + 1 \]
-<p>For <span class="nw">\(s = 4\),</span> <span class="nw">\(\sqrt{1/t} = 1.139\),</span> so scores are multiplied by about 1.30. One relevant key with score 5 had weight \(148/4243 \approx 0.035\) among 4,096 keys, would drop to \(148/16531 \approx 0.009\) among 16,384, and with the temperature it is back to <span class="nw">\(655/17038 \approx 0.038\).</span> It is free at run time: scale \(q\) and \(k\) inside the RoPE step.</p>
+<p>For <span class="nw">\(s = 4\),</span> <span class="nw">\(\sqrt{1/t} = 1.139\),</span> so scores are multiplied by about 1.30. One relevant key with score 5 had weight \(148/4243 \approx 0.035\) among 4,096 keys, would drop to \(148/16531 \approx 0.009\) among 16,384, and with the temperature it is back to <span class="nw">\(655/17038 \approx 0.038\).</span> It is free at run time. Scale \(q\) and \(k\) inside the RoPE step.</p>
 </details>
 <div class="tw"><table class="tbl">
 <tr><th>Method</th><th>Frequency rule</th><th>Fast pairs</th><th>Slow pairs</th><th>Attention fix</th></tr>
@@ -268,7 +268,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>NTK-aware</td><td>change the base</td><td>untouched</td><td>in range</td><td>none</td></tr>
 <tr><td>YaRN</td><td>per pair, by turns completed</td><td>untouched</td><td>in range</td><td>temperature</td></tr>
 </table></div>
-<p>A different route is ALiBi (Press et al., 2021): no rotation at all, just a per-head penalty proportional to the distance, <span class="nw">\(-\text{slope} \times |n - m|\),</span> added to each score. It extends naturally to any length.</p>
+<p>A different route is ALiBi (Press et al., 2021). No rotation at all, just a per-head penalty proportional to the distance, <span class="nw">\(-\text{slope} \times |n - m|\),</span> added to each score. It extends naturally to any length.</p>
 
 <h2 id="dilution">Attention dilution</h2>
 <p>Fixing position is not the end. The softmax spreads weight over every key, so more keys means a weaker signal. One relevant key with score 5 among \(N\) irrelevant keys with score 0 gets weight</p>
@@ -295,7 +295,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Sixteen times more keys gives a signal about fifteen times weaker and a blurrier output. The fixes are to scale the scores up with the log of the length (YaRN's temperature, "log-n scaling") and to train on long data so scores become sharper. This is also why an attention sink leaks more at long context (see the <a href="../notes/tokenization.html#sinks">tokenization note</a>).</p>
 
 <h2 id="middle">Lost in the middle</h2>
-<p>Even with position and dilution handled, a model that never trained on dependencies longer than \(T_{\text{train}}\) never learned to use them. Liu et al. (2023) showed a cleaner symptom: models use information at the start or end of a long context much better than in the middle. In multi-document question answering with about 20 retrieved documents, one of which has the answer, accuracy is U-shaped in the position of that document.</p>
+<p>Even with position and dilution handled, a model that never trained on dependencies longer than \(T_{\text{train}}\) never learned to use them. Liu et al. (2023) showed a cleaner symptom. Models use information at the start or end of a long context much better than in the middle. In multi-document question answering with about 20 retrieved documents, one of which has the answer, accuracy is U-shaped in the position of that document.</p>
 <figure>
 <svg viewBox="0 0 680 236" role="img" aria-label="U-shaped accuracy against the position of the relevant document among 20: highest when it is first, lower when last, lowest in the middle, where it dips to around the accuracy with no documents at all. Shape after Liu et al. 2023, values approximate.">
 <line class="ax" x1="80" y1="184" x2="540" y2="184"/><line class="ax" x1="80" y1="24" x2="80" y2="184"/>
@@ -317,17 +317,17 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <text class="tm" x="72" y="73.71428571428571" text-anchor="end">70%</text>
 <text class="tm" x="72" y="28.0" text-anchor="end">80%</text>
 </svg>
-<figcaption>Shape of the result (values approximate). With the answer in the middle, GPT-3.5-Turbo did about as well as, or worse than, with no documents at all: the irrelevant context actively hurt.</figcaption>
+<figcaption>Shape of the result (values approximate). With the answer in the middle, GPT-3.5-Turbo did about as well as, or worse than, with no documents at all. The irrelevant context actively hurt.</figcaption>
 </figure>
 <ul class="sum">
 <li><strong>The start wins</strong> because every later token can attend to early ones, so early tokens accumulate influence (the first token is often the sink), and in training data important information tends to come first (titles, abstracts, instructions).</li>
 <li><strong>The end wins</strong> because it is close to the question, which usually sits at the end, and RoPE's soft decay and local heads favour recent tokens.</li>
 <li><strong>The middle</strong> has neither advantage and suffers the most dilution.</li>
 </ul>
-<p>Practical responses: put the best document first and the second best last, repeat the question before and after the context, retrieve fewer and better-ranked documents, and fine-tune with the needed information at random positions. Newer models are much flatter on simple needle tests, but harder multi-hop tests still show an <em>effective</em> context shorter than the advertised one.</p>
+<p>Practical responses. Put the best document first and the second best last, repeat the question before and after the context, retrieve fewer and better-ranked documents, and fine-tune with the needed information at random positions. Newer models are much flatter on simple needle tests, but harder multi-hop tests still show an <em>effective</em> context shorter than the advertised one.</p>
 
 <h2 id="sparse">Sparse and sliding-window attention</h2>
-<p>Since most context is local, one way to afford long sequences is to not compute every pair. Decide in advance which pairs are allowed and compute only those. The causal mask is already this kind of object: a fixed rule about which pairs exist.</p>
+<p>Since most context is local, one way to afford long sequences is to not compute every pair. Decide in advance which pairs are allowed and compute only those. The causal mask is already this kind of object. A fixed rule about which pairs exist.</p>
 <figure>
 <svg viewBox="0 0 680 178" role="img" aria-label="Four attention patterns as 10 by 10 grids: full causal, a sliding window of 3, a window plus the first token as a global token, and a dilated pattern that skips every other key.">
 <text class="t" x="75.0" y="18" text-anchor="middle" style="font-size:13px">full causal</text>
@@ -788,23 +788,23 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <line class="v sb" x1="588" y1="149" x2="588" y2="115" style="stroke-width:1;opacity:.6"/>
 <text class="tm" x="14" y="20">window w = 2. Layer 2 at position 6 depends on inputs 2 to 6, a reach of 2w.</text>
 </svg>
-<figcaption>The receptive field grows by \(w\) per layer, the same idea as in CNNs. After \(L\) layers the reach is <span class="nw">\(L \cdot w\):</span> for Mistral 7B, \(32 \times 4096 \approx 131\)k tokens.</figcaption>
+<figcaption>The receptive field grows by \(w\) per layer, the same idea as in CNNs. After \(L\) layers the reach is <span class="nw">\(L \cdot w\).</span> For Mistral 7B, \(32 \times 4096 \approx 131\)k tokens.</figcaption>
 </figure>
-<p>Far information arrives weaker, though: along a path of \(L\) hops it is scaled by a product of \(L\) attention weights, each below 1, where full attention would use one direct weight.</p>
+<p>Far information arrives weaker, though. Along a path of \(L\) hops it is scaled by a product of \(L\) attention weights, each below 1, where full attention would use one direct weight.</p>
 <details class="more">
 <summary>The equations, and practical points</summary>
-<p>Layer 1, window <span class="nw">\(w\),</span> softmax over the window only:</p>
+<p>Layer 1, window <span class="nw">\(w\),</span> softmax over the window only.</p>
 \[ h^{(1)}_t = \sum_{j = t-w}^{t} \alpha^{(1)}_{t,j}\, v(x_j) \]
-<p>Layer 2, the same form on layer 1's outputs:</p>
+<p>Layer 2, the same form on layer 1's outputs.</p>
 \[ h^{(2)}_t = \sum_{j = t-w}^{t} \alpha^{(2)}_{t,j}\, v\big(h^{(1)}_j\big) \]
 \[ h^{(1)}_{t-w} = \sum_{k = t-2w}^{t-w} \alpha^{(1)}_{t-w,k}\, v(x_k) \]
-<p>With \(w = 2\) and <span class="nw">\(t = 6\):</span> \(h^{(1)}_6\) uses <span class="nw">\(x_4, x_5, x_6\);</span> \(h^{(1)}_4\) uses <span class="nw">\(x_2, x_3, x_4\);</span> so \(h^{(2)}_6\) depends on <span class="nw">\(x_2, \dots, x_6\).</span></p>
+<p>With \(w = 2\) and <span class="nw">\(t = 6\).</span> \(h^{(1)}_6\) uses <span class="nw">\(x_4, x_5, x_6\).</span> \(h^{(1)}_4\) uses <span class="nw">\(x_2, x_3, x_4\).</span> So \(h^{(2)}_6\) depends on <span class="nw">\(x_2, \dots, x_6\).</span></p>
 <ul class="sum">
 <li><strong>A mask alone saves nothing.</strong> Computing all \(T^2\) scores and setting most to \(-\infty\) does all the work. The savings need code that never computes the disallowed pairs, which is harder to make fast on a GPU than one big matrix multiply.</li>
 <li><strong>A sliding window shrinks the KV cache</strong> to a fixed rolling buffer of \(w\) entries.</li>
-<li><strong>What you lose:</strong> no direct attention outside the pattern, so a precise lookup 50k tokens back suffers.</li>
-<li><strong>Why most LLMs keep full attention:</strong> FlashAttention removed much of the memory problem exactly, GPUs prefer large regular operations, and full attention is better quality. Sparse ideas survive as sliding windows and local/global layer mixes.</li>
-<li><strong>Sparse is not linear attention.</strong> Sparse computes exact scores for a subset of pairs; linear or low-rank attention (Performer, Linformer) approximates all pairs.</li>
+<li><strong>What you lose.</strong> No direct attention outside the pattern, so a precise lookup 50k tokens back suffers.</li>
+<li><strong>Why most LLMs keep full attention.</strong> FlashAttention removed much of the memory problem exactly, GPUs prefer large regular operations, and full attention is better quality. Sparse ideas survive as sliding windows and local/global layer mixes.</li>
+<li><strong>Sparse is not linear attention.</strong> Sparse computes exact scores for a subset of pairs. Linear or low-rank attention (Performer, Linformer) approximates all pairs.</li>
 </ul>
 </details>
 
@@ -812,21 +812,21 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Putting it together, there are four separate things that go wrong past <span class="nw">\(T_{\text{train}}\),</span> in rough order of severity, and each has its own fix.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Problem</th><th>Fix</th></tr>
-<tr><td>position encoding out of range (the sudden collapse)</td><td>rescale RoPE: position interpolation, NTK-aware, YaRN</td></tr>
+<tr><td>position encoding out of range (the sudden collapse)</td><td>rescale RoPE. Position interpolation, NTK-aware, YaRN</td></tr>
 <tr><td>attention dilution</td><td>temperature or log-n scaling, training on long data</td></tr>
 <tr><td>never learned long-range use</td><td>continued training on genuinely long documents, information at random positions</td></tr>
 <tr><td>cost (\(T^2\) compute, a growing KV cache)</td><td>FlashAttention, GQA, paged and quantized KV caches, sliding windows</td></tr>
 </table></div>
-<p>So real models pretrain at a moderate length (4k to 8k), then run a long-context extension phase: rescale RoPE, continue training on long documents, and rely on efficient attention and cache tricks to pay for it. Llama 3, for example, went from 8k to 128k in six stages.</p>
+<p>So real models pretrain at a moderate length (4k to 8k), then run a long-context extension phase. Rescale RoPE, continue training on long documents, and rely on efficient attention and cache tricks to pay for it. Llama 3, for example, went from 8k to 128k in six stages.</p>
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">
-<li>The <a href="../notes/long-context.html">long context note</a>: interview questions, QK-norm, and the chat-history view of context.</li>
-<li>The <a href="../notes/compute-and-memory.html">compute and memory note</a>: the cost of attention, the KV cache and FlashAttention.</li>
-<li>Previous: <a href="position-encoding.html">Position encoding</a>. Next: <a href="decoding.html">Decoding and sampling</a>.</li>
+<li>The <a href="../notes/long-context.html">long context note</a>. Interview questions, QK-norm, and the chat-history view of context.</li>
+<li>The <a href="../notes/compute-and-memory.html">compute and memory note</a>. The cost of attention, the KV cache and FlashAttention.</li>
+<li>Previous. <a href="position-encoding.html">Position encoding</a>. Next. <a href="decoding.html">Decoding and sampling</a>.</li>
 <li><a href="https://arxiv.org/abs/2306.15595">Chen et al., "Extending Context Window of Large Language Models via Positional Interpolation," 2023.</a></li>
-<li><a href="https://arxiv.org/abs/2309.00071">Peng et al., "YaRN: Efficient Context Window Extension of Large Language Models," 2023.</a></li>
-<li><a href="https://arxiv.org/abs/2307.03172">Liu et al., "Lost in the Middle: How Language Models Use Long Contexts," 2023.</a></li>
+<li><a href="https://arxiv.org/abs/2309.00071">Peng et al., "YaRN. Efficient Context Window Extension of Large Language Models," 2023.</a></li>
+<li><a href="https://arxiv.org/abs/2307.03172">Liu et al., "Lost in the Middle. How Language Models Use Long Contexts," 2023.</a></li>
 <li><a href="https://arxiv.org/abs/2004.05150">Beltagy et al., "Longformer," 2020</a>, and <a href="https://arxiv.org/abs/2310.06825">Jiang et al., "Mistral 7B," 2023.</a></li>
 </ul>
 

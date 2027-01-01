@@ -83,7 +83,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <main>
 <article>
 <h1>Mixture of experts</h1>
-<p>Notes on mixture-of-experts layers: the idea, routing worked by hand, total versus active parameters, the compute and memory trade-off, how common MoEs are now, and load balancing.</p>
+<p>Notes on mixture-of-experts layers. The idea, routing worked by hand, total versus active parameters, the compute and memory trade-off, how common MoEs are now, and load balancing.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
@@ -97,33 +97,33 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ol>
 </nav>
 <h2 class="unnumbered" id="the-idea">The idea</h2>
-<details class="qa"><summary>I think the basic idea is: have multiple MLPs per layer, but select only a few of them at a time?</summary><div>
+<details class="qa"><summary>I think the basic idea is. Have multiple MLPs per layer, but select only a few of them at a time?</summary><div>
 <p>Yes, exactly. In each MoE layer the single MLP is replaced by \(E\) separate MLPs (the <strong>experts</strong>) plus a small <strong>router</strong>. For each token, the router picks \(k\) experts (usually \(k = 1\) or <span class="nw">\(2\))</span>, only those run, and their outputs are mixed. Attention is unchanged and shared by all tokens.</p>
 </div></details>
-<p>Why only the MLP? It holds most of the parameters (\(8d^2\) per layer against \(4d^2\) for attention) and it works one token at a time, so different tokens can go to different experts without any interaction. This is the knowledge-storing part (see the MLP-as-memory part of <a href="block.html">Inside the block</a>): more experts means more memory slots, while each token only pays to read a few.</p>
+<p>Why only the MLP? It holds most of the parameters (\(8d^2\) per layer against \(4d^2\) for attention) and it works one token at a time, so different tokens can go to different experts without any interaction. This is the knowledge-storing part (see the MLP-as-memory part of <a href="block.html">Inside the block</a>). More experts means more memory slots, while each token only pays to read a few.</p>
 <p><strong>Analogy.</strong> A hospital with many specialists. A triage nurse (the router) looks at each patient (token) and sends them to two specialists. The hospital employs all of them, but each patient sees only two.</p>
 <h2 class="unnumbered" id="routing-worked-example">Routing, worked example</h2>
-<p>Router: one weight matrix <span class="nw">\(W_r \in \mathbb{R}^{d \times E}\).</span> For token vector <span class="nw">\(x\):</span></p>
+<p>Router. One weight matrix <span class="nw">\(W_r \in \mathbb{R}^{d \times E}\).</span> For token vector <span class="nw">\(x\).</span></p>
 <ol>
-<li><p>scores <span class="nw">\(g = x W_r\),</span> one number per expert;</p></li>
-<li><p>keep the top <span class="nw">\(k\);</span></p></li>
-<li><p>softmax over the kept \(k\) to get gate weights \(w_i\) that sum to 1;</p></li>
-<li><p>output <span class="nw">\(= \sum_{i \in \text{top-}k} w_i \, \text{Expert}_i(x)\),</span> added to the residual stream as usual.</p></li>
+<li><p>Scores <span class="nw">\(g = x W_r\),</span> one number per expert.</p></li>
+<li><p>Keep the top <span class="nw">\(k\);</span></p></li>
+<li><p>softmax over the kept \(k\) to get gate weights \(w_i\) that sum to 1.</p></li>
+<li><p>Output <span class="nw">\(= \sum_{i \in \text{top-}k} w_i \, \text{Expert}_i(x)\),</span> added to the residual stream as usual.</p></li>
 </ol>
 <p><strong>Example</strong>, <span class="nw">\(E = 4\),</span> <span class="nw">\(k = 2\),</span> scores <span class="nw">\(g = (2.0,\ 0.5,\ 1.0,\ -1.0)\).</span></p>
 <ul>
-<li><p>Top 2: expert 1 (2.0) and expert 3 (1.0).</p></li>
-<li><p>Softmax over <span class="nw">\((2.0, 1.0)\):</span> <span class="nw">\(\dfrac{e^{2}}{e^{2} + e^{1}} = \dfrac{1}{1 + e^{-1}} = 0.731\),</span> and <span class="nw">\(0.269\).</span></p></li>
+<li><p>Top 2. Expert 1 (2.0) and expert 3 (1.0).</p></li>
+<li><p>Softmax over <span class="nw">\((2.0, 1.0)\).</span> <span class="nw">\(\dfrac{e^{2}}{e^{2} + e^{1}} = \dfrac{1}{1 + e^{-1}} = 0.731\),</span> and <span class="nw">\(0.269\).</span></p></li>
 <li><p>Output <span class="nw">\(= 0.731\,\text{E}_1(x) + 0.269\,\text{E}_3(x)\).</span> Experts 2 and 4 are never run for this token.</p></li>
 </ul>
-<p>Only the score <em>difference</em> matters for two experts: weight <span class="nw">\(= \sigma(g_a - g_b)\).</span></p>
+<p>Only the score <em>difference</em> matters for two experts. Weight <span class="nw">\(= \sigma(g_a - g_b)\).</span></p>
 <p><strong>Self-check.</strong> Scores <span class="nw">\((0,\ 3,\ 0,\ 2.5)\).</span> Top 2 are experts 2 and 4, difference <span class="nw">\(0.5\),</span> so weights \(\sigma(0.5) = 0.622\) and <span class="nw">\(0.378\).</span></p>
-<p><strong>Variants.</strong> Mixtral: top-2, softmax over the kept two (as above). Switch Transformer: top-1, gate = the full-softmax probability of the chosen expert. The gate weights are what let gradients reach the router, since the top-\(k\) choice itself is not differentiable.</p>
+<p><strong>Variants.</strong> Mixtral. Top-2, softmax over the kept two (as above). Switch Transformer. Top-1, gate = the full-softmax probability of the chosen expert. The gate weights are what let gradients reach the router, since the top-\(k\) choice itself is not differentiable.</p>
 <h2 class="unnumbered" id="total-vs-active-parameters">Total vs active parameters</h2>
-<p><strong>Mixtral 8x7B</strong>: 32 layers, <span class="nw">\(d = 4096\),</span> 8 SwiGLU experts per layer with hidden size 14336, top-2.</p>
+<p><strong>Mixtral 8x7B</strong>. 32 layers, <span class="nw">\(d = 4096\),</span> 8 SwiGLU experts per layer with hidden size 14336, top-2.</p>
 <ul>
-<li><p>One expert in one layer: \(3 \times 4096 \times 14336 \approx 176\)M; over 32 layers \(\approx 5.6\)B.</p></li>
-<li><p>Shared parts (attention, embeddings, norms, routers): \(\approx 1.6\)B.</p></li>
+<li><p>One expert in one layer. \(3 \times 4096 \times 14336 \approx 176\)M. Over 32 layers \(\approx 5.6\)B.</p></li>
+<li><p>Shared parts (attention, embeddings, norms, routers). \(\approx 1.6\)B.</p></li>
 </ul>
 <p>\[\text{total} = 1.6 + 8 \times 5.6 \approx \mathbf{46.7B}, \qquad \text{active} = 1.6 + 2 \times 5.6 \approx \mathbf{12.9B}.\] The name “8x7B” suggests 56B, but attention is shared, not copied 8 times.</p>
 <h2 class="unnumbered" id="the-compute-vs-memory-trade-off">The compute vs memory trade-off</h2>
@@ -158,12 +158,12 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 </div>
-<p><strong>What you get:</strong> roughly the quality of a much bigger dense model at the per-token cost of a small one. The extra parameters add capacity (knowledge), the FLOPs stay low.</p>
-<p><strong>What you pay:</strong></p>
+<p><strong>What you get.</strong> Roughly the quality of a much bigger dense model at the per-token cost of a small one. The extra parameters add capacity (knowledge), the FLOPs stay low.</p>
+<p><strong>What you pay.</strong></p>
 <ul>
-<li><p><strong>Memory</strong>: you must hold every expert, even ones a given token never uses. Mixtral needs two 80 GB GPUs in fp16, like a 47B model.</p></li>
-<li><p><strong>Decode bandwidth depends on batch.</strong> Decoding is memory bound (my <a href="decoding.html">decoding notes</a>), so speed is set by bytes read. At batch 1 a step reads only the shared part plus 2 experts per layer, about 13B parameters: fast, like a 13B model. At large batch the tokens together hit every expert, so the step reads all 47B. Each expert then serves only about \(Bk/E\) tokens, so intensity per expert is lower than for a dense model at the same batch.</p></li>
-<li><p><strong>Communication</strong>: with experts spread over GPUs (expert parallelism), each layer needs an all-to-all to send tokens to their experts and back.</p></li>
+<li><p><strong>Memory</strong>. You must hold every expert, even ones a given token never uses. Mixtral needs two 80 GB GPUs in fp16, like a 47B model.</p></li>
+<li><p><strong>Decode bandwidth depends on batch.</strong> Decoding is memory bound (my <a href="decoding.html">decoding notes</a>), so speed is set by bytes read. At batch 1 a step reads only the shared part plus 2 experts per layer, about 13B parameters. Fast, like a 13B model. At large batch the tokens together hit every expert, so the step reads all 47B. Each expert then serves only about \(Bk/E\) tokens, so intensity per expert is lower than for a dense model at the same batch.</p></li>
+<li><p><strong>Communication</strong>. With experts spread over GPUs (expert parallelism), each layer needs an all-to-all to send tokens to their experts and back.</p></li>
 <li><p><strong>Training instability</strong> and <strong>load imbalance</strong> (next sections).</p></li>
 </ul>
 <h2 class="unnumbered" id="are-moes-common-now">How common MoEs are</h2>
@@ -206,22 +206,22 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 </div>
-<p>Google has said Gemini 1.5 is MoE. GPT-4 is widely reported to be MoE, but this is not confirmed. Small models (Llama 3 8B, Gemma) are mostly dense, where the memory overhead and complexity are not worth it. Pattern: <strong>dense when small, MoE at frontier scale</strong>, where capacity per FLOP matters most.</p>
+<p>Google has said Gemini 1.5 is MoE. GPT-4 is widely reported to be MoE, but this is not confirmed. Small models (Llama 3 8B, Gemma) are mostly dense, where the memory overhead and complexity are not worth it. Pattern. <strong>Dense when small, MoE at frontier scale</strong>, where capacity per FLOP matters most.</p>
 <h2 class="unnumbered" id="load-balancing">Load balancing</h2>
 <details class="qa"><summary>what’s load balancing loss?</summary><div>
 <p>An extra loss term that stops the router from sending all tokens to a few experts.</p>
 </div></details>
-<p><strong>The problem: collapse.</strong> Rich get richer:</p>
+<p><strong>The problem. Collapse.</strong> Rich get richer.</p>
 <ol>
-<li><p>early on, expert 1 happens to get slightly more tokens;</p></li>
-<li><p>more tokens, more gradient updates, so expert 1 gets better;</p></li>
-<li><p>a better expert gets higher router scores, so even more tokens.</p></li>
+<li><p>Early on, expert 1 happens to get slightly more tokens.</p></li>
+<li><p>More tokens, more gradient updates, so expert 1 gets better.</p></li>
+<li><p>A better expert gets higher router scores, so even more tokens.</p></li>
 </ol>
-<p>Soon a few experts do everything and the rest are dead weight: memory paid for 8, effectively trained 1 or 2.</p>
+<p>Soon a few experts do everything and the rest are dead weight. Memory paid for 8, effectively trained 1 or 2.</p>
 <p><strong>The fix (Switch Transformer).</strong> Over a batch, \[\boxed{\;\mathcal{L}_{\text{aux}} = \alpha \cdot E \cdot \sum_{i=1}^{E} f_i \, P_i\;}\]</p>
 <ul>
-<li><p><span class="nw">\(f_i\):</span> fraction of tokens actually <strong>sent</strong> to expert \(i\) (counted from the top-\(k\) choices);</p></li>
-<li><p><span class="nw">\(P_i\):</span> average router <strong>probability</strong> for expert \(i\) over the batch (softmax of the scores);</p></li>
+<li><p><span class="nw">\(f_i\).</span> Fraction of tokens actually <strong>sent</strong> to expert \(i\) (counted from the top-\(k\) choices).</p></li>
+<li><p><span class="nw">\(P_i\).</span> Average router <strong>probability</strong> for expert \(i\) over the batch (softmax of the scores).</p></li>
 <li><p><span class="nw">\(\alpha \approx 0.01\),</span> added to the language-modelling loss.</p></li>
 </ul>
 <p><strong>Worked example</strong>, <span class="nw">\(E = 4\).</span></p>
@@ -251,15 +251,15 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 </div>
-<p>Balanced: <span class="nw">\(\sum f_i P_i = 4 \times 0.0625 = 0.25\),</span> times <span class="nw">\(E = 4\).</span> The factor \(E\) makes the minimum \(\alpha\) whatever the number of experts.</p>
+<p>Balanced. <span class="nw">\(\sum f_i P_i = 4 \times 0.0625 = 0.25\),</span> times <span class="nw">\(E = 4\).</span> The factor \(E\) makes the minimum \(\alpha\) whatever the number of experts.</p>
 <p><strong>Why \(f \times P\) and not just \(f\)?</strong> \(f_i\) comes from a hard choice, so no gradient flows through it. \(P_i\) comes from the softmax, so it is differentiable. In the product, \(f_i\) acts as a fixed weight saying “this expert is overloaded”, and the gradient through \(P_i\) pushes the router’s probability down for overloaded experts and, relatively, up for idle ones.</p>
 <p><strong>Related.</strong></p>
 <ul>
-<li><p><strong>Capacity factor</strong>: each expert takes at most about \(1.25\times\) its fair share of tokens per batch. Overflow tokens skip the layer and just ride the residual stream.</p></li>
-<li><p><strong>DeepSeek-V3, auxiliary-loss-free</strong>: add a per-expert bias to the scores, used only for picking the top-<span class="nw">\(k\).</span> After each step, lower it for overloaded experts and raise it for idle ones. Balances load without a second loss fighting the main objective.</p></li>
+<li><p><strong>Capacity factor</strong>. Each expert takes at most about \(1.25\times\) its fair share of tokens per batch. Overflow tokens skip the layer and just ride the residual stream.</p></li>
+<li><p><strong>DeepSeek-V3, auxiliary-loss-free</strong>. Add a per-expert bias to the scores, used only for picking the top-<span class="nw">\(k\).</span> After each step, lower it for overloaded experts and raise it for idle ones. Balances load without a second loss fighting the main objective.</p></li>
 </ul>
 <h2 class="unnumbered" id="in-short">In short</h2>
-<p>“An MoE layer replaces the MLP with \(E\) expert MLPs and a linear router. Each token’s router scores pick the top-\(k\) experts, usually 1 or 2, and their outputs are combined with softmax gate weights. Attention stays shared. This decouples parameters from compute: Mixtral has 46.7B parameters but only 12.9B active per token, so FLOPs are like a 13B dense model while capacity is closer to a 47B one. The cost is memory, since every expert must be stored, plus all-to-all communication and lower per-expert arithmetic intensity at decode. Training needs load balancing because routing collapses onto a few experts. The Switch auxiliary loss \(\alpha E \sum f_i P_i\) is minimized at uniform routing and its gradient flows through the router probabilities. DeepSeek-V3 uses a bias adjustment instead. Most frontier open models are now MoE: DeepSeek-V3, Qwen3, Llama 4, Kimi K2.”</p>
+<p>“An MoE layer replaces the MLP with \(E\) expert MLPs and a linear router. Each token’s router scores pick the top-\(k\) experts, usually 1 or 2, and their outputs are combined with softmax gate weights. Attention stays shared. This decouples parameters from compute. Mixtral has 46.7B parameters but only 12.9B active per token, so FLOPs are like a 13B dense model while capacity is closer to a 47B one. The cost is memory, since every expert must be stored, plus all-to-all communication and lower per-expert arithmetic intensity at decode. Training needs load balancing because routing collapses onto a few experts. The Switch auxiliary loss \(\alpha E \sum f_i P_i\) is minimized at uniform routing and its gradient flows through the router probabilities. DeepSeek-V3 uses a bias adjustment instead. Most frontier open models are now MoE. DeepSeek-V3, Qwen3, Llama 4, Kimi K2.”</p>
 <nav class="notenav"><a href="block.html">← Inside the block</a><a href="encoders.html">Encoders, BERT and T5 →</a></nav>
 </article>
 </main>

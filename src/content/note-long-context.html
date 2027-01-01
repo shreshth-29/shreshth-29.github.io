@@ -92,6 +92,19 @@ details.qa>summary{padding:12px 0;font-weight:500}
 details.qa>div{padding:0 0 10px 22px}
 blockquote.aside{margin:1.2em 0}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
 <h1>Long context: notes</h1>
@@ -132,7 +145,7 @@ blockquote.aside{margin:1.2em 0}
 <p>Divide every position by the extension factor (\(m \to m/4\) to go from 4k to 16k), so all angles are back in range, then fine-tune for about 1,000 steps. The cost is that neighbours are 0.25 apart instead of 1. The fast pairs lose local resolution, and they were never the problem.</p>
 </div></details>
 <details class="qa"><summary>NTK-aware scaling vs YaRN?</summary><div>
-<p>Both leave the fast pairs alone and stretch only the slow ones. NTK-aware raises the RoPE base:</p>
+<p>Both leave the fast pairs alone and stretch only the slow ones. NTK-aware raises the RoPE base.</p>
 \[ b' = b \cdot s^{\,d/(d-2)} \]
 <p>That leaves the fastest pair unchanged and fully interpolates the slowest, scaling by index in between. YaRN decides per pair by how many full turns the pair completed in training. Pairs with many turns are untouched, pairs with none are fully interpolated, and there is a ramp in between. YaRN also adds an attention temperature against dilution.</p>
 </div></details>
@@ -170,7 +183,7 @@ blockquote.aside{margin:1.2em 0}
 
 <h2 id="sparse">Sparse attention and QK-norm</h2>
 <details class="qa"><summary>How can distant tokens communicate with a sliding window?</summary><div>
-<p>Through depth. Layer 2 reads layer 1's outputs within the window, and those already read their own window, so the reach grows by \(w\) per layer. After \(L\) layers it is \(L \cdot w\) (Mistral 7B: \(32 \times 4096 \approx 131\)k). Far information arrives weaker, scaled by a product of attention weights along the path.</p>
+<p>Through depth. Layer 2 reads layer 1's outputs within the window, and those already read their own window, so the reach grows by \(w\) per layer. After \(L\) layers it is \(L \cdot w\) (Mistral 7B. \(32 \times 4096 \approx 131\)k). Far information arrives weaker, scaled by a product of attention weights along the path.</p>
 </div></details>
 <details class="qa"><summary>Does adding a sparse mask save compute?</summary><div>
 <p>No. Computing all \(T^2\) scores and masking most of them does all the work. The savings need kernels that never compute the disallowed pairs. A sliding window does shrink the KV cache to a rolling buffer of \(w\) entries.</p>
@@ -182,7 +195,7 @@ blockquote.aside{margin:1.2em 0}
 <p>Sparse computes exact scores for a subset of pairs. Linear or low-rank attention (Performer, Linformer) approximates all pairs.</p>
 </div></details>
 <details class="qa"><summary>What is QK-norm and why is the learnable scale needed?</summary><div>
-<p>Nothing limits the lengths of \(q\) and <span class="nw">\(k\),</span> so scores can grow until the softmax is one-hot and stops learning (attention logit growth). QK-norm normalizes \(q\) and \(k\) first, so the score is a learnable scale \(g\) times a cosine similarity:</p>
+<p>Nothing limits the lengths of \(q\) and <span class="nw">\(k\),</span> so scores can grow until the softmax is one-hot and stops learning (attention logit growth). QK-norm normalizes \(q\) and \(k\) first, so the score is a learnable scale \(g\) times a cosine similarity.</p>
 \[ s_{ij} = g \cdot \hat q_i^\top \hat k_j = g \cos\phi_{ij} \]
 <p>The scale is needed because cosine alone is between −1 and 1. With 1,000 tokens the best possible weight would be <span class="nw">\(e^{1}/(e^{1} + 999 e^{-1}) \approx 0.007\),</span> so the head could never focus. With \(g = 10\) it can reach almost 1. Used in large ViTs, Stable Diffusion 3, Chameleon and Gemma 3. It does not fix residual stream growth.</p>
 </div></details>
@@ -196,7 +209,7 @@ blockquote.aside{margin:1.2em 0}
 </ul>
 </div></details>
 
-<p>Related: the post <a href="../writing/long-context.html">Long context</a>, the <a href="position-encoding.html">position encoding note</a>, the <a href="compute-and-memory.html">compute and memory note</a>.</p>
+<p>Related. The post <a href="../writing/long-context.html">Long context</a>, the <a href="position-encoding.html">position encoding note</a>, the <a href="compute-and-memory.html">compute and memory note</a>.</p>
 <nav class="notenav"><a href="position-encoding.html">← Position encoding</a><a href="decoding.html">Decoding →</a></nav>
 
 </article>

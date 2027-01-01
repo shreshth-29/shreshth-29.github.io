@@ -114,7 +114,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <line x1="392" y1="52" x2="456" y2="92" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
 <line x1="392" y1="152" x2="456" y2="112" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
 </svg>
-<figcaption>The task. Each row is a real Chatbot Arena vote: a person typed a prompt, saw two anonymous replies side by side and picked one.</figcaption>
+<figcaption>The task. Each row is a real Chatbot Arena vote. A person typed a prompt, saw two anonymous replies side by side and picked one.</figcaption>
 </figure>
 <p>It was a code competition. The submission had to run on two T4 GPUs with 16 GB each, without internet access and within a time limit, which ruled out calling any large hosted model and capped the size of whatever we ran ourselves.</p>
 
@@ -168,7 +168,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><strong>DPO.</strong> The same comparison, with the score replaced by how much more likely the trained model makes a reply than a frozen reference model does,
 \[ \mathcal{L}_{\text{DPO}} = -\log \sigma\Big( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \Big). \]</li>
 </ol>
-<p>I derive DPO and explain why it can skip both the separate reward model and the sampling in <a href="../writing/why-rl-part-2.html#dpo">Part 2 of the RL series</a>. Arena data is the off-policy case described in <a href="../writing/why-rl-part-2.html#dpo-limits">Where DPO goes off-policy</a>: every reply was written by some other model, never by the one being trained, and the votes are noisy.</p>
+<p>I derive DPO and explain why it can skip both the separate reward model and the sampling in <a href="../writing/why-rl-part-2.html#dpo">Part 2 of the RL series</a>. Arena data is the off-policy case described in <a href="../writing/why-rl-part-2.html#dpo-limits">Where DPO goes off-policy</a>. Every reply was written by some other model, never by the one being trained, and the votes are noisy.</p>
 <p>A 9B model does not fit on a single 16 GB card for full fine-tuning, so we used QLoRA. The base weights are stored in 4-bit NF4 with double quantization, computation runs in bf16, the optimizer is paged 8-bit AdamW, and only LoRA adapters on every linear layer are trained. My <a href="../writing/weights-as-directions.html#lora">weights as directions</a> post explains why a low-rank change is often enough for fine-tuning.</p>
 
 <h2 id="inference">Fitting it on two T4s</h2>
@@ -206,7 +206,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Inputs were packed into variable-length batches instead of being padded to a common length, so no compute was spent on padding tokens. With this, the judge scored the public test set in about six minutes. We also ran a Llama-3 8B judge on the swapped ordering of every pair, as a check of position bias, but it did not make the final blend.</p>
 
 <h2 id="trees">Trees on text statistics</h2>
-<p>The second model was an ensemble of XGBoost, LightGBM and CatBoost on two kinds of features. The first is TF-IDF vectors with a shared vocabulary of 300 words for the prompt, each reply, and the absolute difference between the two replies' vectors, 1,200 features in all. The second is about 65 counts: lengths and length ratios, punctuation, brackets and whether they balance (unbalanced brackets often mean cut-off code), formatting characters such as asterisks, the share of digits, capitals and CJK characters, word overlap between the prompt and each reply, and mentions of JSON or YAML.</p>
+<p>The second model was an ensemble of XGBoost, LightGBM and CatBoost on two kinds of features. The first is TF-IDF vectors with a shared vocabulary of 300 words for the prompt, each reply, and the absolute difference between the two replies' vectors, 1,200 features in all. The second is about 65 counts. Lengths and length ratios, punctuation, brackets and whether they balance (unbalanced brackets often mean cut-off code), formatting characters such as asterisks, the share of digits, capitals and CJK characters, word overlap between the prompt and each reply, and mentions of JSON or YAML.</p>
 <p>These features know nothing about whether an answer is correct. They capture the regularities in how people vote, such as the preference for longer and better formatted replies, cheaply and in a way that does not depend on the language. Training used the competition data plus GPT-4 judgements from Arena-Hard-Auto with ties removed. Every pair was added in both orders with the label flipped.</p>
 <figure>
 <svg viewBox="0 0 680 160" role="img" aria-label="Swap augmentation. A row with A first, B second and label A becomes a second row with B first, A second and label B.">

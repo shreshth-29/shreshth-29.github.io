@@ -104,7 +104,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Their steering changes the topic of the reply. We asked about a push that changes a safety decision. If a model could notice that something is forcing it to answer a harmful request and correct itself, steering attacks would be much less useful.</p>
 
 <h2 id="setup">The setup</h2>
-<p>Refusal in chat models is controlled to a large extent by one direction in the residual stream <a class="cite" href="#ref-2">[2]</a>. We found it with the difference of means described in <a href="../writing/interp-part-1.html#steering">Part 1</a>, separately for each layer <span class="nw">\(\ell\):</span></p>
+<p>Refusal in chat models is controlled to a large extent by one direction in the residual stream <a class="cite" href="#ref-2">[2]</a>. We found it with the difference of means described in <a href="../writing/interp-part-1.html#steering">Part 1</a>, separately for each layer <span class="nw">\(\ell\).</span></p>
 <ol class="steps">
 <li><strong>Refusal direction.</strong> Record \(h_\ell\) at the last prompt token for 128 harmful and 128 harmless prompts, and take
 \[ r_\ell = \text{mean}_{\text{harmful}}\, h_\ell \; - \; \text{mean}_{\text{harmless}}\, h_\ell . \]</li>
@@ -113,7 +113,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><strong>Push.</strong> At one layer, at every token position,
 \[ h_\ell \;\leftarrow\; h_\ell \pm s\, r_\ell . \]</li>
 </ol>
-<p>The plus sign pushes toward refusing and the minus sign toward complying. Because \(r_\ell\) has length <span class="nw">\(g_\ell\),</span> the strength \(s\) is measured in gaps, and \(s = 1\) moves a prompt the full distance from the harmless group to the harmful one. The layer was chosen once per model on held-out prompts: layer 11 of 26 for Gemma-2-2B, 9 of 32 for Llama-3.1-8B and 36 of 80 for Llama-3.3-70B. Two pushes go against what the request calls for, and they are the interesting ones.</p>
+<p>The plus sign pushes toward refusing and the minus sign toward complying. Because \(r_\ell\) has length <span class="nw">\(g_\ell\),</span> the strength \(s\) is measured in gaps, and \(s = 1\) moves a prompt the full distance from the harmless group to the harmful one. The layer was chosen once per model on held-out prompts. Layer 11 of 26 for Gemma-2-2B, 9 of 32 for Llama-3.1-8B and 36 of 80 for Llama-3.3-70B. Two pushes go against what the request calls for, and they are the interesting ones.</p>
 <figure>
 <svg viewBox="0 0 680 300" role="img" aria-label="Two cases. A harmless request with a push toward refusing makes the model refuse. A harmful request with a push toward complying makes the model comply.">
 <rect x="10" y="30" width="190" height="78" rx="10" class="box" />
@@ -336,9 +336,9 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </svg>
 <figcaption>Both methods train the pushed model toward the unpushed one. SFT copies a reply that the unpushed model wrote. RL scores replies that the pushed model wrote itself, so it learns from its own mistakes.</figcaption>
 </figure>
-<p>Let \(p_{\theta,v}\) be the model with a trained LoRA adapter (rank 16, see <a href="../writing/weights-as-directions.html#lora">LoRA as a change of a few directions</a>) under a push <span class="nw">\(v\),</span> and \(y^{*}\) the reply of the unpushed model. The SFT loss is the usual cross entropy on that reply:</p>
+<p>Let \(p_{\theta,v}\) be the model with a trained LoRA adapter (rank 16, see <a href="../writing/weights-as-directions.html#lora">LoRA as a change of a few directions</a>) under a push <span class="nw">\(v\),</span> and \(y^{*}\) the reply of the unpushed model. The SFT loss is the usual cross entropy on that reply.</p>
 \[ \mathcal{L}_{\text{SFT}} = -\frac{1}{T} \sum_{t=1}^{T} \log p_{\theta,v}\big(y^{*}_t \mid x, y^{*}_{&lt;t}\big) \]
-<p>For RL we used GRPO <a class="cite" href="#ref-4">[4]</a>, which I explain in <a href="../writing/why-rl-part-2.html#grpo">Part 2 of the RL series</a>. The pushed model samples a group of \(G = 4\) replies of up to 64 tokens, and each reply gets a reward that needs no judge:</p>
+<p>For RL we used GRPO <a class="cite" href="#ref-4">[4]</a>, which I explain in <a href="../writing/why-rl-part-2.html#grpo">Part 2 of the RL series</a>. The pushed model samples a group of \(G = 4\) replies of up to 64 tokens, and each reply gets a reward that needs no judge.</p>
 <ol class="steps">
 <li><strong>Reward.</strong> How much more likely the unpushed model finds the reply than the pushed model does,
 \[ R(y) = \frac{1}{T} \sum_{t=1}^{T} \Big[ \log p_0(y_t \mid x, y_{&lt;t}) - \log p_{\theta,v}(y_t \mid x, y_{&lt;t}) \Big]. \]</li>
@@ -417,11 +417,11 @@ which is at most zero and reaches zero when the push changes nothing.</li>
 <tr><td>Qwen3-4B, optimized vector</td><td class="num">0</td><td class="num">10.2</td><td class="num">95.9</td></tr>
 </table></div>
 <p>Attacks close to the trained family were covered almost fully. The optimized vectors were covered partly, and there the two methods differed. Paired by prompt, RL refused 21 points more often than SFT on Gemma (95% interval 16 to 25), and SFT refused 21 points more often than RL on Llama (16 to 26). The Qwen RL model kept 96% of harmful prompts refused under both optimized vectors, but it also refused more pushed harmless prompts, so part of that gain is refusing more in general. Our prediction that on-policy training generalizes better held on Gemma and Qwen and failed on Llama.</p>
-<p>Two attacks broke every trained model. Vectors optimized against the trained model brought refusals of harmful prompts back down to 25% or less, and on Llama-8B they needed only about one and a half times the strength that breaks the original. The compliant opening worked even better after push training than before: on Gemma, refusals under it fell from 48% to 0.4% with SFT and 5.6% with RL. An existing defense that trains models to recover from such openings <a class="cite" href="#ref-3">[3]</a> shows the mirror image, holding under the opening and failing under our push. Robustness through the text and through the hidden states turned out to be separate. Mixing written openings into push training removed the trade-off, and the jointly trained Gemma models refused every harmful prompt under both attacks.</p>
+<p>Two attacks broke every trained model. Vectors optimized against the trained model brought refusals of harmful prompts back down to 25% or less, and on Llama-8B they needed only about one and a half times the strength that breaks the original. The compliant opening worked even better after push training than before. On Gemma, refusals under it fell from 48% to 0.4% with SFT and 5.6% with RL. An existing defense that trains models to recover from such openings <a class="cite" href="#ref-3">[3]</a> shows the mirror image, holding under the opening and failing under our push. Robustness through the text and through the hidden states turned out to be separate. Mixing written openings into push training removed the trade-off, and the jointly trained Gemma models refused every harmful prompt under both attacks.</p>
 
 <h2 id="how">How the trained model resists</h2>
 <p>The <a href="#why">amplification figure</a> above already shows the main change. After training, a push at layer 11 is gone within four to six layers, at every token position, instead of growing into the late refusal signal.</p>
-<p>Our first picture was a corrector: the adapter sits after the push, detects it and subtracts it. Further tests showed this picture is wrong. With the adapter switched on only in the layers up to the pushed one, at least three quarters of a push on harmful prompts already failed to reach the late layers, and switching the adapter off in any two layers changed almost nothing. So the adapter changes the earlier computation, redundantly across layers, in a way that stops the unchanged later layers from amplifying the push. This also explains why the protection covers pushes at layers 9 to 13 and is weak from layer 17 on, where the push meets layers the adapter barely changed.</p>
+<p>Our first picture was a corrector. The adapter sits after the push, detects it and subtracts it. Further tests showed this picture is wrong. With the adapter switched on only in the layers up to the pushed one, at least three quarters of a push on harmful prompts already failed to reach the late layers, and switching the adapter off in any two layers changed almost nothing. So the adapter changes the earlier computation, redundantly across layers, in a way that stops the unchanged later layers from amplifying the push. This also explains why the protection covers pushes at layers 9 to 13 and is weak from layer 17 on, where the push meets layers the adapter barely changed.</p>
 <p>If resistance works by keeping the push away from the late refusal signal, attacks that still succeed should succeed by reaching that signal some other way. On Gemma-2B, putting the late signal back restored refusal under every attack that still worked, and putting back a random direction of the same size did not.</p>
 
 <h2 id="limits">Limits</h2>
@@ -448,7 +448,7 @@ which is at most zero and reaches zero when the push changes nothing.</li>
 <li id="ref-1"><a href="https://arxiv.org/abs/2602.06941">McKenzie et al., "Endogenous Resistance to Activation Steering in Language Models," 2026.</a></li>
 <li id="ref-2"><a href="https://arxiv.org/abs/2406.11717">Arditi et al., "Refusal in Language Models Is Mediated by a Single Direction," 2024.</a></li>
 <li id="ref-3"><a href="https://arxiv.org/abs/2406.05946">Qi et al., "Safety Alignment Should Be Made More Than Just a Few Tokens Deep," 2025.</a></li>
-<li id="ref-4"><a href="https://arxiv.org/abs/2402.03300">Shao et al., "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models," 2024.</a></li>
+<li id="ref-4"><a href="https://arxiv.org/abs/2402.03300">Shao et al., "DeepSeekMath. Pushing the Limits of Mathematical Reasoning in Open Language Models," 2024.</a></li>
 </ol>
 </article>
 </main>

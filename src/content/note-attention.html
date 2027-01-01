@@ -92,10 +92,23 @@ details.qa>summary{padding:12px 0;font-weight:500}
 details.qa>div{padding:0 0 10px 22px}
 blockquote.aside{margin:1.2em 0}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
 <h1>Attention and the decoder: notes</h1>
-<p>Reference and interview notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here: notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
+<p>Reference and interview notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here. Notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
 <details class="more">
 <summary>Notation and shapes (open if a symbol is unclear)</summary>
 <div class="tw"><table class="tbl">
@@ -114,7 +127,7 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>\(P\)</td><td>position embedding table</td><td>\(T_{\max} \times d\)</td></tr>
 <tr><td>\(W_U\)</td><td>unembedding matrix</td><td>\(d \times V\)</td></tr>
 </table></div>
-<p>The full output matrix of a layer is the \(n\) head blocks stacked vertically:</p>
+<p>The full output matrix of a layer is the \(n\) head blocks stacked vertically.</p>
 \[ W_O^{\text{full}} = \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} \in \mathbb{R}^{nd' \times d} = \mathbb{R}^{d \times d}. \]
 </details>
 <nav class="toc" aria-label="Contents"><ol>
@@ -125,7 +138,7 @@ blockquote.aside{margin:1.2em 0}
 <li><a href="#cost">The cost of attention</a></li>
 </ol></nav>
 <h2 id="sqrt">Scaling by √d′</h2>
-<p>If the entries of \(q\) and \(k\) are independent with mean 0 and variance 1, then each product \(q_r k_r\) has variance 1, and the sum of \(d'\) of them has variance <span class="nw">\(d'\).</span> The mean stays 0, so what grows is the <em>spread</em>: scores land around <span class="nw">\(\pm\sqrt{d'}\),</span> about \(\pm 8\) for <span class="nw">\(d' = 64\).</span></p>
+<p>If the entries of \(q\) and \(k\) are independent with mean 0 and variance 1, then each product \(q_r k_r\) has variance 1, and the sum of \(d'\) of them has variance <span class="nw">\(d'\).</span> The mean stays 0, so what grows is the <em>spread</em>. Scores land around <span class="nw">\(\pm\sqrt{d'}\),</span> about \(\pm 8\) for <span class="nw">\(d' = 64\).</span></p>
 <p>That matters because the softmax is not scale-free. It exponentiates score <em>differences</em>, and big differences push it into a flat region where its output barely reacts to its input.</p>
 <figure>
 <svg viewBox="0 0 680 250" role="img" aria-label="Softmax weight of the winning token as a function of the score gap with two tokens. It rises steeply from 0.5 at gap 0 and is flat beyond a gap of about 5, where the gradient is nearly zero.">
@@ -152,15 +165,15 @@ blockquote.aside{margin:1.2em 0}
 </figure>
 <p>Scaling a quantity by \(c\) multiplies its variance by <span class="nw">\(c^2\),</span> so dividing by \(\sqrt{d'}\) brings the variance back to</p>
 \[ \frac{d'}{(\sqrt{d'})^2} = 1 . \]
-<p>Dividing by \(d'\) instead would give variance <span class="nw">\(1/d'\):</span> scores near 0, uniform attention, unable to focus. The worked example of a head that locks onto the wrong token is the <a href="#qa-sqrt">first question below</a>.</p>
+<p>Dividing by \(d'\) instead would give variance <span class="nw">\(1/d'\).</span> Scores near 0, uniform attention, unable to focus. The worked example of a head that locks onto the wrong token is the <a href="#qa-sqrt">first question below</a>.</p>
 
 <h2 id="qa">Questions</h2>
 <p>Side questions, tricky ones and the "why X and not Y" kind. Click a question to open the answer.</p>
 
 <h3>Attention itself</h3>
 <details class="qa" id="qa-sqrt"><summary>The variance of the dot product is <span class="nw">\(d'\).</span> Why is that a problem as the softmax input?</summary><div>
-<p>The softmax is not scale-free: it exponentiates score <em>differences</em>. Multiply every score by 8 and every gap is 8 times bigger. Scores \((0.5, -0.3, 1.1, -0.8)\) give weights <span class="nw">\((0.28, 0.13, 0.51, 0.08)\);</span> the same scores times 8, <span class="nw">\((4, -2.4, 8.8, -6.4)\),</span> give <span class="nw">\((0.008, 0.000, 0.992, 0.000)\):</span> one-hot.</p>
-<p><strong>Concrete, unscaled (<span class="nw">\(d' = 64\),</span> spread <span class="nw">\(\pm 8\))</span>.</strong> Token 3 should attend to token 1 (the noun). Let <span class="nw">\(v_1 = (1,0)\),</span> <span class="nw">\(v_2 = (0,1)\),</span> <span class="nw">\(v_3 = (0,0)\).</span> Random init gives scores <span class="nw">\((-4, 10, 2)\),</span> so the wrong token 2 wins by chance:</p>
+<p>The softmax is not scale-free. It exponentiates score <em>differences</em>. Multiply every score by 8 and every gap is 8 times bigger. Scores \((0.5, -0.3, 1.1, -0.8)\) give weights <span class="nw">\((0.28, 0.13, 0.51, 0.08)\).</span> The same scores times 8, <span class="nw">\((4, -2.4, 8.8, -6.4)\),</span> give <span class="nw">\((0.008, 0.000, 0.992, 0.000)\).</span> One-hot.</p>
+<p><strong>Concrete, unscaled (<span class="nw">\(d' = 64\),</span> spread <span class="nw">\(\pm 8\))</span>.</strong> Token 3 should attend to token 1 (the noun). Let <span class="nw">\(v_1 = (1,0)\),</span> <span class="nw">\(v_2 = (0,1)\),</span> <span class="nw">\(v_3 = (0,0)\).</span> Random init gives scores <span class="nw">\((-4, 10, 2)\),</span> so the wrong token 2 wins by chance.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Token</th><th>unscaled score</th><th>weight</th><th>scaled score (<span class="nw">\(\div 8\))</span></th><th>weight</th></tr>
 <tr><td>1 (right)</td><td class="num">−4</td><td class="num">0.0000008</td><td class="num">−0.5</td><td class="num">0.113</td></tr>
@@ -169,27 +182,27 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 <p>Raising \(s_1\) changes the output by</p>
 \[ \frac{\partial h_3}{\partial s_1} = a_{31}(v_1 - h_3) \]
-<p>so a token's learning signal is proportional to its <strong>current weight</strong>. Unscaled, <span class="nw">\(0.0000008 \times (1, -1) \approx 0\):</span> token 1 can never recover, and the head stays locked on its random choice. Scaled, <span class="nw">\(0.113 \times (0.887, -0.649) \approx (0.10, -0.07)\),</span> about 136,000 times larger, so token 1 overtakes token 2 after a few updates. Scaling does not prevent sharp attention later; it makes sure sharpness is learned, not random.</p>
+<p>so a token's learning signal is proportional to its <strong>current weight</strong>. Unscaled, <span class="nw">\(0.0000008 \times (1, -1) \approx 0\).</span> Token 1 can never recover, and the head stays locked on its random choice. Scaled, <span class="nw">\(0.113 \times (0.887, -0.649) \approx (0.10, -0.07)\),</span> about 136,000 times larger, so token 1 overtakes token 2 after a few updates. Scaling does not prevent sharp attention later. It makes sure sharpness is learned, not random.</p>
 </div></details>
 
 <details class="qa"><summary>I don't understand the "saturation" problem.</summary><div>
-<p>Saturation means the output has stopped responding to the input: the flat part of the curve. With two tokens the softmax depends only on the gap: weight <span class="nw">\(= 1/(1 + e^{-\text{gap}})\),</span> giving 0.50, 0.73, 0.88, 0.993, 0.99995 at gaps 0, 1, 2, 5, 10. Nudging the gap by 1 moves the weight by 0.23 at gap 0 but by 0.00003 at gap 10. The gradient is exactly that response, so in the flat part it is about 0 and learning stalls.</p>
+<p>Saturation means the output has stopped responding to the input. The flat part of the curve. With two tokens the softmax depends only on the gap. Weight <span class="nw">\(= 1/(1 + e^{-\text{gap}})\),</span> giving 0.50, 0.73, 0.88, 0.993, 0.99995 at gaps 0, 1, 2, 5, 10. Nudging the gap by 1 moves the weight by 0.23 at gap 0 but by 0.00003 at gap 10. The gradient is exactly that response, so in the flat part it is about 0 and learning stalls.</p>
 </div></details>
 
 <details class="qa"><summary>Why \(\sqrt{d'}\) and not \(d'\)?</summary><div>
-<p>Dividing by \(\sqrt{d'}\) gives scores with variance 1, the range where the softmax still responds. Dividing by \(d'\) gives variance <span class="nw">\(1/d'\):</span> for \(d' = 64\) the scores are around <span class="nw">\(\pm 0.125\),</span> every row is nearly uniform, and the head cannot focus until the weights grow large to undo the extra shrinking.</p>
+<p>Dividing by \(\sqrt{d'}\) gives scores with variance 1, the range where the softmax still responds. Dividing by \(d'\) gives variance <span class="nw">\(1/d'\).</span> For \(d' = 64\) the scores are around <span class="nw">\(\pm 0.125\),</span> every row is nearly uniform, and the head cannot focus until the weights grow large to undo the extra shrinking.</p>
 </div></details>
 
 <details class="qa"><summary>Why is the mask added before the softmax, not applied to \(A\) afterwards?</summary><div>
-<p>Adding \(-\infty\) to a score makes its exponential exactly 0, so the softmax renormalizes over the allowed positions and each row still sums to 1. Zeroing entries of \(A\) after the softmax would leave rows that sum to less than 1, and the future tokens would still have taken part in the denominator. So the masked entries of \(A\) are 0, not <span class="nw">\(-\infty\):</span> the \(-\infty\) lives only in <span class="nw">\(S + M\).</span></p>
+<p>Adding \(-\infty\) to a score makes its exponential exactly 0, so the softmax renormalizes over the allowed positions and each row still sums to 1. Zeroing entries of \(A\) after the softmax would leave rows that sum to less than 1, and the future tokens would still have taken part in the denominator. So the masked entries of \(A\) are 0, not <span class="nw">\(-\infty\).</span> The \(-\infty\) lives only in <span class="nw">\(S + M\).</span></p>
 </div></details>
 
 <details class="qa"><summary>Why not just score with \(x_i \cdot x_j\)?</summary><div>
-<p>Three short reasons: like attends to like (a verb cannot look for a noun), the score is symmetric (<span class="nw">\(s_{ij} = s_{ji}\))</span>, and a token usually scores itself highest (<span class="nw">\(\|x_i\|^2\))</span>. Separate \(W_Q\) and \(W_K\) project the two sides differently, which fixes all three. The long version is <a href="../writing/attention.html#bilinear">the bilinear form section</a> of the post.</p>
+<p>Three short reasons. Like attends to like (a verb cannot look for a noun), the score is symmetric (<span class="nw">\(s_{ij} = s_{ji}\))</span>, and a token usually scores itself highest (<span class="nw">\(\|x_i\|^2\))</span>. Separate \(W_Q\) and \(W_K\) project the two sides differently, which fixes all three. The long version is <a href="../writing/attention.html#bilinear">the bilinear form section</a> of the post.</p>
 </div></details>
 
 <details class="qa"><summary>Why is the value separate from the key?</summary><div>
-<p>The key is what a source is <em>matched on</em>; the value is what it <em>hands over</em>. In the toy example, "sat" finds its subject because the key reads the noun coordinate, but it can get back whether the subject is plural through a value that reads the plural coordinate, which the key ignored. In the one-head worked example, position 2 was selected because of its key \((2, 0)\) but returned its value <span class="nw">\((1, 0)\).</span></p>
+<p>The key is what a source is <em>matched on</em>. The value is what it <em>hands over</em>. In the toy example, "sat" finds its subject because the key reads the noun coordinate, but it can get back whether the subject is plural through a value that reads the plural coordinate, which the key ignored. In the one-head worked example, position 2 was selected because of its key \((2, 0)\) but returned its value <span class="nw">\((1, 0)\).</span></p>
 </div></details>
 
 <details class="qa"><summary>What happens to a row where nothing matches?</summary><div>
@@ -198,57 +211,57 @@ blockquote.aside{margin:1.2em 0}
 
 <h3>Heads and shapes</h3>
 <details class="qa"><summary>Why several heads instead of one big head?</summary><div>
-<p>The motivation is not about layers. It is about one layer being able to look for several things at once. One head means one softmax, so one weighted average per position: if "sat" needs both its subject and the previous word, a single head has to blur them together. With \(n\) heads, each has its own \(W_Q, W_K, W_V\) (its own set of \(d'\) rules) and its own softmax, so the same layer can run several different lookups side by side. Depth is different: more layers let lookups build on earlier lookups (composition, as in induction heads).</p>
+<p>The motivation is not about layers. It is about one layer being able to look for several things at once. One head means one softmax, so one weighted average per position. If "sat" needs both its subject and the previous word, a single head has to blur them together. With \(n\) heads, each has its own \(W_Q, W_K, W_V\) (its own set of \(d'\) rules) and its own softmax, so the same layer can run several different lookups side by side. Depth is different. More layers let lookups build on earlier lookups (composition, as in induction heads).</p>
 </div></details>
 
 <details class="qa"><summary>If we simply add over the \(n\) heads, the dimensions stay the same, right?</summary><div>
-<p>Yes. Each head's contribution \(A^{(m)} X W_V^{(m)} W_O^{(m)}\) is already \(T \times d\) (squeezed to \(d'\) by <span class="nw">\(W_V\),</span> expanded back to \(d\) by <span class="nw">\(W_O\))</span>, so the sum is <span class="nw">\(T \times d\).</span> It has to be, since <span class="nw">\(X' = X + H\).</span> A consequence: \(W_V^{(m)} W_O^{(m)}\) is \(d \times d\) but has rank at most <span class="nw">\(d'\),</span> so each head writes into a \(d'\)-dimensional subspace of the stream.</p>
+<p>Yes. Each head's contribution \(A^{(m)} X W_V^{(m)} W_O^{(m)}\) is already \(T \times d\) (squeezed to \(d'\) by <span class="nw">\(W_V\),</span> expanded back to \(d\) by <span class="nw">\(W_O\))</span>, so the sum is <span class="nw">\(T \times d\).</span> It has to be, since <span class="nw">\(X' = X + H\).</span> A consequence. \(W_V^{(m)} W_O^{(m)}\) is \(d \times d\) but has rank at most <span class="nw">\(d'\),</span> so each head writes into a \(d'\)-dimensional subspace of the stream.</p>
 </div></details>
 
 <details class="qa"><summary>Which weights are shared, and how many attention parameters are there?</summary><div>
-<p>The projection matrices are different for <strong>every layer and every head</strong>:</p>
+<p>The projection matrices are different for <strong>every layer and every head</strong>.</p>
 \[ W_Q^{(\ell,m)},\; W_K^{(\ell,m)},\; W_V^{(\ell,m)},\; W_O^{(\ell,m)} \]
 <p>for layer \(\ell = 1,\dots,L\) and head <span class="nw">\(m = 1,\dots,n\).</span></p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>Different across</th><th>Shared across</th></tr>
 <tr><td>\(W_Q, W_K, W_V, W_O\) (learned)</td><td>layers and heads</td><td>positions and batch examples</td></tr>
-<tr><td>Attention matrix \(A\) (computed)</td><td>layers, heads and inputs</td><td>nothing: recomputed every forward pass</td></tr>
+<tr><td>Attention matrix \(A\) (computed)</td><td>layers, heads and inputs</td><td>nothing. Recomputed every forward pass</td></tr>
 </table></div>
-<p><strong>Parameter count</strong> (2017 base model: <span class="nw">\(d = 512\),</span> \(n = 8\) heads, <span class="nw">\(d' = 64\))</span>. Per layer, \(W_Q\) is 8 heads \(\times\) <span class="nw">\((512 \times 64)\),</span> which stacks to <span class="nw">\(512 \times 512\);</span> the same for \(W_K\) and <span class="nw">\(W_V\);</span> plus <span class="nw">\(W_O^{\text{full}}\),</span> <span class="nw">\(512 \times 512\).</span> So attention has \(4 \times 512^2 \approx 1.05\)M parameters per layer. With 6 layers that is about 6.3M, all separate (biases ignored).</p>
+<p><strong>Parameter count</strong> (2017 base model. <span class="nw">\(d = 512\),</span> \(n = 8\) heads, <span class="nw">\(d' = 64\))</span>. Per layer, \(W_Q\) is 8 heads \(\times\) <span class="nw">\((512 \times 64)\),</span> which stacks to <span class="nw">\(512 \times 512\).</span> The same for \(W_K\) and <span class="nw">\(W_V\).</span> Plus <span class="nw">\(W_O^{\text{full}}\),</span> <span class="nw">\(512 \times 512\).</span> So attention has \(4 \times 512^2 \approx 1.05\)M parameters per layer. With 6 layers that is about 6.3M, all separate (biases ignored).</p>
 </div></details>
 
 <details class="qa"><summary>The weight matrices get broadcast over the batch, right?</summary><div>
-<p>Correct. There is one \(W_Q\) per head per layer, shared across all batch examples and all positions: <span class="nw">\(q_{b,i} = x_{b,i} W_Q\).</span> The batch enters only through the gradient, which is the average of the per-token gradients.</p>
+<p>Correct. There is one \(W_Q\) per head per layer, shared across all batch examples and all positions. <span class="nw">\(q_{b,i} = x_{b,i} W_Q\).</span> The batch enters only through the gradient, which is the average of the per-token gradients.</p>
 </div></details>
 
 <h3>LayerNorm and BatchNorm</h3>
 <details class="qa"><summary>The mean in LayerNorm is one number, right?</summary><div>
-<p>Yes. \(\mu\) and \(\sigma\) are single numbers per token vector. \(\gamma\) and \(\beta\) are learned vectors in <span class="nw">\(\mathbb{R}^d\).</span> Example: \(x = (2, 4, 4, 6)\) has <span class="nw">\(\mu = 4\),</span> <span class="nw">\(\sigma = \sqrt{2} = 1.414\),</span> and normalizes to <span class="nw">\((-1.414, 0, 0, 1.414)\).</span> With a batch, \(\mu\) has shape <span class="nw">\(B \times T \times 1\):</span> one mean per token, nothing mixed across positions or batch examples.</p>
+<p>Yes. \(\mu\) and \(\sigma\) are single numbers per token vector. \(\gamma\) and \(\beta\) are learned vectors in <span class="nw">\(\mathbb{R}^d\).</span> Example. \(x = (2, 4, 4, 6)\) has <span class="nw">\(\mu = 4\),</span> <span class="nw">\(\sigma = \sqrt{2} = 1.414\),</span> and normalizes to <span class="nw">\((-1.414, 0, 0, 1.414)\).</span> With a batch, \(\mu\) has shape <span class="nw">\(B \times T \times 1\).</span> One mean per token, nothing mixed across positions or batch examples.</p>
 </div></details>
 
 <details class="qa"><summary>Why does LayerNorm work? (long answer)</summary><div>
-<p>LN keeps the <em>shape</em> of a token vector and throws away its <em>size</em>: \(x = (2,4,4,6)\) and \(10x = (20,40,40,60)\) give the same output <span class="nw">\((-1.41, 0, 0, 1.41)\).</span></p>
+<p>LN keeps the <em>shape</em> of a token vector and throws away its <em>size</em>. \(x = (2,4,4,6)\) and \(10x = (20,40,40,60)\) give the same output <span class="nw">\((-1.41, 0, 0, 1.41)\).</span></p>
 <ol>
-<li><strong>Fixed-size input to every sublayer.</strong> The residual stream only grows (heads and MLPs keep adding) and its size differs across tokens. Without a norm, a 10x bigger \(x\) makes \(q\) and \(k\) 10x bigger and the scores \(q \cdot k\) 100x bigger, so the softmax goes one-hot and its gradients vanish; the MLP's GELU also lands in a different regime. With pre-norm every sublayer reads <span class="nw">\(\mathrm{LN}(x)\),</span> a vector of fixed size, while the stream itself is free to grow.</li>
-<li><strong>Self-stabilizing training.</strong> LN is scale-invariant in the weights that feed it, so as those weights grow, their gradients shrink (gradient <span class="nw">\(\propto 1/\|w\|\))</span>: an automatic brake on the effective learning rate. This is why normalized networks tolerate larger learning rates.</li>
+<li><strong>Fixed-size input to every sublayer.</strong> The residual stream only grows (heads and MLPs keep adding) and its size differs across tokens. Without a norm, a 10x bigger \(x\) makes \(q\) and \(k\) 10x bigger and the scores \(q \cdot k\) 100x bigger, so the softmax goes one-hot and its gradients vanish. The MLP's GELU also lands in a different regime. With pre-norm every sublayer reads <span class="nw">\(\mathrm{LN}(x)\),</span> a vector of fixed size, while the stream itself is free to grow.</li>
+<li><strong>Self-stabilizing training.</strong> LN is scale-invariant in the weights that feed it, so as those weights grow, their gradients shrink (gradient <span class="nw">\(\propto 1/\|w\|\))</span>. An automatic brake on the effective learning rate. This is why normalized networks tolerate larger learning rates.</li>
 <li><strong>Healthy gradients through depth.</strong> Pre-norm leaves the residual path as a clean identity, <span class="nw">\(x + f(\mathrm{LN}(x))\),</span> so gradients flow back through the additions, and LN keeps each sublayer's contribution at a sensible size.</li>
 </ol>
 <h4>Why throwing away the size matters</h4>
-<p><strong>Shape vs size.</strong> \((2,4,4,6)\) and \((20,40,40,60)\) have the same shape (one is just louder): both map to <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> \((2,4,4,6)\) and \((6,4,4,2)\) have different shapes and map to different outputs. LN keeps which features are high or low relative to each other and drops how loud the whole vector is.</p>
+<p><strong>Shape vs size.</strong> \((2,4,4,6)\) and \((20,40,40,60)\) have the same shape (one is just louder). Both map to <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> \((2,4,4,6)\) and \((6,4,4,2)\) have different shapes and map to different outputs. LN keeps which features are high or low relative to each other and drops how loud the whole vector is.</p>
 <ul class="sum">
-<li><strong>Meaning is in the direction.</strong> Every rule reads a vector by its alignment with a direction (\(x \cdot u_r\) for a query, \(x \cdot r_k\) for an MLP neuron). What a token <em>is</em> lies in which directions it points along; its length mostly says how much has piled up in the stream.</li>
+<li><strong>Meaning is in the direction.</strong> Every rule reads a vector by its alignment with a direction (\(x \cdot u_r\) for a query, \(x \cdot r_k\) for an MLP neuron). What a token <em>is</em> lies in which directions it points along. Its length mostly says how much has piled up in the stream.</li>
 <li><strong>Size in the stream is unreliable.</strong> It grows with depth (every sublayer adds), differs by token (attention sinks and massive activations have huge norms), and jumps when one head writes a big vector. None of this is meaning.</li>
-<li><strong>Downstream is very sensitive to size.</strong> Attention scores scale with the <em>square</em> of the size: scores \((1, 2)\) give weights <span class="nw">\((0.27, 0.73)\),</span> a blend; with \(x\) 3x bigger the scores are \((9, 18)\) and the weights <span class="nw">\((0.0001, 0.9999)\),</span> a hard pick with vanishing gradients, though the meaning did not change. An MLP neuron fires on <span class="nw">\(\mathrm{GELU}(x \cdot r + b)\),</span> where \(b\) is a threshold, so a "plural noun" detector would misfire on loud vectors and miss quiet ones.</li>
-<li><strong>So LN makes rules fire consistently:</strong> the same rule behaves the same in layer 2 and layer 20, on any token, because every sublayer reads a fixed-size input.</li>
-<li><strong>Nothing is lost.</strong> Pre-norm normalizes a copy, so the stream keeps its size; and \(\gamma\) adds back a learned, fixed scale per feature instead of an accidental one.</li>
-<li><strong>Optimization bonus.</strong> Ignoring size makes the layer scale-invariant in its input weights, so gradients shrink as weights grow: the self-adjusting effective learning rate (point 2 above).</li>
+<li><strong>Downstream is very sensitive to size.</strong> Attention scores scale with the <em>square</em> of the size. Scores \((1, 2)\) give weights <span class="nw">\((0.27, 0.73)\),</span> a blend. With \(x\) 3x bigger the scores are \((9, 18)\) and the weights <span class="nw">\((0.0001, 0.9999)\),</span> a hard pick with vanishing gradients, though the meaning did not change. An MLP neuron fires on <span class="nw">\(\mathrm{GELU}(x \cdot r + b)\),</span> where \(b\) is a threshold, so a "plural noun" detector would misfire on loud vectors and miss quiet ones.</li>
+<li><strong>So LN makes rules fire consistently.</strong> The same rule behaves the same in layer 2 and layer 20, on any token, because every sublayer reads a fixed-size input.</li>
+<li><strong>Nothing is lost.</strong> Pre-norm normalizes a copy, so the stream keeps its size. And \(\gamma\) adds back a learned, fixed scale per feature instead of an accidental one.</li>
+<li><strong>Optimization bonus.</strong> Ignoring size makes the layer scale-invariant in its input weights, so gradients shrink as weights grow. The self-adjusting effective learning rate (point 2 above).</li>
 </ul>
-<p><strong>One line:</strong> LN separates what a vector says (its direction) from how loud it is (its size); softmax and thresholds are sensitive to size, so normalizing makes every sublayer respond to content, and \(\gamma\) restores a controlled scale.</p>
-<p>Evidence that scale control is the main job: <strong>RMSNorm</strong> drops the mean subtraction, only divides by the RMS, and works as well (and is cheaper). Modern LLMs use it.</p>
+<p><strong>One line.</strong> LN separates what a vector says (its direction) from how loud it is (its size). Softmax and thresholds are sensitive to size, so normalizing makes every sublayer respond to content, and \(\gamma\) restores a controlled scale.</p>
+<p>Evidence that scale control is the main job. <strong>RMSNorm</strong> drops the mean subtraction, only divides by the RMS, and works as well (and is cheaper). Modern LLMs use it.</p>
 </div></details>
 
 <details class="qa"><summary>Why not BatchNorm? (long answer)</summary><div>
-<p>Picture the activations as a grid: rows are tokens (across the whole batch), columns are features. <strong>BN normalizes each column</strong> (one feature, over the batch and positions). <strong>LN normalizes each row</strong> (one token, over its features).</p>
+<p>Picture the activations as a grid. Rows are tokens (across the whole batch), columns are features. <strong>BN normalizes each column</strong> (one feature, over the batch and positions). <strong>LN normalizes each row</strong> (one token, over its features).</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>BatchNorm</th><th>LayerNorm</th></tr>
 <tr><td>Normalizes over</td><td>one feature, across all tokens in the batch</td><td>one token, across its features</td></tr>
@@ -256,31 +269,31 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>At inference</td><td>running averages saved from training</td><td>computed exactly as in training</td></tr>
 </table></div>
 <ol>
-<li><strong>Leaks the future.</strong> One feature with values 1, 3, 8 at positions 1, 2, 3: BN's mean is 4, so token 1's output uses the 8 from token 3. Change token 3's value to 2 and token 1's output changes. The causal mask blocks attention from looking ahead, but BN would sneak the future back in.</li>
-<li><strong>Output depends on the batch.</strong> The same sentence gives a different output depending on the other sentences in the batch; variable lengths and pad tokens pollute the statistics.</li>
-<li><strong>Inference.</strong> Generation often runs one token at a time with batch size 1, so there is no batch to compute statistics from. BN falls back on running averages, which fit text poorly because activations vary a lot between contexts: a train/test mismatch.</li>
+<li><strong>Leaks the future.</strong> One feature with values 1, 3, 8 at positions 1, 2, 3. BN's mean is 4, so token 1's output uses the 8 from token 3. Change token 3's value to 2 and token 1's output changes. The causal mask blocks attention from looking ahead, but BN would sneak the future back in.</li>
+<li><strong>Output depends on the batch.</strong> The same sentence gives a different output depending on the other sentences in the batch. Variable lengths and pad tokens pollute the statistics.</li>
+<li><strong>Inference.</strong> Generation often runs one token at a time with batch size 1, so there is no batch to compute statistics from. BN falls back on running averages, which fit text poorly because activations vary a lot between contexts. A train/test mismatch.</li>
 <li><strong>Cost at scale.</strong> Large models fit few sequences per GPU, so batch statistics are noisy unless synchronized across devices, which costs communication.</li>
 </ol>
-<p><strong>Where BN came from: CNNs.</strong> BN (Ioffe and Szegedy 2015) was built for image CNNs. There it normalizes each <em>channel</em> over the batch and all spatial positions (\(N \times H \times W\) numbers), so even a modest batch gives many values and stable statistics. Images are fixed-size and independent of each other, and a classifier sees the whole image at once, so there is no causality to leak.</p>
-<p><strong>BN at inference in CNNs.</strong> The same problem exists (a single test image has no batch), and it is solved with <strong>running statistics</strong>: during training BN keeps an exponential moving average of each channel's mean and variance, and at test time it uses those fixed numbers instead of batch statistics. BN then becomes a fixed per-channel affine map, <span class="nw">\(\gamma (x - \mu_{\text{run}})/\sigma_{\text{run}} + \beta\),</span> which can even be folded into the preceding convolution's weights for free. This works for images because test images look like training images and the running averages are accurate. It still breaks in known cases: very small training batches give noisy statistics (hence GroupNorm), and a shift between training and test data makes the stored averages wrong. For language models the running-average fix is not enough, because the causality leak and the per-context variation remain.</p>
-<p class="aside"><strong>Short version.</strong> LayerNorm normalizes each token over its features, so every sublayer sees a fixed-size input however much the residual stream grows. That keeps the softmax and activations in a good range and makes the layer scale-invariant, which stabilizes the effective learning rate. BatchNorm normalizes each feature over the batch and positions: in a language model that leaks future tokens, ties outputs to the batch, and needs running averages at inference. BN suits CNNs, where per-channel statistics over large image batches are stable and running averages work at test time. RMSNorm, which only rescales, works as well, so scale control is the main job.</p>
+<p><strong>Where BN came from. CNNs.</strong> BN (Ioffe and Szegedy 2015) was built for image CNNs. There it normalizes each <em>channel</em> over the batch and all spatial positions (\(N \times H \times W\) numbers), so even a modest batch gives many values and stable statistics. Images are fixed-size and independent of each other, and a classifier sees the whole image at once, so there is no causality to leak.</p>
+<p><strong>BN at inference in CNNs.</strong> The same problem exists (a single test image has no batch), and it is solved with <strong>running statistics</strong>. During training BN keeps an exponential moving average of each channel's mean and variance, and at test time it uses those fixed numbers instead of batch statistics. BN then becomes a fixed per-channel affine map, <span class="nw">\(\gamma (x - \mu_{\text{run}})/\sigma_{\text{run}} + \beta\),</span> which can even be folded into the preceding convolution's weights for free. This works for images because test images look like training images and the running averages are accurate. It still breaks in known cases. Very small training batches give noisy statistics (hence GroupNorm), and a shift between training and test data makes the stored averages wrong. For language models the running-average fix is not enough, because the causality leak and the per-context variation remain.</p>
+<p class="aside"><strong>Short version.</strong> LayerNorm normalizes each token over its features, so every sublayer sees a fixed-size input however much the residual stream grows. That keeps the softmax and activations in a good range and makes the layer scale-invariant, which stabilizes the effective learning rate. BatchNorm normalizes each feature over the batch and positions. In a language model that leaks future tokens, ties outputs to the batch, and needs running averages at inference. BN suits CNNs, where per-channel statistics over large image batches are stable and running averages work at test time. RMSNorm, which only rescales, works as well, so scale control is the main job.</p>
 </div></details>
 
 <details class="qa"><summary>Isn't causality the strongest argument against BN? If it breaks causality you can't even consider it.</summary><div>
-<p>Lead with it, it is the clearest disqualifier of the obvious version. But it can be engineered around (statistics per position, across sequences only), and BN is also worse in non-causal encoders (BERT uses LayerNorm). What cannot be engineered around: outputs depend on the rest of the batch, statistics are noisy with small, padded, variable-length batches, and batch-of-one decoding forces running averages that mismatch training. Shen et al. (2020, PowerNorm) traced BN's poor NLP results mainly to batch statistics fluctuating far more than in vision. Also, with statistics averaged over thousands of tokens, one future token's influence is tiny, so the literature focuses on noise and the train/test mismatch.</p>
+<p>Lead with it, it is the clearest disqualifier of the obvious version. But it can be engineered around (statistics per position, across sequences only), and BN is also worse in non-causal encoders (BERT uses LayerNorm). What cannot be engineered around. Outputs depend on the rest of the batch, statistics are noisy with small, padded, variable-length batches, and batch-of-one decoding forces running averages that mismatch training. Shen et al. (2020, PowerNorm) traced BN's poor NLP results mainly to batch statistics fluctuating far more than in vision. Also, with statistics averaged over thousands of tokens, one future token's influence is tiny, so the literature focuses on noise and the train/test mismatch.</p>
 </div></details>
 
 <details class="qa"><summary>Isn't batch dependence a problem for CNNs too?</summary><div>
-<p>Yes, everywhere, but usually harmless in CNNs: statistics pool over batch \(\times H \times W\) (about 100,000 values per channel for 32 images at <span class="nw">\(56 \times 56\))</span>, images share similar statistics and size, running averages match test inputs, and the noise even regularizes. It bites at tiny batches (detection and segmentation with 1 or 2 images per GPU), which is why GroupNorm and synchronized BN exist. Transformers live in that bad regime all the time.</p>
+<p>Yes, everywhere, but usually harmless in CNNs. Statistics pool over batch \(\times H \times W\) (about 100,000 values per channel for 32 images at <span class="nw">\(56 \times 56\))</span>, images share similar statistics and size, running averages match test inputs, and the noise even regularizes. It bites at tiny batches (detection and segmentation with 1 or 2 images per GPU), which is why GroupNorm and synchronized BN exist. Transformers live in that bad regime all the time.</p>
 </div></details>
 
 <h3>Residual stream and interpretability</h3>
 <details class="qa"><summary>Does head \(m\) contribute \(x^{(0)} W_U + \sum_\ell h^{(\ell,m)}\) to the logits?</summary><div>
-<p>No. One head is the pair <span class="nw">\((\ell, m)\),</span> and its contribution to the logits is \(h_i^{(\ell,m)} W_U\) and nothing else. \(x^{(0)} W_U\) belongs to no head: it is the direct path from the embedding. And summing over \(\ell\) for a fixed \(m\) is not meaningful, because head 3 of layer 1 and head 3 of layer 2 are unrelated heads that only share a number.</p>
+<p>No. One head is the pair <span class="nw">\((\ell, m)\),</span> and its contribution to the logits is \(h_i^{(\ell,m)} W_U\) and nothing else. \(x^{(0)} W_U\) belongs to no head. It is the direct path from the embedding. And summing over \(\ell\) for a fixed \(m\) is not meaningful, because head 3 of layer 1 and head 3 of layer 2 are unrelated heads that only share a number.</p>
 </div></details>
 
 <details class="qa"><summary>If a head's direct logit contribution is small, is the head unimportant?</summary><div>
-<p>Not necessarily. \(h_i^{(\ell,m)} W_U\) is the head's direct effect on the logits. A head can also matter indirectly: it writes to the stream, a later head reads that, and the later head's output changes. That influence shows up inside the later head's term. So a head with a small direct contribution can still be essential. This is the situation in induction heads, where the early head exists only to set up the later one.</p>
+<p>Not necessarily. \(h_i^{(\ell,m)} W_U\) is the head's direct effect on the logits. A head can also matter indirectly. It writes to the stream, a later head reads that, and the later head's output changes. That influence shows up inside the later head's term. So a head with a small direct contribution can still be essential. This is the situation in induction heads, where the early head exists only to set up the later one.</p>
 </div></details>
 
 <h3>Training</h3>
@@ -293,7 +306,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <details class="qa"><summary>Why divide the loss by \(T\)?</summary><div>
-<p>It does not change the optimal parameters. It makes the loss comparable across lengths, keeps the gradient scale stable, and is interpretable: \(e^{\mathcal{L}}\) is the perplexity.</p>
+<p>It does not change the optimal parameters. It makes the loss comparable across lengths, keeps the gradient scale stable, and is interpretable. \(e^{\mathcal{L}}\) is the perplexity.</p>
 </div></details>
 
 <details class="qa"><summary>In SwiGLU, what is \(W_3\)?</summary><div>
@@ -303,10 +316,10 @@ blockquote.aside{margin:1.2em 0}
 <h3>Five things that are easy to get wrong</h3>
 <details class="qa"><summary>Show the list</summary><div>
 <ol>
-<li>The stream is not normalized: <span class="nw">\(X = E + P\),</span> and components read <span class="nw">\(\mathrm{LN}(X)\).</span> Not <span class="nw">\(X = \mathrm{LN}(E + P)\).</span></li>
-<li><span class="nw">\(Y = X' + \mathrm{MLP}(\mathrm{LN}_2(X'))\):</span> a residual, and the MLP reads <span class="nw">\(X'\),</span> not <span class="nw">\(X\).</span></li>
+<li>The stream is not normalized. <span class="nw">\(X = E + P\),</span> and components read <span class="nw">\(\mathrm{LN}(X)\).</span> Not <span class="nw">\(X = \mathrm{LN}(E + P)\).</span></li>
+<li><span class="nw">\(Y = X' + \mathrm{MLP}(\mathrm{LN}_2(X'))\).</span> A residual, and the MLP reads <span class="nw">\(X'\),</span> not <span class="nw">\(X\).</span></li>
 <li>Row \(i\) of \(P\) is about token <span class="nw">\(i+1\),</span> not token <span class="nw">\(i\).</span></li>
-<li>The softmax denominator uses its own index: <span class="nw">\(\sum_{l \le i} e^{s_{il}}\).</span></li>
+<li>The softmax denominator uses its own index. <span class="nw">\(\sum_{l \le i} e^{s_{il}}\).</span></li>
 <li>The scaling is \(\sqrt{d'}\) (the head dimension) everywhere, including the vectorized and batched formulas, not <span class="nw">\(\sqrt{d}\).</span></li>
 </ol>
 </div></details>
@@ -322,27 +335,27 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>Logits, \(P\)</td><td>\(T \times V\)</td><td>\(B \times T \times V\)</td></tr>
 <tr><td>\(W_Q, W_K, W_V, W_O, W_U\)</td><td>unchanged</td><td>unchanged</td></tr>
 </table></div>
-<p>For each sequence <span class="nw">\(b\):</span></p>
+<p>For each sequence <span class="nw">\(b\).</span></p>
 \[ A_b = \operatorname{softmax}_{\text{rows}}\!\Big(\frac{Q_b K_b^\top}{\sqrt{d'}} + M + M_b^{\text{pad}}\Big) \]
 \[ H_b = \sum_{m=1}^{n} A_b^{(m)} \tilde{X}_b W_V^{(m)} W_O^{(m)} \]
 <p>If sequences have different lengths, pad them to length <span class="nw">\(T\).</span> Then two things change.</p>
-<p>1. Attention must not read from pads:</p>
+<p>1. Attention must not read from pads.</p>
 \[ (M_b^{\text{pad}})_{i,j} = \begin{cases} -\infty & \text{if token } j \text{ of sequence } b \text{ is a pad} \\ 0 & \text{otherwise} \end{cases} \]
-<p>2. The loss must ignore pads. With \(r_{b,i} = 0\) if the target \(t_{b,i+1}\) is a pad and 1 otherwise:</p>
+<p>2. The loss must ignore pads. With \(r_{b,i} = 0\) if the target \(t_{b,i+1}\) is a pad and 1 otherwise.</p>
 \[ \mathcal{L} = -\frac{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i} \log P_{b,\, i,\, t_{b,i+1}}}{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i}} \]
 <p>With no padding, all \(r_{b,i} = 1\) and this becomes</p>
 \[ \mathcal{L} = -\frac{1}{BT}\sum_{b=1}^{B}\sum_{i=1}^{T} \log P_{b,\, i,\, t_{b,i+1}} \]
-<p>Padding is typically not needed in large-scale pretraining: the corpus is one long token stream cut into chunks of exactly \(T\) tokens.</p>
+<p>Padding is typically not needed in large-scale pretraining. The corpus is one long token stream cut into chunks of exactly \(T\) tokens.</p>
 <h2 id="llama">GPT-2 versus Llama</h2>
 <div class="tw"><table class="tbl">
 <tr><th>Change</th><th>Replaces</th><th>Why</th></tr>
-<tr><td>RMSNorm</td><td>LayerNorm</td><td>drop the mean-centering and <span class="nw">\(\beta\),</span> divide by <span class="nw">\(\sqrt{\text{mean}(x^2)}\),</span> keep <span class="nw">\(\gamma\):</span> cheaper, just as good, since size control is the job</td></tr>
-<tr><td>Pre-norm</td><td>post-norm</td><td><span class="nw">\(x + F(\mathrm{Norm}(x))\):</span> the residual stream is a clean identity path, so gradients reach every layer; post-norm puts a norm on the main path, gradients are badly scaled at init (Xiong et al. 2020), needs warmup, unstable when deep</td></tr>
+<tr><td>RMSNorm</td><td>LayerNorm</td><td>drop the mean-centering and <span class="nw">\(\beta\),</span> divide by <span class="nw">\(\sqrt{\text{mean}(x^2)}\),</span> keep <span class="nw">\(\gamma\).</span> Cheaper, just as good, since size control is the job</td></tr>
+<tr><td>Pre-norm</td><td>post-norm</td><td><span class="nw">\(x + F(\mathrm{Norm}(x))\).</span> The residual stream is a clean identity path, so gradients reach every layer. Post-norm puts a norm on the main path, gradients are badly scaled at init (Xiong et al. 2020), needs warmup, unstable when deep</td></tr>
 <tr><td>SwiGLU</td><td>GELU (ReLU in 2017) MLP</td><td>gated MLP, better quality at equal parameters</td></tr>
 <tr><td>RoPE</td><td>sinusoidal, learned absolute</td><td>scores depend on content and offset, content not distorted, applied to \(q, k\) in every layer (see the <a href="position-encoding.html">position encoding note</a>)</td></tr>
-<tr><td>GQA</td><td>multi-head K/V</td><td>groups of query heads share K/V (Llama 3 8B: 32 query, 8 KV heads), cache 4 times smaller, near-MHA quality</td></tr>
+<tr><td>GQA</td><td>multi-head K/V</td><td>groups of query heads share K/V (Llama 3 8B. 32 query, 8 KV heads), cache 4 times smaller, near-MHA quality</td></tr>
 </table></div>
-<p><strong>RMSNorm, numbers.</strong> <span class="nw">\(x = (2, 4, 4, 6)\):</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> For RMSNorm:</p>
+<p><strong>RMSNorm, numbers.</strong> <span class="nw">\(x = (2, 4, 4, 6)\).</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> For RMSNorm.</p>
 \[ \text{RMS} = \sqrt{(4 + 16 + 16 + 36)/4} = \sqrt{18} = 4.24 \]
 \[ x / \text{RMS} = (0.47, 0.94, 0.94, 1.41) \]
 <p><strong>SwiGLU.</strong></p>
@@ -350,21 +363,21 @@ blockquote.aside{margin:1.2em 0}
 \[ \mathrm{MLP}(x) = W_2\big(\mathrm{Swish}(W_1 x) \odot W_3 x\big) \]
 <div class="tw"><table class="tbl">
 <tr><th>Matrix</th><th>Llama name</th><th>Shape</th><th>Role</th></tr>
-<tr><td>\(W_1\)</td><td><code>gate_proj</code></td><td>\(d \to h\)</td><td>gate: through Swish, how much of each feature passes</td></tr>
-<tr><td>\(W_3\)</td><td><code>up_proj</code></td><td>\(d \to h\)</td><td>content: linear, what each feature carries</td></tr>
+<tr><td>\(W_1\)</td><td><code>gate_proj</code></td><td>\(d \to h\)</td><td>gate. Through Swish, how much of each feature passes</td></tr>
+<tr><td>\(W_3\)</td><td><code>up_proj</code></td><td>\(d \to h\)</td><td>content. Linear, what each feature carries</td></tr>
 <tr><td>\(W_2\)</td><td><code>down_proj</code></td><td>\(h \to d\)</td><td>back to the stream</td></tr>
 </table></div>
-<p>Example: <span class="nw">\(W_1 x = (2, -1)\),</span> <span class="nw">\(W_3 x = (3, 5)\).</span> Then <span class="nw">\(\mathrm{Swish} = (1.76, -0.27)\),</span> and the product is <span class="nw">\((5.28, -1.34)\).</span></p>
-<p><strong>Why it helps (vs a GELU MLP, the real baseline since GPT-2):</strong></p>
+<p>Example. <span class="nw">\(W_1 x = (2, -1)\),</span> <span class="nw">\(W_3 x = (3, 5)\).</span> Then <span class="nw">\(\mathrm{Swish} = (1.76, -0.27)\),</span> and the product is <span class="nw">\((5.28, -1.34)\).</span></p>
+<p><strong>Why it helps (vs a GELU MLP, the real baseline since GPT-2).</strong></p>
 <ol>
 <li><strong>Gate separated from content.</strong> In a GELU MLP one number, <span class="nw">\(W_1 x\),</span> both decides on/off and is what passes. In SwiGLU, \(\mathrm{Swish}(W_1 x)\) decides how much, \(W_3 x\) decides what.</li>
-<li><strong>Multiplicative interaction:</strong> a product of two projections gives products of input features.</li>
-<li><strong>Empirical</strong> (Shazeer 2020): GLU variants beat ReLU and GELU MLPs at equal parameters.</li>
+<li><strong>Multiplicative interaction.</strong> A product of two projections gives products of input features.</li>
+<li><strong>Empirical</strong> (Shazeer 2020). GLU variants beat ReLU and GELU MLPs at equal parameters.</li>
 </ol>
-<p><strong>Not more parameters:</strong> \(h \approx (8/3)d\) instead of \(4d\) keeps the count (Llama 2 7B: \(3 \times 4096 \times 11{,}008 \approx 135\)M vs \(2 \times 4096 \times 16{,}384 \approx 134\)M). The gain is the gating, not the activation shape: Swish and GELU are nearly the same curve, and GEGLU works about as well. "Dead units" is a ReLU argument only; GELU has no dead units.</p>
+<p><strong>Not more parameters.</strong> \(h \approx (8/3)d\) instead of \(4d\) keeps the count (Llama 2 7B. \(3 \times 4096 \times 11{,}008 \approx 135\)M vs \(2 \times 4096 \times 16{,}384 \approx 134\)M). The gain is the gating, not the activation shape. Swish and GELU are nearly the same curve, and GEGLU works about as well. "Dead units" is a ReLU argument only. GELU has no dead units.</p>
 <h2 id="cost">The cost of attention</h2>
 <p>FLOPs, memory, the KV cache and FlashAttention are worked through in the <a href="compute-and-memory.html#attncost">compute and memory note</a>.</p>
-<p>Related: the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="compute-and-memory.html">compute and memory</a> and <a href="moe.html">mixture of experts</a>.</p>
+<p>Related. The post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="compute-and-memory.html">compute and memory</a> and <a href="moe.html">mixture of experts</a>.</p>
 <nav class="notenav"><a href="../notes.html">← All notes</a><a href="tokenization.html">Tokenization →</a></nav>
 </article>
 </main>

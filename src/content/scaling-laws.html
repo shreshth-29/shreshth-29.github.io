@@ -226,7 +226,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ \frac{dL}{dN} = -\alpha A N^{-\alpha - 1} + \beta B \Big(\frac{C}{6}\Big)^{-\beta} N^{\beta - 1} \]
 <p>Set it to zero and multiply by <span class="nw">\(N\).</span></p>
 \[ \alpha A N^{-\alpha} = \beta B \Big(\frac{C}{6N}\Big)^{-\beta} = \beta B D^{-\beta} \]
-<p>This line is worth pausing on. At the optimum, \(\alpha\) times the model penalty equals \(\beta\) times the data penalty. If one penalty is much bigger, you should move compute toward it. Now solve for <span class="nw">\(N\).</span></p>
+<p>This line says something useful. At the optimum, \(\alpha\) times the model penalty equals \(\beta\) times the data penalty. If one penalty is much bigger, you should move compute toward it. Now solve for <span class="nw">\(N\).</span></p>
 \[ N^{\alpha + \beta} = \frac{\alpha A}{\beta B} \Big(\frac{C}{6}\Big)^{\beta} \]
 \[ N_{\text{opt}} = G \Big(\frac{C}{6}\Big)^{\frac{\beta}{\alpha + \beta}}, \qquad G = \Big(\frac{\alpha A}{\beta B}\Big)^{\frac{1}{\alpha + \beta}} \]
 \[ D_{\text{opt}} = \frac{C}{6 N_{\text{opt}}} \propto C^{\frac{\alpha}{\alpha + \beta}} \]
@@ -370,13 +370,13 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <ul>
 <li>Kaplan et al., <em>Scaling Laws for Neural Language Models</em> (2020).</li>
 <li>Hoffmann et al., <em>Training Compute-Optimal Large Language Models</em> (2022), the Chinchilla paper.</li>
-<li>Besiroglu et al., <em>Chinchilla Scaling: A replication attempt</em> (2024).</li>
+<li>Besiroglu et al., <em>Chinchilla Scaling. A replication attempt</em> (2024).</li>
 <li>Pearce and Song, <em>Reconciling Kaplan and Chinchilla Scaling Laws</em> (2024).</li>
-<li>Sardana et al., <em>Beyond Chinchilla-Optimal: Accounting for Inference in Language Model Scaling Laws</em> (2023).</li>
+<li>Sardana et al., <em>Beyond Chinchilla-Optimal. Accounting for Inference in Language Model Scaling Laws</em> (2023).</li>
 <li>Muennighoff et al., <em>Scaling Data-Constrained Language Models</em> (2023).</li>
 <li>Schaeffer et al., <em>Are Emergent Abilities of Large Language Models a Mirage?</em> (2023).</li>
 </ul>
-<p>Previous: <a href="decoding.html">Decoding and sampling</a>. Next: <a href="fine-tuning-part-1.html">Fine-tuning, Part 1</a>. Reference: the <a href="../notes/scaling-laws.html">scaling laws note</a> and the <a href="../notes/compute-and-memory.html">compute and memory note</a>.</p>
+<p>Previous. <a href="decoding.html">Decoding and sampling</a>. Next. <a href="fine-tuning-part-1.html">Fine-tuning, Part 1</a>. Reference. The <a href="../notes/scaling-laws.html">scaling laws note</a> and the <a href="../notes/compute-and-memory.html">compute and memory note</a>.</p>
 
 </article>
 </main>

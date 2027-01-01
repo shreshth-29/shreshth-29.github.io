@@ -181,7 +181,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </table></div>
 <p>They also combine. A model can be fine-tuned to use retrieved context well, quoting it and ignoring irrelevant chunks, while the facts still come from RAG.</p>
 <details class="more">
-<summary>Example: a hospital chart assistant</summary>
+<summary>Example. A hospital chart assistant</summary>
 <p>A hospital wants a model that answers clinicians' questions about each patient's chart, in a short fixed format, with citations to the chart.</p>
 <p>RAG is required here, not optional. The facts are per patient, private and changing. You cannot fine-tune on each chart, and fine-tuning on patient data risks memorizing details and leaking them to another clinician.</p>
 <p>If the format or citations are unreliable, fine-tune the behaviour and not the facts. Train on "question plus retrieved chunks, then a short cited answer", using de-identified or synthetic charts. At deployment the real chart still comes through RAG. Then evaluate faithfulness. Is every claim in the cited chunk, and does it say "not in the chart" instead of guessing?</p>
@@ -326,13 +326,13 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2>Further reading</h2>
 <ul>
-<li>Zhou et al., <em>LIMA: Less Is More for Alignment</em> (2023).</li>
+<li>Zhou et al., <em>LIMA. Less Is More for Alignment</em> (2023).</li>
 <li>Gekhman et al., <em>Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?</em> (2024).</li>
 <li>Berglund et al., <em>The Reversal Curse</em> (2023).</li>
 <li>Biderman et al., <em>LoRA Learns Less and Forgets Less</em> (2024).</li>
 <li>Qi et al., <em>Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!</em> (2023).</li>
 </ul>
-<p>Previous: <a href="scaling-laws.html">Scaling laws</a>. Next: <a href="fine-tuning-part-2.html">Fine-tuning, Part 2: LoRA, QLoRA and distillation</a>. Reference: the <a href="../notes/fine-tuning.html">fine-tuning note</a>.</p>
+<p>Previous. <a href="scaling-laws.html">Scaling laws</a>. Next. <a href="fine-tuning-part-2.html">Fine-tuning, Part 2. LoRA, QLoRA and distillation</a>. Reference. The <a href="../notes/fine-tuning.html">fine-tuning note</a>.</p>
 
 </article>
 </main>

@@ -117,7 +117,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="memory">The cost of full fine-tuning</h2>
-<p>Full fine-tuning updates every weight. With Adam in mixed precision, each parameter needs 16 bytes: the bf16 weight and gradient, an fp32 master copy, and Adam's two fp32 moments. A 7B model needs about 112 GB before activations, more than one 80 GB GPU. The <a href="../notes/compute-and-memory.html#trainmem">compute and memory note</a> breaks this down.</p>
+<p>Full fine-tuning updates every weight. With Adam in mixed precision, each parameter needs 16 bytes. The bf16 weight and gradient, an fp32 master copy, and Adam's two fp32 moments. A 7B model needs about 112 GB before activations, more than one 80 GB GPU. The <a href="../notes/compute-and-memory.html#trainmem">compute and memory note</a> breaks this down.</p>
 <p>And for every task you get a new 14 GB copy of the model. Ten tasks, ten copies. The question LoRA answers is whether the change fine-tuning makes really needs all of those numbers.</p>
 
 <h2 id="rank">Rank as independent directions</h2>
@@ -378,14 +378,14 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2>Further reading</h2>
 <ul>
-<li>Hu et al., <em>LoRA: Low-Rank Adaptation of Large Language Models</em> (2021).</li>
+<li>Hu et al., <em>LoRA. Low-Rank Adaptation of Large Language Models</em> (2021).</li>
 <li>Aghajanyan et al., <em>Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning</em> (2020).</li>
-<li>Dettmers et al., <em>QLoRA: Efficient Finetuning of Quantized LLMs</em> (2023).</li>
+<li>Dettmers et al., <em>QLoRA. Efficient Finetuning of Quantized LLMs</em> (2023).</li>
 <li>Biderman et al., <em>LoRA Learns Less and Forgets Less</em> (2024).</li>
 <li>Kalajdzievski, <em>A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA</em> (2023), rsLoRA.</li>
 <li>Hinton et al., <em>Distilling the Knowledge in a Neural Network</em> (2015).</li>
 </ul>
-<p>Previous: <a href="fine-tuning-part-1.html">Fine-tuning, Part 1: prompting, RAG and SFT</a>. Reference: the <a href="../notes/lora.html">LoRA and QLoRA note</a>.</p>
+<p>Previous. <a href="fine-tuning-part-1.html">Fine-tuning, Part 1. Prompting, RAG and SFT</a>. Reference. The <a href="../notes/lora.html">LoRA and QLoRA note</a>.</p>
 
 </article>
 </main>

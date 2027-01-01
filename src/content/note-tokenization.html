@@ -92,6 +92,19 @@ details.qa>summary{padding:12px 0;font-weight:500}
 details.qa>div{padding:0 0 10px 22px}
 blockquote.aside{margin:1.2em 0}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
 <h1>Tokenization: notes</h1>
@@ -113,10 +126,10 @@ blockquote.aside{margin:1.2em 0}
 <p>The embedding layer is a lookup table, so arbitrary text must map to a fixed, finite set of ids. The design question is granularity. Words give short sequences but an open, huge vocabulary with unseen words and undertrained rare ones. Characters or bytes cover everything but make sequences about 4 times longer, which is expensive with quadratic attention and one decode step per token, and each token means little. Subwords are the middle ground.</p>
 </div></details>
 <details class="qa"><summary>What if we used only the 26 letters?</summary><div>
-<p>Realistically bytes, since letters alone miss capitals, digits, other scripts and code (byte-level models like ByT5). Upsides: no unknown tokens, and character tasks become easy (counting letters, reversal, digit arithmetic). Cost: a BPE token covers about 4 characters, so sequences are about 4 times longer, which means about 16 times the attention compute, 4 times the KV cache and decode steps, 4 times less text per context window, and early layers spend capacity assembling words.</p>
+<p>Realistically bytes, since letters alone miss capitals, digits, other scripts and code (byte-level models like ByT5). Upsides. No unknown tokens, and character tasks become easy (counting letters, reversal, digit arithmetic). Cost. A BPE token covers about 4 characters, so sequences are about 4 times longer, which means about 16 times the attention compute, 4 times the KV cache and decode steps, 4 times less text per context window, and early layers spend capacity assembling words.</p>
 </div></details>
 <details class="qa"><summary>Explain BPE in one answer.</summary><div>
-<p>Start from the 256 bytes so nothing is unknown, pre-split text into words with the leading space attached, count adjacent pairs weighted by frequency, merge the most frequent into a new token, record the merge, repeat to the target size. Keep the vocabulary and the ordered merge list. To encode, split into bytes and replay merges in learned order: with hug, pug, hugs, u+g merges first, then h+ug, so "hugs" is hug + s and an unseen "pugs" is p + ug + s.</p>
+<p>Start from the 256 bytes so nothing is unknown, pre-split text into words with the leading space attached, count adjacent pairs weighted by frequency, merge the most frequent into a new token, record the merge, repeat to the target size. Keep the vocabulary and the ordered merge list. To encode, split into bytes and replay merges in learned order. With hug, pug, hugs, u+g merges first, then h+ug, so "hugs" is hug + s and an unseen "pugs" is p + ug + s.</p>
 </div></details>
 <details class="qa"><summary>Is every byte value from 0 to 255 a character?</summary><div>
 <div class="tw"><table class="tbl">
@@ -127,22 +140,22 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>194 to 244</td><td>lead bytes, start of a multi-byte character</td></tr>
 <tr><td>192, 193, 245 to 255</td><td>never appear in valid UTF-8</td></tr>
 </table></div>
-<p>Consequences: a token can be a piece of a character, streaming output can briefly show a replacement character until the remaining bytes arrive, and some byte tokens are almost never trained. GPT-2 stores bytes as visible stand-ins in its vocab file (the space shows as "Ġ", so "␣there" appears as "Ġthere").</p>
+<p>Consequences. A token can be a piece of a character, streaming output can briefly show a replacement character until the remaining bytes arrive, and some byte tokens are almost never trained. GPT-2 stores bytes as visible stand-ins in its vocab file (the space shows as "Ġ", so "␣there" appears as "Ġthere").</p>
 </div></details>
 <details class="qa"><summary>What does "merges never cross chunk boundaries" mean?</summary><div>
 <p>Training counts pairs only inside chunks (in "Hi there", the pair (i, space) is never counted, because "i" and the space are in different chunks). Encoding applies merges inside each chunk and puts the results side by side. No token can straddle two chunks, which is why BPE cannot produce a token spanning "dog" and ".".</p>
 </div></details>
 <details class="qa"><summary>Is the GPT-2 regex still used?</summary><div>
-<p>Mostly yes. GPT-4 (cl100k), GPT-4o (o200k), Llama 3, Qwen and DeepSeek use byte-level BPE with a regex pre-tokenizer. Differences are mainly in digit splitting (GPT-4 and Llama 3: chunks of at most 3 digits) and handling of non-English scripts. Llama 1 and 2 and Gemma use SentencePiece: no regex, the space becomes "▁", and digits are split one by one. SuperBPE (2025) deliberately allows cross-word tokens like "␣of␣the".</p>
+<p>Mostly yes. GPT-4 (cl100k), GPT-4o (o200k), Llama 3, Qwen and DeepSeek use byte-level BPE with a regex pre-tokenizer. Differences are mainly in digit splitting (GPT-4 and Llama 3. Chunks of at most 3 digits) and handling of non-English scripts. Llama 1 and 2 and Gemma use SentencePiece. No regex, the space becomes "▁", and digits are split one by one. SuperBPE (2025) deliberately allows cross-word tokens like "␣of␣the".</p>
 </div></details>
 <details class="qa"><summary>Why does GPT-4 split numbers into chunks of at most 3 digits?</summary><div>
-<p>It keeps number splits consistent and stops BPE from merging arbitrary frequent numbers ("2024", "1999") into single tokens while rare numbers split oddly. It also bounds number tokens to 1,110 strings (all 1, 2 and 3 digit strings). Splitting every digit is more consistent but makes number-heavy text longer. Chunks run left to right, so 12345 becomes [123, 45], which does not align with place value; Singh and Strouse (2024) found right-to-left chunking improved arithmetic.</p>
+<p>It keeps number splits consistent and stops BPE from merging arbitrary frequent numbers ("2024", "1999") into single tokens while rare numbers split oddly. It also bounds number tokens to 1,110 strings (all 1, 2 and 3 digit strings). Splitting every digit is more consistent but makes number-heavy text longer. Chunks run left to right, so 12345 becomes [123, 45], which does not align with place value. Singh and Strouse (2024) found right-to-left chunking improved arithmetic.</p>
 </div></details>
 <details class="qa"><summary>Does greedy longest match on BPE's vocabulary give BPE's tokens?</summary><div>
-<p>No. BPE merges by learned priority, greedy matches by position from the left, so they can split differently (on "abcd" with merges bc, bcd, ab: BPE gives a | bcd, greedy gives ab | c | d). The model then sees sequences it never saw in training. WordPiece is fine with longest match because its vocabulary was built for it.</p>
+<p>No. BPE merges by learned priority, greedy matches by position from the left, so they can split differently (on "abcd" with merges bc, bcd, ab. BPE gives a | bcd, greedy gives ab | c | d). The model then sees sequences it never saw in training. WordPiece is fine with longest match because its vocabulary was built for it.</p>
 </div></details>
 <details class="qa"><summary>Can you think of the unembedding matrix as a scoring matrix?</summary><div>
-<p>Yes: a \(V\)-way linear classifier. Each column is a template for one token, the logit is how well \(h\) lines up with it, the softmax turns scores into probabilities. Only differences between logits matter, a template's length acts like a prior, and it is the same operation as attention scoring with \(h\) as the query and the vocabulary as fixed keys. Applying \(W_U\) to an intermediate layer is the logit lens.</p>
+<p>Yes. A \(V\)-way linear classifier. Each column is a template for one token, the logit is how well \(h\) lines up with it, the softmax turns scores into probabilities. Only differences between logits matter, a template's length acts like a prior, and it is the same operation as attention scoring with \(h\) as the query and the vocabulary as fixed keys. Applying \(W_U\) to an intermediate layer is the logit lens.</p>
 </div></details>
 
 <h2 id="models">What real models use</h2>
@@ -160,12 +173,12 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 </div></details>
 <details class="qa"><summary>A blog says Gemma uses SentencePiece Unigram. Is that right?</summary><div>
-<p>No. Google's own SentencePiece benchmark lists "Unigram: T5" and "BPE (Gemma 3)". The mix-up comes from SentencePiece defaulting to Unigram and T5 (also Google) using it.</p>
+<p>No. Google's own SentencePiece benchmark lists "Unigram. T5" and "BPE (Gemma 3)". The mix-up comes from SentencePiece defaulting to Unigram and T5 (also Google) using it.</p>
 </div></details>
 <details class="qa"><summary>Three distinctions interviewers test</summary><div>
 <ol>
 <li>SentencePiece is a library, not an algorithm. It runs BPE or Unigram on raw text (space kept as "▁"), with byte fallback.</li>
-<li>WordPiece and Unigram are mostly older models (BERT; T5, ALBERT). Decoder LLMs settled on BPE.</li>
+<li>WordPiece and Unigram are mostly older models (BERT. T5, ALBERT). Decoder LLMs settled on BPE.</li>
 <li>Byte-level BPE starts from the 256 bytes, so nothing is ever unknown, at the cost of multi-byte scripts.</li>
 </ol>
 </div></details>
@@ -173,12 +186,12 @@ blockquote.aside{margin:1.2em 0}
 <p>No unknown tokens (WordPiece loses the whole word on one unknown character), the most direct compression, lossless decoding (the space is part of the token, while BERT's pre-split on spaces cannot be undone, fine for a model that only reads, a problem for one that writes), and simple, fast implementations. There is no strong evidence of better quality at equal vocabulary size.</p>
 </div></details>
 <details class="qa"><summary>Is tokenizer-free modeling used in production?</summary><div>
-<p>Not yet in frontier models. Research directions: the Byte Latent Transformer (Meta, 2024, bytes grouped into patches by how hard the next byte is to predict), H-Net (2025, learned chunking), and retrofitting existing models to bytes. Byte models still need extra compute for the same quality.</p>
+<p>Not yet in frontier models. Research directions. The Byte Latent Transformer (Meta, 2024, bytes grouped into patches by how hard the next byte is to predict), H-Net (2025, learned chunking), and retrofitting existing models to bytes. Byte models still need extra compute for the same quality.</p>
 </div></details>
 
 <h2 id="special">Special tokens and chat templates</h2>
 <details class="qa"><summary>What makes a token "special"?</summary><div>
-<p>A vocabulary entry with a reserved id that BPE never produces from normal text. It is added on purpose by the tokenizer's post-processor (BOS) or the chat template. Inside the model it is an ordinary token with its own learned row. Safety detail: if a user types the literal string "&lt;|endoftext|&gt;", a well-built tokenizer encodes it as ordinary characters, otherwise users could fake a turn boundary (prompt injection). tiktoken refuses special-token strings in user text unless explicitly allowed.</p>
+<p>A vocabulary entry with a reserved id that BPE never produces from normal text. It is added on purpose by the tokenizer's post-processor (BOS) or the chat template. Inside the model it is an ordinary token with its own learned row. Safety detail. If a user types the literal string "&lt;|endoftext|&gt;", a well-built tokenizer encodes it as ordinary characters, otherwise users could fake a turn boundary (prompt injection). tiktoken refuses special-token strings in user text unless explicitly allowed.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Token</th><th>Role</th></tr>
 <tr><td>BOS</td><td>start of sequence (Llama: &lt;|begin_of_text|&gt;)</td></tr>
@@ -192,7 +205,7 @@ blockquote.aside{margin:1.2em 0}
 <p>GPT-2 has only one special token, &lt;|endoftext|&gt;, used both as document separator and stop signal.</p>
 </div></details>
 <details class="qa"><summary>How does the model learn when to stop?</summary><div>
-<p>Every document ends with EOS and EOS is an ordinary target in the loss, so the model learns \(P(\text{EOS} \mid \text{prefix})\) like any word: high after a finished answer, near zero mid-sentence. At inference the loop stops when the sampled token is EOS (end of turn for chat models) or max_new_tokens is reached. Failure cases: SFT data without EOS at the end of answers (the model rambles), and a base model used as a chatbot, which never learned the end-of-turn token and often writes the next "User:" turn itself.</p>
+<p>Every document ends with EOS and EOS is an ordinary target in the loss, so the model learns \(P(\text{EOS} \mid \text{prefix})\) like any word. High after a finished answer, near zero mid-sentence. At inference the loop stops when the sampled token is EOS (end of turn for chat models) or max_new_tokens is reached. Failure cases. SFT data without EOS at the end of answers (the model rambles), and a base model used as a chatbot, which never learned the end-of-turn token and often writes the next "User:" turn itself.</p>
 </div></details>
 <details class="qa"><summary>How are documents packed for pretraining?</summary><div>
 <p>Joined into one stream, doc1 EOS doc2 EOS doc3, and cut into chunks of exactly <span class="nw">\(T\),</span> no padding. Either let attention cross the EOS (simple, slightly noisy, common in pretraining) or use document masking, a block-diagonal mask so each token sees only its own document (common in long-context training).</p>
@@ -206,20 +219,20 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 
 <h2 id="sinks">Attention sinks</h2>
 <details class="qa"><summary>What is an attention sink and why does it appear?</summary><div>
-<p>The softmax forces each head's weights to sum to 1, so a head can choose where to look but not to look at nothing: something is always written into the residual stream. Heads specialize ("at a verb, copy its subject"), and when the rule does not apply, whatever the head writes is noise. So gradient descent invents a "none of the above" option: the first token. It needs three properties:</p>
+<p>The softmax forces each head's weights to sum to 1, so a head can choose where to look but not to look at nothing. Something is always written into the residual stream. Heads specialize ("at a verb, copy its subject"), and when the rule does not apply, whatever the head writes is noise. So gradient descent invents a "none of the above" option. The first token. It needs three properties.</p>
 <ol>
 <li><strong>On every ballot.</strong> Under the causal mask, position 1 is the only key every row can see. BOS is also the same token in every sequence.</li>
 <li><strong>Easy to vote for.</strong> Idle queries score it high by default.</li>
-<li><strong>A blank ballot.</strong> What it hands over must be close to zero, or the idle head writes the same junk everywhere. \(W_V\) and \(W_O\) are shared by all tokens, so the model shapes the BOS vector itself: an early MLP writes a few huge values into it (massive activations), in directions this head maps to about zero.</li>
+<li><strong>A blank ballot.</strong> What it hands over must be close to zero, or the idle head writes the same junk everywhere. \(W_V\) and \(W_O\) are shared by all tokens, so the model shapes the BOS vector itself. An early MLP writes a few huge values into it (massive activations), in directions this head maps to about zero.</li>
 </ol>
 <p>It emerges from training. Models trained without BOS sink on whatever token is first, and evicting the first tokens from the KV cache breaks generation, while keeping 4 fixes it (StreamingLLM, Xiao et al. 2023).</p>
 </div></details>
-<details class="qa"><summary>Worked example: the sink as an on/off switch</summary><div>
-<p>[BOS] The cat sat on the mat. One head's value outputs (2-d): BOS (0, 0), The (1, 0), cat (0, 2), sat (2, 1), on (1, 1), the (1, 0), mat (0, 1).</p>
+<details class="qa"><summary>Worked example. The sink as an on/off switch</summary><div>
+<p>[BOS] The cat sat on the mat. One head's value outputs (2-d). BOS (0, 0), The (1, 0), cat (0, 2), sat (2, 1), on (1, 1), the (1, 0), mat (0, 1).</p>
 <ul class="sum">
-<li><strong>No sink, at "mat" (idle):</strong> all scores about 0, weights 1/7 each, output <span class="nw">\((5, 5)/7 = (0.71, 0.71)\).</span> Averaged junk.</li>
-<li><strong>Sink, at "mat":</strong> BOS score 6, others 0. BOS weight <span class="nw">\(e^6/(e^6 + 6) = 403.4/409.4 = 0.985\),</span> others 0.0024 each. Output <span class="nw">\(0.0024 \times (5, 5) = (0.012, 0.012)\),</span> about 60 times smaller. Off.</li>
-<li><strong>Sink, at "sat" (rule fires):</strong> cat scores 10, BOS keeps 6. Cat weight <span class="nw">\(\approx 22{,}026/22{,}430 = 0.98\).</span> A real match beats the default. On.</li>
+<li><strong>No sink, at "mat" (idle).</strong> All scores about 0, weights 1/7 each, output <span class="nw">\((5, 5)/7 = (0.71, 0.71)\).</span> Averaged junk.</li>
+<li><strong>Sink, at "mat".</strong> BOS score 6, others 0. BOS weight <span class="nw">\(e^6/(e^6 + 6) = 403.4/409.4 = 0.985\),</span> others 0.0024 each. Output <span class="nw">\(0.0024 \times (5, 5) = (0.012, 0.012)\),</span> about 60 times smaller. Off.</li>
+<li><strong>Sink, at "sat" (rule fires).</strong> Cat scores 10, BOS keeps 6. Cat weight <span class="nw">\(\approx 22{,}026/22{,}430 = 0.98\).</span> A real match beats the default. On.</li>
 </ul>
 </div></details>
 <details class="qa"><summary>What are the problems with attention sinks?</summary><div>
@@ -229,9 +242,9 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 <li><strong>Leak at long context</strong> (next question).</li>
 <li><strong>Fragile.</strong> KV eviction, sliding windows, chat prefix changes and badly handled left padding can disturb it.</li>
 <li><strong>Capacity</strong> spent on the sink.</li>
-<li><strong>Misleading attention maps:</strong> attention weight is not importance.</li>
+<li><strong>Misleading attention maps.</strong> Attention weight is not importance.</li>
 </ol>
-<p>The fix is a real abstain option: softmax plus one (add 1 to the denominator), a learned sink logit per head (gpt-oss), or gated attention (Qwen, 2025).</p>
+<p>The fix is a real abstain option. Softmax plus one (add 1 to the denominator), a learned sink logit per head (gpt-oss), or gated attention (Qwen, 2025).</p>
 </div></details>
 <details class="qa"><summary>Why does the sink leak more at long context?</summary><div>
 <p>Each token gets \(e^{\text{score}}\) "points". BOS (score 6) has 403, every other token (score 0) adds 1.</p>
@@ -242,19 +255,19 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 <tr><td class="num">1,000</td><td class="num">1,403</td><td class="num">29%</td><td class="num">71%</td></tr>
 <tr><td class="num">10,000</td><td class="num">10,403</td><td class="num">3.9%</td><td class="num">96%</td></tr>
 </table></div>
-<p>To hold 98.5%, the sink score must grow with the log of the context length: about 6 at 6 tokens, about \(\ln(66 \times 10{,}000) \approx 13.4\) at 10,000. A margin learned at 4k is too small at 32k, one reason models degrade past their training length. Fixes: scale scores with log context length (YaRN includes a temperature tweak) or an explicit off option.</p>
+<p>To hold 98.5%, the sink score must grow with the log of the context length. About 6 at 6 tokens, about \(\ln(66 \times 10{,}000) \approx 13.4\) at 10,000. A margin learned at 4k is too small at 32k, one reason models degrade past their training length. Fixes. Scale scores with log context length (YaRN includes a temperature tweak) or an explicit off option.</p>
 </div></details>
 
 <h2 id="padding">Masks and padding</h2>
 <details class="qa"><summary>The attention mask returned by the tokenizer is the causal mask, right?</summary><div>
-<p>No, only the padding mask. There are three different masks:</p>
+<p>No, only the padding mask. There are three different masks.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Mask</th><th>Shape and meaning</th><th>Made by</th><th>Purpose</th></tr>
 <tr><td>Padding</td><td><span class="nw">\(B \times T\),</span> 1 real, 0 pad</td><td>tokenizer, when batching</td><td>no query attends to a pad key</td></tr>
 <tr><td>Causal</td><td><span class="nw">\(T \times T\),</span> keys \(j \le i\) only</td><td>model</td><td>no looking ahead</td></tr>
 <tr><td>Loss</td><td>labels, −100 = skip</td><td>us</td><td>pads and SFT prompt tokens not scored</td></tr>
 </table></div>
-<p>Inside the model the padding mask blocks pad columns and is added to the causal mask. A fully blocked PAD row is junk and never used; implementations use a large negative number instead of \(-\infty\) so that row does not produce NaN.</p>
+<p>Inside the model the padding mask blocks pad columns and is added to the causal mask. A fully blocked PAD row is junk and never used. Implementations use a large negative number instead of \(-\infty\) so that row does not produce NaN.</p>
 </div></details>
 <details class="qa"><summary>Why left padding for generation?</summary><div>
 <p>Each generation step reads the logits of the last column and appends on the right. With right padding, a short row's last column is a PAD position (its logits mean "what comes after a pad") and the new token is appended after the pads, leaving a hole.</p>
@@ -265,7 +278,7 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 <tr><td>A positions</td><td>dummy</td><td>dummy</td><td>0</td><td>1</td></tr>
 <tr><td>B</td><td>How</td><td>are</td><td>you</td><td>today</td></tr>
 </table></div>
-<p>With left padding, every row's last real token is in the last column, logits[:, -1] works for all rows, and new tokens append with no gaps. It needs the padding mask and position ids equal to the cumulative sum of the mask minus 1, so real text starts at 0. In practice: tok.padding_side = "left"; Llama has no PAD token, so pad_token = eos_token is common, safe only because pads are masked.</p>
+<p>With left padding, every row's last real token is in the last column, logits[:, -1] works for all rows, and new tokens append with no gaps. It needs the padding mask and position ids equal to the cumulative sum of the mask minus 1, so real text starts at 0. In practice. Tok.padding_side = "left". Llama has no PAD token, so pad_token = eos_token is common, safe only because pads are masked.</p>
 </div></details>
 <details class="qa"><summary>What goes wrong if you left-pad but don't fix the position ids?</summary><div>
 <p>The real tokens get shifted positions ("Hi" at 2 instead of 0, as if mid-document). With learned absolute positions this changes the input itself. With RoPE, scores depend only on offsets, so a uniform shift barely changes anything within the row, but it is still a mismatch with training, so libraries set position ids anyway.</p>
@@ -276,61 +289,61 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 
 <h2 id="sft">Loss masking in SFT</h2>
 <details class="qa"><summary>How is the loss computed in SFT, and why mask the prompt?</summary><div>
-<p>Same next-token cross entropy, but prompt and pad positions get label −100; response tokens, including the final end-of-turn, are kept.</p>
+<p>Same next-token cross entropy, but prompt and pad positions get label −100. Response tokens, including the final end-of-turn, are kept.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Pos</th><th>Input</th><th>Target</th><th>In loss?</th></tr>
-<tr><td>1 to 6</td><td>&lt;user&gt; What is 2+2 ? &lt;eot&gt;</td><td>next prompt token</td><td>no</td></tr>
-<tr><td>7</td><td>&lt;assistant&gt;</td><td>It</td><td>yes</td></tr>
+<tr><td>1 to 6</td><td>&lt;user&gt. What is 2+2 ? &lt;eot&gt.</td><td>Next prompt token</td><td>no</td></tr>
+<tr><td>7</td><td>&lt;assistant&gt.</td><td>It</td><td>yes</td></tr>
 <tr><td>8</td><td>It</td><td>is</td><td>yes</td></tr>
 <tr><td>9</td><td>is</td><td>4</td><td>yes</td></tr>
-<tr><td>10</td><td>4</td><td>&lt;eot&gt;</td><td>yes</td></tr>
+<tr><td>10</td><td>4</td><td>&lt;eot&gt.</td><td>Yes</td></tr>
 </table></div>
-<p>With kept probabilities 0.5, 0.8, 0.9, 0.95:</p>
+<p>With kept probabilities 0.5, 0.8, 0.9, 0.95.</p>
 \[ \mathcal{L} = \frac{0.693 + 0.223 + 0.105 + 0.051}{4} = 0.268 \]
-<p>If the 6 prompt targets were included at probability 0.1 each, the loss would be <span class="nw">\((6 \times 2.303 + 1.072)/10 = 1.49\),</span> and about 93% of it would come from predicting the user's question. Masking learns \(P(\text{response} \mid \text{prompt})\) instead of imitating users, and keeps long prompts (system prompts, RAG documents) from swamping the gradient. Masking is the default, not a law: Shi et al. (2024) found training on the prompt can help with little data or short responses.</p>
+<p>If the 6 prompt targets were included at probability 0.1 each, the loss would be <span class="nw">\((6 \times 2.303 + 1.072)/10 = 1.49\),</span> and about 93% of it would come from predicting the user's question. Masking learns \(P(\text{response} \mid \text{prompt})\) instead of imitating users, and keeps long prompts (system prompts, RAG documents) from swamping the gradient. Masking is the default, not a law. Shi et al. (2024) found training on the prompt can help with little data or short responses.</p>
 <pre><code>labels = input_ids.clone()
 labels[:, :prompt_len] = -100            # mask the prompt
 labels[attention_mask == 0] = -100       # mask the pads
 loss = model(input_ids, attention_mask=attention_mask, labels=labels).loss</code></pre>
 </div></details>
 <details class="qa"><summary>Masked prompt tokens are ignored by the model, right?</summary><div>
-<p>No. They are read in the forward pass and gradients flow through them via attention from the response. They are only not targets. The model still learns to read the prompt; it is just not trained to write prompts.</p>
+<p>No. They are read in the forward pass and gradients flow through them via attention from the response. They are only not targets. The model still learns to read the prompt. It is just not trained to write prompts.</p>
 </div></details>
 <details class="qa"><summary>Position 7 has the assistant header as input. Why does its target matter?</summary><div>
-<p>Its target is the first word of the answer, given the whole prompt. The first token sets the direction of the answer (format, tone, answer or refuse). Safety alignment is concentrated in the first few response tokens (Qi et al. 2024): force a harmful answer to start with "Sure, here is" and many models continue.</p>
+<p>Its target is the first word of the answer, given the whole prompt. The first token sets the direction of the answer (format, tone, answer or refuse). Safety alignment is concentrated in the first few response tokens (Qi et al. 2024). Force a harmful answer to start with "Sure, here is" and many models continue.</p>
 </div></details>
 <details class="qa"><summary>What happens if the final end-of-turn token is masked out?</summary><div>
 <p>The model never learns to stop after the answer. At inference it rambles, writes a new user turn or runs to the token limit. A common real SFT bug.</p>
 </div></details>
 <details class="qa"><summary>Average over tokens or over examples?</summary><div>
-<p>Averaging over all kept tokens in the batch weights long responses more; averaging per example first treats examples equally. The same question returns as GRPO's length bias.</p>
+<p>Averaging over all kept tokens in the batch weights long responses more. Averaging per example first treats examples equally. The same question returns as GRPO's length bias.</p>
 </div></details>
 
 <h2 id="practice">Practical problems</h2>
-<details class="qa"><summary>A pretrained tokenizer on a new domain or language: what do you do?</summary><div>
-<p>The problem is fragmentation, not incorrect tokenization (it is lossless): "pembrolizumab" may be 5 or 6 pieces, Hindi several times English, which costs tokens, context and quality. You cannot just retrain the tokenizer: new ids break the learned embeddings. Vocabulary extension:</p>
+<details class="qa"><summary>A pretrained tokenizer on a new domain or language. What do you do?</summary><div>
+<p>The problem is fragmentation, not incorrect tokenization (it is lossless). "pembrolizumab" may be 5 or 6 pieces, Hindi several times English, which costs tokens, context and quality. You cannot just retrain the tokenizer. New ids break the learned embeddings. Vocabulary extension.</p>
 <ol>
-<li>keep every existing token and id;</li>
-<li>add new tokens (continue BPE merges on the new text, or add frequent words);</li>
-<li>add rows to the embedding and the unembedding;</li>
-<li>initialize each new row from the average of the embeddings of the pieces it used to split into;</li>
-<li>make those rows trainable (LoRA does not by default: modules_to_save);</li>
-<li>continued pretraining on enough domain or language text.</li>
+<li>Keep every existing token and id.</li>
+<li>Add new tokens (continue BPE merges on the new text, or add frequent words).</li>
+<li>Add rows to the embedding and the unembedding.</li>
+<li>Initialize each new row from the average of the embeddings of the pieces it used to split into.</li>
+<li>Make those rows trainable (LoRA does not by default. Modules_to_save).</li>
+<li>Continued pretraining on enough domain or language text.</li>
 </ol>
 <p>Or accept it (most medical and legal fine-tunes keep the tokenizer), or pick a base whose tokenizer covers the language.</p>
 </div></details>
 <details class="qa"><summary>Name common tokenizer bugs.</summary><div>
-<p>Character blindness (strawberry), inconsistent number splits, multilingual fertility, code whitespace (byte-level BPE does not normalize whitespace away; GPT-2 spent one token per space), trailing spaces at the end of a prompt (fix: token healing, back up one token and constrain the next to start with the removed text), glitch tokens with untrained embeddings, and special-token or template mismatches.</p>
+<p>Character blindness (strawberry), inconsistent number splits, multilingual fertility, code whitespace (byte-level BPE does not normalize whitespace away. GPT-2 spent one token per space), trailing spaces at the end of a prompt (fix. Token healing, back up one token and constrain the next to start with the removed text), glitch tokens with untrained embeddings, and special-token or template mismatches.</p>
 </div></details>
 <details class="qa"><summary>Why did going from 32k to 128k tokens help Llama 3, and what did it cost?</summary><div>
-<p>The gain is compression: up to about 15% fewer tokens for English and much more for other languages. That means more text per context, less compute per text (every token costs about \(2N\) FLOPs, not only attention) and fewer decode steps. Costs: bigger embedding and softmax, and more rare tokens with undertrained rows.</p>
+<p>The gain is compression. Up to about 15% fewer tokens for English and much more for other languages. That means more text per context, less compute per text (every token costs about \(2N\) FLOPs, not only attention) and fewer decode steps. Costs. Bigger embedding and softmax, and more rare tokens with undertrained rows.</p>
 </div></details>
 
 <h2 id="short">Short answers</h2>
 <details class="qa"><summary>Show the one-paragraph answers</summary><div>
 <ul class="sum">
 <li><strong>What tokenization does GPT use?</strong> Subword units, learned with BPE, starting from bytes.</li>
-<li><strong>Attention sinks.</strong> Softmax forces each head's attention to sum to 1, so a head can't attend to nothing. Models learn to park idle attention on the first token, made distinctive by massive activations and with a near-zero value: an off switch. Costs: outliers that hurt quantization, leakage at long context, fragility, misleading attention maps.</li>
+<li><strong>Attention sinks.</strong> Softmax forces each head's attention to sum to 1, so a head can't attend to nothing. Models learn to park idle attention on the first token, made distinctive by massive activations and with a near-zero value. An off switch. Costs. Outliers that hurt quantization, leakage at long context, fragility, misleading attention maps.</li>
 <li><strong>SFT loss.</strong> Same next-token cross entropy as pretraining, but only response tokens are targets, prompt and pads get −100, averaged over kept positions. The final end-of-turn token must be a target so the model learns to stop.</li>
 <li><strong>Doubling the vocabulary.</strong> About \(2Vd\) more parameters, a modest drop in tokens, mixed compute because the output layer grows per token, and rare words get shorter but undertrained tokens. Pays off for large models with lots of data.</li>
 </ul>
@@ -339,8 +352,8 @@ loss = model(input_ids, attention_mask=attention_mask, labels=labels).loss</code
 <h2 id="wrong">Easy to get wrong</h2>
 <details class="qa"><summary>Show the list</summary><div>
 <ol>
-<li>Normalization in modern LLMs does not lowercase or strip accents; it unifies Unicode forms. Lowercasing was a BERT-uncased choice.</li>
-<li>After the last BPE round the corpus is not empty: each chunk is one token and no pairs are left.</li>
+<li>Normalization in modern LLMs does not lowercase or strip accents. It unifies Unicode forms. Lowercasing was a BERT-uncased choice.</li>
+<li>After the last BPE round the corpus is not empty. Each chunk is one token and no pairs are left.</li>
 <li>\(W_U = E^\top\) only with weight tying.</li>
 <li>Encoding stops when no pair in the chunk is in the merge list, not when the list is used up.</li>
 <li>A bigger vocabulary means more <em>text</em> fits in the context window, which is counted in tokens.</li>
@@ -348,7 +361,7 @@ loss = model(input_ids, attention_mask=attention_mask, labels=labels).loss</code
 </ol>
 </div></details>
 
-<p>Related: the post <a href="../writing/tokenization.html">Tokenization</a>, the <a href="attention.html">attention note</a>.</p>
+<p>Related. The post <a href="../writing/tokenization.html">Tokenization</a>, the <a href="attention.html">attention note</a>.</p>
 <nav class="notenav"><a href="attention.html">← Attention</a><a href="position-encoding.html">Position encoding →</a></nav>
 
 </article>

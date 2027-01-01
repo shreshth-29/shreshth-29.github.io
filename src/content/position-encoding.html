@@ -109,14 +109,14 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <li><a href="#many">Many pairs, many scales</a></li>
 <li><a href="#base">Deriving the 10000</a></li>
 <li><a href="#flaws">The flaws of adding position</a></li>
-<li><a href="#rope">RoPE: rotate instead of add</a></li>
+<li><a href="#rope">RoPE rotates instead of adding</a></li>
 <li><a href="#pairs">Why pairs</a></li>
 <li><a href="#nope">No position encoding at all</a></li>
 </ol>
 </nav>
 
 <h2 id="blind">Attention is blind to order</h2>
-<p>The score between two tokens is <span class="nw">\(q_i \cdot k_j\),</span> which depends only on the two token vectors, not on where they sit. The softmax runs over the set of visible tokens and the output is a weighted sum, and a sum does not care about order. The MLP and LayerNorm act on each token on its own. So each token's output depends on <em>which</em> tokens are present, not <em>in what order</em>: attention sees a bag of tokens.</p>
+<p>The score between two tokens is <span class="nw">\(q_i \cdot k_j\),</span> which depends only on the two token vectors, not on where they sit. The softmax runs over the set of visible tokens and the output is a weighted sum, and a sum does not care about order. The MLP and LayerNorm act on each token on its own. So each token's output depends on <em>which</em> tokens are present, not <em>in what order</em>. Attention sees a bag of tokens.</p>
 <figure>
 <svg viewBox="0 0 680 210" role="img" aria-label="dog bites man and man bites dog: the final period attends to the same set of four tokens in both, so without position information its output is identical.">
 <rect x="20" y="110" width="64" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="52.0" y="130.0" text-anchor="middle">dog</text>
@@ -140,23 +140,23 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>In a decoder the causal mask leaks a little order (different positions see different numbers of tokens), but within what one token sees, order is lost.</figcaption>
 </figure>
-<p>Without a mask (BERT-style), shuffling the input just shuffles the outputs. So almost every model injects position explicitly, in one of two places:</p>
+<p>Without a mask (BERT-style), shuffling the input just shuffles the outputs. So almost every model injects position explicitly, in one of two places.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Approach</th><th>Where position goes</th><th>Examples</th></tr>
-<tr><td>Absolute</td><td>added to each token's embedding once: \(x_m = E[t_m] + P[m]\)</td><td>sinusoidal (2017), learned (GPT-2, BERT)</td></tr>
+<tr><td>Absolute</td><td>added to each token's embedding once. \(x_m = E[t_m] + P[m]\)</td><td>sinusoidal (2017), learned (GPT-2, BERT)</td></tr>
 <tr><td>Relative</td><td>inside the attention score, which depends on the gap</td><td>T5 bias, ALiBi, RoPE</td></tr>
 </table></div>
 <p>This post builds the sinusoidal code from scratch, shows why adding it is flawed, and then shows how RoPE uses the same idea in a better place.</p>
 
 <h2 id="requirements">What a position code needs</h2>
 <ol>
-<li><strong>Unique:</strong> different positions get <em>clearly</em> different vectors.</li>
-<li><strong>Bounded:</strong> entries in <span class="nw">\([-1, 1]\),</span> so position never swamps the token embedding.</li>
-<li><strong>A formula, not a table:</strong> works for any length.</li>
-<li><strong>Distance-only:</strong> how different \(P(a)\) and \(P(b)\) are depends only on the gap <span class="nw">\(a - b\).</span></li>
-<li><strong>Shift-friendly:</strong> \(P(m + k)\) comes from \(P(m)\) by a fixed linear map that depends only on <span class="nw">\(k\).</span></li>
+<li><strong>Unique.</strong> Different positions get <em>clearly</em> different vectors.</li>
+<li><strong>Bounded.</strong> Entries in <span class="nw">\([-1, 1]\),</span> so position never swamps the token embedding.</li>
+<li><strong>A formula, not a table.</strong> Works for any length.</li>
+<li><strong>Distance-only.</strong> How different \(P(a)\) and \(P(b)\) are depends only on the gap <span class="nw">\(a - b\).</span></li>
+<li><strong>Shift-friendly.</strong> \(P(m + k)\) comes from \(P(m)\) by a fixed linear map that depends only on <span class="nw">\(k\).</span></li>
 </ol>
-<p>The obvious ideas fail: \(P = m\) is unbounded (position 5,000 drowns out the word), \(P = m/\text{length}\) gives the same position different values in texts of different lengths, and a one-hot vector per position needs as many dimensions as positions.</p>
+<p>The obvious ideas fail. \(P = m\) is unbounded (position 5,000 drowns out the word), \(P = m/\text{length}\) gives the same position different values in texts of different lengths, and a one-hot vector per position needs as many dimensions as positions.</p>
 
 <h2 id="binary">Binary, almost the answer</h2>
 <p>Write the position in binary and use the bits as the code.</p>
@@ -250,13 +250,13 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <rect x="346" y="26" width="69" height="140" rx="4" style="fill:none;stroke:var(--orange);stroke-width:2"/>
 <text class="tm" x="670" y="18" text-anchor="end" style="fill:var(--orange)">7 = 0111 and 8 = 1000 differ in every bit</text>
 </svg>
-<figcaption>Read down a column: each bit is a square wave over positions, and each bit is twice as slow as the one before, a geometric progression of frequencies.</figcaption>
+<figcaption>Read down a column. Each bit is a square wave over positions, and each bit is twice as slow as the one before, a geometric progression of frequencies.</figcaption>
 </figure>
 <p>It is unique and bounded, but jumpy. Neighbours can look maximally different (7 = 0111 and 8 = 1000 differ in every bit, while 0 and 8 differ in one), and adding 1 is a carry, a messy rule that depends on the position. The fix is to keep the idea, several periodic signals at geometrically spaced frequencies, and make the signals smooth.</p>
 
 <h2 id="pair">One sin and cos pair</h2>
-<p>Start with one smooth wave, <span class="nw">\(\sin(wm)\).</span> It is bounded and repeats every \(2\pi/w\) positions; \(w\) is the angle added per step. On its own it fails: \(\sin\) is not unique within a cycle (<span class="nw">\(\sin 0.5 = \sin 2.64 = 0.479\))</span>, and shifting it needs <span class="nw">\(\cos(wm)\),</span> which \(\sin(wm)\) alone cannot give.</p>
-<p>The pair \(p(m) = (\sin wm, \cos wm)\) fixes both. It is a point on the unit circle at angle <span class="nw">\(wm\):</span></p>
+<p>Start with one smooth wave, <span class="nw">\(\sin(wm)\).</span> It is bounded and repeats every \(2\pi/w\) positions. \(w\) is the angle added per step. On its own it fails. \(\sin\) is not unique within a cycle (<span class="nw">\(\sin 0.5 = \sin 2.64 = 0.479\))</span>, and shifting it needs <span class="nw">\(\cos(wm)\),</span> which \(\sin(wm)\) alone cannot give.</p>
+<p>The pair \(p(m) = (\sin wm, \cos wm)\) fixes both. It is a point on the unit circle at angle <span class="nw">\(wm\).</span></p>
 <figure>
 <svg viewBox="0 0 680 240" role="img" aria-label="A unit circle with positions 0 to 5 as points, each turned by the same angle from the last. The chord between two points depends only on how many steps apart they are.">
 <circle cx="150" cy="130" r="90" style="fill:none;stroke:var(--axis);stroke-width:1.4"/>
@@ -277,22 +277,22 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <text class="tm" x="300" y="170">It depends only on the gap Δ, not on m.</text>
 <text class="tm" x="300" y="192">Shifting by k is a rotation by kw: a fixed linear map.</text>
 </svg>
-<figcaption>One pair: position is an angle on a circle.</figcaption>
+<figcaption>One pair. Position is an angle on a circle.</figcaption>
 </figure>
-<p>The distance between two positions is the chord between two points on the circle, \(w\Delta\) radians apart:</p>
+<p>The distance between two positions is the chord between two points on the circle, \(w\Delta\) radians apart.</p>
 \[ \|p(m+\Delta) - p(m)\|^2 = \big(\sin w(m{+}\Delta) - \sin wm\big)^2 + \big(\cos w(m{+}\Delta) - \cos wm\big)^2 \]
 \[ = 2 - 2\big[\sin w(m{+}\Delta)\sin wm + \cos w(m{+}\Delta)\cos wm\big] \]
 \[ = 2 - 2\cos(w\Delta) \]
 \[ = 4\sin^2(w\Delta/2) \]
 <p>so</p>
 \[ D(w, \Delta) = 2\,|\sin(w\Delta/2)| . \]
-<p>\(m\) has dropped out: the distance depends only on the gap. Reading the formula:</p>
+<p>\(m\) has dropped out. The distance depends only on the gap. Reading the formula.</p>
 <ul class="sum">
-<li>for \(w\Delta\) well below 1, <span class="nw">\(D \approx w\Delta\):</span> small, growing linearly with the gap;</li>
-<li>from 0 to <span class="nw">\(\pi\),</span> \(D\) grows steadily from 0 to 2, the useful range;</li>
-<li>at multiples of <span class="nw">\(2\pi\),</span> <span class="nw">\(D = 0\):</span> the wave has wrapped and two positions look identical.</li>
+<li>For \(w\Delta\) well below 1, <span class="nw">\(D \approx w\Delta\).</span> Small, growing linearly with the gap.</li>
+<li>From 0 to <span class="nw">\(\pi\),</span> \(D\) grows steadily from 0 to 2, the useful range.</li>
+<li>At multiples of <span class="nw">\(2\pi\),</span> <span class="nw">\(D = 0\).</span> The wave has wrapped and two positions look identical.</li>
 </ul>
-<p>So a frequency \(w\) gives a reliable signal for gaps from about \(1/w\) to <span class="nw">\(\pi/w\).</span> And here is the tug of war:</p>
+<p>So a frequency \(w\) gives a reliable signal for gaps from about \(1/w\) to <span class="nw">\(\pi/w\).</span> And here is the tug of war.</p>
 <figure>
 <svg viewBox="0 0 680 252" role="img" aria-label="Two circles. Fast pair with w equal 1: positions 0 to 7 are spread around the circle and position 6 lands near position 0. Slow pair with w equal 0.05: positions 0 to 7 are bunched together in a small arc.">
 <text class="t" x="150" y="22" text-anchor="middle">fast pair, w = 1</text>
@@ -333,7 +333,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 
 <h2 id="many">Many pairs, many scales</h2>
-<p>\(P(m)\) has to be \(d\)-dimensional anyway, since it is added to a \(d\)-dimensional embedding. So it has room for \(d/2\) pairs, and each pair can get its own frequency, from fast to slow:</p>
+<p>\(P(m)\) has to be \(d\)-dimensional anyway, since it is added to a \(d\)-dimensional embedding. So it has room for \(d/2\) pairs, and each pair can get its own frequency, from fast to slow.</p>
 \[ P(m) = \big(\sin w_0 m,\ \cos w_0 m,\ \sin w_1 m,\ \cos w_1 m,\ \dots,\ \sin w_{d/2-1} m,\ \cos w_{d/2-1} m\big) \]
 <figure>
 <svg viewBox="0 0 680 260" role="img" aria-label="Four sine waves over positions 0 to 64 with frequencies 1, 0.3, 0.1 and 0.03, from fast to slow.">
@@ -358,13 +358,13 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Each pair is one wave along the sequence. Reading one position across all the waves gives its code, like reading the digits of a number.</figcaption>
 </figure>
-<p>The pairs sit in separate coordinates, so the squared distance of the whole vector is the sum of the pairs' squared distances:</p>
+<p>The pairs sit in separate coordinates, so the squared distance of the whole vector is the sum of the pairs' squared distances.</p>
 \[ \|P(m+\Delta) - P(m)\|^2 = \sum_{j=0}^{d/2-1} 4\sin^2(w_j\Delta/2) \]
 <ul class="sum">
-<li><strong>Still distance-only:</strong> every term depends only on <span class="nw">\(\Delta\).</span></li>
-<li><strong>Nearby positions are told apart:</strong> the slow pairs add almost nothing, but the fast pairs add a clear amount.</li>
-<li><strong>Far positions are told apart:</strong> the fast pairs have wrapped, but the slow pairs now turn a clear amount.</li>
-<li><strong>Unique:</strong> the sum is zero only if every pair has wrapped a whole number of times at once, which the slowest pair rules out for any gap shorter than its period.</li>
+<li><strong>Still distance-only.</strong> Every term depends only on <span class="nw">\(\Delta\).</span></li>
+<li><strong>Nearby positions are told apart.</strong> The slow pairs add almost nothing, but the fast pairs add a clear amount.</li>
+<li><strong>Far positions are told apart.</strong> The fast pairs have wrapped, but the slow pairs now turn a clear amount.</li>
+<li><strong>Unique.</strong> The sum is zero only if every pair has wrapped a whole number of times at once, which the slowest pair rules out for any gap shorter than its period.</li>
 </ul>
 <figure>
 <svg viewBox="0 0 680 250" role="img" aria-label="Distance between position vectors as a function of the gap on a log scale, for four single pairs and for the whole vector. Each pair is useful over about one decade of gaps and then oscillates; the whole vector is clearly nonzero at every gap.">
@@ -384,17 +384,17 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <text class="tm" x="72" y="84.0" text-anchor="end">2</text>
 <text class="tm" x="72" y="24.0" text-anchor="end">3</text>
 <text class="tm" x="300.0" y="238" text-anchor="middle">gap Δ (log scale)</text>
-<line class="v sk" x1="540" y1="40" x2="560" y2="40"/><text class="tm" x="566" y="44">whole vector (low point)</text>
+<line class="v sk" x1="540" y1="40" x2="560" y2="40"/><text class="tm" x="566" y="44">whole vector</text>
 <line class="v sb" x1="540" y1="62" x2="560" y2="62"/><text class="tm" x="566" y="66">w = 1</text>
 <line class="v st" x1="540" y1="84" x2="560" y2="84"/><text class="tm" x="566" y="88">w = 0.1</text>
 <line class="v so" x1="540" y1="106" x2="560" y2="106"/><text class="tm" x="566" y="110">w = 0.01</text>
 <line class="v sg" x1="540" y1="128" x2="560" y2="128"/><text class="tm" x="566" y="132">w = 0.001</text>
 </svg>
-<figcaption>With \(d = 8\) and frequencies 1, 0.1, 0.01, 0.001: each pair is drawn over the gaps where it is useful (up to half a turn), about one decade each. Beyond that it oscillates. The black line is the lowest distance the whole vector reaches around each gap: it never comes near zero.</figcaption>
+<figcaption>With \(d = 8\) and frequencies 1, 0.1, 0.01, 0.001. Each pair is drawn over the gaps where it is useful (up to half a turn), about one decade each. Beyond that it oscillates. The black line is the lowest distance the whole vector reaches around each gap. It never comes near zero.</figcaption>
 </figure>
-<p>Note that the frequencies must be <em>different</em>. If every pair used the same <span class="nw">\(w\),</span> the vector would be copies of one pair: longer, but with exactly the same wrap points and the same blur. All \(d\) numbers would be fixed by one angle, one number's worth of position information. A clock needs an hour hand, a minute hand <em>and</em> a second hand: with only seconds and hours, 3:00:10 and 3:20:10 are hard to tell apart.</p>
+<p>Note that the frequencies must be <em>different</em>. If every pair used the same <span class="nw">\(w\),</span> the vector would be copies of one pair. Longer, but with exactly the same wrap points and the same blur. All \(d\) numbers would be fixed by one angle, one number's worth of position information. A clock needs an hour hand, a minute hand <em>and</em> a second hand. With only seconds and hours, 3:00:10 and 3:20:10 are hard to tell apart.</p>
 <details class="more">
-<summary>With numbers: which frequency works for which gap</summary>
+<summary>With numbers. Which frequency works for which gap</summary>
 <div class="tw"><table class="tbl">
 <tr><th>\(w\)</th><th>repeats every</th><th>\(\Delta = 1\)</th><th>\(\Delta = 50\)</th><th>\(\Delta = 2000\)</th></tr>
 <tr><td>1</td><td class="num">6.3</td><td class="num"><strong>0.959</strong></td><td class="num">0.265 (wrapped)</td><td class="num">1.65 (wrapped)</td></tr>
@@ -404,7 +404,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>0.0001</td><td class="num">62,832</td><td class="num">0.0001</td><td class="num">0.005</td><td class="num">0.200</td></tr>
 </table></div>
 <p>A slow pair alone makes every position unique (no wrap for about 63,000 positions), but positions 5 and 6 differ by 0.0001, invisible next to embedding values around ±1. A fast pair alone separates neighbours (0.959) but positions 44 apart differ by only 0.018. Each frequency works for one range of gaps only. For the whole \(d = 8\) vector the distances are 0.964 (<span class="nw">\(\Delta = 1\))</span>, 1.323 (<span class="nw">\(\Delta = 50\))</span> and 2.79 (<span class="nw">\(\Delta = 2000\))</span>, the same anywhere in the text.</p>
-<p>Since \(m\) and \(w\) appear only as <span class="nw">\(wm\),</span> a slow pair at position 1000 behaves like the fast pair at position 1: a zoomed-out copy.</p>
+<p>Since \(m\) and \(w\) appear only as <span class="nw">\(wm\),</span> a slow pair at position 1000 behaves like the fast pair at position 1. A zoomed-out copy.</p>
 </details>
 
 <h2 id="base">Deriving the 10000</h2>
@@ -412,15 +412,15 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <ol class="steps">
 <li><strong>Several pairs</strong>, because one pair handles one distance scale.</li>
 <li><strong>\(d/2\) of them</strong>, because that is how many fit in a \(d\)-dimensional vector.</li>
-<li><strong>The fastest is \(w = 1\)</strong>: about 57° per step, so neighbours are clearly apart. Faster would alias (\(w = 2\pi\) repeats every step).</li>
-<li><strong>The slowest is about \(1/10000\)</strong>: one turn takes \(2\pi \times 10000 \approx 62{,}800\) positions, far beyond the 512-token sequences of 2017. This is a design choice for the longest text; Llama 3's RoPE uses 500,000.</li>
-<li><strong>Geometric spacing in between.</strong> Each pair is useful for gaps from \(1/w\) to <span class="nw">\(\pi/w\),</span> a fixed <em>ratio</em>, so equal steps on a log scale tile every scale. Evenly spaced frequencies fail: four slots at 1, 0.67, 0.33, 0.0001 leave every gap from about 9 to 10,000 uncovered.</li>
-<li><strong>Solve for the step.</strong> \(d/2\) equal factors take you from 1 to 1/10000:</li>
+<li><strong>The fastest is \(w = 1\)</strong>. About 57° per step, so neighbours are clearly apart. Faster would alias (\(w = 2\pi\) repeats every step).</li>
+<li><strong>The slowest is about \(1/10000\)</strong>. One turn takes \(2\pi \times 10000 \approx 62{,}800\) positions, far beyond the 512-token sequences of 2017. This is a design choice for the longest text. Llama 3's RoPE uses 500,000.</li>
+<li><strong>Geometric spacing in between.</strong> Each pair is useful for gaps from \(1/w\) to <span class="nw">\(\pi/w\),</span> a fixed <em>ratio</em>, so equal steps on a log scale tile every scale. Evenly spaced frequencies fail. Four slots at 1, 0.67, 0.33, 0.0001 leave every gap from about 9 to 10,000 uncovered.</li>
+<li><strong>Solve for the step.</strong> \(d/2\) equal factors take you from 1 to 1/10000.</li>
 </ol>
 \[ \text{factor}^{\,d/2} = 10000 \]
 \[ \text{factor} = 10000^{2/d} \]
 \[ w_j = \frac{1}{\text{factor}^{\,j}} = \frac{1}{10000^{\,2j/d}}, \qquad j = 0, 1, \dots, d/2 - 1 \]
-<p>\(2j/d = j/(d/2)\) is how far slot \(j\) is along the list, so the range stays 1 to 1/10000 for any <span class="nw">\(d\);</span> a wider model just has more slots in between. For \(d = 8\) the factor is exactly 10 and the frequencies are 1, 0.1, 0.01, 0.001, literally decimal digits. For \(d = 512\) the factor is about 1.037.</p>
+<p>\(2j/d = j/(d/2)\) is how far slot \(j\) is along the list, so the range stays 1 to 1/10000 for any <span class="nw">\(d\).</span> A wider model just has more slots in between. For \(d = 8\) the factor is exactly 10 and the frequencies are 1, 0.1, 0.01, 0.001, literally decimal digits. For \(d = 512\) the factor is about 1.037.</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>Binary</th><th>Sinusoidal</th></tr>
 <tr><td>Signal</td><td>square wave, 0 or 1</td><td>smooth sin and cos</td></tr>
@@ -433,19 +433,19 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h2 id="flaws">The flaws of adding position</h2>
 <p>The waves are fine. The problem is <em>adding</em> \(P\) to the embedding, once, at the input.</p>
 <ol>
-<li><strong>Content and position get mixed.</strong> The score expands into four terms:</li>
+<li><strong>Content and position get mixed.</strong> The score expands into four terms.</li>
 </ol>
 \[ q \cdot k = (\text{word}_a + \text{pos}_a)\, W_Q \cdot (\text{word}_b + \text{pos}_b)\, W_K \]
 <p>word with word (wanted), word with position, position with word, and position with position. The cross terms make "cat" score differently at position 5 and position 500, even at the same gap.</p>
 <ol start="2">
 <li><strong>The distance-only property is destroyed.</strong> \(\text{pos}_a \cdot \text{pos}_b = \cos(w\Delta)\) holds only with nothing in the middle. In attention it becomes <span class="nw">\(\text{pos}_a W_Q W_K^\top \text{pos}_b^\top\),</span> which depends on \(a\) and \(b\) separately.</li>
 <li><strong>Position must survive every layer</strong>, carried in the residual stream and competing with content.</li>
-<li><strong>Poor extrapolation.</strong> The formula is defined for every position, but the model only learned to use the vectors it saw. With \(d = 512\) and 2,048 training positions, the slowest pair only ever turned about 12°; at position 8,192 it is at 49°, a region <span class="nw">\(W_Q\),</span> \(W_K\) and the MLPs never saw. The <a href="long-context.html">long context post</a> picks this up.</li>
+<li><strong>Poor extrapolation.</strong> The formula is defined for every position, but the model only learned to use the vectors it saw. With \(d = 512\) and 2,048 training positions, the slowest pair only ever turned about 12°. At position 8,192 it is at 49°, a region <span class="nw">\(W_Q\),</span> \(W_K\) and the MLPs never saw. The <a href="long-context.html">long context post</a> picks this up.</li>
 </ol>
-<p>Learned absolute positions (GPT-2, BERT) have a simpler version of the last problem: a table with one row per position up to a maximum (1024, 512), and no row beyond it.</p>
+<p>Learned absolute positions (GPT-2, BERT) have a simpler version of the last problem. A table with one row per position up to a maximum (1024, 512), and no row beyond it.</p>
 
-<h2 id="rope">RoPE: rotate instead of add</h2>
-<p>RoPE keeps the multi-frequency idea and uses it in a better place. Nothing is added to the embedding. Instead, in every layer and every head, after \(W_Q\) and <span class="nw">\(W_K\),</span> the query and key are <em>rotated</em> by angles that depend on their positions. The value is not rotated: position decides where to look, not what comes back. The residual stream stays pure content.</p>
+<h2 id="rope">RoPE rotates instead of adding</h2>
+<p>RoPE keeps the multi-frequency idea and uses it in a better place. Nothing is added to the embedding. Instead, in every layer and every head, after \(W_Q\) and <span class="nw">\(W_K\),</span> the query and key are <em>rotated</em> by angles that depend on their positions. The value is not rotated. Position decides where to look, not what comes back. The residual stream stays pure content.</p>
 <figure>
 <svg viewBox="0 0 680 226" role="img" aria-label="RoPE in one head: the normalized stream gives q, k and v; q and k are rotated by angles set by their positions, v is not; then scores, mask and softmax, and a weighted sum of the unrotated values.">
 <rect x="14" y="80" width="90" height="44" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="59.0" y="98.0" text-anchor="middle">LN(x)</text><text class="tm" x="59.0" y="116.0" text-anchor="middle">content only</text>
@@ -472,17 +472,17 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>RoPE inside one attention head.</figcaption>
 </figure>
 <h3>The mechanics</h3>
-<p>Split \(q\) into pairs of dimensions. For a token at position <span class="nw">\(m\),</span> pair \(j\) is rotated by the angle <span class="nw">\(m\,w_j\),</span> with the same geometric frequencies as before:</p>
+<p>Split \(q\) into pairs of dimensions. For a token at position <span class="nw">\(m\),</span> pair \(j\) is rotated by the angle <span class="nw">\(m\,w_j\),</span> with the same geometric frequencies as before.</p>
 \[ w_j = \frac{1}{\text{base}^{2j/d'}} \]
 \[ R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix} \]
 \[ \begin{pmatrix} \tilde q_1 \\ \tilde q_2 \end{pmatrix} = R(m w_0) \begin{pmatrix} q_1 \\ q_2 \end{pmatrix} = \begin{pmatrix} q_1\cos(m w_0) - q_2\sin(m w_0) \\ q_1\sin(m w_0) + q_2\cos(m w_0) \end{pmatrix} \]
 <p>and the same for every other pair and for \(k\) at position <span class="nw">\(n\).</span> As one block-diagonal matrix, \(\tilde q = R_m q\) and <span class="nw">\(\tilde k = R_n k\).</span></p>
 <h3>Why the score depends only on the gap</h3>
-<p>Two facts about rotations: undoing one is rotating backwards, <span class="nw">\(R(a)^\top = R(-a)\),</span> and rotations add, <span class="nw">\(R(-a)R(b) = R(b - a)\).</span> So</p>
+<p>Two facts about rotations. Undoing one is rotating backwards, <span class="nw">\(R(a)^\top = R(-a)\),</span> and rotations add, <span class="nw">\(R(-a)R(b) = R(b - a)\).</span> So</p>
 \[ \text{score} = \tilde q^\top \tilde k \]
 \[ = q^\top R_m^\top R_n\, k \]
 \[ = q^\top R_{\,n-m}\, k \]
-<p>Content enters through \(q\) and <span class="nw">\(k\);</span> position enters only through <span class="nw">\(n - m\).</span></p>
+<p>Content enters through \(q\) and <span class="nw">\(k\).</span> Position enters only through <span class="nw">\(n - m\).</span></p>
 <figure>
 <svg viewBox="0 0 680 270" role="img" aria-label="Two panels of rotated query and key arrows. At positions 3 and 1, and at positions 10 and 8, the query and key are rotated by different absolute amounts but the angle between them is the same, 1 radian, so the score is the same.">
 <circle cx="170" cy="120" r="80" style="fill:none;stroke:var(--grid);stroke-width:1.3"/>
@@ -505,10 +505,10 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ \|q_j\|\,\|k_j\|\,\cos\big(\varphi_j + (n - m)\, w_j\big) \]
 <p>so the length part is pure content and the angle mixes content with the offset. That is what lets a head learn a score that peaks at a chosen offset, such as "the token one back".</p>
 <details class="more">
-<summary>Worked example: four keys with identical content</summary>
-<p><span class="nw">\(d' = 4\),</span> <span class="nw">\(w_0 = 1\),</span> <span class="nw">\(w_1 = 0.01\),</span> query at <span class="nw">\(m = 3\),</span> and identical content \(q = k = (1, 0, 0, 1)\) for keys at 0 to 3. Without RoPE every score is 2: a bag of tokens. With RoPE, pair 0 contributes \(\cos(\text{gap})\) and pair 1 contributes <span class="nw">\(\cos(0.01 \cdot \text{gap}) \approx 1\):</span></p>
+<summary>Worked example. Four keys with identical content</summary>
+<p><span class="nw">\(d' = 4\),</span> <span class="nw">\(w_0 = 1\),</span> <span class="nw">\(w_1 = 0.01\),</span> query at <span class="nw">\(m = 3\),</span> and identical content \(q = k = (1, 0, 0, 1)\) for keys at 0 to 3. Without RoPE every score is 2. A bag of tokens. With RoPE, pair 0 contributes \(\cos(\text{gap})\) and pair 1 contributes <span class="nw">\(\cos(0.01 \cdot \text{gap}) \approx 1\).</span></p>
 <div class="tw"><table class="tbl">
-<tr><th>key position</th><th>gap</th><th>score</th><th>after \(\div \sqrt{4}\)</th><th>softmax weight</th></tr>
+<tr><th>Key position</th><th>gap</th><th>score</th><th>after \(\div \sqrt{4}\)</th><th>softmax weight</th></tr>
 <tr><td class="num">3</td><td class="num">0</td><td class="num">1.000 + 1.000 = 2.000</td><td class="num">1.000</td><td class="num">0.376</td></tr>
 <tr><td class="num">2</td><td class="num">1</td><td class="num">0.540 + 1.000 = 1.540</td><td class="num">0.770</td><td class="num">0.299</td></tr>
 <tr><td class="num">1</td><td class="num">2</td><td class="num">−0.416 + 1.000 = 0.584</td><td class="num">0.292</td><td class="num">0.185</td></tr>
@@ -520,26 +520,26 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <div class="tw"><table class="tbl">
 <tr><th>Sinusoidal flaw</th><th>RoPE</th></tr>
 <tr><td>content and position mixed</td><td>the residual stream stays pure content</td></tr>
-<tr><td>cross terms in the score</td><td>none; rotation only changes the angle between \(q\) and \(k\)</td></tr>
+<tr><td>cross terms in the score</td><td>none. Rotation only changes the angle between \(q\) and \(k\)</td></tr>
 <tr><td>distance property destroyed by \(W_Q, W_K\)</td><td>rotation is applied after them, so the score depends exactly on the gap</td></tr>
 <tr><td>position must survive all layers</td><td>applied fresh in every layer</td></tr>
 <tr><td>content distorted by an added vector</td><td>rotation preserves length</td></tr>
 </table></div>
-<p>A bonus: summed over many frequencies, the cosines drift out of phase as the offset grows, so on average far-apart tokens interact more weakly (a soft "long-term decay", not a rule). The angles depend only on position and pair index, not on layer, head or content, so one table of cos and sin values is computed once and reused everywhere, and the KV cache can store keys already rotated. What RoPE does not fix: past the training length the slow pairs still reach angles never seen in training. That is the subject of the <a href="long-context.html">long context post</a>.</p>
+<p>A bonus. Summed over many frequencies, the cosines drift out of phase as the offset grows, so on average far-apart tokens interact more weakly (a soft "long-term decay", not a rule). The angles depend only on position and pair index, not on layer, head or content, so one table of cos and sin values is computed once and reused everywhere, and the KV cache can store keys already rotated. What RoPE does not fix. Past the training length the slow pairs still reach angles never seen in training. That is the subject of the <a href="long-context.html">long context post</a>.</p>
 
 <h2 id="pairs">Why pairs</h2>
-<p>Two reasons, which are really one. First, a rotation needs a plane: we want a length-preserving operation whose angle grows with position, so that <span class="nw">\(R_m^\top R_n = R_{n-m}\).</span> In one dimension the only length-preserving linear maps are multiplying by 1 and by −1, with no continuous angle in between. Two dimensions is the smallest unit. Second, it is the same circle as before: in the sinusoidal code, moving from \(m\) to \(m + k\) rotated the point \((\sin wm, \cos wm)\) by <span class="nw">\(kw\).</span> RoPE takes that rotation and applies it directly to \(q\) and <span class="nw">\(k\).</span></p>
+<p>Two reasons, which are really one. First, a rotation needs a plane. We want a length-preserving operation whose angle grows with position, so that <span class="nw">\(R_m^\top R_n = R_{n-m}\).</span> In one dimension the only length-preserving linear maps are multiplying by 1 and by −1, with no continuous angle in between. Two dimensions is the smallest unit. Second, it is the same circle as before. In the sinusoidal code, moving from \(m\) to \(m + k\) rotated the point \((\sin wm, \cos wm)\) by <span class="nw">\(kw\).</span> RoPE takes that rotation and applies it directly to \(q\) and <span class="nw">\(k\).</span></p>
 <details class="more">
 <summary>The complex-number view</summary>
-<p>Treat a pair \((x, y)\) as the complex number <span class="nw">\(x + iy\).</span> Rotation by \(\theta\) is multiplication by <span class="nw">\(e^{i\theta}\):</span></p>
+<p>Treat a pair \((x, y)\) as the complex number <span class="nw">\(x + iy\).</span> Rotation by \(\theta\) is multiplication by <span class="nw">\(e^{i\theta}\).</span></p>
 \[ \tilde q_j = q_j\, e^{i m w_j} \]
 \[ \tilde k_j = k_j\, e^{i n w_j} \]
 \[ \tilde q_j \cdot \tilde k_j = \operatorname{Re}\big(\tilde q_j\, \overline{\tilde k_j}\big) = \operatorname{Re}\big(q_j\, \overline{k_j}\; e^{i(m-n)w_j}\big) \]
-<p>Only \(m - n\) survives. Any rotation in \(d'\) dimensions decomposes into independent rotations in \(d'/2\) planes, so pairs are the natural building block: multi-scale (one frequency per plane), cheap (no matrix multiply) and the algebra works block by block.</p>
+<p>Only \(m - n\) survives. Any rotation in \(d'\) dimensions decomposes into independent rotations in \(d'/2\) planes, so pairs are the natural building block. Multi-scale (one frequency per plane), cheap (no matrix multiply) and the algebra works block by block.</p>
 </details>
 
 <h2 id="nope">No position encoding at all</h2>
-<p>A surprising result (Kazemnejad et al., 2023): a decoder with nothing added for position can work out positions itself, because the causal mask breaks the symmetry. Position \(t\) sees exactly \(t\) tokens, and that count can be measured.</p>
+<p>A surprising result (Kazemnejad et al., 2023). A decoder with nothing added for position can work out positions itself, because the causal mask breaks the symmetry. Position \(t\) sees exactly \(t\) tokens, and that count can be measured.</p>
 <figure>
 <svg viewBox="0 0 680 228" role="img" aria-label="Bars of height 1, 1/2, 1/3 up to 1/6 for positions 1 to 6: the output of a uniform attention head that reads only BOS.">
 <rect x="40" y="50.0" width="60" height="120.0" rx="4" class="fb" style="opacity:.8"/>
@@ -565,14 +565,14 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>How a model can count with attention alone.</figcaption>
 </figure>
 \[ o_t = \sum_{j=1}^{t} \frac{1}{t}\, v_j = \frac{1}{t} \]
-<p>Later layers can compare these values to get relative position. On small models and synthetic tasks, NoPE matched or beat explicit encodings at generalizing to longer sequences, since there is no position input that can go out of range. The caveats are real: \(1/1000\) and \(1/1001\) differ by about <span class="nw">\(10^{-6}\),</span> later work found NoPE also fails past some length, it only works with a causal mask, and large models still use RoPE, because handing the model positions is easier than making it learn to count.</p>
+<p>Later layers can compare these values to get relative position. On small models and synthetic tasks, NoPE matched or beat explicit encodings at generalizing to longer sequences, since there is no position input that can go out of range. The caveats are real. \(1/1000\) and \(1/1001\) differ by about <span class="nw">\(10^{-6}\),</span> later work found NoPE also fails past some length, it only works with a causal mask, and large models still use RoPE, because handing the model positions is easier than making it learn to count.</p>
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">
-<li>The <a href="../notes/position-encoding.html">position encoding note</a>: interview questions and short answers.</li>
-<li>Previous: <a href="attention.html">Attention and the decoder-only transformer</a>. Next: <a href="long-context.html">Long context</a>.</li>
+<li>The <a href="../notes/position-encoding.html">position encoding note</a>. Interview questions and short answers.</li>
+<li>Previous. <a href="attention.html">Attention and the decoder-only transformer</a>. Next. <a href="long-context.html">Long context</a>.</li>
 <li><a href="https://arxiv.org/abs/1706.03762">Vaswani et al., "Attention Is All You Need," 2017.</a></li>
-<li><a href="https://arxiv.org/abs/2104.09864">Su et al., "RoFormer: Enhanced Transformer with Rotary Position Embedding," 2021.</a></li>
+<li><a href="https://arxiv.org/abs/2104.09864">Su et al., "RoFormer. Enhanced Transformer with Rotary Position Embedding," 2021.</a></li>
 <li><a href="https://arxiv.org/abs/2108.12409">Press et al., "Train Short, Test Long" (ALiBi), 2021.</a></li>
 <li><a href="https://arxiv.org/abs/2305.19466">Kazemnejad et al., "The Impact of Positional Encoding on Length Generalization in Transformers," 2023.</a></li>
 </ul>

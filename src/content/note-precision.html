@@ -92,6 +92,19 @@ details.qa>summary{padding:12px 0;font-weight:500}
 details.qa>div{padding:0 0 10px 22px}
 blockquote.aside{margin:1.2em 0}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
 <h1>Precision and quantization</h1>
@@ -120,8 +133,8 @@ blockquote.aside{margin:1.2em 0}
 </ol></nav>
 
 <h2 id="bits">Bits per number</h2>
-<p>Every parameter, activation and gradient is a number, and the GPU stores each number in a fixed number of bits. “fp16” means a floating-point number stored in 16 bits (2 bytes); fp32 uses 32 bits (4 bytes). Fewer bits per number means less memory and faster math, but fewer distinct values can be represented.</p>
-<p>Memory for the weights of a 7B model:</p>
+<p>Every parameter, activation and gradient is a number, and the GPU stores each number in a fixed number of bits. “fp16” means a floating-point number stored in 16 bits (2 bytes). Fp32 uses 32 bits (4 bytes). Fewer bits per number means less memory and faster math, but fewer distinct values can be represented.</p>
+<p>Memory for the weights of a 7B model.</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -155,9 +168,9 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 
 <h2 id="sci">Binary scientific notation</h2>
-<p>In decimal we write <span class="nw">\(12 = 1.2 \times 10^1\).</span> Computers do the same in binary: \[\text{value} = (\pm)\; 1.x \times 2^{\,\text{exponent}}\] where \(x\) is a string of binary digits after the point.</p>
-<p><strong>Example: 12.</strong> In binary <span class="nw">\(12 = 1100_2\).</span> Move the point three places left: <span class="nw">\(1100_2 = 1.100_2 \times 2^3\).</span> Check: <span class="nw">\(1.1_2 = 1 + \tfrac12 = 1.5\),</span> and <span class="nw">\(1.5 \times 8 = 12\).</span></p>
-<p><strong>The four sign and exponent cases</strong>, all with <span class="nw">\(1.5 = 1.1_2\):</span></p>
+<p>In decimal we write <span class="nw">\(12 = 1.2 \times 10^1\).</span> Computers do the same in binary. \[\text{value} = (\pm)\; 1.x \times 2^{\,\text{exponent}}\] where \(x\) is a string of binary digits after the point.</p>
+<p><strong>Example. 12.</strong> In binary <span class="nw">\(12 = 1100_2\).</span> Move the point three places left. <span class="nw">\(1100_2 = 1.100_2 \times 2^3\).</span> Check. <span class="nw">\(1.1_2 = 1 + \tfrac12 = 1.5\),</span> and <span class="nw">\(1.5 \times 8 = 12\).</span></p>
+<p><strong>The four sign and exponent cases</strong>, all with <span class="nw">\(1.5 = 1.1_2\).</span></p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -189,8 +202,8 @@ blockquote.aside{margin:1.2em 0}
 </tr>
 
 </table></div>
-<p>The sign of the <em>number</em> and the sign of the <em>exponent</em> are separate things: the sign says positive or negative, the exponent says big or small.</p>
-<p><strong>My question: why does it have to start with “1.”?</strong> In decimal the leading digit can be 1 to 9. In binary the only nonzero digit is 1, so after moving the point to just after the first nonzero digit, the number <em>always</em> starts with \(1.\) Since it is always 1, it is not stored at all (the <em>hidden bit</em>). This gives one extra bit of precision for free.</p>
+<p>The sign of the <em>number</em> and the sign of the <em>exponent</em> are separate things. The sign says positive or negative, the exponent says big or small.</p>
+<p><strong>My question. Why does it have to start with “1.”?</strong> In decimal the leading digit can be 1 to 9. In binary the only nonzero digit is 1, so after moving the point to just after the first nonzero digit, the number <em>always</em> starts with \(1.\) Since it is always 1, it is not stored at all (the <em>hidden bit</em>). This gives one extra bit of precision for free.</p>
 
 <h2 id="fields">The three fields of a float</h2>
 <p>A float is three fields, side by side.</p>
@@ -240,40 +253,40 @@ blockquote.aside{margin:1.2em 0}
 </figure>
 </div>
 <ul>
-<li><strong>Sign</strong> (1 bit): 0 for positive, 1 for negative.</li>
-<li><strong>Exponent</strong> (\(b\) bits): stored as an unsigned integer <span class="nw">\(y\),</span> and the real exponent is <span class="nw">\(y - \text{bias}\).</span></li>
-<li><strong>Mantissa</strong> (the rest): the digits \(x\) after “\(1.\)”.</li>
+<li><strong>Sign</strong> (1 bit). 0 for positive, 1 for negative.</li>
+<li><strong>Exponent</strong> (\(b\) bits). Stored as an unsigned integer <span class="nw">\(y\),</span> and the real exponent is <span class="nw">\(y - \text{bias}\).</span></li>
+<li><strong>Mantissa</strong> (the rest). The digits \(x\) after “\(1.\)”.</li>
 </ul>
 <p>\[\text{value} = (-1)^{\text{sign}} \times 1.x \times 2^{\,y - \text{bias}}, \qquad \text{bias} = 2^{\,b-1} - 1.\]</p>
 <p><strong>Why a bias.</strong> \(y\) is stored as a plain non-negative integer, but we need negative exponents for small numbers. Subtracting a bias near the middle of the range gives about as many negative exponents as positive ones. For fp16, <span class="nw">\(b = 5\),</span> so \(y \in \{0, \dots, 31\}\) and bias <span class="nw">\(= 2^4 - 1 = 15\).</span> The bit counts are fixed by the IEEE standard (bf16 is a Google format), not chosen by us.</p>
 <details class="more">
-<summary>Worked example: encoding 12 in fp16</summary>
+<summary>Worked example. Encoding 12 in fp16</summary>
 <p>fp16 is 1 + 5 + 10 = 16 bits. Encode 12.</p>
 <ul>
-<li>sign: positive, so <code>0</code></li>
-<li>exponent: need <span class="nw">\(y - 15 = 3\),</span> so \(y = 18 =\) <code>10010</code></li>
-<li>mantissa: <span class="nw">\(1.1000000000_2\),</span> store the part after the point: <code>1000000000</code></li>
+<li>Sign. Positive, so <code>0</code></li>
+<li>exponent. Need <span class="nw">\(y - 15 = 3\),</span> so \(y = 18 =\) <code>10010</code></li>
+<li>mantissa. <span class="nw">\(1.1000000000_2\),</span> store the part after the point. <code>1000000000</code></li>
 </ul>
-<p>\[12 = \texttt{0 10010 1000000000}\] The other three cases: \(-12 = \texttt{1 10010 1000000000}\) (only the sign bit flips); <span class="nw">\(0.1875\):</span> need <span class="nw">\(y - 15 = -3\),</span> <span class="nw">\(y = 12 = \texttt{01100}\),</span> so <span class="nw">\(\texttt{0 01100 1000000000}\);</span> and <span class="nw">\(-0.1875 = \texttt{1 01100 1000000000}\).</span></p>
+<p>\[12 = \texttt{0 10010 1000000000}\] The other three cases. \(-12 = \texttt{1 10010 1000000000}\) (only the sign bit flips). <span class="nw">\(0.1875\).</span> Need <span class="nw">\(y - 15 = -3\),</span> <span class="nw">\(y = 12 = \texttt{01100}\),</span> so <span class="nw">\(\texttt{0 01100 1000000000}\).</span> And <span class="nw">\(-0.1875 = \texttt{1 01100 1000000000}\).</span></p>
 </details>
 <p><strong>Spacing.</strong> With 10 mantissa bits, neighbouring values of \(1.x\) differ by <span class="nw">\(2^{-10}\).</span> Near 12 (exponent 3) the gap between representable numbers is <span class="nw">\(2^{3} \times 2^{-10} = 2^{-7} \approx 0.0078\).</span> Near 1 the gap is <span class="nw">\(2^{-10} \approx 0.001\).</span> The gap grows with the size of the number, so the <em>relative</em> precision is roughly constant.</p>
 
 <h2 id="special">Zero, subnormals, infinity and NaN</h2>
 <p>Normal numbers use \(y = 1\) to <span class="nw">\(30\),</span> giving exponents \(-14\) to \(+15\) in fp16. The two extreme values of \(y\) are reserved.</p>
-<p><strong><span class="nw">\(y = 0\):</span> zero and subnormals.</strong> With the hidden 1, every normal number is <span class="nw">\(1.x \times 2^{\text{something}}\),</span> which can never be 0. So all-zero exponent bits mean “the leading digit is 0, not 1”, with exponent fixed at <span class="nw">\(-14\):</span></p>
+<p><strong><span class="nw">\(y = 0\).</span> Zero and subnormals.</strong> With the hidden 1, every normal number is <span class="nw">\(1.x \times 2^{\text{something}}\),</span> which can never be 0. So all-zero exponent bits mean “the leading digit is 0, not 1”, with exponent fixed at <span class="nw">\(-14\).</span></p>
 <ul>
 <li>\(\texttt{0 00000 0000000000} = 0\)</li>
 <li><span class="nw">\(\texttt{0 00000 0000000001} = 0.0000000001_2 \times 2^{-14} = 2^{-24} \approx 6 \times 10^{-8}\),</span> the smallest positive fp16 number.</li>
 </ul>
 <p>These <em>subnormals</em> fill the gap between 0 and the smallest normal number <span class="nw">\(2^{-14} \approx 6 \times 10^{-5}\),</span> so values shrink gradually to zero instead of jumping.</p>
-<p><strong><span class="nw">\(y = 31\):</span> infinity and NaN.</strong> Some results have no real value: \(65{,}504 \times 2\) (overflow), <span class="nw">\(1/0\),</span> <span class="nw">\(0/0\),</span> <span class="nw">\(\infty - \infty\).</span> Instead of crashing, the hardware returns a code:</p>
+<p><strong><span class="nw">\(y = 31\).</span> Infinity and NaN.</strong> Some results have no real value. \(65{,}504 \times 2\) (overflow), <span class="nw">\(1/0\),</span> <span class="nw">\(0/0\),</span> <span class="nw">\(\infty - \infty\).</span> Instead of crashing, the hardware returns a code.</p>
 <ul>
 <li>\(\texttt{0 11111 0000000000} = +\infty\) (sign bit 1 gives <span class="nw">\(-\infty\))</span></li>
 <li><code>11111</code> with any nonzero mantissa \(=\) NaN (“not a number”)</li>
 </ul>
-<p>These are the <code>inf</code> and <code>NaN</code> seen in training. NaN <em>spreads</em>: any operation involving a NaN gives NaN, so one bad value can poison the whole loss.</p>
+<p>These are the <code>inf</code> and <code>NaN</code> seen in training. NaN <em>spreads</em>. Any operation involving a NaN gives NaN, so one bad value can poison the whole loss.</p>
 <p><strong>Why the extremes.</strong> With zero at the bottom and infinity at the top, the bit patterns of positive numbers sort in the same order as their values, which keeps comparisons simple in hardware.</p>
-<p><strong>fp16 limits:</strong> largest <span class="nw">\(= 1.1111111111_2 \times 2^{15} = (2 - 2^{-10}) \times 2^{15} = 65{,}504\);</span> smallest normal <span class="nw">\(2^{-14}\);</span> smallest subnormal <span class="nw">\(2^{-24}\).</span></p>
+<p><strong>fp16 limits.</strong> Largest <span class="nw">\(= 1.1111111111_2 \times 2^{15} = (2 - 2^{-10}) \times 2^{15} = 65{,}504\).</span> Smallest normal <span class="nw">\(2^{-14}\).</span> Smallest subnormal <span class="nw">\(2^{-24}\).</span></p>
 
 <h2 id="formats">fp32, fp16, bf16 and fp8</h2>
 <div class="tw"><table class="tbl">
@@ -331,10 +344,10 @@ blockquote.aside{margin:1.2em 0}
 
 </table></div>
 <ul>
-<li><strong>Exponent bits set the range</strong>: how big or small a number can be.</li>
-<li><strong>Mantissa bits set the precision</strong>: how close together neighbouring numbers are.</li>
+<li><strong>Exponent bits set the range</strong>. How big or small a number can be.</li>
+<li><strong>Mantissa bits set the precision</strong>. How close together neighbouring numbers are.</li>
 </ul>
-<p><strong>fp16 vs bf16.</strong> bf16 moves 3 bits from the mantissa to the exponent.</p>
+<p><strong>Fp16 vs bf16.</strong> bf16 moves 3 bits from the mantissa to the exponent.</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -367,15 +380,15 @@ blockquote.aside{margin:1.2em 0}
 
 </table></div>
 <p>So bf16 is <strong>less precise but covers a much larger range</strong>. It has fp32’s range, so overflow and underflow essentially never happen, and no loss scaling is needed. It is also just the top 16 bits of fp32 (same sign, same 8 exponent bits, first 7 mantissa bits), so converting fp32 to bf16 is a cheap truncation and round.</p>
-<p><strong>fp8</strong> plays the same game with 8 bits. E4M3 keeps more precision (weights, activations); E5M2 keeps more range (gradients). Both are so coarse that each tensor also carries its own scale factor.</p>
+<p><strong>fp8</strong> plays the same game with 8 bits. E4M3 keeps more precision (weights, activations). E5M2 keeps more range (gradients). Both are so coarse that each tensor also carries its own scale factor.</p>
 
 <h2 id="rounding">Why rounding does not hurt training</h2>
-<p>In bf16 every number is rounded to the nearest representable value, with relative error at most about <span class="nw">\(0.4\%\).</span> Example: the true gradient is <span class="nw">\(0.1234\),</span> bf16 stores about <span class="nw">\(0.1235\).</span> Two reasons this does not hurt:</p>
+<p>In bf16 every number is rounded to the nearest representable value, with relative error at most about <span class="nw">\(0.4\%\).</span> Example. The true gradient is <span class="nw">\(0.1234\),</span> bf16 stores about <span class="nw">\(0.1235\).</span> Two reasons this does not hurt.</p>
 <ol>
 <li><strong>It is buried in bigger noise.</strong> A minibatch gradient is already a noisy estimate of the true gradient, often off by tens of percent. A \(0.4\%\) rounding error on top changes nothing.</li>
 <li><strong>It goes both ways.</strong> Some values round up, some down. Over millions of numbers and thousands of steps, the errors mostly cancel.</li>
 </ol>
-<p>Range matters more than precision: gradients and activations can span \(10^{-8}\) to <span class="nw">\(10^{5}\).</span> In fp16 the extremes overflow to <code>inf</code> or underflow to 0, which breaks training. In bf16 they survive, slightly rounded.</p>
+<p>Range matters more than precision. Gradients and activations can span \(10^{-8}\) to <span class="nw">\(10^{5}\).</span> In fp16 the extremes overflow to <code>inf</code> or underflow to 0, which breaks training. In bf16 they survive, slightly rounded.</p>
 
 <h2 id="lost">Lost updates</h2>
 <figure>
@@ -392,7 +405,7 @@ blockquote.aside{margin:1.2em 0}
 </svg>
 <figcaption>Near 1, bf16 can only store values 0.0078 apart. An update of 0.001 rounds straight back.</figcaption>
 </figure>
-<p>Weight <span class="nw">\(w = 1.0\),</span> update \(\Delta = 0.001\) (learning rate times gradient). Near 1 the bf16 values are \[1.0, \quad 1.0078, \quad 1.0156, \quad \dots\] Apply the update in bf16: \[1.0 + 0.001 = 1.001 \;\to\; \text{rounds to } 1.0\] The update is <strong>completely lost</strong>. Unlike ordinary rounding, this error does not cancel: the same thing happens every step.</p>
+<p>Weight <span class="nw">\(w = 1.0\),</span> update \(\Delta = 0.001\) (learning rate times gradient). Near 1 the bf16 values are \[1.0, \quad 1.0078, \quad 1.0156, \quad \dots\] Apply the update in bf16. \[1.0 + 0.001 = 1.001 \;\to\; \text{rounds to } 1.0\] The update is <strong>completely lost</strong>. Unlike ordinary rounding, this error does not cancel. The same thing happens every step.</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -424,7 +437,7 @@ blockquote.aside{margin:1.2em 0}
 </tr>
 
 </table></div>
-<p>The weight should have doubled and never moves. The cause: the update is tiny compared with the weight (<span class="nw">\(0.001/1 = 0.1\%\))</span>, below bf16’s \(0.4\%\) step. Real updates are often \(10^{-4}\) to \(10^{-6}\) of the weight, so this would happen everywhere.</p>
+<p>The weight should have doubled and never moves. The cause. The update is tiny compared with the weight (<span class="nw">\(0.001/1 = 0.1\%\))</span>, below bf16’s \(0.4\%\) step. Real updates are often \(10^{-4}\) to \(10^{-6}\) of the weight, so this would happen everywhere.</p>
 <p>(The same issue appears when summing many small numbers, as inside a matrix multiply. That is why GPUs accumulate matmul results in fp32 even when the inputs are bf16.)</p>
 
 <h2 id="mixed">Mixed precision and fp32 master weights</h2>
@@ -470,14 +483,14 @@ blockquote.aside{margin:1.2em 0}
 <figcaption>One training step. Matrix multiplies run in 16 bits. The update runs in 32 bits.</figcaption>
 </figure>
 <p><strong>Setup.</strong> One weight, starting value <span class="nw">\(1.0\).</span> Learning rate <span class="nw">\(0.001\).</span> Plain SGD for now (Adam later). Suppose every step the gradient is <span class="nw">\(g = -1\),</span> so each update is <span class="nw">\(-0.001 \times (-1) = +0.001\).</span></p>
-<p>At the start: master <span class="nw">\(= 1.0\),</span> working copy \(=\) master rounded to bf16 <span class="nw">\(= 1.0\).</span></p>
+<p>At the start. Master <span class="nw">\(= 1.0\),</span> working copy \(=\) master rounded to bf16 <span class="nw">\(= 1.0\).</span></p>
 <p><strong>One training step.</strong></p>
 <ol>
 <li><strong>Forward pass, in bf16.</strong> The input passes through the network using the <strong>working copy</strong> (<span class="nw">\(1.0\))</span>, giving a loss.</li>
-<li><strong>Backward pass, in bf16.</strong> Backprop gives the gradient, also in bf16: <span class="nw">\(g = -1.0\).</span></li>
+<li><strong>Backward pass, in bf16.</strong> Backprop gives the gradient, also in bf16. <span class="nw">\(g = -1.0\).</span></li>
 <li><strong>Convert the gradient to fp32.</strong> <span class="nw">\(g = -1.0\),</span> same value, now in 32 bits.</li>
 <li><strong>Update the master weight, in fp32.</strong> \[\text{master} = 1.0 - 0.001 \times (-1.0) = 1.001\] fp32 can store \(1.001\) (its gap near 1 is <span class="nw">\(2^{-23} \approx 10^{-7}\))</span>, so the update is kept.</li>
-<li><strong>Make a new working copy.</strong> Round the master to bf16: <span class="nw">\(1.001 \to 1.0\).</span> The working copy has not moved yet, but the master has.</li>
+<li><strong>Make a new working copy.</strong> Round the master to bf16. <span class="nw">\(1.001 \to 1.0\).</span> The working copy has not moved yet, but the master has.</li>
 </ol>
 <p>Then go back to step 1 for the next batch.</p>
 <p><strong>Over several steps.</strong></p>
@@ -522,10 +535,10 @@ blockquote.aside{margin:1.2em 0}
 </tr>
 
 </table></div>
-<p>At step 4, \(1.004\) is closer to \(1.0078\) than to <span class="nw">\(1.0\),</span> so it rounds up. The master moves smoothly; the working copy moves in jumps of <span class="nw">\(0.0078\),</span> but it <em>does</em> move, because the master keeps count underneath. Without the master, every step would compute \(1.0 + 0.001 = 1.001 \to 1.0\) and the weight would never change.</p>
+<p>At step 4, \(1.004\) is closer to \(1.0078\) than to <span class="nw">\(1.0\),</span> so it rounds up. The master moves smoothly. The working copy moves in jumps of <span class="nw">\(0.0078\),</span> but it <em>does</em> move, because the master keeps count underneath. Without the master, every step would compute \(1.0 + 0.001 = 1.001 \to 1.0\) and the weight would never change.</p>
 <details class="more">
 <summary>Check. At step 12 the master is 1.012. What is the working copy?</summary>
-<p>My first answer was <span class="nw">\(1.0078\),</span> which is wrong. Compare distances: \(1.012 - 1.0078 = 0.0042\) and <span class="nw">\(1.0156 - 1.012 = 0.0036\).</span> \(1.0156\) is closer (the halfway point is <span class="nw">\(1.0117\),</span> and \(1.012\) is just past it). Rounding goes to the <strong>nearest</strong> value, not down, which is also why step 4 jumped early.</p>
+<p>My first answer was <span class="nw">\(1.0078\),</span> which is wrong. Compare distances. \(1.012 - 1.0078 = 0.0042\) and <span class="nw">\(1.0156 - 1.012 = 0.0036\).</span> \(1.0156\) is closer (the halfway point is <span class="nw">\(1.0117\),</span> and \(1.012\) is just past it). Rounding goes to the <strong>nearest</strong> value, not down, which is also why step 4 jumped early.</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -568,7 +581,7 @@ blockquote.aside{margin:1.2em 0}
 <td>16-bit</td>
 </tr>
 <tr>
-<td>Gradient converted up; Adam’s <span class="nw">\(m\),</span> <span class="nw">\(v\);</span> \(w \leftarrow w - \Delta\)</td>
+<td>Gradient converted up. Adam’s <span class="nw">\(m\),</span> <span class="nw">\(v\).</span> \(w \leftarrow w - \Delta\)</td>
 <td><strong>32-bit</strong></td>
 </tr>
 <tr>
@@ -578,7 +591,7 @@ blockquote.aside{margin:1.2em 0}
 
 </table></div>
 <p><strong>Why not use the fp32 copy everywhere?</strong> The forward and backward passes are almost all matrix multiplies over billions of numbers. On a GPU, bf16 matmuls run several times faster than fp32 and move half as much data. The weight update is one addition per weight, so doing it in fp32 is cheap.</p>
-<p><strong>Memory: 16 bytes per parameter</strong> (mixed precision with Adam):</p>
+<p><strong>Memory. 16 bytes per parameter</strong> (mixed precision with Adam).</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -616,7 +629,7 @@ blockquote.aside{margin:1.2em 0}
 <p>A 7B model needs about \(7 \times 16 = 112\) GB for these alone, before activations (more below).</p>
 
 <h2 id="where">Where the 16 bytes live</h2>
-<p><strong>My question: are the 16 bytes per parameter stored in RAM, then sent to the GPU?</strong> No. A GPU has its <strong>own memory</strong>, separate from the computer’s RAM, and during training everything lives there.</p>
+<p><strong>My question. Are the 16 bytes per parameter stored in RAM, then sent to the GPU?</strong> No. A GPU has its <strong>own memory</strong>, separate from the computer’s RAM, and during training everything lives there.</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -643,10 +656,10 @@ blockquote.aside{margin:1.2em 0}
 </tr>
 
 </table></div>
-<p>The GPU only computes quickly on numbers in its own memory; reading from CPU RAM is about 60 times slower. RAM is used only for loading the checkpoint, saving, or offloading.</p>
+<p>The GPU only computes quickly on numbers in its own memory. Reading from CPU RAM is about 60 times slower. RAM is used only for loading the checkpoint, saving, or offloading.</p>
 <details class="more">
 <summary>Moving the model and data to the GPU in PyTorch</summary>
-<p><strong>My follow-up: it does not go to the GPU automatically, we call <code>.to(device)</code>.</strong> Right. In PyTorch every tensor is created in CPU RAM by default:</p>
+<p><strong>My follow-up. It does not go to the GPU automatically, we call <code>.to(device)</code>.</strong> Right. In PyTorch every tensor is created in CPU RAM by default.</p>
 <pre><code>device = &quot;cuda&quot;
 model = MyModel()              # 1. weights created in CPU RAM (fp32)
 model.to(device)               # 2. weights copied to GPU memory
@@ -660,7 +673,7 @@ for x, y in loader:
     optimizer.step()           # 7. Adam&#39;s m, v created on GPU (first step)
     optimizer.zero_grad()</code></pre>
 <ol>
-<li><code>MyModel()</code> creates fp32 weights in CPU RAM.</li>
+<li><code>MyModel()</code> Creates fp32 weights in CPU RAM.</li>
 <li><code>.to(device)</code> copies them to GPU memory.</li>
 <li>The optimizer only holds references to the parameters. Create it <em>after</em> <code>.to(device)</code> so it points at the GPU copies.</li>
 <li>Each batch must be moved too. Forgetting this gives “expected all tensors to be on the same device”.</li>
@@ -668,12 +681,12 @@ for x, y in loader:
 <li><code>backward()</code> creates each gradient on its parameter’s device.</li>
 <li>Adam’s \(m\) and \(v\) are created lazily on the first <code>step()</code>, on the parameters’ device.</li>
 </ol>
-<p>So you move the model and the data; everything derived from them appears on the GPU by itself.</p>
-<p><strong>Detail: in plain PyTorch AMP the parameters stay fp32 and <em>are</em> the master weights.</strong> Autocast keeps no permanent bf16 copy; it casts each weight to bf16 on the fly when a matmul uses it, then discards the cast. Gradients in <code>.grad</code> are then fp32. The 16 bytes still add up: fp32 params 4 + fp32 grads 4 + \(m\) 4 + \(v\) 4. The table with separate bf16 weights and gradients describes DeepSpeed and Megatron. Same idea either way: matmuls in 16 bits, update in 32 bits.</p>
-<p><strong>Pretrained models</strong> can skip the CPU step:</p>
+<p>So you move the model and the data. Everything derived from them appears on the GPU by itself.</p>
+<p><strong>Detail. In plain PyTorch AMP the parameters stay fp32 and <em>are</em> the master weights.</strong> Autocast keeps no permanent bf16 copy. It casts each weight to bf16 on the fly when a matmul uses it, then discards the cast. Gradients in <code>.grad</code> are then fp32. The 16 bytes still add up. Fp32 params 4 + fp32 grads 4 + \(m\) 4 + \(v\) 4. The table with separate bf16 weights and gradients describes DeepSpeed and Megatron. Same idea either way. Matmuls in 16 bits, update in 32 bits.</p>
+<p><strong>Pretrained models</strong> can skip the CPU step.</p>
 <pre><code>model = AutoModelForCausalLM.from_pretrained(
     &quot;meta-llama/Llama-3-8B&quot;, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;)</code></pre>
-<p>This loads bf16 weights straight onto the available GPUs. It matters for big models: 70B in fp32 would need 280 GB of CPU RAM just to build the model.</p>
+<p>This loads bf16 weights straight onto the available GPUs. It matters for big models. 70B in fp32 would need 280 GB of CPU RAM just to build the model.</p>
 </details>
 <p><strong>So a 7B model needs 112 GB of GPU memory?</strong> For training with Adam, yes, before activations.</p>
 <div class="tw"><table class="tbl">
@@ -703,25 +716,25 @@ for x, y in loader:
 
 </table></div>
 <p>Activations grow with batch \(\times\) sequence length \(\times\) width \(\times\) layers. <strong>Activation checkpointing</strong> keeps only some layers’ outputs and recomputes the rest during backward, trading compute for memory.</p>
-<p>112 GB does not fit on one 80 GB GPU. Options:</p>
+<p>112 GB does not fit on one 80 GB GPU. Options.</p>
 <ul>
-<li><strong>Sharding (ZeRO / FSDP):</strong> split the 16 bytes per parameter across GPUs; with 8 GPUs each holds about 14 GB. Standard.</li>
-<li><strong>Offloading (ZeRO-Offload):</strong> keep fp32 master weights and Adam states (12 of the 16 bytes) in CPU RAM and run Adam on the CPU. Fewer GPUs, but slower because of PCIe.</li>
-<li><strong>LoRA:</strong> freeze the base weights (2 bytes each, no gradients, no Adam states), train small adapters. About 14 GB plus a little.</li>
-<li><strong>QLoRA:</strong> same with 4-bit frozen weights, about 3.5 GB. Fits a 7B fine-tune on one consumer GPU. The <a href="lora.html">LoRA and QLoRA note</a> has the details.</li>
+<li><strong>Sharding (ZeRO / FSDP).</strong> Split the 16 bytes per parameter across GPUs. With 8 GPUs each holds about 14 GB. Standard.</li>
+<li><strong>Offloading (ZeRO-Offload).</strong> Keep fp32 master weights and Adam states (12 of the 16 bytes) in CPU RAM and run Adam on the CPU. Fewer GPUs, but slower because of PCIe.</li>
+<li><strong>LoRA.</strong> Freeze the base weights (2 bytes each, no gradients, no Adam states), train small adapters. About 14 GB plus a little.</li>
+<li><strong>QLoRA.</strong> Same with 4-bit frozen weights, about 3.5 GB. Fits a 7B fine-tune on one consumer GPU. The <a href="lora.html">LoRA and QLoRA note</a> has the details.</li>
 </ul>
 
 <h2 id="scaling">Loss scaling</h2>
-<p><strong>The problem: underflow.</strong> fp16’s smallest normal number is \(2^{-14} \approx 6 \times 10^{-5}\) and its smallest subnormal is <span class="nw">\(2^{-24} \approx 6 \times 10^{-8}\).</span> Anything below about \(3 \times 10^{-8}\) rounds to <strong>0</strong>. Gradients are often \(10^{-6}\) to <span class="nw">\(10^{-9}\),</span> especially in early layers.</p>
-<p>Example: true gradient <span class="nw">\(g = 10^{-8}\).</span> In fp16, <span class="nw">\(10^{-8} \to 0\),</span> the update is 0, and the weight never learns.</p>
-<p>This is a different failure from the bf16 one. There the <em>update</em> was too small to change the weight; here the <em>gradient itself</em> vanishes before the update.</p>
-<p><strong>The idea: scale up, then scale back.</strong> Multiply the loss by a big number \(S\) before backprop. By the chain rule every gradient is multiplied by <span class="nw">\(S\):</span> \[\frac{\partial (S \cdot L)}{\partial w} = S \cdot \frac{\partial L}{\partial w}.\] Why scaling only the loss is enough: backprop starts from \(\partial L / \partial L = 1\) and multiplies its way back through the layers. Starting from \(S\) instead of 1 makes every gradient down the chain \(S\) times bigger.</p>
+<p><strong>The problem. Underflow.</strong> Fp16’s smallest normal number is \(2^{-14} \approx 6 \times 10^{-5}\) and its smallest subnormal is <span class="nw">\(2^{-24} \approx 6 \times 10^{-8}\).</span> Anything below about \(3 \times 10^{-8}\) rounds to <strong>0</strong>. Gradients are often \(10^{-6}\) to <span class="nw">\(10^{-9}\),</span> especially in early layers.</p>
+<p>Example. True gradient <span class="nw">\(g = 10^{-8}\).</span> In fp16, <span class="nw">\(10^{-8} \to 0\),</span> the update is 0, and the weight never learns.</p>
+<p>This is a different failure from the bf16 one. There the <em>update</em> was too small to change the weight. Here the <em>gradient itself</em> vanishes before the update.</p>
+<p><strong>The idea. Scale up, then scale back.</strong> Multiply the loss by a big number \(S\) before backprop. By the chain rule every gradient is multiplied by <span class="nw">\(S\).</span> \[\frac{\partial (S \cdot L)}{\partial w} = S \cdot \frac{\partial L}{\partial w}.\] Why scaling only the loss is enough. Backprop starts from \(\partial L / \partial L = 1\) and multiplies its way back through the layers. Starting from \(S\) instead of 1 makes every gradient down the chain \(S\) times bigger.</p>
 <p><strong>One step, <span class="nw">\(S = 10{,}000\),</span> true gradient <span class="nw">\(g = 10^{-8}\),</span> loss <span class="nw">\(L = 2.5\).</span></strong></p>
 <ol>
-<li><strong>Forward pass, fp16:</strong> <span class="nw">\(L = 2.5\).</span></li>
-<li><strong>Scale the loss:</strong> <span class="nw">\(S \cdot L = 25{,}000\),</span> below <span class="nw">\(65{,}504\),</span> fits.</li>
-<li><strong>Backward on the scaled loss, fp16:</strong> gradient <span class="nw">\(= S \cdot g = 10^{-4}\),</span> above <span class="nw">\(6 \times 10^{-5}\),</span> a normal fp16 number. It <strong>survives</strong>.</li>
-<li><strong>Convert to fp32 and unscale:</strong> <span class="nw">\(10^{-4} / 10{,}000 = 10^{-8}\).</span> fp32 stores this easily (range down to <span class="nw">\(10^{-38}\))</span>.</li>
+<li><strong>Forward pass, fp16.</strong> <span class="nw">\(L = 2.5\).</span></li>
+<li><strong>Scale the loss.</strong> <span class="nw">\(S \cdot L = 25{,}000\),</span> below <span class="nw">\(65{,}504\),</span> fits.</li>
+<li><strong>Backward on the scaled loss, fp16.</strong> Gradient <span class="nw">\(= S \cdot g = 10^{-4}\),</span> above <span class="nw">\(6 \times 10^{-5}\),</span> a normal fp16 number. It <strong>survives</strong>.</li>
+<li><strong>Convert to fp32 and unscale.</strong> <span class="nw">\(10^{-4} / 10{,}000 = 10^{-8}\).</span> fp32 stores this easily (range down to <span class="nw">\(10^{-38}\))</span>.</li>
 <li><strong>Update the fp32 master weight</strong> with <span class="nw">\(10^{-8}\).</span></li>
 </ol>
 <div class="tw"><table class="tbl">
@@ -746,26 +759,26 @@ for x, y in loader:
 
 </table></div>
 <p>In practice \(S\) is a power of 2 (e.g. <span class="nw">\(2^{16} = 65{,}536\))</span>, so multiplying and dividing only changes the exponent and adds no rounding error.</p>
-<p><strong>The new problem: \(S\) too big.</strong> Another weight has gradient 10: \(10{,}000 \times 10 = 100{,}000 &gt; 65{,}504 \to\) <code>inf</code>. \(S\) must lift tiny gradients above underflow without overflowing the big ones, and the right value drifts during training.</p>
-<p><strong>Why bf16 skips this:</strong> its smallest normal number is about <span class="nw">\(10^{-38}\),</span> so \(10^{-8}\) is no problem.</p>
+<p><strong>The new problem. \(S\) too big.</strong> Another weight has gradient 10. \(10{,}000 \times 10 = 100{,}000 &gt; 65{,}504 \to\) <code>inf</code>. \(S\) must lift tiny gradients above underflow without overflowing the big ones, and the right value drifts during training.</p>
+<p><strong>Why bf16 skips this.</strong> Its smallest normal number is about <span class="nw">\(10^{-38}\),</span> so \(10^{-8}\) is no problem.</p>
 <details class="more">
 <summary>Working out dynamic loss scaling</summary>
-<p><strong>(a) A backward pass produces <code>inf</code>. What happens to the update?</strong> It should not be used. The <strong>whole step is skipped</strong>, even weights whose gradients look fine:</p>
+<p><strong>(a) A backward pass produces <code>inf</code>. What happens to the update?</strong> It should not be used. The <strong>whole step is skipped</strong>, even weights whose gradients look fine.</p>
 <ol>
-<li><strong>The true value is lost.</strong> <span class="nw">\(\infty / S = \infty\);</span> the real gradient cannot be recovered.</li>
+<li><strong>The true value is lost.</strong> <span class="nw">\(\infty / S = \infty\).</span> The real gradient cannot be recovered.</li>
 <li><strong>It spreads.</strong> Backprop combines gradients, so an <code>inf</code> easily becomes <code>NaN</code> elsewhere (<span class="nw">\(\infty - \infty\),</span> <span class="nw">\(\infty \times 0\))</span>. Rather than work out which gradients are trustworthy, drop the batch. One batch in thousands costs almost nothing.</li>
 </ol>
-<p>Applying it would be far worse: the weight becomes <code>inf</code>, every later forward pass gives <code>NaN</code>, and the run is dead.</p>
-<p><strong>(b) What does the <code>inf</code> say about \(S\)?</strong> \(S\) was too big, so make it smaller: <strong>halve it</strong> (PyTorch’s default). If the next step overflows too, halve again, so \(S\) drops quickly until gradients fit. Halving keeps \(S\) a power of 2, so scaling stays exact.</p>
-<p><strong>(c) 2<span>,</span>000 steps with no overflow. Why change \(S\)?</strong> My answer: try increasing \(S\) to make gradients more precise. The deeper reason: <strong>overflow is loud, underflow is silent.</strong></p>
+<p>Applying it would be far worse. The weight becomes <code>inf</code>, every later forward pass gives <code>NaN</code>, and the run is dead.</p>
+<p><strong>(b) What does the <code>inf</code> say about \(S\)?</strong> \(S\) was too big, so make it smaller. <strong>Halve it</strong> (PyTorch’s default). If the next step overflows too, halve again, so \(S\) drops quickly until gradients fit. Halving keeps \(S\) a power of 2, so scaling stays exact.</p>
+<p><strong>(c) 2<span>,</span>000 steps with no overflow. Why change \(S\)?</strong> My answer. Try increasing \(S\) to make gradients more precise. The deeper reason. <strong>Overflow is loud, underflow is silent.</strong></p>
 <ul>
 <li>\(S\) too big gives <code>inf</code>, which we detect, so we know to halve.</li>
-<li>\(S\) too small makes tiny gradients quietly become 0. No error, no <code>inf</code>; those weights just stop learning.</li>
+<li>\(S\) too small makes tiny gradients quietly become 0. No error, no <code>inf</code>. Those weights just stop learning.</li>
 </ul>
-<p>“No overflow for 2<span>,</span>000 steps” does not mean \(S\) is right; it may be far too small and we would never be told. Example: an overflow pushed \(S\) down to <span class="nw">\(1{,}024\),</span> and gradients have since shrunk.</p>
+<p>“No overflow for 2<span>,</span>000 steps” does not mean \(S\) is right. It may be far too small and we would never be told. Example. An overflow pushed \(S\) down to <span class="nw">\(1{,}024\),</span> and gradients have since shrunk.</p>
 <ul>
-<li><span class="nw">\(10^{-8} \times 1{,}024 \approx 10^{-5}\):</span> survives, but as a subnormal with fewer precise bits.</li>
-<li><span class="nw">\(10^{-11} \times 1{,}024 \approx 10^{-8} \to 0\):</span> lost, with no warning.</li>
+<li><span class="nw">\(10^{-8} \times 1{,}024 \approx 10^{-5}\).</span> Survives, but as a subnormal with fewer precise bits.</li>
+<li><span class="nw">\(10^{-11} \times 1{,}024 \approx 10^{-8} \to 0\).</span> Lost, with no warning.</li>
 </ul>
 <p>Doubling \(S\) now and then lifts these back up.</p>
 </details>
@@ -792,7 +805,7 @@ for x, y in loader:
 </tr>
 
 </table></div>
-<p>It is a probe: keep pushing \(S\) up against silent underflow, back off on loud overflow. If a doubling was too much, the cost is one skipped step. \(S\) ends up hovering just below the overflow point, the largest safe value.</p>
+<p>It is a probe. Keep pushing \(S\) up against silent underflow, back off on loud overflow. If a doubling was too much, the cost is one skipped step. \(S\) ends up hovering just below the overflow point, the largest safe value.</p>
 <pre><code>scaler = torch.cuda.amp.GradScaler()        # S starts at 65536
 for x, y in loader:
     with torch.autocast(&quot;cuda&quot;, dtype=torch.float16):
@@ -801,10 +814,10 @@ for x, y in loader:
     scaler.step(optimizer)          # unscale; skip if inf/NaN, else update
     scaler.update()                 # halve S on overflow, double after 2000 clean steps
     optimizer.zero_grad()</code></pre>
-<p>Catch: with gradient clipping, call <code>scaler.unscale_(optimizer)</code> before clipping, otherwise you clip gradients that are \(S\) times too big. With bf16, drop the <code>GradScaler</code> entirely.</p>
+<p>Catch. With gradient clipping, call <code>scaler.unscale_(optimizer)</code> before clipping, otherwise you clip gradients that are \(S\) times too big. With bf16, drop the <code>GradScaler</code> entirely.</p>
 
 <h2 id="nan">inf, 0 and NaN</h2>
-<p><strong>My question: overflow gives inf, underflow gives 0. What about NaN?</strong> NaN is the third outcome: a result with <strong>no value at all</strong>, not even infinity.</p>
+<p><strong>My question. Overflow gives inf, underflow gives 0. What about NaN?</strong> NaN is the third outcome. A result with <strong>no value at all</strong>, not even infinity.</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -831,16 +844,17 @@ for x, y in loader:
 </tr>
 
 </table></div>
-<p><strong>How NaN shows up in training</strong>: usually an <code>inf</code> or a 0 that then hits an undefined operation.</p>
+<p><strong>How NaN shows up in training</strong>. Usually an <code>inf</code> or a 0 that then hits an undefined operation.</p>
 <ol>
-<li><strong>Softmax without the max trick:</strong> logits <span class="nw">\((1000, 1001)\),</span> <span class="nw">\(e^{1000} = \infty\),</span> \(\infty/\infty =\) NaN.</li>
-<li><strong>Inf meets inf:</strong> an overflowed \(+\infty\) gradient added to a <span class="nw">\(-\infty\):</span> \(\infty - \infty =\) NaN.</li>
-<li><strong>Division by zero:</strong> a normalization with variance 0 and no <span class="nw">\(\epsilon\):</span> \(0/0 =\) NaN.</li>
-<li><strong>Log of zero:</strong> a probability underflows to 0, <span class="nw">\(\log 0 = -\infty\),</span> times a 0 mask: \(-\infty \times 0 =\) NaN.</li>
-<li><strong>Fully masked attention row</strong>: every score <span class="nw">\(-\infty\),</span> every exponential 0, denominator 0, NaN.</li>
+<li><strong>Softmax without the max trick.</strong> Logits <span class="nw">\((1000, 1001)\),</span> <span class="nw">\(e^{1000} = \infty\),</span> \(\infty/\infty =\) NaN.</li>
+<li><strong>Inf meets inf.</strong> An overflowed \(+\infty\) gradient added to a <span class="nw">\(-\infty\).</span> \(\infty - \infty =\) NaN.</li>
+<li><strong>Division by zero.</strong> A normalization with variance 0 and no <span class="nw">\(\epsilon\).</span> \(0/0 =\) NaN.</li>
+<li><strong>Log of zero.</strong> A probability underflows to 0, <span class="nw">\(\log 0 = -\infty\),</span> times a 0 mask. \(-\infty \times 0 =\) NaN.</li>
+<li><strong>Fully masked attention row</strong> (section 8). Every score <span class="nw">\(-\infty\),</span> every exponential 0, denominator 0, NaN.</li>
 </ol>
-<p>NaN <strong>spreads</strong>: any operation with a NaN input gives NaN, so one bad value can make the whole loss NaN within a step.</p>
-<p><strong>Connection to loss scaling.</strong> The scaler checks for inf <em>or</em> NaN, since both mean the gradients cannot be trusted: skip and halve <span class="nw">\(S\).</span> But halving only fixes NaNs <strong>caused by overflow</strong>. A NaN from a bug, a bad data point, a missing \(\epsilon\) or a fully masked row appears whatever \(S\) is, so the scaler keeps skipping and halving and \(S\) collapses toward 0. <strong>A loss scale that keeps dropping is a classic sign of a NaN that is not a precision problem.</strong></p>
+<p>NaN <strong>spreads</strong>. Any operation with a NaN input gives NaN, so one bad value can make the whole loss NaN within a step.</p>
+<p><strong>Connection to loss scaling.</strong> The scaler checks for inf <em>or</em> NaN, since both mean the gradients cannot be trusted. Skip and halve <span class="nw">\(S\).</span> But halving only fixes NaNs <strong>caused by overflow</strong>. A NaN from a bug, a bad data point, a missing \(\epsilon\) or a fully masked row appears whatever \(S\) is, so the scaler keeps skipping and halving and \(S\) collapses toward 0. <strong>A loss scale that keeps dropping is a classic sign of a NaN that is not a precision problem.</strong></p>
+<p><strong>Next.</strong> Optimizers (SGD, momentum, Adam, AdamW, schedules, clipping). Loss spikes and NaN debugging. Muon.</p>
 
 <h2 id="quant">Quantization</h2>
 <p>Floats spend bits on range. Once a model is trained, its weights sit in a narrow, known range, so most of that range is wasted. Quantization stores each weight in fewer bits by snapping it to one of a small set of levels. 7B weights take 14 GB in bf16, 7 GB in int8 and 3.5 GB in int4.</p>
@@ -884,7 +898,7 @@ for x, y in loader:
 </svg>
 <figcaption>Absmax maps the largest weight in a block to the largest code and spaces the rest evenly.</figcaption>
 </figure>
-<p>Per block, absmax (symmetric) quantization uses the scale \(s = \max|w|/127\) for int8 or \(s = \max|w|/7\) for int4. int4 has 16 codes from \(-8\) to 7, and using only \(\pm 7\) keeps 0 exact and the range balanced. Store \(q = \text{round}(w/s)\) and dequantize as <span class="nw">\(\hat w = q\,s\),</span> so the error is at most <span class="nw">\(s/2\).</span> For int8 with <span class="nw">\(w = (0.5, -1.2, 0.03, 2.4)\):</span> <span class="nw">\(s = 0.0189\),</span> \(q = (26, -64, 2, 127)\) and <span class="nw">\(\hat w = (0.491, -1.210, 0.038, 2.4)\).</span></p>
+<p>Per block, absmax (symmetric) quantization uses the scale \(s = \max|w|/127\) for int8 or \(s = \max|w|/7\) for int4. int4 has 16 codes from \(-8\) to 7, and using only \(\pm 7\) keeps 0 exact and the range balanced. Store \(q = \text{round}(w/s)\) and dequantize as <span class="nw">\(\hat w = q\,s\),</span> so the error is at most <span class="nw">\(s/2\).</span> For int8 with <span class="nw">\(w = (0.5, -1.2, 0.03, 2.4)\).</span> <span class="nw">\(s = 0.0189\),</span> \(q = (26, -64, 2, 127)\) and <span class="nw">\(\hat w = (0.491, -1.210, 0.038, 2.4)\).</span></p>
 <p>The rounding has to be a real round. Truncating with <code>int()</code> takes \(0.6/s = 5.6\) to 5 instead of 6, so its error can reach a full step and is biased toward 0.</p>
 <pre><code>s = max(abs(x) for x in w) / 7
 q = [max(-7, min(7, round(x / s))) for x in w]   # round, not int()
@@ -929,7 +943,7 @@ deq = [qi * s for qi in q]</code></pre>
 <p>with int8 multiplies, int32 accumulation and one rescale. It also speeds up compute-bound work, but activations have the worst outliers.</p>
 
 <h2 id="nf4">NF4</h2>
-<p>A level is a value a weight can come back as after quantizing and dequantizing. For a block with absmax 0.7 in int4, <span class="nw">\(s = 0.1\),</span> so every weight comes back as one of <span class="nw">\(-0.7, -0.6, \dots, 0, \dots, 0.7\),</span> evenly spaced. Any 4-bit quantizer is a table of 16 levels in <span class="nw">\([-1, 1]\):</span> divide the block by its absmax, snap to the nearest level, store the 4-bit index, and dequantize as <span class="nw">\(\text{absmax} \times \text{table}[\text{index}]\).</span> int4’s table is <span class="nw">\(q/7\),</span> and NF4 changes only the table.</p>
+<p>A level is a value a weight can come back as after quantizing and dequantizing. For a block with absmax 0.7 in int4, <span class="nw">\(s = 0.1\),</span> so every weight comes back as one of <span class="nw">\(-0.7, -0.6, \dots, 0, \dots, 0.7\),</span> evenly spaced. Any 4-bit quantizer is a table of 16 levels in <span class="nw">\([-1, 1]\).</span> Divide the block by its absmax, snap to the nearest level, store the 4-bit index, and dequantize as <span class="nw">\(\text{absmax} \times \text{table}[\text{index}]\).</span> int4’s table is <span class="nw">\(q/7\),</span> and NF4 changes only the table.</p>
 <figure>
 <svg viewBox="0 0 680 268" role="img" aria-label="A bell curve of weights above two rows of sixteen levels. int4 levels are evenly spaced. NF4 levels are packed near zero and spread out toward plus and minus one.">
 <polyline points="60.0,123.1 62.8,122.8 65.6,122.4 68.4,122.0 71.2,121.5 74.0,121.1 76.8,120.6 79.6,120.1 82.4,119.7 85.2,119.1 88.0,118.6 90.8,118.0 93.6,117.5 96.4,116.9 99.2,116.2 102.0,115.6 104.8,114.9 107.6,114.2 110.4,113.5 113.2,112.8 116.0,112.1 118.8,111.3 121.6,110.5 124.4,109.6 127.2,108.8 130.0,107.9 132.8,107.0 135.6,106.1 138.4,105.2 141.2,104.2 144.0,103.2 146.8,102.2 149.6,101.2 152.4,100.1 155.2,99.0 158.0,97.9 160.8,96.8 163.6,95.7 166.4,94.5 169.2,93.3 172.0,92.1 174.8,90.9 177.6,89.7 180.4,88.4 183.2,87.1 186.0,85.8 188.8,84.5 191.6,83.2 194.4,81.9 197.2,80.5 200.0,79.2 202.8,77.8 205.6,76.5 208.4,75.1 211.2,73.7 214.0,72.3 216.8,70.9 219.6,69.6 222.4,68.2 225.2,66.8 228.0,65.4 230.8,64.0 233.6,62.7 236.4,61.3 239.2,59.9 242.0,58.6 244.8,57.3 247.6,56.0 250.4,54.7 253.2,53.4 256.0,52.1 258.8,50.9 261.6,49.7 264.4,48.5 267.2,47.3 270.0,46.2 272.8,45.1 275.6,44.0 278.4,43.0 281.2,42.0 284.0,41.0 286.8,40.1 289.6,39.2 292.4,38.3 295.2,37.5 298.0,36.8 300.8,36.0 303.6,35.4 306.4,34.7 309.2,34.1 312.0,33.6 314.8,33.1 317.6,32.7 320.4,32.3 323.2,31.9 326.0,31.7 328.8,31.4 331.6,31.2 334.4,31.1 337.2,31.0 340.0,31.0 342.8,31.0 345.6,31.1 348.4,31.2 351.2,31.4 354.0,31.7 356.8,31.9 359.6,32.3 362.4,32.7 365.2,33.1 368.0,33.6 370.8,34.1 373.6,34.7 376.4,35.4 379.2,36.0 382.0,36.8 384.8,37.5 387.6,38.3 390.4,39.2 393.2,40.1 396.0,41.0 398.8,42.0 401.6,43.0 404.4,44.0 407.2,45.1 410.0,46.2 412.8,47.3 415.6,48.5 418.4,49.7 421.2,50.9 424.0,52.1 426.8,53.4 429.6,54.7 432.4,56.0 435.2,57.3 438.0,58.6 440.8,59.9 443.6,61.3 446.4,62.7 449.2,64.0 452.0,65.4 454.8,66.8 457.6,68.2 460.4,69.6 463.2,70.9 466.0,72.3 468.8,73.7 471.6,75.1 474.4,76.5 477.2,77.8 480.0,79.2 482.8,80.5 485.6,81.9 488.4,83.2 491.2,84.5 494.0,85.8 496.8,87.1 499.6,88.4 502.4,89.7 505.2,90.9 508.0,92.1 510.8,93.3 513.6,94.5 516.4,95.7 519.2,96.8 522.0,97.9 524.8,99.0 527.6,100.1 530.4,101.2 533.2,102.2 536.0,103.2 538.8,104.2 541.6,105.2 544.4,106.1 547.2,107.0 550.0,107.9 552.8,108.8 555.6,109.6 558.4,110.5 561.2,111.3 564.0,112.1 566.8,112.8 569.6,113.5 572.4,114.2 575.2,114.9 578.0,115.6 580.8,116.2 583.6,116.9 586.4,117.5 589.2,118.0 592.0,118.6 594.8,119.1 597.6,119.7 600.4,120.1 603.2,120.6 606.0,121.1 608.8,121.5 611.6,122.0 614.4,122.4 617.2,122.8 620.0,123.1" style="fill:none;stroke:var(--axis);stroke-width:1.5"/>
@@ -972,9 +986,9 @@ deq = [qi * s for qi in q]</code></pre>
 <figcaption>Evenly spaced levels waste codes in the tails. NF4 puts levels where the weights are.</figcaption>
 </figure>
 <p>Pretrained weights are roughly normal, with many small values and few large ones. Evenly spaced levels crowd the middle and leave the tails nearly empty. A better table has levels such that each one covers an equal share of the weights, so every code is used and small weights get fine steps. Since every block is roughly normal, these levels are computed once from the normal distribution and shared across the whole model.</p>
-<p>With \(\Phi^{-1}\) the standard normal quantile function, take 8 probabilities evenly spaced from about 0.56 to 0.968 for the positive side and 7 for the negative side, mirrored, add an exact 0, and normalize by the largest:</p>
+<p>With \(\Phi^{-1}\) the standard normal quantile function, take 8 probabilities evenly spaced from about 0.56 to 0.968 for the positive side and 7 for the negative side, mirrored, add an exact 0, and normalize by the largest.</p>
 <p>\[\text{level}_i = \frac{\Phi^{-1}(p_i)}{\Phi^{-1}(p_{\max})}, \qquad \hat w = \text{absmax} \times \text{level}_{\text{index}}\]</p>
-<p>On the positive side, <span class="nw">\(\Phi^{-1}(p_i) = 0.147, 0.297, \dots, 1.848\),</span> divided by 1.848, so equal steps in probability become small steps near 0 and large ones in the tail. The probabilities stop short of 1 because <span class="nw">\(\Phi^{-1}(1) = \infty\).</span> The table:</p>
+<p>On the positive side, <span class="nw">\(\Phi^{-1}(p_i) = 0.147, 0.297, \dots, 1.848\),</span> divided by 1.848, so equal steps in probability become small steps near 0 and large ones in the tail. The probabilities stop short of 1 because <span class="nw">\(\Phi^{-1}(1) = \infty\).</span> The table.</p>
 <p>\[-1,\ -0.696,\ -0.525,\ -0.395,\ -0.284,\ -0.185,\ -0.091,\ 0,\ 0.080,\ 0.161,\ 0.246,\ 0.338,\ 0.441,\ 0.563,\ 0.723,\ 1\]</p>
 <p>The step near 0 is about 0.08 (int4’s is 0.143), and near \(\pm 1\) it is about 0.28. For a block with absmax 0.7, 0.04 comes back as 0.056 (int4 gives 0), 0.23 as 0.237 (int4 gives 0.2) and 0.62 as 0.7 (int4 gives 0.6). NF4 is better on the many small weights and worse on the rare large ones, so it wins on average over a block, not on every weight.</p>
 <p>A simulation with 20,000 normal blocks of 64 weights shows the difference. With int4, the average number of weights per level runs from 0.8 at the ends to 9.4 in the middle. With NF4 it runs from 1.1 to 5.9, much more even. The mean error is 0.035 for int4 and 0.028 for NF4, about 20% lower with the same 4 bits.</p>
@@ -984,7 +998,7 @@ deq = [qi * s for qi in q]</code></pre>
 <p>Two points come up in interviews. QLoRA is slower than bf16 LoRA, because every pass dequantizes and the FLOPs are the same. 4 bits is a storage format, not a compute format. And merging a QLoRA adapter back into a 4-bit base usually hurts. The adapter's changes are around <span class="nw">\(10^{-3}\),</span> while NF4 levels near 0 are about \(0.08 \times\) absmax apart, so re-quantizing rounds the correction away. This is the <a href="#lost">lost-update</a> effect again. Keep the adapter separate, or merge into bf16 weights and serve those.</p>
 
 <h2 id="gguf">GGUF</h2>
-<p>GGUF is llama.cpp’s single-file model format: block-wise quantized weights plus the tokenizer, chat template and metadata, memory-mapped for fast local inference on CPUs and laptops (llama.cpp, Ollama, LM Studio). Q8_0 and Q4_0 use blocks of 32 with a scale. The K-quants, such as Q4_K_M, use super-blocks with quantized scales and mixed bits per tensor, about 4.5 to 5 bits per weight for Q4_K_M. By comparison, safetensors holds plain bf16 tensors, GPTQ and AWQ are calibrated 4-bit formats for GPU serving, and bitsandbytes NF4 is quantized at load time for QLoRA training.</p>
+<p>GGUF is llama.cpp’s single-file model format. Block-wise quantized weights plus the tokenizer, chat template and metadata, memory-mapped for fast local inference on CPUs and laptops (llama.cpp, Ollama, LM Studio). Q8_0 and Q4_0 use blocks of 32 with a scale. The K-quants, such as Q4_K_M, use super-blocks with quantized scales and mixed bits per tensor, about 4.5 to 5 bits per weight for Q4_K_M. By comparison, safetensors holds plain bf16 tensors, GPTQ and AWQ are calibrated 4-bit formats for GPU serving, and bitsandbytes NF4 is quantized at load time for QLoRA training.</p>
 
 <h2 id="qa">Questions</h2>
 <details class="qa"><summary>Why is bf16 preferred over fp16 for training?</summary><div>

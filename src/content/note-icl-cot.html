@@ -83,7 +83,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <main>
 <article>
 <h1>In-context learning and chain of thought</h1>
-<p>Notes on three connected questions: when an encoder-decoder beats a decoder-only model, how to think about in-context learning, and what chain of thought adds.</p>
+<p>Notes on three connected questions. When an encoder-decoder beats a decoder-only model, how to think about in-context learning, and what chain of thought adds.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
@@ -93,7 +93,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ol>
 </nav>
 <h2 class="unnumbered" id="encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</h2>
-<p><strong>Encoder-decoder</strong> models \(p(y \mid x)\) with two stacks: a bidirectional encoder over the source, and a causal decoder with <strong>cross-attention</strong> in every layer (queries from the decoder; keys and values from the encoder’s <em>final</em> layer): \[p(y \mid x) = \prod_t p\big(y_t \mid y_{&lt;t}, \text{Enc}(x)\big), \qquad Q = h^{\text{dec}}W_Q,\quad K = h^{\text{enc}}_L W_K,\quad V = h^{\text{enc}}_L W_V .\] <strong>Decoder-only</strong> puts input and output in one sequence \([x; y]\) with one causal stack, <span class="nw">\(p(y \mid x) = \prod_t p(y_t \mid x, y_{&lt;t})\);</span> attending to the input is ordinary self-attention to the prefix.</p>
+<p><strong>Encoder-decoder</strong> models \(p(y \mid x)\) with two stacks. A bidirectional encoder over the source, and a causal decoder with <strong>cross-attention</strong> in every layer (queries from the decoder. Keys and values from the encoder’s <em>final</em> layer). \[p(y \mid x) = \prod_t p\big(y_t \mid y_{&lt;t}, \text{Enc}(x)\big), \qquad Q = h^{\text{dec}}W_Q,\quad K = h^{\text{enc}}_L W_K,\quad V = h^{\text{enc}}_L W_V .\] <strong>Decoder-only</strong> puts input and output in one sequence \([x; y]\) with one causal stack, <span class="nw">\(p(y \mid x) = \prod_t p(y_t \mid x, y_{&lt;t})\).</span> Attending to the input is ordinary self-attention to the prefix.</p>
 <div class="center">
 <div class="tw2"><table>
 <thead>
@@ -139,32 +139,32 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </div>
 <p><strong>Why decoder-only won.</strong></p>
 <ol>
-<li><p><strong>One objective that uses all text:</strong> next-token prediction needs no pairs and no corruption scheme; every token is a signal (T5 span corruption trains on about 15%).</p></li>
-<li><p><strong>Every task is one sequence:</strong> instructions, examples, chat turns, tool results and the answer are text to continue; this made prompting and ICL natural.</p></li>
-<li><p><strong>Caching and multi-turn:</strong> appending a turn keeps the cache; an encoder re-encodes everything.</p></li>
-<li><p><strong>Simplicity at scale:</strong> one homogeneous stack, all parameters used for both jobs.</p></li>
-<li><p><strong>Bidirectionality matters less than it seems:</strong> the tokens that generate the answer come after the whole input and see all of it at every layer.</p></li>
+<li><p><strong>One objective that uses all text.</strong> Next-token prediction needs no pairs and no corruption scheme. Every token is a signal (T5 span corruption trains on about 15%).</p></li>
+<li><p><strong>Every task is one sequence.</strong> Instructions, examples, chat turns, tool results and the answer are text to continue. This made prompting and ICL natural.</p></li>
+<li><p><strong>Caching and multi-turn.</strong> Appending a turn keeps the cache. An encoder re-encodes everything.</p></li>
+<li><p><strong>Simplicity at scale.</strong> One homogeneous stack, all parameters used for both jobs.</p></li>
+<li><p><strong>Bidirectionality matters less than it seems.</strong> The tokens that generate the answer come after the whole input and see all of it at every layer.</p></li>
 <li><p><strong>Momentum</strong> after GPT-3.</p></li>
 </ol>
-<p><strong>Where decoder-only is weaker:</strong> long input with short output (cost); representations (embeddings, retrieval, classification still use encoders); small models on a fixed input-to-output task. Encoder-decoder survives where there is a clear source and target: translation (NLLB), speech (Whisper), T5 as the text encoder in image models.</p>
+<p><strong>Where decoder-only is weaker.</strong> Long input with short output (cost). Representations (embeddings, retrieval, classification still use encoders). Small models on a fixed input-to-output task. Encoder-decoder survives where there is a clear source and target. Translation (NLLB), speech (Whisper), T5 as the text encoder in image models.</p>
 <h3 class="unnumbered" id="decoder-only-models-for-translation">Decoder-only models for translation</h3>
-<p>They work, and lead on high-resource languages (those with a lot of digital text; resource = data, not speakers). Format: \([\text{source}; \langle\text{sep}\rangle; \text{target}]\) with loss on the target. Trained from scratch on the same parallel data at the same size, the two architectures are about equal.</p>
+<p>They work, and lead on high-resource languages (those with a lot of digital text. Resource = data, not speakers). Format. \([\text{source}; \langle\text{sep}\rangle; \text{target}]\) with loss on the target. Trained from scratch on the same parallel data at the same size, the two architectures are about equal.</p>
 <details class="qa"><summary>intuitively, why do decoder-only LLMs outperform dedicated translation models?</summary><div>
 <p>Data and scale, not the architecture. Translation needs (1) understanding the source, (2) writing the target fluently, (3) the mapping. A dedicated model learns all three from parallel pairs alone. An LLM learns (1) and (2) from monolingual text, thousands of times more plentiful, and needs parallel data only for (3), much of which it picks up from naturally occurring translations and shared multilingual representations. Hence better fluency, disambiguation from world knowledge, idioms, document-level consistency. Decoder-only is the architecture whose pretraining recipe scaled furthest. Encoder-decoders pretrained on monolingual text (mBART, mT5) benefit the same way. For low-resource languages there is little monolingual text either, so curated parallel data (NLLB) wins.</p>
 </div></details>
 <h3 class="unnumbered" id="why-decoder-only-representations-are-worse">Why decoder-only representations are worse</h3>
 <ol>
-<li><p><strong>The causal mask:</strong> <span class="nw">\(h_i = f(x_1, \dots, x_i)\).</span> In “the bank of the river”, the vector for “bank” is computed before “river”. Only the last token has seen everything. An encoder gives <span class="nw">\(h_i = f(x_1, \dots, x_n)\).</span></p></li>
-<li><p><strong>Pooling:</strong> mean pooling averages in under-contextualized early tokens; last-token pooling puts everything on one vector.</p></li>
-<li><p><strong>The objective:</strong> \(h_i\) is trained to predict token <span class="nw">\(i + 1\),</span> so it is shaped as a next-token predictor, not a summary of meaning.</p></li>
+<li><p><strong>The causal mask.</strong> <span class="nw">\(h_i = f(x_1, \dots, x_i)\).</span> In “the bank of the river”, the vector for “bank” is computed before “river”. Only the last token has seen everything. An encoder gives <span class="nw">\(h_i = f(x_1, \dots, x_n)\).</span></p></li>
+<li><p><strong>Pooling.</strong> Mean pooling averages in under-contextualized early tokens. Last-token pooling puts everything on one vector.</p></li>
+<li><p><strong>The objective.</strong> \(h_i\) is trained to predict token <span class="nw">\(i + 1\),</span> so it is shaped as a next-token predictor, not a summary of meaning.</p></li>
 </ol>
-<p>Evidence that the mask and objective are the cause, not the weights: switching a decoder to bidirectional attention with brief adaptation and contrastive training (LLM2Vec), or feeding the input twice (echo embeddings), fixes it. It does not hurt generation, because the answering tokens come after the whole input.</p>
-<p><strong>My CML model is encoder-decoder:</strong> “a translation task with a clear source and target, a small model (67M) trained from scratch on parallel data, where bidirectional source encoding helps most. At LLM scale I would use decoder-only.” It learns languages one after another with no shared pretraining, part of why forgetting is so severe.</p>
+<p>Evidence that the mask and objective are the cause, not the weights. Switching a decoder to bidirectional attention with brief adaptation and contrastive training (LLM2Vec), or feeding the input twice (echo embeddings), fixes it. It does not hurt generation, because the answering tokens come after the whole input.</p>
+<p><strong>My CML model is encoder-decoder.</strong> “a translation task with a clear source and target, a small model (67M) trained from scratch on parallel data, where bidirectional source encoding helps most. At LLM scale I would use decoder-only.” It learns languages one after another with no shared pretraining, part of why forgetting is so severe.</p>
 <div class="note">
 <p><strong>In short.</strong> “An encoder-decoder reads the input bidirectionally and the decoder cross-attends to the encoder’s final layer. A decoder-only model puts input and output in one causal sequence. Decoder-only won because next-token prediction trains on every token of raw text, every task becomes text continuation so prompting and in-context learning work, the prefix cache survives across turns, and one stack is simpler to scale. The cost is causal encoding of the input, which matters for embeddings and small models but not for generation at scale.”</p>
 </div>
 <h2 class="unnumbered" id="in-context-learning-the-final-mental-model">A mental model of in-context learning</h2>
-<p><strong>Part 1: task recognition (the main idea).</strong></p>
+<p><strong>Part 1. Task recognition (the main idea).</strong></p>
 <ol>
 <li><p>The weights are fixed and hold many skills from pretraining. The model knows France’s capital, language and currency.</p></li>
 <li><p>The model only ever predicts what comes next, given the context. It is never told the task.</p></li>
@@ -172,50 +172,50 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><p>Examples change that representation. With “Japan \(\to\) Tokyo, India \(\to\) New Delhi” in front, it carries “this is about capitals” and the model answers Paris. With “Japan \(\to\) Yen” it answers Euro.</p></li>
 <li><p>Same weights, same query, different representation, different answer. Two examples cannot teach geography, but they can identify a task. So ICL is mostly task recognition.</p></li>
 </ol>
-<p><strong>Part 2: how the representation gets built (the induction-head idea).</strong></p>
+<p><strong>Part 2. How the representation gets built (the induction-head idea).</strong></p>
 <ol>
-<li><p>A plausible mechanism is the induction head: find an earlier occurrence of the current pattern and bring forward what followed it (<span class="nw">\([A][B] \dots [A] \to [B]\))</span>. It takes two layers: a previous-token head writes into “Tokyo” the note “I came after Japan \(\to\)”; a later head at the final “\(\to\)” searches for “things that came after a country and an arrow”.</p></li>
-<li><p>At “France \(\to\)”, attention looks back at “Japan \(\to\)” and “India \(\to\)” and what followed. It does not copy “Tokyo”: it carries over what Tokyo and New Delhi have in common relative to their inputs, “capital of”. The model’s own knowledge turns that into Paris.</p></li>
-<li><p>When the answer <em>is</em> in the prompt (sentiment labels), the same look-back is literal copying: find the most similar example and copy its label.</p></li>
-<li><p>The model learned this in pretraining because text is repetitive (names, lists, tables, code): looking back at an earlier occurrence makes the next token easy to predict, so gradient descent shaped \(W_Q, W_K\) to find the occurrence and \(W_V, W_O\) to bring it forward. Both halves are needed, which is why the ability appears suddenly.</p></li>
+<li><p>A plausible mechanism is the induction head. Find an earlier occurrence of the current pattern and bring forward what followed it (<span class="nw">\([A][B] \dots [A] \to [B]\))</span>. It takes two layers. A previous-token head writes into “Tokyo” the note “I came after Japan \(\to\)”. A later head at the final “\(\to\)” searches for “things that came after a country and an arrow”.</p></li>
+<li><p>At “France \(\to\)”, attention looks back at “Japan \(\to\)” and “India \(\to\)” and what followed. It does not copy “Tokyo”. It carries over what Tokyo and New Delhi have in common relative to their inputs, “capital of”. The model’s own knowledge turns that into Paris.</p></li>
+<li><p>When the answer <em>is</em> in the prompt (sentiment labels), the same look-back is literal copying. Find the most similar example and copy its label.</p></li>
+<li><p>The model learned this in pretraining because text is repetitive (names, lists, tables, code). Looking back at an earlier occurrence makes the next token easy to predict, so gradient descent shaped \(W_Q, W_K\) to find the occurrence and \(W_V, W_O\) to bring it forward. Both halves are needed, which is why the ability appears suddenly.</p></li>
 </ol>
 <p><strong>Evidence and nuance.</strong></p>
 <ol>
-<li><p><strong>Random</strong> labels in the examples barely hurt accuracy: recognition.</p></li>
-<li><p><strong>Flipped</strong> labels: small models ignore the flip (recognition again); <strong>large models follow it</strong>, so they can also learn a new mapping in context. Made-up labels (“\(\to\) blorp / zim”) are the pure learning case. The weights never change.</p></li>
+<li><p><strong>Random</strong> labels in the examples barely hurt accuracy. Recognition.</p></li>
+<li><p><strong>Flipped</strong> labels. Small models ignore the flip (recognition again). <strong>Large models follow it</strong>, so they can also learn a new mapping in context. Made-up labels (“\(\to\) blorp / zim”) are the pure learning case. The weights never change.</p></li>
 </ol>
 <details class="qa"><summary>how can a statistical model “learn” without updating weights?</summary><div>
-<p>The weights are one fixed function of the <em>whole</em> context, <span class="nw">\(\text{output} = f(W, \text{context})\).</span> Training improves the output by changing \(W\) (permanent). ICL improves it by changing the context (temporary): adding examples changes the vector at the query position, so the output changes. Nothing is stored. What the weights learned in pretraining is <em>how to read examples and adjust</em>; each prompt just runs that procedure.</p>
+<p>The weights are one fixed function of the <em>whole</em> context, <span class="nw">\(\text{output} = f(W, \text{context})\).</span> Training improves the output by changing \(W\) (permanent). ICL improves it by changing the context (temporary). Adding examples changes the vector at the query position, so the output changes. Nothing is stored. What the weights learned in pretraining is <em>how to read examples and adjust</em>. Each prompt just runs that procedure.</p>
 </div></details>
-<p><strong>Practical:</strong> sensitive to order, choice and format; retrieving similar examples beats random; many-shot approaches fine-tuning; costs tokens on every call. Beats fine-tuning with little data, changing or many tasks, prototyping.</p>
+<p><strong>Practical.</strong> Sensitive to order, choice and format. Retrieving similar examples beats random. Many-shot approaches fine-tuning. Costs tokens on every call. Beats fine-tuning with little data, changing or many tasks, prototyping.</p>
 <p>(The Bayesian reading, prior over tasks times likelihood of each example, averaged prediction, is an interpretation I will not use here.)</p>
 <div class="note">
-<p><strong>In short.</strong> “The weights are fixed and hold many skills, but the model only predicts what comes next given the context. A bare query like ‘France, arrow’ is ambiguous: capital, language, currency. Put ‘Japan, Tokyo’ and ‘India, New Delhi’ in front and it answers Paris; put ‘Japan, Yen’ and it answers Euro. Same weights, same query. Two examples can’t teach geography, but they can identify the task, so it’s mostly task recognition, and random labels barely hurting is the evidence. For how, the plausible mechanism is induction heads: attention finds earlier occurrences of the current pattern and brings forward what followed. For classification that’s copying a similar example’s label; here it carries over the shared relation and the model’s knowledge does the rest. Large models can also learn new mappings in context, but the weights never change.”</p>
+<p><strong>In short.</strong> “The weights are fixed and hold many skills, but the model only predicts what comes next given the context. A bare query like ‘France, arrow’ is ambiguous. Capital, language, currency. Put ‘Japan, Tokyo’ and ‘India, New Delhi’ in front and it answers Paris. Put ‘Japan, Yen’ and it answers Euro. Same weights, same query. Two examples can’t teach geography, but they can identify the task, so it’s mostly task recognition, and random labels barely hurting is the evidence. For how, the plausible mechanism is induction heads. Attention finds earlier occurrences of the current pattern and brings forward what followed. For classification that’s copying a similar example’s label. Here it carries over the shared relation and the model’s knowledge does the rest. Large models can also learn new mappings in context, but the weights never change.”</p>
 </div>
 <h2 class="unnumbered" id="chain-of-thought">Chain of thought</h2>
 <p><strong>Three reasons it helps.</strong></p>
 <ol>
-<li><p><strong>More serial computation.</strong> One pass has fixed depth <span class="nw">\(L\);</span> each written token feeds back in, so reasoning gives depth of about <span class="nw">\(L \times T\).</span> It lets the model spend more <em>sequential</em> compute (a wider model adds only parallel compute), and more of it on harder problems. Not just extra passes: with meaningless filler tokens most of the benefit disappears.</p></li>
+<li><p><strong>More serial computation.</strong> One pass has fixed depth <span class="nw">\(L\).</span> Each written token feeds back in, so reasoning gives depth of about <span class="nw">\(L \times T\).</span> It lets the model spend more <em>sequential</em> compute (a wider model adds only parallel compute), and more of it on harder problems. Not just extra passes. With meaningless filler tokens most of the benefit disappears.</p></li>
 <li><p><strong>A scratchpad.</strong> Intermediate results sit in the context, where attention reads them exactly.</p></li>
-<li><p><strong>Decomposition.</strong> Each step is small enough for one pass and looks like training text. “Spouse of the director of Inception?”: one pass must chain two lookups internally (multi-hop, <span class="nw">\(r_2(r_1(e))\),</span> with Nolan as the bridge entity); written out, the second hop is a one-hop question about a name in the context.</p></li>
+<li><p><strong>Decomposition.</strong> Each step is small enough for one pass and looks like training text. “Spouse of the director of Inception?”. One pass must chain two lookups internally (multi-hop, <span class="nw">\(r_2(r_1(e))\),</span> with Nolan as the bridge entity). Written out, the second hop is a one-hop question about a name in the context.</p></li>
 </ol>
 <p><strong>Two separate questions.</strong></p>
 <ul>
 <li><p><strong>What makes multi-step reasoning possible at all?</strong> Chain of thought. It supplies the extra sequential computation and the scratchpad. Without it, no amount of training gets past the depth of one forward pass.</p></li>
 <li><p><strong>What makes the reasoning good?</strong> The training signal. RLVR decides which chains the model learns to write.</p></li>
 </ul>
-<p>So a modern reasoning model is <strong>CoT trained with RL</strong>: the chain is the inference-time behaviour, RL with a verifiable reward on the final answer is how it is trained. CoT without RL is capped at imitation; RL without CoT is capped by the depth of one pass. RLVR does not ask for reasoning: it rewards outcomes, and good chains are what the model discovers to get them (R1-Zero’s reasoning grew longer unprompted). Side effect: nothing in the reward forces the chain to stay legible.</p>
+<p>So a modern reasoning model is <strong>CoT trained with RL</strong>. The chain is the inference-time behaviour, RL with a verifiable reward on the final answer is how it is trained. CoT without RL is capped at imitation. RL without CoT is capped by the depth of one pass. RLVR does not ask for reasoning. It rewards outcomes, and good chains are what the model discovers to get them (R1-Zero’s reasoning grew longer unprompted). Side effect. Nothing in the reward forces the chain to stay legible.</p>
 <p><strong>How CoT has been elicited, in three stages.</strong></p>
 <ol>
-<li><p><strong>2022, prompting only.</strong> Few-shot CoT (worked examples in the prompt) and zero-shot CoT (“Let’s think step by step”). No weights changed. It worked because pretraining text is full of worked solutions, so the model already knew how to write reasoning; the prompt selected that mode (task recognition again).</p></li>
-<li><p><strong>2022 to 2024, trained in by SFT.</strong> Chat models fine-tuned on responses that show their work; SFT on rationales, STaR-style filtering, distillation of traces.</p></li>
-<li><p><strong>Late 2024 on, trained in by RL as a separate thinking phase.</strong> Reward only on the final answer; a marked thinking section and a budget.</p></li>
+<li><p><strong>2022, prompting only.</strong> Few-shot CoT (worked examples in the prompt) and zero-shot CoT (“Let’s think step by step”). No weights changed. It worked because pretraining text is full of worked solutions, so the model already knew how to write reasoning. The prompt selected that mode (task recognition again).</p></li>
+<li><p><strong>2022 to 2024, trained in by SFT.</strong> Chat models fine-tuned on responses that show their work. SFT on rationales, STaR-style filtering, distillation of traces.</p></li>
+<li><p><strong>Late 2024 on, trained in by RL as a separate thinking phase.</strong> Reward only on the final answer. A marked thinking section and a budget.</p></li>
 </ol>
-<p>The three reasons are the same in every stage; only the way reasoning is elicited changed.</p>
-<p><strong>STaR (Self-Taught Reasoner).</strong> Generate reasoning and an answer for each question; keep the cases where the final answer matches the key; fine-tune on them; repeat (each round from the original model). The model is its own data generator: rejection sampling. Rationalization: for misses, show the answer as a hint and keep the reasoning without the hint. The verifier is an <em>answer key checked automatically</em>, not a human, so STaR is a simple form of RLVR, not RLHF. Weakness: a lucky answer with wrong reasoning is reinforced. (STaR vs GRPO on four samples: RL notes, section 14.3.)</p>
-<p><strong>Faithfulness.</strong> The chain is not guaranteed to be the computation performed (biased few-shot prompts change the answer without the chain mentioning it; sometimes truncating the chain does not change the answer). <strong>CoT monitoring</strong>, a second model reading the reasoning to catch bad intent before an action runs, works only as far as the reasoning is faithful: most reliable when the task is hard enough that the chain is needed as working memory; training against the monitor can teach hiding. Measured by catch rate at a fixed false-positive rate.</p>
+<p>The three reasons are the same in every stage. Only the way reasoning is elicited changed.</p>
+<p><strong>STaR (Self-Taught Reasoner).</strong> Generate reasoning and an answer for each question. Keep the cases where the final answer matches the key. Fine-tune on them. Repeat (each round from the original model). The model is its own data generator. Rejection sampling. Rationalization. For misses, show the answer as a hint and keep the reasoning without the hint. The verifier is an <em>answer key checked automatically</em>, not a human, so STaR is a simple form of RLVR, not RLHF. Weakness. A lucky answer with wrong reasoning is reinforced. (STaR vs GRPO on four samples. RL notes, section 14.3.)</p>
+<p><strong>Faithfulness.</strong> The chain is not guaranteed to be the computation performed (biased few-shot prompts change the answer without the chain mentioning it. Sometimes truncating the chain does not change the answer). <strong>CoT monitoring</strong>, a second model reading the reasoning to catch bad intent before an action runs, works only as far as the reasoning is faithful. Most reliable when the task is hard enough that the chain is needed as working memory. Training against the monitor can teach hiding. Measured by catch rate at a fixed false-positive rate.</p>
 <div class="note">
-<p><strong>In short.</strong> “A forward pass has fixed depth, so a fixed amount of sequential computation. Chain of thought feeds each written step back in, so depth becomes layers times tokens, and intermediate results sit in the context where attention can read them. It started in 2022 as pure prompting, which worked because the model had seen worked solutions in pretraining; then it was trained in with SFT on rationales, and now with RL that rewards only the final answer. So chain of thought is what makes multi-step reasoning possible, and RL is what makes it good. The caveat is faithfulness: the chain may not be the real computation, which matters for monitoring.”</p>
+<p><strong>In short.</strong> “A forward pass has fixed depth, so a fixed amount of sequential computation. Chain of thought feeds each written step back in, so depth becomes layers times tokens, and intermediate results sit in the context where attention can read them. It started in 2022 as pure prompting, which worked because the model had seen worked solutions in pretraining. Then it was trained in with SFT on rationales, and now with RL that rewards only the final answer. So chain of thought is what makes multi-step reasoning possible, and RL is what makes it good. The caveat is faithfulness. The chain may not be the real computation, which matters for monitoring.”</p>
 </div>
 <nav class="notenav"><a href="encoders.html">← Encoders, BERT and T5</a><a href="../notes.html">All notes →</a></nav>
 </article>

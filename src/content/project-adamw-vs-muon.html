@@ -89,7 +89,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#outcome">Same accuracy, different solutions</a></li>
 <li><a href="#rank">Why Muon's updates are full rank</a></li>
 <li><a href="#drift">How far the weights move</a></li>
-<li><a href="#flat">Is Muon's solution flatter?</a></li>
+<li><a href="#flat">Whether Muon's solution is flatter</a></li>
 <li><a href="#stability">The end of training</a></li>
 <li><a href="#reliable">How much to trust this</a></li>
 <li><a href="#next">What a larger study should change</a></li>
@@ -118,7 +118,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The main pair, AdamW at 2e-5 against Muon at 1e-3, has three seeds each. Single-seed ablations cover the learning rate of both optimizers, Muon's momentum and weight decay, 17 runs in all.</p>
 
 <h2 id="metrics">What I measured</h2>
-<p>I split the metrics into the outcome and the trajectory. The outcome is validation loss and accuracy on the 872 SST-2 validation examples, plus training loss. The trajectory metrics are computed per block matrix <span class="nw">\(W\),</span> with \(W_0\) the pretrained value and \(\Delta W\) one step's change, and averaged over blocks:</p>
+<p>I split the metrics into the outcome and the trajectory. The outcome is validation loss and accuracy on the 872 SST-2 validation examples, plus training loss. The trajectory metrics are computed per block matrix <span class="nw">\(W\),</span> with \(W_0\) the pretrained value and \(\Delta W\) one step's change, and averaged over blocks.</p>
 <ol class="steps">
 <li><strong>Update size.</strong> How large one step is relative to the weights, at step 500,
 \[ \frac{\| \Delta W \|_F}{\| W \|_F}. \]</li>
@@ -150,7 +150,7 @@ It is 1 when the update is a single direction and approaches the full rank when 
 <p>On accuracy AdamW is ahead, but only slightly. The main pair is 0.935 against 0.930, and with 872 validation examples the standard error of an accuracy is about 0.009, so the gap is within noise. Validation loss is the same. Muon reaches a lower training loss from about step 200 at the same validation loss. On speed, AdamW at 2e-5 looks slower than Muon, but at its best learning rate of 5e-5 it converges at the same step. The two optimizers therefore reach the same quality. What differs is the route.</p>
 
 <h2 id="rank">Why Muon's updates are full rank</h2>
-<p>Muon replaces each matrix's momentum by its nearest orthogonal matrix, which sets every singular value of the step to the same size. The <a href="../writing/muon.html#matrix">Muon post</a> explains why that is a sensible thing to do. The prediction is simple: AdamW's step should be dominated by a few directions, because a gradient usually is, and Muon's step should use all of them.</p>
+<p>Muon replaces each matrix's momentum by its nearest orthogonal matrix, which sets every singular value of the step to the same size. The <a href="../writing/muon.html#matrix">Muon post</a> explains why that is a sensible thing to do. The prediction is simple. AdamW's step should be dominated by a few directions, because a gradient usually is, and Muon's step should use all of them.</p>
 <figure>
 <svg viewBox="0 0 680 220" role="img" aria-label="Stable rank of one update out of 576: AdamW about 3.5, Muon without momentum 72, Muon with momentum 0.9 184, Muon with momentum 0.95 206.">
 <text class="t" x="158" y="48" text-anchor="end">AdamW</text>
@@ -171,15 +171,15 @@ It is 1 when the update is a single direction and approaches the full rank when 
 <text class="t" x="328.2" y="174">206</text>
 <text class="tm" x="590" y="208" text-anchor="end">scale: full bar is rank 576, the size of the model's hidden dimension</text>
 </svg>
-<figcaption>Stable rank of a single update to a block matrix, averaged over blocks. AdamW's step is dominated by a handful of directions. Muon orthogonalizes the step, and momentum is what makes it close to full rank: without momentum the stable rank is 72.</figcaption>
+<figcaption>Stable rank of a single update to a block matrix, averaged over blocks. AdamW's step is dominated by a handful of directions. Muon orthogonalizes the step, and momentum is what makes it close to full rank. Without momentum the stable rank is 72.</figcaption>
 </figure>
 <p>That is what happened. A single AdamW update had a stable rank of about 3.5 out of 576, and a single Muon update about 206. The accumulated change \(W - W_0\) also had a higher effective rank, 387 for Muon against 265 for AdamW. The momentum ablation was the surprise. Without momentum, Muon's step had a stable rank of only 72. Orthogonalizing a single gradient only equalizes the singular values that the gradient actually has, and one minibatch gradient has few strong directions. Momentum sums gradients from many batches, which gives the orthogonalization many directions to spread over. The run without momentum also ended with a validation loss of 0.337, the worst of all 17 runs.</p>
 
 <h2 id="drift">How far the weights move</h2>
-<p>Muon moved the weights about ten times further from the pretrained values than AdamW, 0.034 against 0.0035. Because every singular value of Muon's step has the same size, the update size is the same for every block and every step, so drift grows in proportion to the learning rate: 0.011, 0.034 and 0.098 at 3e-4, 1e-3 and 3e-3. AdamW's drift grows more slowly than its learning rate, 0.0024, 0.0035 and 0.0069 at 1e-5, 2e-5 and 5e-5.</p>
+<p>Muon moved the weights about ten times further from the pretrained values than AdamW, 0.034 against 0.0035. Because every singular value of Muon's step has the same size, the update size is the same for every block and every step, so drift grows in proportion to the learning rate. 0.011, 0.034 and 0.098 at 3e-4, 1e-3 and 3e-3. AdamW's drift grows more slowly than its learning rate, 0.0024, 0.0035 and 0.0069 at 1e-5, 2e-5 and 5e-5.</p>
 <p>A tenfold difference in drift sounds large, but the two optimizers are not on the same scale of learning rate, so "default" settings are not a fair comparison of distance. That matters for the next question.</p>
 
-<h2 id="flat">Is Muon's solution flatter?</h2>
+<h2 id="flat">Whether Muon's solution is flatter</h2>
 <p>At the default learning rates, yes. Muon ended at \(\lambda_{\max} = 172 \pm 33\) and AdamW at <span class="nw">\(253 \pm 20\),</span> and the uphill loss check agreed, with an increase of 0.06 to 0.10 for Muon against 0.08 to 0.12 for AdamW. The spectral norms of the query and key matrices did not change in any run, so this is not an effect of rescaled weights, which can change sharpness without changing the function.</p>
 <p>The learning-rate sweep changes the reading. Plotting sharpness against drift puts all runs on one picture.</p>
 <figure>
@@ -217,7 +217,7 @@ It is 1 when the update is a single direction and approaches the full rank when 
 </svg>
 <figcaption>Each point is one configuration, labelled with its learning rate. Within each optimizer, a larger step lands in a flatter region. AdamW at 5e-5 and Muon at 3e-4 move the weights by similar amounts and reach similar sharpness, 178 and 187.</figcaption>
 </figure>
-<p>Within each optimizer, a larger step ends in a flatter region: AdamW goes 347, 253, 178 as its learning rate rises. The two configurations with similar drift, AdamW at 5e-5 and Muon at 3e-4, reach similar sharpness, 178 and 187. So in this setting sharpness tracks how large the steps were, not which optimizer took them. This fits the edge-of-stability view in the <a href="../writing/muon.html#appendix-2">Muon post's appendix</a>: a run with larger steps cannot settle in a region whose curvature is too high for that step size.</p>
+<p>Within each optimizer, a larger step ends in a flatter region. AdamW goes 347, 253, 178 as its learning rate rises. The two configurations with similar drift, AdamW at 5e-5 and Muon at 3e-4, reach similar sharpness, 178 and 187. So in this setting sharpness tracks how large the steps were, not which optimizer took them. This fits the edge-of-stability view in the <a href="../writing/muon.html#appendix-2">Muon post's appendix</a>. A run with larger steps cannot settle in a region whose curvature is too high for that step size.</p>
 
 <h2 id="stability">The end of training</h2>
 <p>With a constant learning rate, Muon at 1e-3 peaked at 0.930 and then dropped to 0.920, in all three seeds, while AdamW stayed where it was. At Muon 3e-4 the drop disappeared, every metric matched AdamW, and drift was three times AdamW's instead of ten. Muon at 3e-3 fell to a final accuracy of 0.890. My guess at the cause, which I did not test, is Muon's fixed step size. Near a minimum the gradients are mostly noise, so Adam's momentum averages toward zero relative to its running RMS and its steps shrink. Muon's orthogonalized step has the same size whatever the momentum holds, so without a decay schedule it keeps moving. Weight decay of 0.01 changed accuracy by at most 0.3% for either optimizer and left Muon's drift and sharpness unchanged.</p>
@@ -232,7 +232,7 @@ It is 1 when the update is a single direction and approaches the full rank when 
 <p>There is also a confound I could not remove. Muon here fine-tunes weights that Adam shaped during pretraining, so part of its large drift may come from the mismatch between the optimizer that made the checkpoint and the one fine-tuning it.</p>
 
 <h2 id="next">What a larger study should change</h2>
-<p>First the setting: a task without a ceiling, such as MNLI or generative SFT on GSM8K, larger models, and RL. Momentum matters a lot in SFT, where consecutive gradients point in similar directions. Under sparse rewards in RL, consecutive gradients are much less aligned, so Muon's behavior could change. I go into why RL gradients are noisy in <a href="../writing/why-rl-part-2.html#grpo">Part 2 of the RL series</a>. Then a Muon-pretrained checkpoint to test the mismatch explanation, a learning-rate decay to test the end-of-training drop, more seeds per learning rate, and tuned weight decay.</p>
+<p>First the setting. A task without a ceiling, such as MNLI or generative SFT on GSM8K, larger models, and RL. Momentum matters a lot in SFT, where consecutive gradients point in similar directions. Under sparse rewards in RL, consecutive gradients are much less aligned, so Muon's behavior could change. I go into why RL gradients are noisy in <a href="../writing/why-rl-part-2.html#grpo">Part 2 of the RL series</a>. Then a Muon-pretrained checkpoint to test the mismatch explanation, a learning-rate decay to test the end-of-training drop, more seeds per learning rate, and tuned weight decay.</p>
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
