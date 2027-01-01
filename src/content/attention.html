@@ -216,11 +216,11 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h2 id="pipeline">The pipeline</h2>
 <p>Before opening the box, here is the path a sentence takes from text to a prediction.</p>
 <ol class="steps">
-<li><strong>Split the text into tokens.</strong> A token is the basic unit the model reads. For now, think of it as a word. In practice it is often a piece of a word ("unbelievable" might be "un", "believ", "able"), and the <a href="tokenization.html">tokenization post</a> has the details. A sentence becomes a list of token ids, <span class="nw">\(t_1, t_2, \dots, t_T\).</span></li>
+<li><strong>Split the text into tokens.</strong> A token is the basic unit the model reads. For now, think of it as a word. In practice it is often a piece of a word ("unbelievable" might be "un", "believ", "able"), and the <a href="tokenization.html">tokenization post</a>, next in the series, has the details. A sentence becomes a list of token ids, <span class="nw">\(t_1, t_2, \dots, t_T\).</span></li>
 <li><strong>Turn each token into a vector.</strong> As usual in neural networks, the model works with vectors, not symbols. It keeps a learned table \(E\) with one row per token in the vocabulary, and token \(t_i\) becomes the row <span class="nw">\(E[t_i]\),</span> a vector of \(d\) numbers. Training moves these vectors so that tokens used in similar ways end up near each other.</li>
-<li><strong>Add position.</strong> The next step treats the vectors as a set. Nothing in it knows which came first. But order matters, "dog bites man" and "man bites dog" contain the same words. So each position \(i\) gets its own vector <span class="nw">\(P[i]\),</span> added to the token's vector. <span class="nw">\(h_i = E[t_i] + P[i]\).</span> The original transformer used fixed sine and cosine waves of different frequencies for <span class="nw">\(P\),</span> so every position gets a distinct pattern. Modern models rotate vectors instead (RoPE). The <a href="../notes/position-encoding.html">position encoding note</a> goes through both.</li>
+<li><strong>Add position.</strong> The next step treats the vectors as a set. Nothing in it knows which came first. But order matters, "dog bites man" and "man bites dog" contain the same words. So each position \(i\) gets its own vector <span class="nw">\(P[i]\),</span> added to the token's vector. <span class="nw">\(h_i = E[t_i] + P[i]\).</span> The original transformer used fixed sine and cosine waves of different frequencies for <span class="nw">\(P\),</span> so every position gets a distinct pattern. Modern models rotate vectors instead (RoPE). The <a href="position-encoding.html">position encoding post</a> builds both up, and the next post in the series covers tokenization.</li>
 <li><strong>Apply the model.</strong> A learned function takes all \(T\) vectors and returns \(T\) new vectors of the same size. This is the box.</li>
-<li><strong>Unembed.</strong> The output vector at the last position is multiplied by a matrix \(W_U\) (<span class="nw">\(d \times V\))</span>, giving one score per vocabulary word, and a softmax turns the scores into probabilities.</li>
+<li><strong>Unembed.</strong> The output vector at the last position is multiplied by a matrix \(W_U\) (<span class="nw">\(d \times V\))</span>, giving one score per vocabulary word, and a softmax turns the scores into probabilities. Picking the next token from these probabilities, and then repeating, is covered in the <a href="decoding.html">decoding post</a>.</li>
 </ol>
 <figure>
 <svg viewBox="0 0 680 372" role="img" aria-label="Pipeline: the sentence The cat sat on is split into tokens t1 to t4; each token gets a vector from the embedding table E plus a position vector P; the vectors go into the model, a learned function; the last output vector is multiplied by the unembedding W U to give scores over the vocabulary, giving the next word mat.">
@@ -271,7 +271,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>From a sentence to a prediction. Everything except the purple box is a lookup, an addition or one matrix multiply. All of the interesting work happens in the box.</figcaption>
 </figure>
-<p>So the question becomes. What function goes in the box? It has to take vectors that each know only their own token (and position), and produce, at the last position, a vector that knows enough about the whole sentence to predict what comes next. The next section shows why that is hard.</p>
+<p>So the question becomes this. What function goes in the box? It has to take vectors that each know only their own token (and position), and produce, at the last position, a vector that knows enough about the whole sentence to predict what comes next. The next section shows why that is hard.</p>
 
 <h2 id="context">The "bank" problem</h2>
 <p>Take "He swam across the river to the bank". The vector for "bank" comes from a lookup, so it is exactly the same vector as in "the bank raised interest rates". One table entry has to cover both the riverside and the money meaning.</p>
@@ -914,12 +914,13 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h3>The loss</h3>
 <p>Training sequence <span class="nw">\(t_1, \dots, t_{T+1}\).</span> Feed in the first <span class="nw">\(T\).</span> The target for row \(i\) is <span class="nw">\(t_{i+1}\).</span> The loss reads one entry per row. The probability given to the token that actually came next, <span class="nw">\(P_{i, t_{i+1}}\).</span></p>
-<p>Likelihood.</p>
-\[ \prod_{i=1}^{T} P_{i,\, t_{i+1}} = \Pr(t_2 \mid t_1) \cdot \Pr(t_3 \mid t_1, t_2) \cdot \Pr(t_4 \mid t_1, t_2, t_3) \cdots \]
-<p>Log likelihood.</p>
-\[ \sum_{i=1}^{T} \log P_{i, t_{i+1}} \]
-<p>Training loss, the average negative log likelihood (NLL).</p>
-\[ \mathcal{L} = -\frac{1}{T}\sum_{i=1}^{T} \log P_{i,\, t_{i+1}} \]
+<p>To train, we need one number that says how good the model's predictions are. The natural choice is the <strong>likelihood</strong>. It is the probability the model gives to the whole training text, written as a function of the model's parameters \(\theta\) (all the weights). By the chain rule of probability, that is the product of the next-token probabilities.</p>
+\[ L(\theta) = \prod_{i=1}^{T} P_\theta(t_{i+1} \mid t_1, \dots, t_i) = \prod_{i=1}^{T} P_{i,\, t_{i+1}} \]
+<p>A good model gives high probability to the text that actually occurred, so training means maximizing <span class="nw">\(L(\theta)\).</span> In practice we maximize the <strong>log likelihood</strong> instead. The log is increasing, so the same \(\theta\) wins. And the log turns the product into a sum, which is easier to differentiate and avoids multiplying thousands of small numbers, which would underflow to 0.</p>
+\[ \log L(\theta) = \sum_{i=1}^{T} \log P_{i,\, t_{i+1}} \]
+<p>Optimizers minimize, so flip the sign. Dividing by \(T\) makes the number comparable across sequence lengths. This gives the training loss, the average <strong>negative log likelihood</strong> (NLL).</p>
+\[ \mathcal{L}(\theta) = -\frac{1}{T} \log L(\theta) = -\frac{1}{T}\sum_{i=1}^{T} \log P_{i,\, t_{i+1}} \]
+<p>So maximizing the likelihood, maximizing the log likelihood and minimizing the average NLL are the same thing. This is also the cross-entropy between the one-hot targets and the model's predictions.</p>
 <details class="more">
 <summary>Worked example. The loss on "the cat sat mat"</summary>
 <p>Example, sequence "the cat sat mat" with the \(P\) above. The picked entries are 0.50, 0.85, 0.30.</p>
@@ -1035,7 +1036,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">
-<li>Previous in the series. <a href="tokenization.html">Tokenization</a>. Next. <a href="position-encoding.html">Position encoding</a>.</li>
+<li>Next in the series. <a href="tokenization.html">Tokenization</a>.</li>
 <li>The <a href="../notes/attention.html">attention note</a>. Q&amp;A (why √d′, why LayerNorm and not BatchNorm, parameter counts), batching and padding, and the GPT-2 to Llama changes.</li>
 <li><a href="https://arxiv.org/abs/1409.0473">Bahdanau, Cho and Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate," 2014.</a></li>
 <li><a href="https://arxiv.org/abs/1706.03762">Vaswani et al., "Attention Is All You Need," 2017.</a></li>
