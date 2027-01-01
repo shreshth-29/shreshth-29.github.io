@@ -78,7 +78,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <article>
 <h1>BillSplitter: fair bill splits from a photo</h1>
 
-<p>When my friends and I eat out, an equal split is almost never fair. BillSplitter takes a photo of the bill, reads it, and lets the table tick who had what. Taxes and charges follow the items they apply to, and the shares add up to the amount paid. I also used it as a reason to fine-tune a vision language model and then distil it into a smaller one.</p>
+<p>When my friends and I eat out, an equal split is almost never fair. BillSplitter takes a photo of the bill, reads it, and lets the table tick who had what. Taxes and charges follow the items they apply to, and the shares add up to the amount paid. I also used it as a reason to fine-tune a vision language model and then distil it into a smaller one. The student reads a bill in about 7 seconds instead of 20, and gets 95% of bills in unseen formats fully right.</p>
 
 <p><a href="https://shreshth-29--billsplitter-web.us-east.modal.run/">Try the app</a>. It runs in a phone browser, with nothing to install.</p>
 
@@ -112,7 +112,18 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><strong>See each person's share.</strong> Taxes and service charge follow the items they apply to, so a person who did not drink pays none of the liquor VAT. A discount is shared in proportion. The shares always add up to the amount paid.</li>
 <li><strong>Settle up.</strong> Mark who paid, including more than one payer. The app works out who pays whom, and each person gets a Pay button that opens their UPI app with the payee and amount filled in.</li>
 </ol>
+<figure>
+<div style="display:flex;gap:14px;align-items:flex-start;justify-content:center;flex-wrap:wrap">
+<img src="billsplitter/bill.jpg" alt="A sample restaurant bill with eight items, service charge, CGST, SGST and VAT, total 2,712.50" style="width:38%;min-width:230px;border-radius:6px">
+<img src="billsplitter/ticks.jpg" alt="The tick table. Each item row has a chip per person. Kingfisher Beer is ticked for Riya and Arjun, Mojito for Riya, Fresh Lime Soda for Meera" style="width:58%;min-width:300px;border-radius:6px">
+</div>
+<figcaption>A sample bill, and the tick table after reading it. Kabir is set to "Didn't drink" and Meera to "Veg only" and "Didn't drink", so the liquor and non-veg rows skip them.</figcaption>
+</figure>
 <p>There are two ways to do the ticking. In "I'll split it", one person ticks everything and sends a WhatsApp message with each person's amount and a link to their breakdown. In "Everyone ticks their own", the same link goes to the group, each person ticks their own column, and the shares update on everyone's screen as the ticks come in.</p>
+<figure>
+<img src="billsplitter/shares.jpg" alt="What everyone owes. Riya paid the bill, 1,162.50. Arjun owes Riya 725.00, Kabir 412.50, Meera 412.50. Meera's breakdown shows her items 375.00, service charge 18.75 and tax on food 18.75, with no liquor tax" style="width:100%;max-width:560px;display:block;margin:0 auto;border-radius:6px">
+<figcaption>Each person's share. Meera did not drink, so her breakdown has tax on food and no liquor VAT. The four shares add up to 2,712.50.</figcaption>
+</figure>
 <p>A tip can be added as a last line, split among whoever is ticked. If a photo is blurred or the bill does not add up, the app says so and offers to retake the photo.</p>
 
 <h2 id="reading">How a bill gets read</h2>
@@ -143,6 +154,10 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><strong>An interpreter</strong> works out which lines are taxes, charges and discounts, and which items are food and which are liquor. It uses the tax amounts themselves for this. The split of items into food and liquor has to make the printed GST and VAT amounts work out.</li>
 <li><strong>A checker</strong> tests the bill against its own arithmetic.</li>
 </ol>
+<figure>
+<img src="billsplitter/explain.jpg" alt="How this bill was read. CGST and SGST 2.5 percent are taxes on food, VAT 20 percent is a tax on liquor, service charge 5 percent. Liquor tax 170 at 20 percent means the liquor items total 850, which matches Kingfisher Beer and Mojito. The rest total 1500 and the food tax lines agree." style="width:100%;max-width:560px;display:block;margin:0 auto;border-radius:6px">
+<figcaption>The app shows how it read the bill. The VAT of 170 at 20% means the liquor items must total 850, and Kingfisher Beer plus Mojito is exactly 850.</figcaption>
+</figure>
 <figure>
 <svg viewBox="0 0 680 174" role="img" aria-label="Three checks: every row quantity times rate equals amount, items add to the subtotal, subtotal plus charges plus taxes equals the printed total within half a rupee.">
 <rect x="20" y="20" width="640" height="34" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="36" y="42">every row</text><text class="tm" x="170" y="42">quantity × rate = amount</text><text class="t" x="640" y="42" text-anchor="end" style="fill:var(--teal)">✓</text>
@@ -303,24 +318,59 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Training ran for 3 epochs (649 steps) at a learning rate of 5e-5, with the same mixed-precision setup as the fine-tune.</p>
 
 <h2 id="distill-results">Distillation results</h2>
-<p>The run is still in progress, so the student's final test numbers are not in yet. The teacher's numbers on the test set, for comparison.</p>
+<p>Right after the cut the student's validation loss was 5.0. It fell fast in the first 50 steps and kept improving to the end. The best checkpoint was at step 600.</p>
+<figure>
+<svg viewBox="0 0 680 240" role="img" aria-label="Student training. Validation loss on a log axis falls from 5.0 before training to 0.074 at step 600. Bills fully right on 36 validation bills rise from 67 percent at step 150 to 89, 94 and 97 percent.">
+<line class="ax" x1="70" y1="190" x2="490" y2="190"/><line class="ax" x1="70" y1="20" x2="70" y2="190"/><line class="ax" x1="490" y1="20" x2="490" y2="190"/>
+<polyline class="v so" points="70.0,26.4 167.1,147.6 264.1,165.6 361.2,170.7 458.3,176.0"/>
+<circle cx="70.0" cy="26.4" r="4" class="fo"/>
+<circle cx="167.1" cy="147.6" r="4" class="fo"/>
+<circle cx="264.1" cy="165.6" r="4" class="fo"/>
+<circle cx="361.2" cy="170.7" r="4" class="fo"/>
+<circle cx="458.3" cy="176.0" r="4" class="fo"/>
+<polyline class="v st" points="167.1,76.6 264.1,38.9 361.2,29.5 458.3,24.8"/>
+<circle cx="167.1" cy="76.6" r="4" class="ft"/><text class="tm" x="167.1" y="67.6" text-anchor="middle" style="fill:var(--teal);font-size:11px">67%</text>
+<circle cx="264.1" cy="38.9" r="4" class="ft"/><text class="tm" x="264.1" y="29.9" text-anchor="middle" style="fill:var(--teal);font-size:11px">89%</text>
+<circle cx="361.2" cy="29.5" r="4" class="ft"/><text class="tm" x="361.2" y="20.5" text-anchor="middle" style="fill:var(--teal);font-size:11px">94%</text>
+<circle cx="458.3" cy="24.8" r="4" class="ft"/><text class="tm" x="458.3" y="15.8" text-anchor="middle" style="fill:var(--teal);font-size:11px">97%</text>
+<text class="tm" x="264.1" y="151.6" style="fill:var(--orange)">validation loss, 5.0 right after the cut</text>
+<text class="tm" x="458.3" y="194.0" text-anchor="middle" style="fill:var(--orange);font-size:11px">0.074</text>
+<text class="tm" x="70.0" y="208" text-anchor="middle">0</text>
+<text class="tm" x="167.1" y="208" text-anchor="middle">150</text>
+<text class="tm" x="264.1" y="208" text-anchor="middle">300</text>
+<text class="tm" x="361.2" y="208" text-anchor="middle">450</text>
+<text class="tm" x="458.3" y="208" text-anchor="middle">600</text>
+<text class="tm" x="62" y="169.4" text-anchor="end" style="fill:var(--orange)">0.1</text>
+<text class="tm" x="62" y="87.6" text-anchor="end" style="fill:var(--orange)">1</text>
+<text class="tm" x="62" y="30.5" text-anchor="end" style="fill:var(--orange)">5</text>
+<text class="tm" x="498" y="194.0" style="fill:var(--teal)">0%</text>
+<text class="tm" x="498" y="109.0" style="fill:var(--teal)">50%</text>
+<text class="tm" x="498" y="24.0" style="fill:var(--teal)">100%</text>
+<text class="tm" x="280.0" y="226" text-anchor="middle">optimizer step (649 in total)</text>
+<text class="tm" x="546" y="80" style="fill:var(--teal)">bills right on</text><text class="tm" x="546" y="96" style="fill:var(--teal)">validation,</text><text class="tm" x="546" y="112" style="fill:var(--teal)">36 bills</text>
+</svg>
+<figcaption>Validation during training, 12 bills in each of three groups.</figcaption>
+</figure>
+<p>On the test set, the student against the teacher it learned from.</p>
 <div class="tw"><table class="tbl">
-<tr><th>Test group</th><th>Bills</th><th>Teacher, bills right</th><th>Teacher, seconds per bill</th></tr>
-<tr><td>Scene bills, formats never seen in training</td><td class="num">40</td><td class="num">97.5%</td><td class="num">19.6</td></tr>
-<tr><td>Scene bills, formats seen in training</td><td class="num">18</td><td class="num">100%</td><td class="num">19.6</td></tr>
-<tr><td>Older synthetic bills (blurrier)</td><td class="num">40</td><td class="num">60.0%</td><td class="num">23.8</td></tr>
-<tr><td>My real bills</td><td class="num">4</td><td class="num">4 of 4</td><td class="num">27.9</td></tr>
+<tr><th>Test group</th><th>Bills</th><th>Teacher, bills right</th><th>Student, bills right</th><th>Teacher, seconds per bill</th><th>Student, seconds per bill</th></tr>
+<tr><td>Scene bills, formats never seen in training</td><td class="num">40</td><td class="num">97.5%</td><td class="num">95.0%</td><td class="num">19.6</td><td class="num">7.2</td></tr>
+<tr><td>Scene bills, formats seen in training</td><td class="num">18</td><td class="num">100%</td><td class="num">100%</td><td class="num">19.6</td><td class="num">7.3</td></tr>
+<tr><td>Older synthetic bills (blurrier)</td><td class="num">40</td><td class="num">60.0%</td><td class="num">57.5%</td><td class="num">23.8</td><td class="num">8.8</td></tr>
+<tr><td>My real bills</td><td class="num">4</td><td class="num">4 of 4</td><td class="num">4 of 4</td><td class="num">27.9</td><td class="num">10.2</td></tr>
 </table></div>
-<p>Interim numbers from validation, on 12 bills per group, at step 450 of 649.</p>
 <ul class="sum">
-<li>The student got 100% of unseen-format scene bills right, and 91.7% of both the seen-format and the synthetic bills. The teacher got all three groups fully right on the same bills.</li>
-<li>The student read a bill in 6 to 8 seconds, against 17 to 24 for the teacher.</li>
-<li>One bill in the 36 was confirmed but wrong. That is the number I am watching in the final table.</li>
+<li><strong>Speed.</strong> The student reads a bill about 2.7 times faster, around 7 seconds instead of 20 on a T4.</li>
+<li><strong>Accuracy.</strong> It gives up very little. On unseen formats it got 38 of 40 bills right, against 39 of 40 for the teacher. On seen formats and my real bills it got every bill right.</li>
+<li><strong>Confirmed but wrong.</strong> Zero on the scene bills and on my real bills. On the blurrier synthetic bills, 2 of 40 were confirmed but wrong. Those are the cases to look at next, since a confident wrong split is the failure that matters most.</li>
+<li><strong>Exact lines.</strong> The student copies slightly fewer lines perfectly (96.4% against 99.4% on unseen formats), but the parser and checker absorb most of that. On my real bills it copied only 81.7% of lines exactly and still got all four splits right.</li>
 </ul>
+<p>Half the language layers were enough to keep almost all of the fine-tuned model's reading on this one narrow task.</p>
 
 <h2 id="next">Next steps</h2>
 <ul class="sum">
 <li>Put the student into the hosted app and measure the read time a user sees.</li>
+<li>Look at the two synthetic bills the student confirmed wrongly, and tighten the checks so they would have been flagged.</li>
 <li>Collect more real bills. Four is a smoke test, not a benchmark.</li>
 <li>Try a harder cut, with fewer layers, or trimming the vocabulary, since a bill uses a tiny part of 248,320 tokens and the embeddings are now the largest part of the model.</li>
 <li>Voice input, in English mixed with Hindi, to say who had what instead of ticking.</li>
