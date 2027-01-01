@@ -10,6 +10,9 @@ p{margin:0 0 1.1em}
 html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
@@ -66,14 +69,24 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 .refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
 .cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
 li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
-ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+ol.steps{padding-left:1.3em}
+.nw{white-space:nowrap}
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";color:var(--blue);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+ol.steps li{margin-bottom:.45em}
 </style>
+
+
 
 <main>
 <article>
 <h1>Why RL? Part 2: GRPO, PPO and DPO</h1>
 
-<p class="note">This is a long post. It derives each algorithm from the equations up and works through examples with numbers. The sections build on each other, but if you already know GRPO and PPO you can skip to <a href="#grpo-bias">what GRPO gets wrong</a>, and if you are only interested in preference learning you can skip to <a href="#dpo">DPO</a>.</p>
+<p class="note">This is a long post. It derives each algorithm from the equations up and works through examples with numbers. The sections build on each other, but if you already know GRPO and PPO you can skip to <a href="#grpo-bias">how RL fails silently</a>, and if you are only interested in preference learning you can skip to <a href="#dpo">DPO</a>.</p>
 
 <p>In <a href="why-rl.html">part 1</a> I argued that RL helps language models because the model learns from its own samples, including its own mistakes, and because a negative advantage can push a wrong response down, which supervised fine-tuning cannot do. The algorithm there was REINFORCE with a baseline. For a prompt <span class="nw">\(x\),</span> sample \(N\) responses from the current policy, score each with a reward <span class="nw">\(R(x, y_i)\),</span> and update the weights by gradient ascent on</p>
 \[ \nabla_\theta J \;\approx\; \frac{1}{N}\sum_{i=1}^{N} A_i \sum_{t=1}^{T_i} \nabla_\theta \log \pi_\theta\big(y_{i,t} \mid x,\, y_{i,\lt t}\big), \qquad A_i = R(x, y_i) - b. \]
@@ -120,15 +133,15 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 
 <nav class="toc" aria-label="Contents">
-<p>Already know GRPO and the PPO clip? Skip ahead to <a href="#critic">the critic</a>.</p>
+<p>Already know GRPO and the PPO clip? Skip ahead to <a href="#critic">the critic</a>, or straight to <a href="#grpo-bias">how RL fails silently</a>.</p>
 <ol>
 <li><a href="#grpo">GRPO, a group baseline</a></li>
 <li><a href="#reuse">Reusing rollouts</a></li>
-<li><a href="#ppo">The clip</a></li>
+<li><a href="#trpo">Falling off a cliff, and TRPO</a></li>
+<li><a href="#ppo">PPO and the clip</a></li>
 <li><a href="#critic">What GRPO gives up, the critic</a></li>
 <li><a href="#ppo-full">The full PPO setup</a></li>
-<li><a href="#grpo-bias">What GRPO gets wrong</a></li>
-<li><a href="#entropy">Entropy collapse</a></li>
+<li><a href="#grpo-bias">How RL fails silently</a></li>
 <li><a href="#dpo">DPO, dropping sampling</a></li>
 <li><a href="#dpo-limits">Where DPO goes off-policy</a></li>
 <li><a href="#summary">Summary</a></li>
@@ -136,7 +149,51 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </nav>
 
 <h2 id="grpo">GRPO, a group baseline</h2>
-<p>GRPO, introduced in DeepSeekMath and used to train DeepSeek-R1 <a class="cite" href="#ref-6">[6]</a>, is the simplest of the modern algorithms. The ideal baseline for a prompt is the expected reward of the policy's responses to it. Instead of training a separate network to predict that number, GRPO measures it. For each prompt it samples a group of \(G\) responses, scores them, and uses the group's mean as the baseline, normalized by the group's standard deviation,</p>
+<p>GRPO, introduced in DeepSeekMath and used to train DeepSeek-R1 <a class="cite" href="#ref-6">[6]</a>, is the simplest of the modern algorithms. It works on <strong>rollouts</strong>, so that word needs a precise meaning first.</p>
+
+<h3>What a rollout is</h3>
+<p>A rollout is one complete response sampled from the current policy for a prompt, together with the reward it received. In words: give the model a prompt, let it generate one token at a time by sampling from its own output distribution until it emits the end-of-sequence token, then score the finished response. In symbols, for a prompt <span class="nw">\(x\),</span> the response \(y = (y_1, \dots, y_T)\) is built one token at a time,</p>
+<ol class="steps">
+<li>\( y_1 \sim \pi_\theta(\cdot \mid x) \)</li>
+<li>\( y_2 \sim \pi_\theta(\cdot \mid x,\, y_1) \)</li>
+<li>\( y_t \sim \pi_\theta(\cdot \mid x,\, y_{\lt t}) \quad \text{until } y_T = \langle\text{eos}\rangle \)</li>
+</ol>
+<p>and the rollout is the triple</p>
+\[ \tau \;=\; \big(x,\; y,\; R(x, y)\big). \]
+<p>The state at step \(t\) is everything the model has seen so far, <span class="nw">\(s_t = (x, y_{\lt t})\),</span> and the action is the token it picks, <span class="nw">\(y_t\).</span></p>
+<figure>
+<svg viewBox="0 0 680 230" role="img" aria-label="A rollout: the prompt x goes into the policy, which samples tokens y1, y2, y3 up to an end-of-sequence token, each conditioned on everything before it. The finished response is scored once by the reward, giving the triple prompt, response, reward.">
+<rect x="14" y="70" width="100" height="54" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:2"/><text class="t" x="64.0" y="102.0" text-anchor="middle">prompt x</text>
+<rect x="150" y="76" width="62" height="42" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/>
+<text class="t" x="181" y="102" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
+<line class="v sk" x1="213" y1="97" x2="227" y2="97" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<path d="M181 74 C181 40 259 40 259 72" class="d st" style="stroke-width:1.4" marker-end="url(#ah-teal)"/>
+<rect x="228" y="76" width="62" height="42" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/>
+<text class="t" x="259" y="102" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
+<line class="v sk" x1="291" y1="97" x2="305" y2="97" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<path d="M259 74 C259 40 337 40 337 72" class="d st" style="stroke-width:1.4" marker-end="url(#ah-teal)"/>
+<rect x="306" y="76" width="62" height="42" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/>
+<text class="t" x="337" y="102" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
+<line class="v sk" x1="369" y1="97" x2="383" y2="97" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<path d="M337 74 C337 40 415 40 415 72" class="d st" style="stroke-width:1.4" marker-end="url(#ah-teal)"/>
+<rect x="384" y="76" width="62" height="42" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/>
+<text class="t" x="415" y="102" text-anchor="middle">…</text>
+<line class="v sk" x1="447" y1="97" x2="461" y2="97" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="462" y="76" width="62" height="42" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/>
+<text class="t" x="493" y="102" text-anchor="middle">⟨eos⟩</text>
+<line class="v sk" x1="115" y1="97" x2="148" y2="97" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="tm" x="300" y="30" text-anchor="middle">each token is sampled from π<tspan baseline-shift="sub" font-size="72%">θ</tspan>( · | x, earlier tokens)</text>
+<line class="v sk" x1="526" y1="97" x2="574" y2="97" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="576" y="70" width="92" height="54" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="622.0" y="93.0" text-anchor="middle">reward</text><text class="tm" x="622.0" y="111.0" text-anchor="middle">R(x, y)</text>
+<path d="M60 126 V170 H620 V128" class="d sg" style="stroke-width:1.4"/>
+<text class="t" x="340" y="198" text-anchor="middle">one rollout  τ = ( x,  y = (y₁ … y<tspan baseline-shift="sub" font-size="72%">T</tspan>),  R(x, y) )</text>
+<text class="tm" x="340" y="220" text-anchor="middle">state s<tspan baseline-shift="sub" font-size="72%">t</tspan> = (x, y₁ … y<tspan baseline-shift="sub" font-size="72%">t−1</tspan>),  action = the next token y<tspan baseline-shift="sub" font-size="72%">t</tspan></text>
+</svg>
+<figcaption>One rollout. The policy samples a response token by token from its own distribution, and the finished response is scored once at the end. A batch for GRPO is several rollouts for the same prompt.</figcaption>
+</figure>
+
+<h3>The group baseline</h3>
+<p>The ideal baseline for a prompt is the expected reward of the policy's responses to it. Instead of training a separate network to predict that number, GRPO measures it. For each prompt it generates a group of \(G\) rollouts, scores them, and uses the group's mean as the baseline, normalized by the group's standard deviation,</p>
 \[ A_i \;=\; \frac{R_i - \operatorname{mean}(R_1,\dots,R_G)}{\operatorname{std}(R_1,\dots,R_G)}. \]
 <p>This is the baseline from part 1's worked example, where the mean of four rewards was subtracted. Every token in a response receives the same <span class="nw">\(A_i\).</span> RLOO, a close relative, uses the mean of the other \(G-1\) rewards, so that a response's own reward does not enter its baseline <a class="cite" href="#ref-7">[7]</a>.</p>
 <p>Measuring the baseline is cheap for language models in a way that it is not for most RL problems. A robot cannot be reset to exactly the same state eight times to see how well it usually does from there, so it needs a separate learned network to estimate the value. For a language model the starting state is the prompt, and running it again costs only generation.</p>
@@ -286,19 +343,26 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <figcaption>One GRPO batch with three prompts and four responses each. Only the medium prompt produces a gradient. When all responses to a prompt get the same reward, every advantage is zero.</figcaption>
 </figure>
 
-<p>For now, assume each batch is used for a single gradient step. GRPO is then exactly the REINFORCE update from part 1, with the group mean as the baseline and the division by the standard deviation as a rescaling. The trade-off is credit assignment. GRPO gives every token in a response the same advantage, which works on average because steps that appear in both correct and incorrect responses receive opposite pushes and cancel, so the net update falls on the tokens where they differ. It holds three things in memory, the policy, a frozen reference model for the KL penalty, and the reward, which for math and code is a rule-based verifier.</p>
+<p>For now, assume each batch is used for a single gradient step. GRPO is then exactly the REINFORCE update from part 1, with the group mean as the baseline and the division by the standard deviation as a rescaling. The trade-off is credit assignment. GRPO gives every token in a response the same advantage, which works on average because steps that appear in both correct and incorrect responses receive opposite pushes and cancel, so the net update falls on the tokens where they differ. It holds three things in memory: the policy, a frozen reference model for the KL penalty, and the reward, which for math and code is a rule-based verifier.</p>
 
 <h2 id="reuse">Reusing rollouts</h2>
-<p>A <strong>rollout</strong> is one complete response sampled from the current policy, together with its reward. GRPO as described so far uses each batch of rollouts for one gradient step. Generating a batch of rollouts means decoding token by token, which is slow and memory-bound, while the gradient step on that batch is a single parallel forward and backward pass. It is therefore tempting to take several gradient steps on each batch. The problem is that after the first step the weights have changed, so the batch was sampled from an older version of the policy, which I will call <span class="nw">\(\pi_{\text{old}}\).</span> The REINFORCE estimator is unbiased only when the samples come from the policy being differentiated, so using it on these samples gives a biased gradient.</p>
-<p>The fix is <strong>importance sampling</strong>. The objective is an expectation under the current policy, and it can be rewritten as an expectation under \(\pi_{\text{old}}\) by multiplying and dividing by <span class="nw">\(\pi_{\text{old}}(y)\),</span></p>
-\[ \mathbb{E}_{y\sim\pi_\theta}\big[A(y)\big] \;=\; \sum_y \pi_\theta(y)\,A(y) \;=\; \sum_y \pi_{\text{old}}(y)\,\frac{\pi_\theta(y)}{\pi_{\text{old}}(y)}\,A(y) \;=\; \mathbb{E}_{y\sim\pi_{\text{old}}}\big[\rho(y)\,A(y)\big], \qquad \rho(y) = \frac{\pi_\theta(y)}{\pi_{\text{old}}(y)}. \]
-<p>The ratio \(\rho\) is the <strong>importance weight</strong>. It reweights each old sample by how much more or less likely the current policy is to produce it. The same idea corrects a biased survey. If a city is half men and half women but a survey reached 80% men, each man's answer is weighted by \(0.5/0.8\) and each woman's by <span class="nw">\(0.5/0.2\),</span> and the weighted average matches the population. Here the expectation is over <span class="nw">\(\pi_{\text{old}}\),</span> which is where the samples came from, so it can be estimated by averaging \(\rho A\) over the batch, and \(\theta\) appears inside <span class="nw">\(\rho\),</span> so the estimate can be differentiated directly. At the first step <span class="nw">\(\rho = 1\),</span> and since <span class="nw">\(\nabla_\theta \rho = \rho\, \nabla_\theta \log\pi_\theta\),</span> the gradient is exactly the REINFORCE gradient.</p>
+<p>Generating a batch of rollouts means decoding token by token, which is slow and memory-bound, while the gradient step on that batch is a single parallel forward and backward pass. It is therefore tempting to take several gradient steps on each batch. The problem is that after the first step the weights have changed, so the batch was sampled from an older version of the policy, which I will call <span class="nw">\(\pi_{\text{old}}\).</span> The REINFORCE estimator is unbiased only when the samples come from the policy being differentiated, so using it on these samples gives a biased gradient.</p>
+<p>The fix is <strong>importance sampling</strong>. The objective is an expectation under the current policy, and it can be rewritten as an expectation under \(\pi_{\text{old}}\) by multiplying and dividing by <span class="nw">\(\pi_{\text{old}}(y)\):</span></p>
+<ol class="steps">
+<li><strong>The objective, under the current policy.</strong> \[ \mathbb{E}_{y\sim\pi_\theta}\big[A(y)\big] \;=\; \sum_y \pi_\theta(y)\,A(y) \]</li>
+<li><strong>Multiply and divide by the old policy.</strong> \[ \;=\; \sum_y \pi_{\text{old}}(y)\,\frac{\pi_\theta(y)}{\pi_{\text{old}}(y)}\,A(y) \]</li>
+<li><strong>Read it as an expectation under the old policy.</strong> \[ \;=\; \mathbb{E}_{y\sim\pi_{\text{old}}}\big[\rho(y)\,A(y)\big] \]</li>
+<li><strong>The importance weight.</strong> \[ \rho(y) \;=\; \frac{\pi_\theta(y)}{\pi_{\text{old}}(y)} \]</li>
+</ol>
+<p>The ratio \(\rho\) reweights each old sample by how much more or less likely the current policy is to produce it. The same idea corrects a biased survey. If a city is half men and half women but a survey reached 80% men, each man's answer is weighted by \(0.5/0.8\) and each woman's by <span class="nw">\(0.5/0.2\),</span> and the weighted average matches the population. Here the expectation is over <span class="nw">\(\pi_{\text{old}}\),</span> which is where the samples came from, so it can be estimated by averaging \(\rho A\) over the batch, and \(\theta\) appears inside <span class="nw">\(\rho\),</span> so the estimate can be differentiated directly. At the first step <span class="nw">\(\rho = 1\),</span> and since <span class="nw">\(\nabla_\theta \rho = \rho\, \nabla_\theta \log\pi_\theta\),</span> the gradient is exactly the REINFORCE gradient.</p>
 <p>For a whole response, \(\pi_\theta(y)\) is a product of per-token probabilities, so \(\rho(y)\) is a product of per-token ratios. Over a thousand tokens such a product is extremely noisy, since even <span class="nw">\(1.01^{1000} \approx 22{,}000\).</span> In practice it is linearized around a ratio of 1. Writing each per-token ratio as <span class="nw">\(1 + \varepsilon_t\),</span></p>
 \[ \prod_{t}(1 + \varepsilon_t) \;\approx\; 1 + \sum_t \varepsilon_t, \]
-<p>which turns the product into a sum. Dropping the constant, which has no gradient, the objective becomes</p>
-\[ L(\theta) \;=\; \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{T_i} \rho_{i,t}\,A_{i,t}, \qquad \rho_{i,t} = \frac{\pi_\theta(y_{i,t}\mid s_{i,t})}{\pi_{\text{old}}(y_{i,t}\mid s_{i,t})}, \]
-<p>where \(s_{i,t} = (x, y_{i,\lt t})\) is the state, the prompt plus the response so far. The gradients of the product and the sum agree exactly at \(\theta = \theta_{\text{old}}\) and approximately nearby. Writing the advantage as \(A_{i,t}\) allows each token to have its own advantage. In GRPO every token in response \(i\) has the same <span class="nw">\(A_i\).</span></p>
-<p>Note that \(\pi_{\text{old}}\) is not a second model in memory. Its log probabilities for the sampled tokens are saved once when the batch is generated, and <span class="nw">\(\rho_{i,t} = \exp\big(\log\pi_\theta - \log\pi_{\text{old}}\big)\).</span></p>
+<p>which turns the product into a sum. Dropping the constant, which has no gradient, gives the <strong>surrogate objective</strong>:</p>
+<ol class="steps">
+<li><strong>The per-token ratio.</strong> \[ \rho_{i,t} \;=\; \frac{\pi_\theta(y_{i,t}\mid s_{i,t})}{\pi_{\text{old}}(y_{i,t}\mid s_{i,t})} \]</li>
+<li><strong>The surrogate objective.</strong> \[ L(\theta) \;=\; \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{T_i} \rho_{i,t}\,A_{i,t} \]</li>
+</ol>
+<p>The gradients of the product and the sum agree exactly at \(\theta = \theta_{\text{old}}\) and approximately nearby. Writing the advantage as \(A_{i,t}\) allows each token to have its own advantage. In GRPO every token in response \(i\) has the same <span class="nw">\(A_i\).</span> Note that \(\pi_{\text{old}}\) is not a second model in memory. Its log probabilities for the sampled tokens are saved once when the batch is generated, and <span class="nw">\(\rho_{i,t} = \exp\big(\log\pi_\theta - \log\pi_{\text{old}}\big)\).</span></p>
 
 <figure>
 <svg viewBox="0 0 680 200" role="img" aria-label="PPO loop: freeze the current weights as pi old, generate and score a rollout batch, take a few epochs of minibatch steps, then discard the batch and repeat with the updated weights.">
@@ -318,7 +382,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 
 <h3>Why the ratio alone is not enough</h3>
-<p>Nothing in \(L(\theta)\) stops the policy from moving far from \(\pi_{\text{old}}\) within one batch, and three things go wrong when it does.</p>
+<p>Nothing in \(L(\theta)\) stops the policy from moving far from \(\pi_{\text{old}}\) within one batch, and two things go wrong when it does.</p>
 <p><strong>1. One token can dominate the update.</strong> Consider a minibatch of four tokens.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Token</th><th>\(A\)</th><th>\(\rho\)</th><th>weight \(\rho A\)</th></tr>
@@ -329,20 +393,66 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </table></div>
 <p>Token 4 carries 25 of the total weight of 26.5, so the update is essentially "do what token 4 says". The estimate is still unbiased, but its variance grows with <span class="nw">\(\rho^2\).</span> For samples from \(q = \pi_{\text{old}}\) and target <span class="nw">\(p = \pi_\theta\),</span></p>
 \[ \operatorname{Var}_q\big[\rho A\big] \;=\; \sum_y \frac{p(y)^2}{q(y)}\,A(y)^2 \;-\; \Big(\mathbb{E}_q[\rho A]\Big)^2, \]
-<p>which blows up when \(q(y)\) is small but \(p(y)\) is not. With two responses, \(A = 1\) and <span class="nw">\(p = (0.5, 0.5)\),</span> the variance is 0.01 when \(q = (0.55, 0.45)\) and 24.25 when <span class="nw">\(q = (0.99, 0.01)\),</span> almost all of it from the rare response. Token 4 is in the batch by chance, so the large step it causes may well be in the wrong direction, and the next minibatch, which may not contain such a token, will step somewhere else.</p>
+<p>which blows up when \(q(y)\) is small but \(p(y)\) is not. With two responses, \(A = 1\) and <span class="nw">\(p = (0.5, 0.5)\),</span> the variance is 0.01 when \(q = (0.55, 0.45)\) and 24.25 when <span class="nw">\(q = (0.99, 0.01)\),</span> almost all of it from the rare response.</p>
 <p><strong>2. The objective has no stopping point.</strong> The ratio enters linearly. For a good token with \(\pi_{\text{old}} = 0.6\) and <span class="nw">\(A = +0.5\),</span> the term \(\rho A = 0.5\,\pi_\theta/0.6\) keeps growing as the token becomes more likely.</p>
 <div class="tw"><table class="tbl">
 <tr><th>\(\pi_\theta\)</th><td class="num">0.60</td><td class="num">0.72</td><td class="num">0.90</td><td class="num">0.99</td></tr>
 <tr><th>\(\rho A\)</th><td class="num">0.50</td><td class="num">0.60</td><td class="num">0.75</td><td class="num">0.83</td></tr>
 </table></div>
-<p>Over several epochs on the same batch, the optimizer pushes every token with a positive advantage toward probability 1 and every token with a negative advantage toward 0, even though the importance-weighted, linearized objective is only accurate near <span class="nw">\(\pi_{\text{old}}\).</span> The policy overfits one noisy batch.</p>
-<p><strong>3. Bad updates compound.</strong> In supervised learning a bad step is corrected by the next batch of fixed data. In RL the next batch is generated by the updated policy, so a policy damaged by a bad step produces worse rollouts, which give a weaker learning signal, and training can collapse without recovering.</p>
-<p>All three grow with the distance between \(\pi_\theta\) and <span class="nw">\(\pi_{\text{old}}\),</span> so the solution is to limit that distance. TRPO does this with a hard constraint, maximizing \(L(\theta)\) subject to \(\mathrm{KL}(\pi_{\text{old}} \,\|\, \pi_\theta) \le \delta\) <a class="cite" href="#ref-2">[2]</a>. It works, but enforcing the constraint requires second-order optimization, with the Fisher information matrix, conjugate gradient and a line search, which does not scale to models with billions of parameters.</p>
+<p>Over several epochs on the same batch, the optimizer pushes every token with a positive advantage toward probability 1 and every token with a negative advantage toward 0, even though the surrogate objective is only accurate near <span class="nw">\(\pi_{\text{old}}\).</span> The policy overfits one noisy batch. Both problems grow with the distance between \(\pi_\theta\) and <span class="nw">\(\pi_{\text{old}}\),</span> and in RL that distance is dangerous for a third reason.</p>
 
-<h2 id="ppo">The clip</h2>
-<p>PPO, published in 2017 and the algorithm behind InstructGPT, gets a similar effect with ordinary first-order gradients by clipping each token's ratio <a class="cite" href="#ref-3">[3]</a>,</p>
-\[ L^{\text{clip}}(\theta) \;=\; \frac{1}{N}\sum_{i}\sum_{t} \min\Big(\rho_{i,t}\,A_{i,t},\;\; \operatorname{clip}\big(\rho_{i,t},\,1-\epsilon,\,1+\epsilon\big)\,A_{i,t}\Big), \qquad \epsilon = 0.2. \]
-<p>Here \(\operatorname{clip}(\rho, 0.8, 1.2)\) returns \(\rho\) when it lies between 0.8 and 1.2 and the nearest endpoint otherwise. The loss minimized in practice is <span class="nw">\(-L^{\text{clip}}\).</span> The minimum of the two terms does the work, and its effect is easiest to see on two tokens, a good one with \(\pi_{\text{old}} = 0.6\) and <span class="nw">\(A = +0.5\),</span> and a bad one with \(\pi_{\text{old}} = 0.3\) and <span class="nw">\(A = -0.5\).</span></p>
+<h2 id="trpo">Falling off a cliff, and TRPO</h2>
+<p>In supervised learning a bad step is corrected by the next batch, because the data does not depend on the model. In RL the next batch is generated by the updated policy. A step that is too large can land the policy in a region where it performs badly, and then the policy's own rollouts are bad: fewer correct answers, weaker advantages, a worse learning signal. The next update is computed from that worse data, so the policy may never climb back. This is the "falling off a cliff" behaviour of early policy gradient methods: reward climbs steadily, one update is too large, and performance collapses and stays collapsed.</p>
+<figure>
+<svg viewBox="0 0 680 270" role="img" aria-label="Two panels. Left: reward over training steps rises, then one large update drops it sharply and it stays low. Right: a curve of the true objective, the surrogate agrees with it only near the old policy, and a trust region marks the safe neighbourhood; a big step lands beyond a peak where performance is bad.">
+<text class="t" x="40" y="24" style="font-size:15px">Unconstrained updates</text>
+<line class="ax" x1="40" y1="220" x2="310" y2="220"/><line class="ax" x1="40" y1="40" x2="40" y2="220"/>
+<polyline class="v so" points="40.0,193.0 44.5,185.3 49.0,179.6 53.5,174.5 58.0,169.7 62.5,165.2 67.0,160.8 71.5,156.6 76.0,152.4 80.5,148.4 85.0,144.5 89.5,140.7 94.0,136.9 98.5,133.2 103.0,129.5 107.5,125.9 112.0,122.4 116.5,118.9 121.0,115.4 125.5,112.0 130.0,108.6 134.5,105.2 139.0,101.9 143.5,98.6 148.0,95.3 152.5,92.1 157.0,88.9 161.5,85.7 166.0,82.5 170.5,79.4 175.0,76.3 179.5,73.1 184.0,70.1 188.5,67.0 193.0,109.0 197.5,151.0 202.0,197.9 206.5,195.4 211.0,191.9 215.5,188.9 220.0,187.6 224.5,188.6 229.0,191.5 233.5,195.1 238.0,197.7 242.5,198.3 247.0,196.7 251.5,193.4 256.0,190.0 260.5,187.9 265.0,187.9 269.5,190.1 274.0,193.6 278.5,196.8 283.0,198.4 287.5,197.6 292.0,194.9 296.5,191.4 301.0,188.6 305.5,187.6 310.0,189.0"/>
+<text class="tm" x="203.25" y="70">one step too large</text>
+<line class="v so" x1="201.25" y1="76" x2="193.25" y2="102" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<text class="tm" x="207.4" y="134">bad policy → bad rollouts</text>
+<text class="tm" x="207.4" y="150">→ no recovery</text>
+<text class="tm" x="175.0" y="240" text-anchor="middle">training step</text>
+<text class="tm" x="32" y="130.0" text-anchor="middle" transform="rotate(-90 32 130.0)">reward</text>
+<text class="t" x="380" y="24" style="font-size:15px">A trust region</text>
+<line class="ax" x1="380" y1="220" x2="660" y2="220"/>
+<polyline class="v sk" points="380.0,180.2 382.8,180.1 385.6,180.0 388.4,179.9 391.2,179.8 394.0,179.6 396.8,179.4 399.6,179.1 402.4,178.8 405.2,178.4 408.0,177.9 410.8,177.3 413.6,176.6 416.4,175.8 419.2,174.8 422.0,173.6 424.8,172.3 427.6,170.7 430.4,168.9 433.2,166.9 436.0,164.6 438.8,162.0 441.6,159.1 444.4,156.0 447.2,152.5 450.0,148.7 452.8,144.7 455.6,140.3 458.4,135.8 461.2,131.0 464.0,126.0 466.8,120.9 469.6,115.8 472.4,110.6 475.2,105.4 478.0,100.4 480.8,95.6 483.6,91.0 486.4,86.8 489.2,83.0 492.0,79.6 494.8,76.7 497.6,74.5 500.4,72.8 503.2,71.8 506.0,71.5 508.8,71.8 511.6,72.8 514.4,74.5 517.2,76.7 520.0,79.6 522.8,83.0 525.6,86.8 528.4,91.0 531.2,95.6 534.0,100.4 536.8,105.4 539.6,110.6 542.4,115.8 545.2,120.9 548.0,126.0 550.8,132.1 553.6,137.9 556.4,143.5 559.2,148.9 562.0,154.1 564.8,158.9 567.6,163.4 570.4,167.7 573.2,171.6 576.0,175.3 578.8,178.6 581.6,181.8 584.4,184.6 587.2,187.2 590.0,189.7 592.8,191.9 595.6,194.0 598.4,195.9 601.2,197.6 604.0,199.3 606.8,200.9 609.6,202.3 612.4,203.7 615.2,205.1 618.0,206.3 620.8,207.6 623.6,208.8 626.4,210.0 629.2,211.1 632.0,212.3 634.8,213.4 637.6,214.5 640.4,215.6 643.2,216.0 646.0,216.0 648.8,216.0 651.6,216.0 654.4,216.0 657.2,216.0 660.0,216.0"/>
+<line class="d sb" x1="413.6" y1="216.5" x2="514.4" y2="35.5"/>
+<rect x="430.4" y="40" width="67.2" height="180" style="fill:var(--blue);opacity:.10"/>
+<circle cx="464.0" cy="126.0" r="5" class="fk"/>
+<text class="tm" x="464.0" y="238" text-anchor="middle">π<tspan baseline-shift="sub" font-size="72%">old</tspan></text>
+<text class="tm" x="464.0" y="54" text-anchor="middle" style="fill:var(--blue)">trust region</text>
+<circle cx="489.2" cy="83.0" r="5" class="ft"/>
+<text class="tm" x="481.2" y="71.0" text-anchor="end" style="fill:var(--teal)">safe step</text>
+<circle cx="618.0" cy="206.3" r="5" class="fo"/>
+<text class="tm" x="618.0" y="194.3" text-anchor="middle" style="fill:var(--orange)">big step</text>
+<text class="tm" x="520.0" y="50" style="fill:var(--blue)">surrogate L(θ)</text>
+<text class="tm" x="520.0" y="258" text-anchor="middle">policy parameters θ  (solid: true objective)</text>
+</svg>
+<figcaption>Left: with unconstrained steps, one update that is too large drops performance, and because the next rollouts come from the damaged policy, it does not recover. Right: a trust region only accepts updates within a fixed distance of the policy that collected the data, where the surrogate objective can still be trusted.</figcaption>
+</figure>
+<p>The surrogate \(L(\theta)\) is built from samples of <span class="nw">\(\pi_{\text{old}}\),</span> so it is a good estimate of the true objective only near <span class="nw">\(\pi_{\text{old}}\).</span> Trust Region Policy Optimization (TRPO) turns that observation into a constraint <a class="cite" href="#ref-2">[2]</a>. It maximizes the surrogate, but only over policies whose average KL divergence from the old policy stays below a small <span class="nw">\(\delta\):</span></p>
+<ol class="steps">
+<li><strong>Objective.</strong> \[ \max_\theta \;\; L(\theta) \;=\; \mathbb{E}_{s,\,a\sim\pi_{\text{old}}}\Big[\rho_\theta(s,a)\,A(s,a)\Big] \]</li>
+<li><strong>Constraint.</strong> \[ \text{subject to} \quad \mathbb{E}_{s}\Big[\mathrm{KL}\big(\pi_{\text{old}}(\cdot\mid s)\,\|\,\pi_\theta(\cdot\mid s)\big)\Big] \;\le\; \delta \]</li>
+</ol>
+<p>The KL measures how differently the two policies behave on the states in the batch, so the constraint keeps each update inside the region where the samples are still representative. It also solves the two problems above: no single token can move the policy far, and the objective now has a stopping point, the edge of the region.</p>
+<p>TRPO works, but enforcing the constraint is expensive. Each update approximates the KL with a second-order expansion, whose matrix is the Fisher information matrix with one row and one column per parameter, solves a linear system with it by conjugate gradient, and then runs a line search to check that the constraint and an improvement actually hold. For a network with billions of parameters this is impractical, and it does not combine easily with the usual tools of large-scale training.</p>
+
+<h2 id="ppo">PPO and the clip</h2>
+<p>PPO, published in 2017 and the algorithm behind InstructGPT, keeps TRPO's motivation but replaces the constraint with something first-order gradients can handle <a class="cite" href="#ref-3">[3]</a>. It is not mathematically equivalent to TRPO. It gives a similar effect, small steps from the policy that collected the data, with a much simpler objective: instead of constraining the KL over the whole policy, it clips each token's ratio.</p>
+<ol class="steps">
+<li><strong>The unclipped term</strong>, the surrogate from before. \[ \rho_{i,t}\,A_{i,t} \]</li>
+<li><strong>The clipped term</strong>, with the ratio held inside \([1-\epsilon,\ 1+\epsilon]\) and <span class="nw">\(\epsilon = 0.2\).</span> \[ \operatorname{clip}\big(\rho_{i,t},\,1-\epsilon,\,1+\epsilon\big)\,A_{i,t} \]</li>
+<li><strong>The clipped objective</strong> takes the smaller of the two for every token. \[ L^{\text{clip}}(\theta) \;=\; \frac{1}{N}\sum_{i}\sum_{t} \min\Big(\rho_{i,t}A_{i,t},\;\; \operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\,A_{i,t}\Big) \]</li>
+<li><strong>The loss</strong> that is minimized is its negative. \[ \mathcal{L}^{\text{clip}}(\theta) \;=\; -\,L^{\text{clip}}(\theta) \]</li>
+</ol>
+<table class="tbl" style="margin-top:0"><tr><th></th><th>TRPO</th><th>PPO</th></tr>
+<tr><td>How it limits the update</td><td>a hard constraint on the average KL to \(\pi_{\text{old}}\)</td><td>each token's ratio is clipped to \([0.8, 1.2]\)</td></tr>
+<tr><td>Optimization</td><td>second order: Fisher matrix, conjugate gradient, line search</td><td>first order: ordinary gradient steps, several epochs per batch</td></tr>
+<tr><td>Guarantee</td><td>each update stays inside the trust region</td><td>approximate: a token stops being pushed once it has moved 20%</td></tr>
+<tr><td>Scale</td><td>hard beyond small networks</td><td>the standard for large models</td></tr></table>
+<p>Here \(\operatorname{clip}(\rho, 0.8, 1.2)\) returns \(\rho\) when it lies between 0.8 and 1.2 and the nearest endpoint otherwise. The minimum of the two terms does the work, and its effect is easiest to see on two tokens, a good one with \(\pi_{\text{old}} = 0.6\) and <span class="nw">\(A = +0.5\),</span> and a bad one with \(\pi_{\text{old}} = 0.3\) and <span class="nw">\(A = -0.5\).</span></p>
 <div class="tw"><table class="tbl">
 <tr><th>\(\pi_\theta\)</th><th>\(\rho\)</th><th>unclipped \(\rho A\)</th><th>clipped</th><th>min</th><th>gradient</th></tr>
 <tr><td class="num">0.60</td><td class="num">1.00</td><td class="num">0.50</td><td class="num">0.50</td><td class="num">0.50</td><td>pushed up</td></tr>
@@ -388,23 +498,30 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <tr><td>\(A > 0\)</td><td>clipped, already raised enough, gradient 0</td><td>not clipped, fell by mistake, pulled back up</td></tr>
 <tr><td>\(A \lt 0\)</td><td>not clipped, rose by mistake, pushed back down</td><td>clipped, already lowered enough, gradient 0</td></tr>
 </table></div>
-<p>The clip stops further progress past the limit but never stops a mistake from being corrected. This handles all three problems. In the helpful direction no token's contribution can exceed <span class="nw">\((1+\epsilon)\,|A|\),</span> so a ratio of 50 cannot dominate. Each token can move at most about 20% per batch, so the policy stays where the objective is accurate. Because the policy changes slowly, one bad batch cannot undo much progress. PPO is effectively a trust region applied separately to each token, with plain gradient steps.</p>
-<p>GRPO uses the same clip, and adds the KL to the reference as a separate term in the loss rather than inside the reward,</p>
-\[ J_{\text{GRPO}}(\theta) \;=\; \frac{1}{G}\sum_{i=1}^{G}\frac{1}{T_i}\sum_{t=1}^{T_i}\Big[\min\big(\rho_{i,t}A_i,\; \operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\,A_i\big) \;-\; \beta\,\mathrm{KL}_{i,t}\Big], \]
-<p>where \(\mathrm{KL}_{i,t}\) is a per-token estimate of the KL to the reference. With a single gradient step per batch every ratio is 1, and this reduces to the update from the GRPO section.</p>
+<p>The clip stops further progress past the limit but never stops a mistake from being corrected. In the helpful direction no token's contribution can exceed <span class="nw">\((1+\epsilon)\,|A|\),</span> so a ratio of 50 cannot dominate. Each token can move at most about 20% per batch, so the policy stays where the surrogate is accurate, and one bad batch cannot push it off the cliff. PPO is effectively a trust region applied separately to each token, with plain gradient steps.</p>
+<p>GRPO uses the same clip, and adds the KL to the reference model as a separate term in the loss rather than inside the reward:</p>
+<ol class="steps">
+<li><strong>The clipped term for token \(t\) of response \(i\)</strong>, with the response's single advantage <span class="nw">\(A_i\).</span> \[ c_{i,t} \;=\; \min\big(\rho_{i,t}A_i,\; \operatorname{clip}(\rho_{i,t},1-\epsilon,1+\epsilon)\,A_i\big) \]</li>
+<li><strong>A per-token estimate of the KL to the reference</strong>, written <span class="nw">\(\mathrm{KL}_{i,t}\).</span></li>
+<li><strong>The GRPO objective</strong> averages over tokens within each response and then over the group. \[ J_{\text{GRPO}}(\theta) \;=\; \frac{1}{G}\sum_{i=1}^{G}\frac{1}{T_i}\sum_{t=1}^{T_i}\Big[\,c_{i,t} \;-\; \beta\,\mathrm{KL}_{i,t}\Big] \]</li>
+</ol>
+<p>With a single gradient step per batch every ratio is 1, and this reduces to the update from the GRPO section.</p>
 
 <h2 id="critic">What GRPO gives up, the critic</h2>
-<p>The second problem from the start of this post is coarse credit, and GRPO does not solve it. PPO, which GRPO was derived from, addresses it with a second network, the <strong>critic</strong> or value model <span class="nw">\(V_\psi\),</span> to predict the expected final reward from each point in a response,</p>
+<p>The second problem from the start of this post is coarse credit, and GRPO does not solve it. PPO, which GRPO was derived from, addresses it with a second network, the <strong>critic</strong> or value model <span class="nw">\(V_\psi\),</span> which predicts the expected final reward from each point in a response,</p>
 \[ V_\psi(s_t) \;\approx\; \mathbb{E}\big[\, R \mid s_t \,\big], \]
 <p>where the expectation is over the ways the current policy could finish the response. The critic is usually the same size as the policy, with the vocabulary head replaced by a head that outputs one number per position. There is no label saying what the value of a partial response should be, so it is trained by regression on the final rewards that actual rollouts achieved,</p>
 \[ \mathcal{L}_V(\psi) \;=\; \frac{1}{N}\sum_i\sum_t \big(V_\psi(s_{i,t}) - R_i\big)^2. \]
 <p>Squared error is minimized by the mean. If the state after "17 × 24 =" appears in four rollouts with final rewards 1, 0, 1 and 0, the best single prediction for it is 0.5. Over many rollouts the critic learns the average reward that the current policy obtains from each state, and because it is trained on every new batch, it tracks the policy as the policy improves.</p>
 
 <h3>Per-token advantage</h3>
-<p>With a value at every position, the advantage of a token is how much it changed the critic's prediction. Writing \(r_t\) for any reward received at step <span class="nw">\(t\),</span> which for an outcome reward is zero everywhere except at the last token,</p>
+<p>With a value at every position, the advantage of a token is how much it changed the critic's prediction. Writing \(r_t\) for any reward received at step <span class="nw">\(t\),</span> which for an outcome reward is zero everywhere except at the last token, the <strong>temporal-difference (TD) error</strong> is</p>
 \[ \delta_t \;=\; r_t + V(s_{t+1}) - V(s_t). \]
-<p>This is the <strong>temporal-difference (TD) error</strong>, the same reward prediction error that dopamine neurons signal, from part 1. Without \(r_t\) it would not average to zero, since the value drops by exactly the reward that has just been collected. Summed over a response, the values cancel in pairs and the value after the last token is zero, so</p>
-\[ \sum_{t=1}^{T}\delta_t \;=\; \sum_{t=1}^{T} r_t + \big(V(s_2) - V(s_1)\big) + \dots + \big(0 - V(s_T)\big) \;=\; R - V(s_1). \]
+<p>This is the same reward prediction error that dopamine neurons signal, from part 1. Summed over a response, the values cancel in pairs and the value after the last token is zero:</p>
+<ol class="steps">
+<li>\[ \sum_{t=1}^{T}\delta_t \;=\; \sum_{t=1}^{T} r_t \;+\; \big(V(s_2) - V(s_1)\big) + \dots + \big(0 - V(s_T)\big) \]</li>
+<li>\[ \;=\; R - V(s_1) \]</li>
+</ol>
 <p>The per-token advantages add up to the response's reward minus a baseline, which is the quantity REINFORCE uses for every token. The critic does not change the total. It redistributes it across the tokens, giving more to the ones that raised the expected outcome and less, or a negative amount, to the ones that lowered it.</p>
 <p>Take sample 2 from part 1, "17×25 = 425, 425 − 24 = 401", and split it into three steps, with illustrative critic values.</p>
 
@@ -434,7 +551,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <p>The total is <span class="nw">\(0.3 - 0.9 + 0 = -0.6\),</span> which equals <span class="nw">\(R - V(s_1) = 0 - 0.6\).</span> A single advantage per response would put \(-0.6\) on every token, including the useful first step. The critic credits that step, puts all of the blame on the mistake, and leaves the final arithmetic alone.</p>
 
-<h3>Generalized advantage estimation</h3>
+<details class="more">
+<summary>Generalized advantage estimation (optional, the RL-heavy part)</summary>
 <p>The TD error trusts the critic after a single real step, so it is only as accurate as <span class="nw">\(V\).</span> If \(V\) is wrong, credit goes to the wrong tokens, which is a bias. The alternative is to use what actually happened for the rest of the response,</p>
 \[ A_t \;=\; \sum_{k=t}^{T} r_k \;-\; V(s_t), \]
 <p>which does not depend on \(V\) after step \(t\) and is therefore unbiased, but depends on every later sampled token and is therefore noisy. Generalized advantage estimation (GAE) interpolates between the two by summing future TD errors with a decay \(\lambda\) <a class="cite" href="#ref-4">[4]</a>,</p>
@@ -447,26 +565,102 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <tr><td>= 401</td><td class="num zero">0</td><td class="num zero">0</td><td class="num zero">0</td><td class="num zero">0</td></tr>
 </table></div>
 <p>With \(\lambda = 0\) the useful step is credited, because the critic says it raised the chance of success. As \(\lambda\) approaches 1 it is increasingly blamed, because in this rollout the response failed. Small \(\lambda\) trusts the critic and has low variance, and large \(\lambda\) trusts the outcome and has low bias. InstructGPT-style PPO uses \(\lambda \approx 0.95\) <a class="cite" href="#ref-5">[5]</a>. In practice the advantages are computed backwards from the end, with \(A_T = \delta_T\) and <span class="nw">\(A_t = \delta_t + \lambda A_{t+1}\).</span></p>
+</details>
 
 <h2 id="ppo-full">The full PPO setup</h2>
-<p>The full objective combines the clipped policy term, the critic's regression loss and an optional entropy bonus,</p>
-\[ L^{\text{PPO}} \;=\; L^{\text{clip}}(\theta) \;-\; c_V\,\mathcal{L}_V(\psi) \;+\; c_H\,H(\pi_\theta), \]
-<p>where the critic's regression target is the GAE-smoothed return \(A_t + V_{\text{old}}(s_t)\) and \(H\) is the policy's average per-token entropy, which rewards keeping the distribution spread out. For language models the policy and critic are usually separate networks with separate optimizers, so in practice these are two losses stepped independently.</p>
-<p>For RLHF, the KL penalty from part 1 is folded into the reward rather than added to the loss. Each token receives a penalty for its own drift from the reference, and the reward model's score \(r_\phi\) is added at the last token,</p>
-\[ r_t \;=\; -\beta\log\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)} \;+\; \mathbb{1}[t = T]\; r_\phi(x, y), \]
-<p>so the KL enters through the TD errors and advantages, and a token that drifts far from the reference is penalized where it happens. One PPO iteration then runs as follows.</p>
+<p>A full PPO step for a language model involves four networks. The policy generates the response. The reference model and the reward model are frozen and only score it. The critic reads the same tokens as the policy and outputs a value at every position, which turns the single reward at the end into an advantage for each token.</p>
+<figure>
+<svg viewBox="0 0 680 400" role="img" aria-label="Full PPO setup. The policy generates a response. The frozen reward model scores it at the last token. The frozen reference model gives a per-token KL penalty. The trained critic gives a value at every position. These combine into per-token rewards, TD errors and advantages, which feed the clipped policy loss; the critic is regressed toward returns.">
+<rect x="250" y="14" width="180" height="50" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="340.0" y="35.0" text-anchor="middle">policy π<tspan baseline-shift="sub" font-size="72%">θ</tspan></text><text class="tm" x="340.0" y="53.0" text-anchor="middle">trained</text>
+<line class="v sk" x1="340" y1="66" x2="340" y2="90" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="150" y="92" width="56" height="34" rx="7" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="178" y="114" text-anchor="middle">x</text>
+<rect x="216" y="92" width="56" height="34" rx="7" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="244" y="114" text-anchor="middle">y₁</text>
+<rect x="282" y="92" width="56" height="34" rx="7" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="310" y="114" text-anchor="middle">y₂</text>
+<rect x="348" y="92" width="56" height="34" rx="7" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="376" y="114" text-anchor="middle">y₃</text>
+<rect x="414" y="92" width="56" height="34" rx="7" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="442" y="114" text-anchor="middle">…</text>
+<rect x="480" y="92" width="56" height="34" rx="7" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="508" y="114" text-anchor="middle">y<tspan baseline-shift="sub" font-size="72%">T</tspan></text>
+<text class="tm" x="140" y="114" text-anchor="end">rollout</text>
+<rect x="20" y="170" width="170" height="58" rx="10" style="fill:var(--bg);stroke:var(--gray);stroke-width:2"/><text class="t" x="105.0" y="195.0" text-anchor="middle">reference π<tspan baseline-shift="sub" font-size="72%">ref</tspan></text><text class="tm" x="105.0" y="213.0" text-anchor="middle">frozen</text>
+<rect x="255" y="170" width="170" height="58" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="340.0" y="195.0" text-anchor="middle">critic V<tspan baseline-shift="sub" font-size="72%">ψ</tspan></text><text class="tm" x="340.0" y="213.0" text-anchor="middle">trained, same size</text>
+<rect x="490" y="170" width="170" height="58" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t" x="575.0" y="195.0" text-anchor="middle">reward model r<tspan baseline-shift="sub" font-size="72%">φ</tspan></text><text class="tm" x="575.0" y="213.0" text-anchor="middle">frozen</text>
+<line class="v sg" x1="200" y1="128" x2="120" y2="166" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<line class="v so" x1="340" y1="128" x2="340" y2="166" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<line class="v sb" x1="510" y1="128" x2="570" y2="166" marker-end="url(#ah-blue)" style="stroke-width:1.8"/>
+<text class="tm" x="105" y="260" text-anchor="middle">KL penalty at every token</text>
+<text class="tm" x="340" y="260" text-anchor="middle">V(s<tspan baseline-shift="sub" font-size="72%">t</tspan>) at every position</text>
+<text class="tm" x="575" y="260" text-anchor="middle">one score, at the last token</text>
+<rect x="45" y="268" width="16" height="6" rx="2" class="fg"/>
+<rect x="280" y="280" width="16" height="10" rx="2" class="fo"/>
+<rect x="69" y="268" width="16" height="10" rx="2" class="fg"/>
+<rect x="304" y="274" width="16" height="16" rx="2" class="fo"/>
+<rect x="93" y="268" width="16" height="14" rx="2" class="fg"/>
+<rect x="328" y="282" width="16" height="8" rx="2" class="fo"/>
+<rect x="117" y="268" width="16" height="6" rx="2" class="fg"/>
+<rect x="352" y="270" width="16" height="20" rx="2" class="fo"/>
+<rect x="141" y="268" width="16" height="10" rx="2" class="fg"/>
+<rect x="376" y="268" width="16" height="22" rx="2" class="fo"/>
+<rect x="620" y="268" width="16" height="22" rx="2" class="fb"/>
+<line class="v sg" x1="105" y1="296" x2="290" y2="322" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<line class="v so" x1="340" y1="296" x2="340" y2="318" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<line class="v sb" x1="575" y1="296" x2="390" y2="322" marker-end="url(#ah-blue)" style="stroke-width:1.8"/>
+<rect x="200" y="322" width="280" height="62" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/><text class="t" x="340.0" y="349.0" text-anchor="middle">per-token reward r<tspan baseline-shift="sub" font-size="72%">t</tspan>, TD error δ<tspan baseline-shift="sub" font-size="72%">t</tspan></text><text class="t" x="340.0" y="367.0" text-anchor="middle">→ advantage A<tspan baseline-shift="sub" font-size="72%">t</tspan> for every token (GAE)</text>
+<text class="tm" x="40" y="348">A<tspan baseline-shift="sub" font-size="72%">t</tspan> feeds the clipped</text><text class="tm" x="40" y="364">policy loss</text>
+<text class="tm" x="640" y="348" text-anchor="end">return A<tspan baseline-shift="sub" font-size="72%">t</tspan> + V(s<tspan baseline-shift="sub" font-size="72%">t</tspan>)</text><text class="tm" x="640" y="364" text-anchor="end">trains the critic</text>
+</svg>
+<figcaption>One PPO step for RLHF. The policy writes a response. The reward model scores it once at the end, the reference model gives a per-token KL penalty, and the critic gives a value at every position. TD errors combine them into a per-token advantage for the clipped policy loss, and the critic is regressed toward the observed returns.</figcaption>
+</figure>
+<p>For RLHF, the KL penalty from part 1 is folded into the reward rather than added to the loss. Each token receives a penalty for its own drift from the reference, and the reward model's score \(r_\phi\) is added at the last token:</p>
+<ol class="steps">
+<li><strong>Per-token KL penalty.</strong> \[ -\beta\log\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)} \]</li>
+<li><strong>Reward model score, at the last token only.</strong> \[ \mathbb{1}[t = T]\; r_\phi(x, y) \]</li>
+<li><strong>The per-token reward is their sum.</strong> \[ r_t \;=\; -\beta\log\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)} \;+\; \mathbb{1}[t = T]\; r_\phi(x, y) \]</li>
+</ol>
+<p>So the KL enters through the TD errors and advantages, and a token that drifts far from the reference is penalized where it happens. The losses that are minimized are, one by one:</p>
+<ol class="steps">
+<li><strong>Policy loss</strong>, the negative clipped objective. \[ \mathcal{L}_{\text{policy}} \;=\; -\,L^{\text{clip}}(\theta) \]</li>
+<li><strong>Critic loss</strong>, regression toward the return target <span class="nw">\(\hat R_t = A_t + V_{\text{old}}(s_t)\).</span> \[ \mathcal{L}_{V} \;=\; \frac{1}{N}\sum_{i,t}\big(V_\psi(s_{i,t}) - \hat R_{i,t}\big)^2 \]</li>
+<li><strong>Entropy bonus</strong>, optional, which rewards keeping the distribution spread out. \[ \mathcal{L}_{H} \;=\; -\,H(\pi_\theta) \]</li>
+<li><strong>Total</strong>, with weights \(c_V\) and <span class="nw">\(c_H\).</span> \[ \mathcal{L}^{\text{PPO}} \;=\; \mathcal{L}_{\text{policy}} \;+\; c_V\,\mathcal{L}_V \;+\; c_H\,\mathcal{L}_H \]</li>
+</ol>
+<p>For language models the policy and critic are usually separate networks with separate optimizers, so in practice the policy and critic losses are stepped independently. One PPO iteration then runs as follows.</p>
 <ol class="steps">
 <li>Generate a rollout batch with <span class="nw">\(\pi_{\text{old}}\).</span> Save \(\log\pi_{\text{old}}\) and \(\log\pi_{\text{ref}}\) for every token, the reward model's scores, and the critic's values <span class="nw">\(V_{\text{old}}(s_t)\).</span></li>
-<li>Compute the per-token rewards, TD errors, GAE advantages and critic targets. These are fixed from here on.</li>
+<li>Compute the per-token rewards, TD errors, advantages and critic targets. These are fixed from here on.</li>
 <li>For 1 to 4 epochs over minibatches, update the policy with the clipped loss and the critic with the regression loss.</li>
 <li>Discard the batch. The current weights become the new <span class="nw">\(\pi_{\text{old}}\).</span></li>
 </ol>
 <p>Typical settings are <span class="nw">\(\epsilon = 0.2\),</span> \(\lambda \approx 0.95\) and \(\beta\) between 0.01 and 0.1. This setup holds four models in memory, the policy and critic, which are trained, and the reference and reward model, which are frozen. The critic is also hard to train when the only reward arrives at the end of a response thousands of tokens long. These two costs are why GRPO dropped the critic, accepting coarser credit in exchange for one fewer full-size network and a simpler training problem. Most open reasoning models since DeepSeek-R1 have been trained with critic-free methods in the GRPO family.</p>
 
-<h2 id="grpo-bias">What GRPO gets wrong</h2>
-<p>Two details of the GRPO objective, the \(1/T_i\) and the division by the standard deviation, turned out to introduce biases. Liu et al. analyzed both in Dr. GRPO <a class="cite" href="#ref-8">[8]</a>.</p>
+<h2 id="grpo-bias">How RL fails silently</h2>
+<p>The failures in this section do not crash a run. The loss stays finite, the reward curve moves, and the problem shows up only much later, or only when someone reads the outputs. Some come from details of the GRPO objective, the \(1/T_i\) and the division by the standard deviation, which Liu et al. analyzed in Dr. GRPO <a class="cite" href="#ref-8">[8]</a>. Others come from the policy gradient itself. A broader catalogue, including verifier holes and reward over-optimization <a class="cite" href="#ref-19">[19]</a>, is what my <a href="../projects/silentrl.html">silentrl</a> tool checks for.</p>
+<figure>
+<svg viewBox="0 0 680 150" role="img" aria-label="Four boxes: length bias, where wrong answers get longer; standard deviation bias, where noisy prompts get big weights; dead groups, where compute is spent for zero gradient; and entropy collapse, where reward plateaus and diversity is gone.">
+<a href="#length"><rect x="8" y="14" width="156" height="86" rx="12" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/>
+<text class="t" x="86" y="46" text-anchor="middle" style="font-weight:700">Length bias</text>
+<text class="tm" x="86" y="68" text-anchor="middle">wrong answers</text>
+<text class="tm" x="86" y="84" text-anchor="middle">get longer</text>
+</a>
+<a href="#std"><rect x="176" y="14" width="156" height="86" rx="12" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/>
+<text class="t" x="254" y="46" text-anchor="middle" style="font-weight:700">Std bias</text>
+<text class="tm" x="254" y="68" text-anchor="middle">noisy prompts</text>
+<text class="tm" x="254" y="84" text-anchor="middle">get big weights</text>
+</a>
+<a href="#dead"><rect x="344" y="14" width="156" height="86" rx="12" style="fill:var(--bg);stroke:var(--gray);stroke-width:2"/>
+<text class="t" x="422" y="46" text-anchor="middle" style="font-weight:700">Dead groups</text>
+<text class="tm" x="422" y="68" text-anchor="middle">compute spent</text>
+<text class="tm" x="422" y="84" text-anchor="middle">zero gradient</text>
+</a>
+<a href="#entropy"><rect x="512" y="14" width="156" height="86" rx="12" style="fill:var(--bg);stroke:var(--purple);stroke-width:2"/>
+<text class="t" x="590" y="46" text-anchor="middle" style="font-weight:700">Entropy collapse</text>
+<text class="tm" x="590" y="68" text-anchor="middle">reward plateaus</text>
+<text class="tm" x="590" y="84" text-anchor="middle">diversity gone</text>
+</a>
+<text class="tm" x="340" y="130" text-anchor="middle">what you see: a loss that looks normal and a reward curve that still moves</text>
+</svg>
+<figcaption>The four failure modes in this section, by what the person running the job sees. None of them stops training or makes the reward curve look obviously wrong.</figcaption>
+</figure>
 
-<h3>Length bias</h3>
+<h3 id="length">Length bias</h3>
 <p>Each response's loss is divided by its own length, so the coefficient on each of its tokens is <span class="nw">\(A_i / (G\,T_i)\).</span> Take a group with two correct and two incorrect responses, so <span class="nw">\(A = \pm 1\),</span> of lengths 100 and 1000.</p>
 <figure>
 <svg viewBox="0 0 680 210" role="img" aria-label="Four responses. Tokens of the two 100-token responses get a push of 0.0025 each, tokens of the two 1000-token responses only 0.00025, so the long wrong answer is punished ten times less per token.">
@@ -511,7 +705,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 <p>Both wrong answers are equally wrong, but each token of the long one is pushed down ten times less. Over training, incorrect responses grow longer, since padding such as "wait, let me try another approach" in a failing response is barely suppressed. Part of the familiar growth in response length during RL is this bias rather than better reasoning. Dr. GRPO replaces \(1/T_i\) with a constant, and DAPO averages over all tokens in the batch, dividing by \(\sum_i T_i\) <a class="cite" href="#ref-9">[9]</a>. Either way every token gets the same weight regardless of the length of its response.</p>
 
-<h3>Standard deviation bias</h3>
+<h3 id="std">Standard deviation bias</h3>
 <p>For a 0/1 reward with a fraction \(p\) of the group correct, the mean is \(p\) and the standard deviation is <span class="nw">\(\sqrt{p(1-p)}\).</span> Every response to a prompt is divided by the same number, so the division multiplies the prompt's whole contribution by <span class="nw">\(1/\sqrt{p(1-p)}\).</span> That factor is smallest at \(p = 0.5\) and grows as \(p\) approaches 0 or 1.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Group</th><th>\(p\)</th><th>std</th><th>GRPO advantages</th><th>multiplier</th></tr>
@@ -520,19 +714,51 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <tr><td>1 of 8 correct</td><td class="num">0.125</td><td class="num">0.331</td><td>the correct one <strong>+2.65</strong>, wrong −0.38</td><td class="num">3.0</td></tr>
 <tr><td>1 of 16 correct</td><td class="num">0.0625</td><td class="num">0.242</td><td>the correct one +3.87, wrong −0.26</td><td class="num">4.1</td></tr>
 </table></div>
-<p>The true policy gradient, with the mean alone as the baseline, gives a prompt that is almost always solved little weight, because there is little left to gain. Dividing by the standard deviation does the opposite and overweights prompts that are almost always or almost never solved. It also amplifies noise. With \(G = 8\) the standard deviation is itself a noisy estimate, and a single lucky correct answer to a hard prompt, which may be a guess or a verifier error, receives an advantage of +2.65. With a reward model it inflates meaningless differences. Scores of 7.02, 7.00, 7.01 and 6.99 are effectively tied, yet the normalized advantages are +1.34, −0.45, +0.45 and −1.34, as large as for clearly different responses. Dr. GRPO drops the division and uses <span class="nw">\(A_i = R_i - \operatorname{mean}(R)\).</span></p>
+<figure>
+<svg viewBox="0 0 680 260" role="img" aria-label="Weight a prompt gets against its solve rate p, scaled to 1 at p equals 0.5. Mean-only baseline: p times 1 minus p, a parabola falling to zero at both ends. With std division: square root of p times 1 minus p, which stays much higher near the ends.">
+<line class="ax" x1="50" y1="210" x2="450" y2="210"/><line class="ax" x1="50" y1="20" x2="50" y2="210"/>
+<text class="tm" x="50.0" y="228" text-anchor="middle">0</text>
+<text class="tm" x="250.0" y="228" text-anchor="middle">0.5</text>
+<text class="tm" x="450.0" y="228" text-anchor="middle">1</text>
+<text class="tm" x="250.0" y="248" text-anchor="middle">share of the group that is correct, p</text>
+<text class="tm" x="38" y="115.0" text-anchor="middle" transform="rotate(-90 38 115.0)">relative weight</text>
+<polyline class="v st" points="54.0,202.8 58.0,195.8 62.0,188.9 66.0,182.2 70.0,175.6 74.0,169.2 78.0,162.9 82.0,156.7 86.0,150.7 90.0,144.9 94.0,139.1 98.0,133.6 102.0,128.1 106.0,122.9 110.0,117.7 114.0,112.7 118.0,107.9 122.0,103.2 126.0,98.6 130.0,94.2 134.0,89.9 138.0,85.8 142.0,81.8 146.0,78.0 150.0,74.3 154.0,70.7 158.0,67.3 162.0,64.1 166.0,61.0 170.0,58.0 174.0,55.2 178.0,52.5 182.0,50.0 186.0,47.6 190.0,45.3 194.0,43.2 198.0,41.3 202.0,39.5 206.0,37.8 210.0,36.3 214.0,34.9 218.0,33.7 222.0,32.6 226.0,31.7 230.0,30.9 234.0,30.2 238.0,29.7 242.0,29.3 246.0,29.1 250.0,29.0 254.0,29.1 258.0,29.3 262.0,29.7 266.0,30.2 270.0,30.9 274.0,31.7 278.0,32.6 282.0,33.7 286.0,34.9 290.0,36.3 294.0,37.8 298.0,39.5 302.0,41.3 306.0,43.2 310.0,45.3 314.0,47.6 318.0,50.0 322.0,52.5 326.0,55.2 330.0,58.0 334.0,61.0 338.0,64.1 342.0,67.3 346.0,70.7 350.0,74.3 354.0,78.0 358.0,81.8 362.0,85.8 366.0,89.9 370.0,94.2 374.0,98.6 378.0,103.2 382.0,107.9 386.0,112.7 390.0,117.7 394.0,122.9 398.0,128.1 402.0,133.6 406.0,139.1 410.0,144.9 414.0,150.7 418.0,156.7 422.0,162.9 426.0,169.2 430.0,175.6 434.0,182.2 438.0,188.9 442.0,195.8 446.0,202.8"/>
+<line class="v st" x1="464" y1="36" x2="482" y2="36"/><text class="tm" x="488" y="40">mean only, ∝ p(1−p)</text>
+<polyline class="v so" points="54.0,174.0 58.0,159.3 62.0,148.3 66.0,139.1 70.0,131.1 74.0,124.1 78.0,117.7 82.0,111.8 86.0,106.4 90.0,101.4 94.0,96.8 98.0,92.4 102.0,88.3 106.0,84.4 110.0,80.8 114.0,77.3 118.0,74.1 122.0,71.0 126.0,68.0 130.0,65.2 134.0,62.6 138.0,60.1 142.0,57.7 146.0,55.4 150.0,53.3 154.0,51.3 158.0,49.3 162.0,47.5 166.0,45.8 170.0,44.2 174.0,42.6 178.0,41.2 182.0,39.8 186.0,38.6 190.0,37.4 194.0,36.3 198.0,35.3 202.0,34.3 206.0,33.5 210.0,32.7 214.0,32.0 218.0,31.4 222.0,30.8 226.0,30.4 230.0,30.0 234.0,29.6 238.0,29.4 242.0,29.2 246.0,29.1 250.0,29.0 254.0,29.1 258.0,29.2 262.0,29.4 266.0,29.6 270.0,30.0 274.0,30.4 278.0,30.8 282.0,31.4 286.0,32.0 290.0,32.7 294.0,33.5 298.0,34.3 302.0,35.3 306.0,36.3 310.0,37.4 314.0,38.6 318.0,39.8 322.0,41.2 326.0,42.6 330.0,44.2 334.0,45.8 338.0,47.5 342.0,49.3 346.0,51.3 350.0,53.3 354.0,55.4 358.0,57.7 362.0,60.1 366.0,62.6 370.0,65.2 374.0,68.0 378.0,71.0 382.0,74.1 386.0,77.3 390.0,80.8 394.0,84.4 398.0,88.3 402.0,92.4 406.0,96.8 410.0,101.4 414.0,106.4 418.0,111.8 422.0,117.7 426.0,124.1 430.0,131.1 434.0,139.1 438.0,148.3 442.0,159.3 446.0,174.0"/>
+<line class="v so" x1="464" y1="58" x2="482" y2="58"/><text class="tm" x="488" y="62">÷ std, ∝ √(p(1−p))</text>
+</svg>
+<figcaption>How much weight a prompt gets, as a function of the share of its group that is correct, scaled to 1 at <span class="nw">\(p = 0.5\).</span> With the mean alone as the baseline, the weight is proportional to <span class="nw">\(p(1-p)\),</span> so prompts that are almost always solved count little. Dividing by the standard deviation turns it into <span class="nw">\(\sqrt{p(1-p)}\),</span> which gives those prompts relatively more weight.</figcaption>
+</figure>
+<p>The true policy gradient, with the mean alone as the baseline, gives a prompt that is almost always solved little weight, because there is little left to gain. Dividing by the standard deviation moves weight toward prompts that are almost always or almost never solved. It also amplifies noise. With \(G = 8\) the standard deviation is itself a noisy estimate, and a single lucky correct answer to a hard prompt, which may be a guess or a verifier error, receives an advantage of +2.65. With a reward model it inflates meaningless differences. Scores of 7.02, 7.00, 7.01 and 6.99 are effectively tied, yet the normalized advantages are +1.34, −0.45, +0.45 and −1.34, as large as for clearly different responses. Dr. GRPO drops the division and uses <span class="nw">\(A_i = R_i - \operatorname{mean}(R)\).</span></p>
 
-<h3>Groups with nothing to learn</h3>
-<p>If every response in a group is correct, or every one is wrong, all advantages are zero and the group contributes nothing, even though it cost \(G\) full generations. As the model improves, more prompts become easy, and an increasing share of each batch is wasted. DAPO's dynamic sampling keeps only groups with at least one correct and one incorrect response, and samples more prompts until the batch is full <a class="cite" href="#ref-9">[9]</a>,</p>
+<h3 id="dead">Groups with nothing to learn</h3>
+<p>If every response in a group is correct, or every one is wrong, all advantages are zero and the group contributes nothing, even though it cost \(G\) full generations. For a prompt the model solves with probability <span class="nw">\(p\),</span> a group of \(G\) is uninformative with probability</p>
+\[ P(\text{all same}) \;=\; p^G + (1-p)^G. \]
+<figure>
+<svg viewBox="0 0 680 260" role="img" aria-label="Probability that a group of G rollouts is all correct or all wrong, against solve rate p, for G equals 4, 8 and 16. Each is a U-shape: near 1 at the ends, lowest at p equals 0.5, and narrower for larger G.">
+<line class="ax" x1="50" y1="210" x2="490" y2="210"/><line class="ax" x1="50" y1="20" x2="50" y2="210"/>
+<text class="tm" x="50.0" y="228" text-anchor="middle">0</text>
+<text class="tm" x="270.0" y="228" text-anchor="middle">0.5</text>
+<text class="tm" x="490.0" y="228" text-anchor="middle">1</text>
+<text class="tm" x="270.0" y="248" text-anchor="middle">prompt solve rate p</text>
+<text class="tm" x="38" y="115.0" text-anchor="middle" transform="rotate(-90 38 115.0)">P(zero advantage)</text>
+<polyline class="v sb" points="54.4,27.5 58.8,34.8 63.2,41.8 67.6,48.6 72.0,55.2 76.4,61.7 80.8,67.9 85.2,73.9 89.6,79.7 94.0,85.3 98.4,90.8 102.8,96.0 107.2,101.1 111.6,106.0 116.0,110.7 120.4,115.3 124.8,119.7 129.2,123.9 133.6,128.0 138.0,131.9 142.4,135.6 146.8,139.2 151.2,142.7 155.6,146.0 160.0,149.1 164.4,152.2 168.8,155.0 173.2,157.8 177.6,160.4 182.0,162.8 186.4,165.2 190.8,167.4 195.2,169.5 199.6,171.4 204.0,173.2 208.4,174.9 212.8,176.5 217.2,178.0 221.6,179.3 226.0,180.5 230.4,181.6 234.8,182.6 239.2,183.4 243.6,184.2 248.0,184.8 252.4,185.3 256.8,185.7 261.2,186.0 265.6,186.2 270.0,186.2 274.4,186.2 278.8,186.0 283.2,185.7 287.6,185.3 292.0,184.8 296.4,184.2 300.8,183.4 305.2,182.6 309.6,181.6 314.0,180.5 318.4,179.3 322.8,178.0 327.2,176.5 331.6,174.9 336.0,173.2 340.4,171.4 344.8,169.5 349.2,167.4 353.6,165.2 358.0,162.8 362.4,160.4 366.8,157.8 371.2,155.0 375.6,152.2 380.0,149.1 384.4,146.0 388.8,142.7 393.2,139.2 397.6,135.6 402.0,131.9 406.4,128.0 410.8,123.9 415.2,119.7 419.6,115.3 424.0,110.7 428.4,106.0 432.8,101.1 437.2,96.0 441.6,90.8 446.0,85.3 450.4,79.7 454.8,73.9 459.2,67.9 463.6,61.7 468.0,55.2 472.4,48.6 476.8,41.8 481.2,34.8 485.6,27.5"/>
+<line class="v sb" x1="504" y1="36" x2="522" y2="36"/><text class="tm" x="528" y="40">G = 4</text>
+<polyline class="v st" points="54.4,34.7 58.8,48.4 63.2,61.1 67.6,72.9 72.0,84.0 76.4,94.2 80.8,103.7 85.2,112.5 89.6,120.7 94.0,128.2 98.4,135.2 102.8,141.7 107.2,147.6 111.6,153.1 116.0,158.2 120.4,162.9 124.8,167.2 129.2,171.2 133.6,174.8 138.0,178.1 142.4,181.2 146.8,184.0 151.2,186.5 155.6,188.9 160.0,191.0 164.4,192.9 168.8,194.7 173.2,196.3 177.6,197.7 182.0,199.0 186.4,200.2 190.8,201.3 195.2,202.3 199.6,203.1 204.0,203.9 208.4,204.6 212.8,205.2 217.2,205.8 221.6,206.3 226.0,206.7 230.4,207.1 234.8,207.4 239.2,207.7 243.6,207.9 248.0,208.1 252.4,208.2 256.8,208.4 261.2,208.4 265.6,208.5 270.0,208.5 274.4,208.5 278.8,208.4 283.2,208.4 287.6,208.2 292.0,208.1 296.4,207.9 300.8,207.7 305.2,207.4 309.6,207.1 314.0,206.7 318.4,206.3 322.8,205.8 327.2,205.2 331.6,204.6 336.0,203.9 340.4,203.1 344.8,202.3 349.2,201.3 353.6,200.2 358.0,199.0 362.4,197.7 366.8,196.3 371.2,194.7 375.6,192.9 380.0,191.0 384.4,188.9 388.8,186.5 393.2,184.0 397.6,181.2 402.0,178.1 406.4,174.8 410.8,171.2 415.2,167.2 419.6,162.9 424.0,158.2 428.4,153.1 432.8,147.6 437.2,141.7 441.6,135.2 446.0,128.2 450.4,120.7 454.8,112.5 459.2,103.7 463.6,94.2 468.0,84.0 472.4,72.9 476.8,61.1 481.2,48.4 485.6,34.7"/>
+<line class="v st" x1="504" y1="58" x2="522" y2="58"/><text class="tm" x="528" y="62">G = 8</text>
+<polyline class="v so" points="54.4,48.2 58.8,72.5 63.2,93.3 67.6,111.1 72.0,126.4 76.4,139.4 80.8,150.5 85.2,160.0 89.6,168.0 94.0,174.8 98.4,180.6 102.8,185.4 107.2,189.5 111.6,193.0 116.0,195.9 120.4,198.3 124.8,200.4 129.2,202.1 133.6,203.5 138.0,204.7 142.4,205.6 146.8,206.4 151.2,207.1 155.6,207.6 160.0,208.1 164.4,208.5 168.8,208.8 173.2,209.0 177.6,209.2 182.0,209.4 186.4,209.5 190.8,209.6 195.2,209.7 199.6,209.8 204.0,209.8 208.4,209.8 212.8,209.9 217.2,209.9 221.6,209.9 226.0,209.9 230.4,210.0 234.8,210.0 239.2,210.0 243.6,210.0 248.0,210.0 252.4,210.0 256.8,210.0 261.2,210.0 265.6,210.0 270.0,210.0 274.4,210.0 278.8,210.0 283.2,210.0 287.6,210.0 292.0,210.0 296.4,210.0 300.8,210.0 305.2,210.0 309.6,210.0 314.0,209.9 318.4,209.9 322.8,209.9 327.2,209.9 331.6,209.8 336.0,209.8 340.4,209.8 344.8,209.7 349.2,209.6 353.6,209.5 358.0,209.4 362.4,209.2 366.8,209.0 371.2,208.8 375.6,208.5 380.0,208.1 384.4,207.6 388.8,207.1 393.2,206.4 397.6,205.6 402.0,204.7 406.4,203.5 410.8,202.1 415.2,200.4 419.6,198.3 424.0,195.9 428.4,193.0 432.8,189.5 437.2,185.4 441.6,180.6 446.0,174.8 450.4,168.0 454.8,160.0 459.2,150.5 463.6,139.4 468.0,126.4 472.4,111.1 476.8,93.3 481.2,72.5 485.6,48.2"/>
+<line class="v so" x1="504" y1="80" x2="522" y2="80"/><text class="tm" x="528" y="84">G = 16</text>
+</svg>
+<figcaption>Chance that a group of \(G\) rollouts has zero advantage, as a function of the prompt's solve rate. Prompts that are too easy or too hard for the current model waste their whole group. As the model improves, more prompts move to the right end.</figcaption>
+</figure>
+<p>As the model improves, more prompts become easy, and an increasing share of each batch is wasted, while the reward curve simply looks like slow progress. DAPO's dynamic sampling keeps only groups with at least one correct and one incorrect response, and samples more prompts until the batch is full <a class="cite" href="#ref-9">[9]</a>,</p>
 \[ 0 \;\lt\; \big|\{\, i : y_i \text{ is correct} \,\}\big| \;\lt\; G. \]
 <p>The discarded groups would have contributed zero gradient anyway, so dropping them loses no signal, and the number of informative groups per update stays constant. A prompt is skipped only for that step. If the model solves it 90% of the time, a group of four is all correct with probability <span class="nw">\(0.9^4 \approx 0.66\),</span> so about a third of the time the group is mixed and gets used. This acts as an automatic curriculum that concentrates training on prompts of intermediate difficulty for the current model.</p>
 
-<h2 id="entropy">Entropy collapse</h2>
+<h3 id="entropy">Entropy collapse</h3>
 <p>Part 1 showed that short RL runs tend to sharpen what the base model already does. The mechanism behind that is entropy collapse. The entropy of the policy at one position,</p>
 \[ H \;=\; -\sum_v \pi(v)\log\pi(v), \]
 <p>measures how random its choice is. The distribution \((0.5, 0.3, 0.2)\) has entropy 1.03, and \((0.98, 0.01, 0.01)\) has entropy 0.11. RL discovers new behaviour only by sampling it, so entropy is the policy's capacity to explore.</p>
-
-<h3>Why RL drives entropy down</h3>
 <p>At the logits, the gradient of \(\log\pi(y)\) for a sampled token \(y\) is <span class="nw">\(\operatorname{onehot}(y) - \pi\).</span> When a sampled token has a positive advantage, it is pushed up by \(A(1 - \pi_y)\) and every other token is pushed down by <span class="nw">\(A\,\pi_k\),</span> including tokens that would also have been correct. The update uses only the fact that this sample was good.</p>
 <p>Take the prompt "Name a multiple of 17 between 400 and 440." Both 408 and 425 are correct and 415 is wrong. Suppose the policy starts at \(\pi = (0.5, 0.3, 0.2)\) over (408, 415, 425). Each correct sample pushes its own answer up and the other correct answer down, which is fair for a single sample. But 408 is sampled 2.5 times as often as 425, so its push happens 2.5 times as often. Averaged over samples, the push on each answer's logit is <span class="nw">\(\pi_j\,(R_j - \bar R)\),</span> its probability times its advantage, so among equally good answers the likelier one grows fastest. Applying this expected update repeatedly gives</p>
 <div class="tw"><table class="tbl">
@@ -586,20 +812,20 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <p>Accuracy rises from 0.70 to 0.96 and the wrong answer nearly disappears, as intended. But the probability of the correct 425 falls from 0.20 to 0.15. Its logit rises, but more slowly than 408's, and the softmax is relative. On an easy prompt that is harmless. On a hard problem the rarer path may be the one that generalizes, and once a path's probability is near zero it is never sampled again, so RL can never rediscover it. This is how problem 2 in part 1's sharpening example was lost.</p>
 <p>Two things make it worse. Rare answers are often not sampled at all. An answer with probability 0.1 is absent from \(0.9^8 \approx 43\%\) of groups of eight, and in those groups it receives only the downward push from the others. And PPO's clip limits each token to a 20% relative increase per batch, which lets a token at 0.5 grow by 0.1 but a token at 0.01 grow by only 0.002.</p>
-
-<h3>What it looks like, and the fixes</h3>
-<p>Cui et al. found that without intervention, entropy drops sharply in the first few hundred steps of RL and accuracy plateaus with it, following roughly \(R = -a\,e^{H} + b\) across many models <a class="cite" href="#ref-10">[10]</a>. Reward is bought with entropy, and once the entropy is spent, progress stops. Their analysis matches the toy example. Actions with high probability and high advantage reduce entropy, while rare actions with high advantage increase it. The main fixes target these dynamics.</p>
+<p>Cui et al. found that without intervention, entropy drops sharply in the first few hundred steps of RL and accuracy plateaus with it, following roughly \(R = -a\,e^{H} + b\) across many models <a class="cite" href="#ref-10">[10]</a>. Reward is bought with entropy, and once the entropy is spent, progress stops. Yue et al. measured the same effect from the outside: RL-trained models beat their base models at pass@1 but can fall behind them at large pass@k, because the set of problems they can solve at all has narrowed <a class="cite" href="#ref-18">[18]</a>. The main fixes target the dynamics above.</p>
 <ul class="sum">
 <li><strong>Clip-higher.</strong> DAPO decouples the two clip bounds, keeping the lower one at \(1 - 0.2\) and raising the upper one to <span class="nw">\(1 + 0.28\),</span> so rare tokens with positive advantage can grow faster, from 0.01 to 0.0128 per batch instead of 0.012 <a class="cite" href="#ref-9">[9]</a>.</li>
 <li><strong>Clip-Cov and KL-Cov.</strong> Restrict updates on the small number of high-probability, high-advantage tokens that drive most of the entropy decrease <a class="cite" href="#ref-10">[10]</a>.</li>
 <li><strong>Entropy bonus.</strong> Add \(c_H H\) to the objective. This is standard in classic RL but often unstable for language models.</li>
-<li><strong>KL to the reference.</strong> Keeps the policy close to the more diverse starting model. ProRL keeps the KL but periodically resets the reference to the current policy so that it does not hold training back.</li>
+<li><strong>KL to the reference.</strong> Keeps the policy close to the more diverse starting model. ProRL keeps the KL but periodically resets the reference to the current policy so that it does not hold training back <a class="cite" href="#ref-20">[20]</a>.</li>
 </ul>
 
-<h3>Measuring it with pass@k</h3>
-<p>Entropy collapse trades diversity for single-attempt accuracy, so it shows up when comparing pass@1 with pass@k at large <span class="nw">\(k\),</span> the comparison behind the sharpening debate in part 1. pass@k is the probability that at least one of \(k\) samples is correct. Measuring it from exactly \(k\) samples is noisy, so the standard estimator draws \(n \ge k\) samples, counts the \(c\) correct ones, and computes one minus the probability that \(k\) chosen from the \(n\) are all wrong <a class="cite" href="#ref-16">[16]</a>,</p>
+<details class="more">
+<summary>Measuring it with pass@k</summary>
+<p>Entropy collapse trades diversity for single-attempt accuracy, so it shows up when comparing pass@1 with pass@k at large <span class="nw">\(k\).</span> pass@k is the probability that at least one of \(k\) samples is correct. Measuring it from exactly \(k\) samples is noisy, so the standard estimator draws \(n \ge k\) samples, counts the \(c\) correct ones, and computes one minus the probability that \(k\) chosen from the \(n\) are all wrong <a class="cite" href="#ref-16">[16]</a>,</p>
 \[ \text{pass@}k \;=\; 1 - \binom{n-c}{k}\Big/\binom{n}{k}. \]
 <p>With <span class="nw">\(n = 10\),</span> \(c = 3\) and <span class="nw">\(k = 2\),</span> this is <span class="nw">\(1 - 21/45 = 0.53\).</span> If RL raises pass@1 but lowers pass@k at large <span class="nw">\(k\),</span> the policy has concentrated onto fewer solutions.</p>
+</details>
 
 <h2 id="dpo">DPO, dropping sampling</h2>
 <p>Everything so far samples from the policy during training. DPO removes sampling, the reward model and the RL loop, and trains directly on preference pairs <span class="nw">\((x, y_w, y_l)\),</span> where \(y_w\) is the preferred response and \(y_l\) the rejected one <a class="cite" href="#ref-11">[11]</a>. It starts from the same KL-regularized objective as RLHF in part 1.</p>
@@ -656,6 +882,28 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="dpo-limits">Where DPO goes off-policy</h2>
 <p>The RLHF objective is an expectation under the policy, so it is on-policy. DPO never optimizes it by sampling. It solves it on paper in step 1, which assumes the reward is known for every possible response, and then fits that reward from a fixed dataset. RLHF has the same fitting step for its reward model, but then returns to the on-policy objective, samples from the current policy, and queries the reward model on whatever the policy produces. DPO stops after fitting, so its implicit reward, and therefore the policy, is constrained only on the responses in the dataset. The KL to the reference is also only implicit, inside <span class="nw">\(\hat r_\theta\).</span> Nothing during training measures it.</p>
+<figure>
+<svg viewBox="0 0 680 250" role="img" aria-label="The space of all responses. A small region holds the preference dataset, where DPO constrains the implicit reward. The policy moves over time out of that region into responses no one labelled, where nothing constrains it. RLHF samples from wherever the policy is and scores it with the reward model.">
+<rect x="14" y="14" width="652" height="190" rx="16" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/>
+<text class="tm" x="30" y="36">all possible responses</text>
+<ellipse cx="170" cy="120" rx="110" ry="58" style="fill:var(--purple);opacity:.14;stroke:var(--purple);stroke-width:1.8"/>
+<text class="t" x="170" y="112" text-anchor="middle">preference data</text><text class="tm" x="170" y="132" text-anchor="middle">(y<tspan baseline-shift="sub" font-size="72%">w</tspan>, y<tspan baseline-shift="sub" font-size="72%">l</tspan>) pairs, fixed</text>
+<text class="tm" x="170" y="152" text-anchor="middle">DPO constrains the reward here</text>
+<circle cx="290" cy="96" r="7" class="ft" style="opacity:0.35"/>
+<line class="v st" x1="299" y1="96" x2="370" y2="82" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
+<circle cx="380" cy="82" r="7" class="ft" style="opacity:0.55"/>
+<line class="v st" x1="389" y1="82" x2="460" y2="92" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
+<circle cx="470" cy="92" r="7" class="ft" style="opacity:0.75"/>
+<line class="v st" x1="479" y1="92" x2="550" y2="112" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
+<circle cx="560" cy="112" r="7" class="ft" style="opacity:0.9500000000000001"/>
+<text class="tm" x="330" y="66" text-anchor="middle" style="fill:var(--teal)">the policy π<tspan baseline-shift="sub" font-size="72%">θ</tspan> during training</text>
+<ellipse cx="560" cy="112" rx="90" ry="42" style="fill:none;stroke:var(--orange);stroke-width:1.8;stroke-dasharray:6 5"/>
+<text class="tm" x="540" y="172" text-anchor="middle" style="fill:var(--orange)">unlabelled responses:</text><text class="tm" x="540" y="188" text-anchor="middle" style="fill:var(--orange)">nothing checks them in DPO</text>
+<text class="tm" x="340" y="228" text-anchor="middle">RLHF/PPO samples wherever the policy is and asks the reward model, so it sees these. DPO never does.</text>
+</svg>
+<figcaption>DPO fits its implicit reward only on the responses in its dataset. As training moves the policy, it can put probability on responses no one compared, and nothing in the DPO loss notices. RLHF samples from the current policy, so the reward model sees those responses.</figcaption>
+</figure>
+
 
 <h3>Same loss, very different policies</h3>
 <p>Take four responses with \(\pi_{\text{ref}} = (0.30, 0.30, 0.20, 0.20)\) and a single preference, A over B. Responses C and D never appear in the data. Compare two policies.</p>
@@ -701,7 +949,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </table></div>
 <ul class="sum">
 <li><strong>GRPO</strong> is REINFORCE with the mean reward of a group of responses to the same prompt as the baseline. Measuring the baseline this way is cheap for language models because the prompt can simply be run again.</li>
-<li><strong>Reusing rollouts</strong> requires importance weights, which are unbiased but noisy and let the policy move too far on stale data. PPO clips each token's ratio so it can move at most about 20% per batch, a per-token trust region with first-order gradients.</li>
+<li><strong>Reusing rollouts</strong> requires importance weights, which are unbiased but noisy and let the policy move too far on stale data. TRPO keeps each update inside a KL trust region so one bad step cannot send the policy off a cliff. PPO gets a similar effect by clipping each token's ratio, so it can move at most about 20% per batch, with plain first-order gradients.</li>
 <li><strong>PPO's critic</strong> predicts the expected reward from each prefix. Its TD errors redistribute \(R - V(s_1)\) across the tokens, which gives the per-token credit that GRPO gives up, and GAE trades bias against variance with <span class="nw">\(\lambda\).</span></li>
 <li><strong>GRPO's normalizations</strong> by response length and by the group's standard deviation bias it toward long wrong answers and toward prompts that are almost always or almost never solved. Dr. GRPO and DAPO remove them, and dynamic sampling drops groups with zero advantage.</li>
 <li><strong>Entropy collapse</strong> follows from the policy gradient itself, since the expected push on each answer is its probability times its advantage. It is the mechanism behind sharpening, and clip-higher and covariance-based clipping slow it down.</li>
@@ -728,6 +976,9 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li id="ref-15"><a href="https://arxiv.org/abs/2310.12036">Azar et al., "A General Theoretical Paradigm to Understand Learning from Human Preferences" (IPO), 2023.</a></li>
 <li id="ref-16"><a href="https://arxiv.org/abs/2107.03374">Chen et al., "Evaluating Large Language Models Trained on Code" (the pass@k estimator), 2021.</a></li>
 <li id="ref-17"><a href="https://arxiv.org/abs/2411.15124">Lambert et al., "Tülu 3: Pushing Frontiers in Open Language Model Post-Training," 2024.</a></li>
+<li id="ref-18"><a href="https://arxiv.org/abs/2504.13837">Yue et al., "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?," 2025.</a></li>
+<li id="ref-19"><a href="https://arxiv.org/abs/2210.10760">Gao, Schulman and Hilton, "Scaling Laws for Reward Model Overoptimization," ICML, 2023.</a></li>
+<li id="ref-20"><a href="https://arxiv.org/abs/2505.24864">Liu et al., "ProRL: Prolonged Reinforcement Learning Expands Reasoning Boundaries in Large Language Models," 2025.</a></li>
 </ol>
 </article>
 </main>
@@ -737,3 +988,5 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <script>
 addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
 </script>
+
+

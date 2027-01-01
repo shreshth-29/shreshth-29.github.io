@@ -98,7 +98,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="why">Why build this</h2>
 <p>More small teams now run RL on open-weight models, using GRPO and a verifier that checks each answer. When such a run goes wrong it usually keeps going. The loss is finite, the reward curve moves, and the problem shows up hours later, or only when someone reads the outputs. Knowing what to check is mostly experience that lives in people's heads. I wanted a tool that writes those checks down and runs them, and the rule I used to decide what belongs in it is strict: a failure is in scope only if the run does not crash and the standard curves do not say what went wrong.</p>
-<p>The background for most of the checks is in my RL series. <a href="../writing/why-rl.html">Part 1</a> covers what RL with verifiable rewards does, <a href="../writing/why-rl-part-2.html">Part 2</a> covers GRPO and its known problems, and <a href="../writing/why-rl-part-3.html">Part 3</a> covers reasoning, overthinking and whether a chain of thought can be trusted.</p>
+<p>The background for most of the checks is in my RL series. <a href="../writing/why-rl.html">Part 1</a> covers what RL with verifiable rewards does, <a href="../writing/why-rl-part-2.html">Part 2</a> covers GRPO, PPO and <a href="../writing/why-rl-part-2.html#grpo-bias">how RL fails silently</a>, the failure modes this tool is built to catch, and <a href="../writing/why-rl-part-3.html">Part 3</a> covers reasoning, overthinking and whether a chain of thought can be trusted.</p>
 
 <h2 id="taxonomy">What goes wrong without crashing</h2>
 <p>I sorted the failures into five groups, by what the person running the job sees.</p>
@@ -112,7 +112,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </table></div>
 <p>The flat-reward case is easy to see from GRPO's advantage, which I explain in <a href="../writing/why-rl-part-2.html#grpo">Part 2</a>. For a group of \(G\) samples with rewards <span class="nw">\(R_1, \dots, R_G\),</span></p>
 \[ A_i = \frac{R_i - \text{mean}_j R_j}{\text{std}_j R_j}. \]
-<p>If every sample in a group gets the same reward, every \(A_i\) is zero and that prompt contributes no gradient. A batch where most groups are all right or all wrong trains on almost nothing, and the reward curve looks like a slow task. The \(1/T\) length bias and entropy collapse are covered in <a href="../writing/why-rl-part-2.html#grpo-bias">What GRPO gets wrong</a> and <a href="../writing/why-rl-part-2.html#entropy">Entropy collapse</a>, and overthinking in <a href="../writing/why-rl-part-3.html#overthinking">Part 3</a>.</p>
+<p>If every sample in a group gets the same reward, every \(A_i\) is zero and that prompt contributes no gradient. A batch where most groups are all right or all wrong trains on almost nothing, and the reward curve looks like a slow task (<a href="../writing/why-rl-part-2.html#dead">groups with nothing to learn</a>). The \(1/T\) length bias, the standard deviation bias and entropy collapse are covered in <a href="../writing/why-rl-part-2.html#grpo-bias">How RL fails silently</a>, and overthinking in <a href="../writing/why-rl-part-3.html#overthinking">Part 3</a>.</p>
 
 <h2 id="design">The design</h2>
 <p>The same checks run at three points in time and share one baseline.</p>
