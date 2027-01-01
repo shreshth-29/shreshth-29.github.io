@@ -73,172 +73,264 @@ li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
 .aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
 ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </style>
+<style>details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}details.more>summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:"▸";color:var(--blue);transition:transform .15s}details.more[open]>summary::before{transform:rotate(90deg)}details.more[open]{padding-bottom:6px}details.more>summary{display:block!important;position:relative;padding-left:22px!important}details.more>summary::before{position:absolute;left:2px}</style>
 <main>
 <article>
-<h1>BillSplitter: a fair split from a photo of the bill</h1>
+<h1>BillSplitter: fair bill splits from a photo</h1>
 
-<p>Splitting a restaurant bill in India is more work than dividing by the number of people. Food and alcohol are taxed at different rates, so the person who did not drink should not pay the liquor tax, and there are service charges, discounts and rounding on top. BillSplitter takes a photo of the bill, reads it, checks it against its own arithmetic, and lets the table tick who had what. I built it as a usable app and as a reason to fine-tune a small vision model end to end.</p>
+<p>When my friends and I eat out, an equal split is almost never fair. BillSplitter takes a photo of the bill, reads it, and lets the table tick who had what. Taxes and charges follow the items they apply to, and the shares add up to the amount paid. I also used it as a reason to fine-tune a vision language model and then distil it into a smaller one.</p>
 
-<p><a href="https://shreshth-29--billsplitter-web.us-east.modal.run/">Try the app</a></p>
+<p><a href="https://shreshth-29--billsplitter-web.us-east.modal.run/">Try the app</a>. It runs in a phone browser, with nothing to install.</p>
 
 <nav class="toc" aria-label="Contents">
-<p>Contents</p>
 <ol>
-<li><a href="#problem">What makes Indian bills hard</a></li>
-<li><a href="#v1">The first version, where a model writes everything</a></li>
-<li><a href="#design">The current design, where the model only reads</a></li>
-<li><a href="#checks">The bill checks itself</a></li>
-<li><a href="#results">How well it reads</a></li>
-<li><a href="#data">Training data without real bills</a></li>
-<li><a href="#split">The split</a></li>
-<li><a href="#app">The app</a></li>
+<li><a href="#why">Why I built this</a></li>
+<li><a href="#app">What the app does</a></li>
+<li><a href="#reading">How a bill gets read</a></li>
+<li><a href="#reader">Choosing the reader</a></li>
+<li><a href="#data">The data</a></li>
+<li><a href="#finetune">Fine-tuning</a></li>
+<li><a href="#results">Fine-tuning results</a></li>
+<li><a href="#distill">Distilling it into a smaller model</a></li>
+<li><a href="#distill-results">Distillation results</a></li>
 <li><a href="#next">Next steps</a></li>
 <li><a href="#references">References</a></li>
 </ol>
 </nav>
 
-<h2 id="problem">What makes Indian bills hard</h2>
-<p>A typical bill from a restaurant with a bar has GST on food, printed as CGST and SGST at 2.5% each or 9% each, and VAT on alcohol at anything from 5% to 30% depending on the state. It may add a service charge, which may or may not be taxed, apply a discount to food only or to everything, and round the total up, down or to the nearest rupee. None of the tax scope is printed. Which items count as liquor, which taxes apply to which items and whether the service charge was taxed all have to be worked out from the amounts.</p>
-<p>The printing varies too. Bills are 32 to 48 characters wide, columns come in different orders, item names wrap mid-word onto a second line or get cut off, and thermal paper fades and curls. A photo taken across a dinner table adds angle, shadows and blur.</p>
+<h2 id="why">Why I built this</h2>
+<p>When my friends and I eat out, an equal split is almost never fair. Some of us do not drink. Some of us only eat vegetarian food. One person orders two cocktails, another has a fresh lime soda, and three people share the one chicken starter. Add service charge, GST on food and a separate VAT on liquor, and working out what each person owes gets complicated fast.</p>
+<p>For a long time I was the one who did the maths. I would take the bill home and build an Excel sheet that assigned every item to the people who had it, spread the taxes and the service charge properly, and got everyone's share right to the rupee. I enjoyed it. There is real satisfaction in watching the shares add up to exactly the number printed at the bottom of the bill.</p>
+<p>Then a friend told me about her evening over a call. She had taken on the split for a group of around 13 people. Some had beer, some had cocktails, some did not drink at all. Some ate vegetarian, some did not. More than one person had paid. She described how painful it was to sort out, and I knew exactly what she meant, because I had been doing a smaller version of it for years.</p>
+<p>That was when I realised how convenient it would be to have an app that does this in an instant. Take a photo of the bill, tick who had what, and get each person's share.</p>
+<p>The design is simple, which made it a good project for something else I wanted to do, getting my hands dirty with vision language models. Reading a crumpled restaurant bill from a phone photo is a small, well defined vision problem. It gave me a reason to fine-tune a VLM and then distil it into a smaller one, and a way to measure whether either step helped.</p>
 
-<h2 id="v1">The first version, where a model writes everything</h2>
-<p>The first design asked a vision model to turn the photo straight into the full JSON the app needs. Items, quantities, rates, amounts, which items are liquor, every tax and charge and what each applies to. I fine-tuned Gemma 4 E4B with QLoRA on synthetic bills for this. It reached 0.94 item-exact accuracy on synthetic validation bills, but on real bills it stayed at about 0.7, the same as the untrained model.</p>
-<figure>
-<svg viewBox="0 0 680 230" role="img" aria-label="A printed bill where CHICKEN TIKKA wraps onto a second line MASALA that carries the price 420. The version 1 model paired the first half of the name with the price of the next row.">
-<rect x="10" y="20" width="300" height="150" rx="8" class="box"/>
-<text class="t" x="26" y="54" style="font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre">CHICKEN TIKKA</text>
-<text class="t" x="26" y="82" style="font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre">  MASALA        1   420</text>
-<text class="t" x="26" y="110" style="font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre">GARLIC NAAN     2   120</text>
-<text class="t" x="26" y="138" style="font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre">JEERA RICE      1   210</text>
-<text class="tm" x="160" y="196" text-anchor="middle">as printed</text>
-<line x1="316" y1="95" x2="356" y2="95" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
-<text class="t" x="368" y="34">version 1 model</text>
-<text class="tm" x="368" y="62">Chicken Tikka</text><text class="t fo" x="520" y="62">120</text>
-<text class="tm" x="368" y="86">Masala</text><text class="t fo" x="520" y="86">420</text>
-<text class="tm" x="368" y="110">Garlic Naan</text><text class="t fo" x="520" y="110">210</text>
-<text class="t" x="368" y="146">reading pipeline</text>
-<text class="tm" x="368" y="172">Chicken Tikka Masala</text><text class="t ft" x="520" y="172">420</text>
-<text class="tm" x="368" y="196">each row's price from its own line,</text><text class="tm" x="368" y="212">checked by 1 × 420 = 420</text>
-</svg>
-<figcaption>An illustration of the failure that sank version 1. When a name wrapped onto a second line, the model that wrote the whole JSON shifted prices onto the wrong items. The current pipeline takes each price from its own printed line and checks quantity times rate against the amount.</figcaption>
-</figure>
-<p>Reading the errors showed one dominant mistake. Whenever an item name wrapped onto a second line, or a section heading appeared between items, the model paired names with the wrong row's prices. Fine-tuning did not fix it, and a model that sometimes moves a price to the wrong item cannot be trusted with money.</p>
-
-<h2 id="design">The current design, where the model only reads</h2>
-<p>The current design asks much less of the model. A reader, which can be a small OCR engine or a vision model, only has to say what is printed on each line. Everything else is code.</p>
-<figure>
-<svg viewBox="0 0 680 270" role="img" aria-label="Photo, then a reader that only copies the printed lines, then code that builds rows, taxes and categories, then arithmetic checks. A bill that passes is confirmed and goes straight to the tick table. A bill that fails is flagged with the rows to look at.">
-<rect x="10" y="40" width="100" height="56" rx="10" class="box" />
-<text class="t" x="60.0" y="64.5" text-anchor="middle">bill photo</text>
-<text class="tm" x="60.0" y="81.5" text-anchor="middle">one or more</text>
-<line x1="112" y1="68" x2="140" y2="68" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
-<rect x="144" y="30" width="150" height="76" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/><text class="t fb" x="219" y="56" text-anchor="middle">reader</text><text class="tm" x="219" y="75" text-anchor="middle">OCR, or a vision</text><text class="tm" x="219" y="91" text-anchor="middle">model as fallback</text>
-<line x1="296" y1="68" x2="324" y2="68" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
-<rect x="328" y="30" width="160" height="76" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t ft" x="408" y="56" text-anchor="middle">code</text><text class="tm" x="408" y="75" text-anchor="middle">rows, taxes,</text><text class="tm" x="408" y="91" text-anchor="middle">food or liquor</text>
-<line x1="490" y1="68" x2="518" y2="68" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
-<rect x="522" y="30" width="148" height="76" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t ft" x="596" y="56" text-anchor="middle">checks</text><text class="tm" x="596" y="75" text-anchor="middle">does the bill add</text><text class="tm" x="596" y="91" text-anchor="middle">up by itself?</text>
-<path d="M560 108 C560 150 330 140 300 176" class="st" style="fill:none;stroke-width:1.6" marker-end="url(#ah-teal)"/><text class="t ft" x="440" y="174">passes: confirmed</text>
-<path d="M640 108 V176" class="so" style="fill:none;stroke-width:1.6" marker-end="url(#ah-orange)"/><text class="t fo" x="636" y="196" text-anchor="end">fails: flagged rows,</text><text class="tm" x="636" y="214" text-anchor="end">edit or retake photo</text>
-<rect x="160" y="180" width="260" height="66" rx="10" class="box"/><text class="t" x="290" y="206" text-anchor="middle">tick who had what</text><text class="tm" x="290" y="226" text-anchor="middle">then the split and pay buttons</text>
-</svg>
-<figcaption>The reading pipeline. The model is only asked what is printed. Everything that involves arithmetic or tax rules is done in code, and the bill's own totals decide whether a person needs to look.</figcaption>
-</figure>
-<p>The code builds each row from that row's own printed line, so a price cannot slip to a neighbouring item, and joins wrapped names back together. It uses quantity times rate equals amount, and the printed subtotal, to work out the column layout and to repair single misread digits. Then it decides which lines are taxes, charges and discounts, what their rates are and which category each tax covers. It labels each item food or liquor by finding the split of items that makes the printed tax amounts come out right, with a keyword list as the tie-break. Given a perfect reading, this step reproduces the totals, taxes, tax scope and charges of every labelled bill and over 99% of item categories.</p>
-
-<h2 id="checks">The bill checks itself</h2>
-<p>A bill prints enough redundant numbers to check its own reading. Before a bill counts as confirmed, three things must hold.</p>
+<h2 id="app">What the app does</h2>
 <ol class="steps">
-<li><strong>Every row multiplies out.</strong> \(\; \text{qty}_i \times \text{rate}_i = \text{amount}_i \) for every item <span class="nw">\(i\).</span></li>
-<li><strong>The items add up.</strong> <span class="nw">\(\; \sum_i \text{amount}_i = \text{printed subtotal} \).</span></li>
-<li><strong>The totals block adds up.</strong> \(\; \big|\, \text{subtotal} + \text{charges} + \text{taxes} - \text{discounts} - \text{printed total} \,\big| \le 0.5 \) rupees.</li>
+<li><strong>Photograph the bill.</strong> A long bill can span several photos. The app reads the items, quantities, rates, taxes and charges.</li>
+<li><strong>Add the people and tick who had what.</strong> Each item is a row and each person is a column. Several ticks on a row means that item is shared equally among those people. "Veg only" and "Didn't drink" switches set a person's ticks in one tap.</li>
+<li><strong>See each person's share.</strong> Taxes and service charge follow the items they apply to, so a person who did not drink pays none of the liquor VAT. A discount is shared in proportion. The shares always add up to the amount paid.</li>
+<li><strong>Settle up.</strong> Mark who paid, including more than one payer. The app works out who pays whom, and each person gets a Pay button that opens their UPI app with the payee and amount filled in.</li>
 </ol>
-<p>A confirmed bill goes straight to the tick table. A bill that fails comes back flagged with the rows to look at, and the person can edit a line or retake the photo. The number I watch most is how many bills are confirmed but wrong, which has to stay at zero, because a wrong bill that looks right is the only case where nobody would catch the error. A test changes every single digit of every quantity, rate and amount on the real bills, and each change is either caught by the checks or makes no difference to the split.</p>
+<p>There are two ways to do the ticking. In "I'll split it", one person ticks everything and sends a WhatsApp message with each person's amount and a link to their breakdown. In "Everyone ticks their own", the same link goes to the group, each person ticks their own column, and the shares update on everyone's screen as the ticks come in.</p>
+<p>A tip can be added as a last line, split among whoever is ticked. If a photo is blurred or the bill does not add up, the app says so and offers to retake the photo.</p>
 
-<h2 id="results">How well it reads</h2>
-<p>With the small CPU OCR engine RapidOCR, which takes about 4 seconds per photo, and no vision model at all.</p>
+<h2 id="reading">How a bill gets read</h2>
+<p>The model has one job. It copies the printed lines of the bill, one line of text per printed line. Everything else is ordinary code.</p>
+<figure>
+<svg viewBox="0 0 680 210" role="img" aria-label="Pipeline. A photo goes to the reader, a vision model, then a parser, an interpreter and a checker, all ordinary code. Bills that pass every check are confirmed and split. Bills that fail are flagged with the rows to look at.">
+<rect x="10" y="40" width="118" height="56" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:2"/><text class="t" x="69.0" y="64.0" text-anchor="middle">photo</text><text class="tm" x="69.0" y="82.0" text-anchor="middle">of the bill</text>
+<rect x="144" y="40" width="118" height="56" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:2"/><text class="t" x="203.0" y="64.0" text-anchor="middle">reader</text><text class="tm" x="203.0" y="82.0" text-anchor="middle">vision model</text>
+<line class="v sg" x1="128" y1="68" x2="142" y2="68" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="278" y="40" width="118" height="56" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t" x="337.0" y="64.0" text-anchor="middle">parser</text><text class="tm" x="337.0" y="82.0" text-anchor="middle">line → row</text>
+<line class="v sg" x1="262" y1="68" x2="276" y2="68" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="412" y="40" width="118" height="56" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t" x="471.0" y="64.0" text-anchor="middle">interpreter</text><text class="tm" x="471.0" y="82.0" text-anchor="middle">taxes, food, liquor</text>
+<line class="v sg" x1="396" y1="68" x2="410" y2="68" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="546" y="40" width="118" height="56" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="605.0" y="64.0" text-anchor="middle">checker</text><text class="tm" x="605.0" y="82.0" text-anchor="middle">does it add up?</text>
+<line class="v sg" x1="530" y1="68" x2="544" y2="68" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="380" y="150" width="140" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="450.0" y="168.0" text-anchor="middle">confirmed</text><text class="tm" x="450.0" y="186.0" text-anchor="middle">split straight away</text>
+<rect x="540" y="150" width="130" height="44" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="605.0" y="168.0" text-anchor="middle">flagged</text><text class="tm" x="605.0" y="186.0" text-anchor="middle">rows to look at</text>
+<line class="v st" x1="595" y1="98" x2="455" y2="148" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
+<line class="v so" x1="610" y1="98" x2="605" y2="148" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<text class="tm" x="10" y="24" style="fill:var(--purple)">the only learned part</text><line class="d sg" x1="144" y1="28" x2="184" y2="38"/>
+<text class="tm" x="10" y="172">everything after the reader is ordinary code</text><text class="tm" x="10" y="190">that can be tested</text>
+</svg>
+<figcaption>Only the reader is learned. Every decision after it lives in code that can be tested.</figcaption>
+</figure>
+<ol class="steps">
+<li><strong>The reader</strong> (a vision model) turns the photo into lines of text.</li>
+<li><strong>A parser</strong> turns each line into a row with a name, quantity, rate and amount. It handles different column orders, names that wrap onto a second line and stray printer characters.</li>
+<li><strong>An interpreter</strong> works out which lines are taxes, charges and discounts, and which items are food and which are liquor. It uses the tax amounts themselves for this. The split of items into food and liquor has to make the printed GST and VAT amounts work out.</li>
+<li><strong>A checker</strong> tests the bill against its own arithmetic.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 680 174" role="img" aria-label="Three checks: every row quantity times rate equals amount, items add to the subtotal, subtotal plus charges plus taxes equals the printed total within half a rupee.">
+<rect x="20" y="20" width="640" height="34" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="36" y="42">every row</text><text class="tm" x="170" y="42">quantity × rate = amount</text><text class="t" x="640" y="42" text-anchor="end" style="fill:var(--teal)">✓</text>
+<rect x="20" y="62" width="640" height="34" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="36" y="84">the items</text><text class="tm" x="170" y="84">add up to the subtotal</text><text class="t" x="640" y="84" text-anchor="end" style="fill:var(--teal)">✓</text>
+<rect x="20" y="104" width="640" height="34" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="36" y="126">the total</text><text class="tm" x="170" y="126">subtotal + charges + taxes = printed total, within ₹0.5</text><text class="t" x="640" y="126" text-anchor="end" style="fill:var(--teal)">✓</text>
+<text class="tm" x="20" y="160">a misread digit almost always breaks one of these, so the app knows when to ask instead of splitting wrongly</text>
+</svg>
+<figcaption>The bill checks itself.</figcaption>
+</figure>
+<p>A bill that passes every check is marked confirmed and split straight away. A bill that fails is flagged with the rows to look at. This is what makes a small model usable. A misread digit almost always breaks the arithmetic, so the app knows when to ask the user instead of quietly producing a wrong split.</p>
+<p>I did not start here. The first version asked the model to write the whole bill as JSON, with categories and tax rules included. It kept pairing item names with the wrong row's prices whenever a name wrapped or a section heading appeared, and fine-tuning did not fix it. Narrowing the model's job to reading, and moving every decision into code that can be tested, was the change that made the rest of the project possible.</p>
+<p>The measure I watch is the share of bills where every number the split needs is right. A second one matters just as much. Bills that are confirmed but wrong should be zero.</p>
+
+<h2 id="reader">Choosing the reader</h2>
+<p>I tried several readers before settling on one.</p>
 <div class="tw"><table class="tbl">
-<tr><th>Bills</th><th>read right</th><th>confirmed</th><th>confirmed but wrong</th></tr>
-<tr><td>4 real photos</td><td class="num">3</td><td class="num">3</td><td class="num">0</td></tr>
-<tr><td>60 synthetic, validation</td><td class="num">26</td><td class="num">25</td><td class="num">0</td></tr>
-<tr><td>54 synthetic, test (fonts never seen)</td><td class="num">14</td><td class="num">13</td><td class="num">0</td></tr>
+<tr><th>Reader</th><th>What happened</th></tr>
+<tr><td>Gemma 4 E4B, fine-tuned with QLoRA</td><td>Two fine-tuning runs. Scores on synthetic bills went up, but on my real bills neither run beat the untrained model.</td></tr>
+<tr><td>RapidOCR (a small OCR engine on CPU)</td><td>About 4 seconds a photo and no GPU. Read 3 of my 4 real bills, but often lost a lone quantity digit or glued two columns together.</td></tr>
+<tr><td>Qwen3-VL</td><td>A general purpose VLM, tried without training. Readable output, but weaker than a model built for documents.</td></tr>
+<tr><td>OvisOCR3</td><td>An OCR model built on Qwen3.5-0.8B. The best of the group without any training.</td></tr>
 </table></div>
-<p>The real bill it misses is a blurred photo that the OCR cannot read at all, and it is flagged. On synthetic photos the OCR often drops a lone quantity digit or glues two columns together, which the arithmetic cannot always repair, so most of those bills are flagged as well. No bill was confirmed with a wrong reading. The hosted app therefore runs a chain. The fast OCR first, and a vision model, OvisOCR3, on a GPU only for photos whose OCR result does not add up. Four real bills is a smoke test, not an evaluation, and more labelled real bills are the main thing the numbers need.</p>
+<p>OvisOCR3 became the reader in the hosted app. It has about 853 million parameters, 101 million in the vision encoder, 254 million in the token embeddings and 498 million in the 24 language layers.</p>
+<p>Its zero-shot performance was solid. With the parsing code handling the edge cases, it read all four of my real bills correctly. But there was still a gap. On test bills printed in formats it had not been tuned for, it got 80% of bills fully right, and a bill counts only if every row is right. The errors were about layout, not about reading letters. A quantity printed before the name, a note under an item, a name wrapped over two lines, a serial number column.</p>
+<p>That is the kind of gap fine-tuning should close. The language is the same and the images are ordinary. The model only has to learn what Indian restaurant bills look like.</p>
 
-<h2 id="data">Training data without real bills</h2>
-<p>People take the paper bill home and throw it away, so I had almost no real photos. The training data had to come from somewhere else.</p>
-<ul class="sum">
-<li><strong>Synthetic bills.</strong> A generator renders 1,000 phone-style photos of thermal bills with exact labels. It covers 9 kinds of restaurant across 16 states, about 1,400 distinct printed item names, the GST, VAT, service charge, discount and rounding variants above, 26 monospace fonts, wrapped and cut-off names, fading and dead print columns, and photos on different tables with rotation, perspective, curl, shadows, blur and a thumb on the margin. The test split uses fonts that training never sees.</li>
-<li><strong>Real scenes.</strong> An openly licensed set of 193 hand-captured photos of US restaurant receipts <a class="cite" href="#ref-1">[1]</a> gives real hands, tables, angles and light. A script places newly generated Indian bills into those photos, lit with the shading of the real paper and warped onto its four corners, so the scene is real and the label is exact. Scenes keep the dataset's split, so validation bills sit in photos never seen in training.</li>
-</ul>
-<p>I chose variety of formats over very hard photos. The app can ask for a retake when a photo is blurred, using a sharpness score that is under 60 for blurred photos and about 170 to 800 for clear ones, so a reader that handles every layout and font matters more than one that reads a dark, smudged picture.</p>
-<p>The fine-tuning script trains a LoRA adapter on OvisOCR3, the 0.8B model the app already uses, to copy a bill's printed lines. It scores scene bills in formats training has seen, scene bills in formats it has not, synthetic bills, the US receipts and finally the real bills, so I can see whether it learns the task or only the generator. The plan after that is to distill the fine-tuned reader into a smaller model for speed and memory.</p>
-
-<h2 id="split">The split</h2>
-<p>Each person can have a different share of each line. With \(w_{p,i}\) the weight person \(p\) has on item \(i\) (1 and 1 means half each, 0 means they did not have it), the rules are.</p>
-<ol class="steps">
-<li><strong>Items.</strong> Each item is shared by weight,
-\[ a_{p,i} = \text{amount}_i \cdot \frac{w_{p,i}}{\sum_q w_{q,i}}. \]</li>
-<li><strong>Taxes.</strong> A tax on category \(c\) is shared only among people who had items in that category, in proportion to how much they had there. With <span class="nw">\(F_{p,c} = \sum_{i \in c} a_{p,i}\),</span>
-\[ t_{p,c} = T_c \cdot \frac{F_{p,c}}{\sum_q F_{q,c}}. \]</li>
-<li><strong>Discounts and service charge.</strong> Shared in proportion to what each person had in the categories they cover.</li>
-<li><strong>Rounding.</strong> The round-off, and any difference between the printed total and what was actually paid, is spread in proportion to each person's total.</li>
-</ol>
-<p>Shares are computed in paise and the remainders handed out so that the parts always add up exactly to the total.</p>
+<h2 id="data">The data</h2>
+<p>I had four real bill photos. I take the paper bill home and crumple it, so my phone gallery was no help, and there is no open dataset of Indian restaurant bills. The training data had to be built.</p>
+<p><strong>Synthetic bills.</strong> A generator writes Indian restaurant bills from a menu vocabulary, with realistic quantities, rates, service charge, CGST and SGST on food and VAT on liquor. It varies the column layout, the fonts and the totals block, renders the bill as an image and applies phone-photo effects. Because the generator wrote the bill, the label is exact. The first set has 1,000 bills.</p>
+<p><strong>Real receipt photos.</strong> An openly licensed dataset of 193 hand-captured, hand-labelled US restaurant receipts <a href="#ref-1">[1]</a> supplies real photographs, with real hands, tables, angles and lighting. The bills themselves are American, so they teach the model nothing about GST or Indian layouts, but they are real photos with real labels.</p>
+<p><strong>Generated bills placed in real scenes.</strong> This is the trick that combines the two. The US dataset marks the four corners of the paper in each photo. I generate a fresh Indian bill, light it with the shading of the real paper, and warp it onto those four corners. The hand, the table, the angle and the light are real. The text and the label are mine and exact. I generated about 800 of these, 612 of them for training, alongside 886 of the original synthetic bills and the clean US receipts.</p>
 <figure>
-<svg viewBox="0 0 680 300" role="img" aria-label="A tick table for three people and four items, with each person's share of food, food GST, beer and liquor VAT and their total.">
-<text class="t" x="300" y="28" text-anchor="middle">Aman</text>
-<text class="t" x="380" y="28" text-anchor="middle">Riya</text>
-<text class="t" x="460" y="28" text-anchor="middle">Kabir</text>
-<text class="tm" x="590" y="28" text-anchor="middle">amount</text>
-<line x1="20" y1="72" x2="660" y2="72" style="stroke:var(--line);stroke-width:1"/>
-<text class="t" x="20" y="62">Paneer Tikka</text><text class="tm" x="190" y="62">food</text>
-<rect x="290" y="48" width="20" height="20" rx="5" class="ft"/><text x="300" y="63" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<rect x="370" y="48" width="20" height="20" rx="5" class="ft"/><text x="380" y="63" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<rect x="450" y="48" width="20" height="20" rx="5" class="box"/>
-<text class="t" x="590" y="62" text-anchor="middle">₹320</text>
-<line x1="20" y1="106" x2="660" y2="106" style="stroke:var(--line);stroke-width:1"/>
-<text class="t" x="20" y="96">Butter Naan ×4</text><text class="tm" x="190" y="96">food</text>
-<rect x="290" y="82" width="20" height="20" rx="5" class="ft"/><text x="300" y="97" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<rect x="370" y="82" width="20" height="20" rx="5" class="ft"/><text x="380" y="97" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<rect x="450" y="82" width="20" height="20" rx="5" class="ft"/><text x="460" y="97" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<text class="t" x="590" y="96" text-anchor="middle">₹240</text>
-<line x1="20" y1="140" x2="660" y2="140" style="stroke:var(--line);stroke-width:1"/>
-<text class="t" x="20" y="130">Dal Makhani</text><text class="tm" x="190" y="130">food</text>
-<rect x="290" y="116" width="20" height="20" rx="5" class="ft"/><text x="300" y="131" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<rect x="370" y="116" width="20" height="20" rx="5" class="ft"/><text x="380" y="131" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<rect x="450" y="116" width="20" height="20" rx="5" class="ft"/><text x="460" y="131" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<text class="t" x="590" y="130" text-anchor="middle">₹290</text>
-<line x1="20" y1="174" x2="660" y2="174" style="stroke:var(--line);stroke-width:1"/>
-<text class="t" x="20" y="164">Kingfisher ×2</text><text class="tm" x="190" y="164">liquor</text>
-<rect x="290" y="150" width="20" height="20" rx="5" class="fo"/><text x="300" y="165" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<rect x="370" y="150" width="20" height="20" rx="5" class="box"/>
-<rect x="450" y="150" width="20" height="20" rx="5" class="fo"/><text x="460" y="165" text-anchor="middle" style="fill:var(--bg);font-size:13px;font-weight:700">✓</text>
-<text class="t" x="590" y="164" text-anchor="middle">₹500</text>
-<text class="tm" x="20" y="208">GST 5% on food</text><text class="tm" x="590" y="208" text-anchor="middle">₹42.5</text>
-<text class="tm" x="20" y="230">VAT 20% on liquor</text><text class="tm" x="590" y="230" text-anchor="middle">₹100</text>
-<text class="tm" x="20" y="252">round off</text><text class="tm" x="590" y="252" text-anchor="middle">₹0.5</text>
-<line x1="20" y1="266" x2="660" y2="266" style="stroke:var(--axis);stroke-width:1.2"/>
-<text class="t" x="20" y="286">each person owes</text>
-<text class="t fb" x="300" y="286" text-anchor="middle">₹653.72</text>
-<text class="t fb" x="380" y="286" text-anchor="middle">₹353.62</text>
-<text class="t fb" x="460" y="286" text-anchor="middle">₹485.66</text>
-<text class="t" x="590" y="286" text-anchor="middle">₹1,493</text>
+<svg viewBox="0 0 680 226" role="img" aria-label="Synthetic Indian bills have exact labels but fake photos. Real US receipt photos are real but the wrong format. A generated bill is warped onto the paper corners of a real photo, giving scene bills with real hands, tables and light and an exact label.">
+<rect x="20" y="30" width="190" height="60" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t" x="115.0" y="56.0" text-anchor="middle">synthetic Indian bills</text><text class="tm" x="115.0" y="74.0" text-anchor="middle">exact labels, fake photos</text>
+<rect x="20" y="120" width="190" height="60" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="115.0" y="146.0" text-anchor="middle">real US receipt photos</text><text class="tm" x="115.0" y="164.0" text-anchor="middle">real photos, wrong format</text>
+<rect x="270" y="70" width="170" height="70" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:2"/><text class="t" x="355.0" y="92.0" text-anchor="middle">generated bill</text><text class="tm" x="355.0" y="110.0" text-anchor="middle">warped onto the real</text><text class="tm" x="355.0" y="128.0" text-anchor="middle">paper corners</text>
+<line class="v sb" x1="210" y1="60" x2="268" y2="92" marker-end="url(#ah-blue)" style="stroke-width:1.8"/>
+<line class="v so" x1="210" y1="150" x2="268" y2="120" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<rect x="500" y="70" width="160" height="70" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="580.0" y="92.0" text-anchor="middle">scene bills</text><text class="tm" x="580.0" y="110.0" text-anchor="middle">real hand, table, light</text><text class="tm" x="580.0" y="128.0" text-anchor="middle">my text, exact label</text>
+<line class="v st" x1="440" y1="105" x2="498" y2="105" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
+<text class="tm" x="20" y="212">training set: 612 scene bills, 886 synthetic bills, and the clean US receipts. Some formats held out for test.</text>
 </svg>
-<figcaption>A worked split. The GST is shared among the three in proportion to the food each had. Riya had no beer, so she pays none of the liquor VAT. The round-off is spread in proportion to each total, and the three amounts add up to the printed total to the paisa.</figcaption>
+<figcaption>Scene bills take the photo from one source and the bill from the other.</figcaption>
 </figure>
+<p>Two decisions shaped the set.</p>
+<ul class="sum">
+<li><strong>Normal photos, not hard ones.</strong> I did not train for badly lit or badly blurred photos. If a photo is unreadable, the app can ask for a retake, and taking a decent photo of a bill is easy. The app measures sharpness and says when a photo looks blurred.</li>
+<li><strong>Variety of format, held out properly.</strong> What does vary between restaurants is the format. Fonts, column order, wrapped names, notes under items, serial numbers. Some formats were kept out of training entirely and appear only in validation and test bills. The test result that matters is on those unseen formats, in scenes the model never saw.</li>
+</ul>
+<p>My four real bills were never trained on. They are a final check only, and four bills is too few to claim anything from.</p>
 
-<h2 id="app">The app</h2>
-<p>After the photo is read, the app shows a table with one row per item and one column per person. A few defaults save most of the ticking. Non-veg dishes start ticked for the non-vegetarians, veg dishes for everyone, and drinks for nobody. Per-person switches handle "veg only" and "didn't drink", and a tip line works like a dish that everyone shares. A bill can span several photos.</p>
-<p>There are two ways to split. In "I'll split it", one person ticks everything and sends the group a WhatsApp message with each person's amount and a link to the breakdown. In "Everyone ticks their own", each person opens the link, picks their name, ticks their own column and taps "I'm done", and the person who made the link finalises it. Pages stay in step by checking for changes every two seconds, and each person's column is a separate record so two people ticking at once do not overwrite each other. Links expire after seven days. Each person who owes money gets a button that opens their UPI app with the payee and amount filled in, and the app is honest that it cannot see whether anyone actually paid.</p>
-<p>The app runs on Modal. The page and the OCR run on a CPU container, the vision model on a T4 GPU that wakes only for bills the OCR cannot confirm, and both stop when idle.</p>
+<h2 id="finetune">Fine-tuning</h2>
+<p>I fine-tuned OvisOCR3 with LoRA. The base weights stay frozen and small trainable matrices are added beside them. The <a href="../writing/fine-tuning-part-2.html#lora">fine-tuning post</a> explains why that works.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Setting</th><th>Value</th></tr>
+<tr><td>Task</td><td>Photo in, the bill's printed lines out</td></tr>
+<tr><td>LoRA</td><td>Rank 16, alpha 32, dropout 0.05</td></tr>
+<tr><td>Where</td><td>Every linear layer in the 24 language layers (186 layers)</td></tr>
+<tr><td>Trainable</td><td>10.8 million parameters, 1.25% of the model</td></tr>
+<tr><td>Frozen</td><td>Vision encoder, the image-to-text merger, token embeddings</td></tr>
+<tr><td>Optimiser</td><td>AdamW, learning rate 1e-4, 5% warmup then cosine decay</td></tr>
+<tr><td>Batch</td><td>1 bill at a time, gradients accumulated over 8</td></tr>
+<tr><td>Loss</td><td>Cross-entropy on the line tokens only, not on the prompt</td></tr>
+<tr><td>Hardware</td><td>One Kaggle T4 GPU, 433 steps</td></tr>
+</table></div>
+<p><strong>Which layers get adapters.</strong> My first attempt attached LoRA to the usual attention projections (q, k, v, o) and covered only 96 layers. The reason is the architecture. Qwen3.5 uses ordinary attention in only 6 of its 24 language layers. The other 18 are linear-attention layers whose projections have different names, so the usual target list silently skips them. Targeting every linear layer in the language model fixed it and nearly doubled the coverage.</p>
+<p><strong>Why the vision encoder is frozen.</strong> The model can already see the text. What it lacks is familiarity with the format, and that lives in the language layers. Freezing the vision side also keeps memory within a T4.</p>
+<p><strong>16-bit computation.</strong> The weights are stored in 32-bit floats, but the forward pass runs in 16-bit floats (mixed precision), which is much faster on a T4. A gradient scaler multiplies the loss up before the backward pass so that small gradients do not round to zero in 16 bits, then divides it back out. One detail cost me a confusing hour. The scaler's default starting value overflows 16-bit gradients, so it skips the first few updates while it backs off. The validation loss was identical to four decimals for the first six steps. Starting the scaler lower fixed it. The <a href="../notes/precision.html#scaling">precision note</a> covers loss scaling.</p>
+<p><strong>Memory.</strong> A long bill at full resolution can run a T4 out of memory. The training loop catches that, retries the same bill at 80% size and then 64%, and keeps the gradients it has already accumulated. Gradient checkpointing is on throughout.</p>
+
+<h2 id="results">Fine-tuning results</h2>
+<p>Test bills, untrained OvisOCR3 against the fine-tuned adapter. "Bills right" means every number the split needs is correct.</p>
+<figure>
+<svg viewBox="0 0 680 240" role="img" aria-label="Bars of bills fully right before and after fine-tuning. Unseen formats 80 to 97.5 percent, seen formats 94.4 to 100 percent, older blurry synthetic bills 55 to 60 percent.">
+<text class="tm" x="208" y="52" text-anchor="end">unseen formats (40)</text>
+<rect x="220" y="30" width="304.0" height="20" rx="3" style="fill:var(--axis);opacity:.8"/><text class="tm" x="530.0" y="45">80%</text>
+<rect x="220" y="54" width="370.5" height="20" rx="3" style="fill:var(--teal);opacity:.85"/><text class="tm" x="596.5" y="69">97.5%</text>
+<text class="tm" x="208" y="114" text-anchor="end">seen formats (18)</text>
+<rect x="220" y="92" width="358.7" height="20" rx="3" style="fill:var(--axis);opacity:.8"/><text class="tm" x="584.7" y="107">94.4%</text>
+<rect x="220" y="116" width="380.0" height="20" rx="3" style="fill:var(--teal);opacity:.85"/><text class="tm" x="606.0" y="131">100%</text>
+<text class="tm" x="208" y="176" text-anchor="end">older blurry synthetic (40)</text>
+<rect x="220" y="154" width="209.0" height="20" rx="3" style="fill:var(--axis);opacity:.8"/><text class="tm" x="435.0" y="169">55%</text>
+<rect x="220" y="178" width="228.0" height="20" rx="3" style="fill:var(--teal);opacity:.85"/><text class="tm" x="454.0" y="193">60%</text>
+<rect x="220" y="8" width="12" height="12" style="fill:var(--axis)"/><text class="tm" x="238" y="18">untrained OvisOCR3</text><rect x="390" y="8" width="12" height="12" style="fill:var(--teal)"/><text class="tm" x="408" y="18">fine-tuned with LoRA</text>
+<text class="tm" x="20" y="226">bills fully right, every number the split needs. On unseen formats, 32 of 40 became 39 of 40.</text>
+</svg>
+<figcaption>The gain is on the formats the model was never shown.</figcaption>
+</figure>
+<div class="tw"><table class="tbl">
+<tr><th>Test group</th><th>Bills</th><th>Bills right, before</th><th>Bills right, after</th><th>Lines copied exactly, before</th><th>after</th></tr>
+<tr><td>Scene bills, formats never seen in training</td><td class="num">40</td><td class="num">80.0%</td><td class="num">97.5%</td><td class="num">82.3%</td><td class="num">99.4%</td></tr>
+<tr><td>Scene bills, formats seen in training</td><td class="num">18</td><td class="num">94.4%</td><td class="num">100%</td><td class="num">89.6%</td><td class="num">100%</td></tr>
+<tr><td>Older synthetic bills (blurrier)</td><td class="num">40</td><td class="num">55.0%</td><td class="num">60.0%</td><td class="num">77.0%</td><td class="num">85.0%</td></tr>
+<tr><td>My real bills</td><td class="num">4</td><td class="num">4 of 4</td><td class="num">4 of 4</td><td class="num">91.0%</td><td class="num">97.5%</td></tr>
+</table></div>
+<p>The gain is where I hoped it would be. On formats the model was never shown, 32 of 40 bills became 39 of 40. The blurrier synthetic bills barely moved, which fits a frozen vision encoder. The four real bills were already right and stayed right. On the US receipts the adapter made no real difference.</p>
+
+<h2 id="distill">Distilling it into a smaller model</h2>
+<p>The fine-tuned model reads well, but it is slow. At about 853 million parameters it took roughly 20 seconds to read one bill on a T4, and a bill that spans three photos takes three reads. For an app whose whole point is "in an instant", that is too long.</p>
+<p>It is also more model than the job needs. OvisOCR3 is a general document reader. My app needs one narrow skill, copying the lines of a restaurant bill. A smaller model should be able to hold that one skill, so I distilled the fine-tuned model into a smaller student.</p>
+<p><strong>The teacher</strong> is OvisOCR3 with the LoRA adapter merged in, frozen.</p>
+<p><strong>The student</strong> starts as a copy of the teacher with half of its language layers removed.</p>
+<figure>
+<svg viewBox="0 0 680 212" role="img" aria-label="The teacher has 24 language layers. Layers 8 to 19 are crossed out. The student keeps layers 0 to 7 and 20 to 23, twelve in total.">
+<text class="tm" x="232" y="86" style="fill:var(--orange)">layers 8 to 19 removed</text><text class="t" x="20" y="24">teacher, 24 language layers</text><text class="t" x="20" y="104">student, 12 language layers</text>
+<rect x="20" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="31" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">0</text>
+<rect x="98" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="109" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">0</text>
+<rect x="46" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="57" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">1</text>
+<rect x="124" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="135" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">1</text>
+<rect x="72" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="83" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">2</text>
+<rect x="150" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="161" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">2</text>
+<rect x="98" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="109" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">3</text>
+<rect x="176" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="187" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">3</text>
+<rect x="124" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="135" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">4</text>
+<rect x="202" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="213" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">4</text>
+<rect x="150" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="161" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">5</text>
+<rect x="228" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="239" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">5</text>
+<rect x="176" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="187" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">6</text>
+<rect x="254" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="265" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">6</text>
+<rect x="202" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="213" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">7</text>
+<rect x="280" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="291" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">7</text>
+<rect x="228" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="239" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">8</text>
+<rect x="254" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="265" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">9</text>
+<rect x="280" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="291" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">10</text>
+<rect x="306" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="317" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">11</text>
+<rect x="332" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="343" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">12</text>
+<rect x="358" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="369" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">13</text>
+<rect x="384" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="395" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">14</text>
+<rect x="410" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="421" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">15</text>
+<rect x="436" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="447" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">16</text>
+<rect x="462" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="473" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">17</text>
+<rect x="488" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="499" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">18</text>
+<rect x="514" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.22"/><text class="tm" x="525" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">19</text>
+<rect x="540" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="551" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">20</text>
+<rect x="306" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="317" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">20</text>
+<rect x="566" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="577" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">21</text>
+<rect x="332" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="343" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">21</text>
+<rect x="592" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="603" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">22</text>
+<rect x="358" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="369" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">22</text>
+<rect x="618" y="36" width="22" height="34" rx="4" style="fill:var(--purple);opacity:0.75"/><text class="tm" x="629" y="57" text-anchor="middle" style="fill:#fff;font-size:10px">23</text>
+<rect x="384" y="116" width="22" height="34" rx="4" style="fill:var(--teal);opacity:.8"/><text class="tm" x="395" y="137" text-anchor="middle" style="fill:#fff;font-size:10px">23</text>
+<text class="tm" x="20" y="180">layers 0 to 7 stay because they take in the image tokens, 20 to 23 because they produce the output.</text>
+<text class="tm" x="20" y="198">853M → 604M parameters. Vision encoder and embeddings kept whole. Only the 12 kept layers are trained.</text>
+</svg>
+<figcaption>The student keeps 12 of the 24 language layers.</figcaption>
+</figure>
+<p>It keeps layers 0 to 7 and 20 to 23. The early layers stay because they take in the image tokens, and the last layers stay because they produce the output tokens. The vision encoder and the embeddings are kept whole. That takes the model from 853 million parameters to 604 million, and the language layers from 498 million to 249 million. Only those 12 remaining layers are trained.</p>
+<p>Right after the cut the student writes nonsense. Its validation loss was about 5.0, against 0.02 for the teacher.</p>
+<p><strong>The loss</strong> has two parts, added with equal weight.</p>
+\[ \text{loss} = 0.5 \cdot \text{CE}(\text{student}, \text{correct tokens}) + 0.5 \cdot T^2 \cdot \text{KL}\big(p_{\text{teacher}}^{(T)} \,\|\, p_{\text{student}}^{(T)}\big), \qquad T = 2 \]
+<ul class="sum">
+<li>The first part is ordinary cross-entropy against the correct line tokens. It tells the student what the right answer is.</li>
+<li>The second part is the KL divergence between the teacher's and the student's next-token distributions, both softened with a temperature of 2. It tells the student how the teacher spreads its belief over the alternatives. If the teacher puts 90% on "8" and most of the rest on "3" and "6", the student learns that those digits look alike on a thermal print, which a one-hot label never says.</li>
+<li>Dividing the logits by the temperature shrinks the gradients by a factor of T squared, so the KL term is multiplied by T squared to keep the two parts on the same scale.</li>
+</ul>
+<p>Both parts are computed only at the positions of the bill's lines, not over the prompt or the image tokens. The <a href="../writing/fine-tuning-part-2.html#distill">fine-tuning post</a> has more on logit distillation.</p>
+<p><strong>A memory fix that mattered.</strong> The vocabulary has 248,320 tokens. Computing teacher and student logits for every position in a long sequence ran the T4 out of memory on about three bills in four. Applying the output layer only to the hidden states at the line positions removed the problem completely.</p>
+<p>Training ran for 3 epochs (649 steps) at a learning rate of 5e-5, with the same mixed-precision setup as the fine-tune.</p>
+
+<h2 id="distill-results">Distillation results</h2>
+<p>The run is still in progress, so the student's final test numbers are not in yet. The teacher's numbers on the test set, for comparison.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Test group</th><th>Bills</th><th>Teacher, bills right</th><th>Teacher, seconds per bill</th></tr>
+<tr><td>Scene bills, formats never seen in training</td><td class="num">40</td><td class="num">97.5%</td><td class="num">19.6</td></tr>
+<tr><td>Scene bills, formats seen in training</td><td class="num">18</td><td class="num">100%</td><td class="num">19.6</td></tr>
+<tr><td>Older synthetic bills (blurrier)</td><td class="num">40</td><td class="num">60.0%</td><td class="num">23.8</td></tr>
+<tr><td>My real bills</td><td class="num">4</td><td class="num">4 of 4</td><td class="num">27.9</td></tr>
+</table></div>
+<p>Interim numbers from validation, on 12 bills per group, at step 450 of 649.</p>
+<ul class="sum">
+<li>The student got 100% of unseen-format scene bills right, and 91.7% of both the seen-format and the synthetic bills. The teacher got all three groups fully right on the same bills.</li>
+<li>The student read a bill in 6 to 8 seconds, against 17 to 24 for the teacher.</li>
+<li>One bill in the 36 was confirmed but wrong. That is the number I am watching in the final table.</li>
+</ul>
 
 <h2 id="next">Next steps</h2>
-<p>The fine-tuning run on the real model is next, then distillation into a smaller reader. After the reading is reliable, I want to add the input I first imagined. A voice note in English mixed with Hindi, such as "Riya didn't drink, and after the District discount we paid 4,200", turned into the same assignments the tick table makes.</p>
+<ul class="sum">
+<li>Put the student into the hosted app and measure the read time a user sees.</li>
+<li>Collect more real bills. Four is a smoke test, not a benchmark.</li>
+<li>Try a harder cut, with fewer layers, or trimming the vocabulary, since a bill uses a tiny part of 248,320 tokens and the embeddings are now the largest part of the model.</li>
+<li>Voice input, in English mixed with Hindi, to say who had what instead of ticking.</li>
+</ul>
 
 <h2 id="references">References</h2>
 <ol class="refs">
 <li id="ref-1"><a href="https://doi.org/10.5281/zenodo.13688441">Auad et al., "A labeled dataset of hand-captured images of restaurant receipts," Zenodo, 2024. CC BY 4.0.</a></li>
 </ol>
+
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

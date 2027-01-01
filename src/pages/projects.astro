@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 const projects = [
   { t: 'silentrl', d: 'A tool that tests reward functions before RL fine-tuning and audits GRPO runs for failures that do not crash.', tag: 'RL, post-training', href: 'projects/silentrl.html' },
   { t: 'When do language models resist steering?', d: 'Pushing models along their refusal direction, why they do not resist, and training them to resist with SFT and GRPO.', tag: 'Interpretability, safety', href: 'projects/steering-resistance.html' },
-  { t: 'BillSplitter', d: 'A fair split from a photo of a restaurant bill: OCR and a fine-tuned vision model, arithmetic checks, taxes by category.', tag: 'Vision models, app', href: 'projects/billsplitter.html' },
+  { t: 'BillSplitter', d: 'A fair split from a photo of a restaurant bill. OvisOCR3 fine-tuned with LoRA on synthetic bills in real photos, arithmetic checks, then distilled into a smaller student.', tag: 'Vision models, app', href: 'projects/billsplitter.html' },
   { t: 'AdamW vs Muon', d: 'Fine-tuning SmolLM2 with both optimizers: update rank, weight drift and sharpness.', tag: 'Optimization', href: 'projects/adamw-vs-muon.html' },
   { t: 'Multilingual preference modelling', d: 'A Gemma-2 9B judge fine-tuned with QLoRA and DPO on Chatbot Arena votes, blended with gradient-boosted trees.', tag: 'LLMs, post-training', href: 'projects/preference-modelling.html' },
   { t: 'Multi-agent autonomous exploration', d: 'Three robots trained with multi-agent PPO to explore and map an area.', tag: 'Robotics, RL' },
