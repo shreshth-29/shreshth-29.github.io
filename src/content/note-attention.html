@@ -118,11 +118,42 @@ blockquote.aside{margin:1.2em 0}
 \[ W_O^{\text{full}} = \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} \in \mathbb{R}^{nd' \times d} = \mathbb{R}^{d \times d}. \]
 </details>
 <nav class="toc" aria-label="Contents"><ol>
+<li><a href="#sqrt">Scaling by √d′</a></li>
 <li><a href="#qa">Questions</a></li>
 <li><a href="#batch">Batches and padding</a></li>
 <li><a href="#llama">GPT-2 versus Llama</a></li>
 <li><a href="#cost">The cost of attention, in brief</a></li>
 </ol></nav>
+<h2 id="sqrt">Scaling by √d′</h2>
+<p>If the entries of \(q\) and \(k\) are independent with mean 0 and variance 1, then each product \(q_r k_r\) has variance 1, and the sum of \(d'\) of them has variance <span class="nw">\(d'\).</span> The mean stays 0, so what grows is the <em>spread</em>: scores land around <span class="nw">\(\pm\sqrt{d'}\),</span> about \(\pm 8\) for <span class="nw">\(d' = 64\).</span></p>
+<p>That matters because the softmax is not scale-free. It exponentiates score <em>differences</em>, and big differences push it into a flat region where its output barely reacts to its input.</p>
+<figure>
+<svg viewBox="0 0 680 250" role="img" aria-label="Softmax weight of the winning token as a function of the score gap with two tokens. It rises steeply from 0.5 at gap 0 and is flat beyond a gap of about 5, where the gradient is nearly zero.">
+<line class="ax" x1="70" y1="200" x2="490" y2="200"/><line class="ax" x1="70" y1="30" x2="70" y2="200"/>
+<rect x="245.0" y="30" width="245.0" height="170" style="fill:var(--orange);opacity:.08"/>
+<polyline class="v sb" points="70.0,200.0 73.5,191.5 77.0,183.1 80.5,174.7 84.0,166.4 87.5,158.4 91.0,150.5 94.5,142.8 98.0,135.4 101.5,128.3 105.0,121.4 108.5,114.9 112.0,108.7 115.5,102.8 119.0,97.3 122.5,92.0 126.0,87.1 129.5,82.5 133.0,78.2 136.5,74.2 140.0,70.5 143.5,67.1 147.0,63.9 150.5,61.0 154.0,58.3 157.5,55.8 161.0,53.5 164.5,51.4 168.0,49.5 171.5,47.7 175.0,46.1 178.5,44.7 182.0,43.3 185.5,42.1 189.0,41.0 192.5,40.0 196.0,39.0 199.5,38.2 203.0,37.4 206.5,36.7 210.0,36.1 213.5,35.5 217.0,35.0 220.5,34.6 224.0,34.1 227.5,33.7 231.0,33.4 234.5,33.1 238.0,32.8 241.5,32.5 245.0,32.3 248.5,32.1 252.0,31.9 255.5,31.7 259.0,31.5 262.5,31.4 266.0,31.3 269.5,31.1 273.0,31.0 276.5,30.9 280.0,30.8 283.5,30.8 287.0,30.7 290.5,30.6 294.0,30.6 297.5,30.5 301.0,30.5 304.5,30.4 308.0,30.4 311.5,30.3 315.0,30.3 318.5,30.3 322.0,30.3 325.5,30.2 329.0,30.2 332.5,30.2 336.0,30.2 339.5,30.2 343.0,30.1 346.5,30.1 350.0,30.1 353.5,30.1 357.0,30.1 360.5,30.1 364.0,30.1 367.5,30.1 371.0,30.1 374.5,30.1 378.0,30.1 381.5,30.0 385.0,30.0 388.5,30.0 392.0,30.0 395.5,30.0 399.0,30.0 402.5,30.0 406.0,30.0 409.5,30.0 413.0,30.0 416.5,30.0 420.0,30.0 423.5,30.0 427.0,30.0 430.5,30.0 434.0,30.0 437.5,30.0 441.0,30.0 444.5,30.0 448.0,30.0 451.5,30.0 455.0,30.0 458.5,30.0 462.0,30.0 465.5,30.0 469.0,30.0 472.5,30.0 476.0,30.0 479.5,30.0 483.0,30.0 486.5,30.0 490.0,30.0"/>
+<circle cx="70.0" cy="200.0" r="4" class="fb"/>
+<text class="tm" x="70.0" y="218" text-anchor="middle">0</text>
+<circle cx="105.0" cy="121.4" r="4" class="fb"/>
+<text class="tm" x="105.0" y="218" text-anchor="middle">1</text>
+<circle cx="140.0" cy="70.5" r="4" class="fb"/>
+<text class="tm" x="140.0" y="218" text-anchor="middle">2</text>
+<circle cx="245.0" cy="32.3" r="4" class="fb"/>
+<text class="tm" x="245.0" y="218" text-anchor="middle">5</text>
+<circle cx="420.0" cy="30.0" r="4" class="fb"/>
+<text class="tm" x="420.0" y="218" text-anchor="middle">10</text>
+<text class="tm" x="280.0" y="238" text-anchor="middle">score gap between two tokens</text>
+<text class="tm" x="60" y="36" text-anchor="end">1.0</text><text class="tm" x="60" y="200" text-anchor="end">0.5</text>
+<text class="tm" x="367.5" y="160" text-anchor="middle" style="fill:var(--orange)">saturated: flat, gradient ≈ 0</text>
+<text class="tm" x="510" y="60">weight of the winner</text><text class="tm" x="510" y="78">= 1 / (1 + e^(−gap))</text>
+<text class="tm" x="510" y="116">gap 0 → 0.50</text><text class="tm" x="510" y="134">gap 1 → 0.73</text><text class="tm" x="510" y="152">gap 2 → 0.88</text><text class="tm" x="510" y="170">gap 5 → 0.993</text><text class="tm" x="510" y="188">gap 10 → 0.99995</text>
+</svg>
+<figcaption>With two tokens the softmax depends only on the gap between their scores. Nudging the gap by 1 moves the weight by 0.23 at gap 0 but by 0.00003 at gap 10. The gradient is exactly that response, so in the flat part learning stalls.</figcaption>
+</figure>
+<p>Scaling a quantity by \(c\) multiplies its variance by <span class="nw">\(c^2\),</span> so dividing by \(\sqrt{d'}\) brings the variance back to</p>
+\[ \frac{d'}{(\sqrt{d'})^2} = 1 . \]
+<p>Dividing by \(d'\) instead would give variance <span class="nw">\(1/d'\):</span> scores near 0, uniform attention, unable to focus. The worked example of a head that locks onto the wrong token is the <a href="#qa-sqrt">first question below</a>.</p>
+
 <h2 id="qa">Questions</h2>
 <p>Side questions, tricky ones and the "why X and not Y" kind. Click a question to open the answer.</p>
 
