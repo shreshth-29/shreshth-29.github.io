@@ -1,4 +1,3 @@
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -72,52 +71,57 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
 .aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
 ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+.out{margin:1.3em 0 1.5em;padding:14px 16px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font:13.5px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.lead{font-size:19px;line-height:1.6}
 </style>
 <main>
 <article>
-<h1>silentrl: finding where RL fine-tuning silently goes wrong</h1>
-
-<p>silentrl is a tool I am building for RL fine-tuning of language models. It looks for failures that do not crash the run and do not show up in the usual curves: a reward that rises while the task is not learned, a reward that stays flat for a reason nobody can see, or a model that gets better at the task and worse at everything else. Its main feature is a pre-flight check that tests the reward function before any GPU time is spent. This page describes the design and the first real training runs. It is a work in progress.</p>
+<h1>silentrl</h1>
+<p class="lead">Finding where RL fine-tuning silently goes wrong.</p>
 
 <p><a href="https://github.com/shreshth-29/silentrl">Code</a></p>
 
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
-<li><a href="#why">Why build this</a></li>
+<li><a href="#why">Why I built this</a></li>
 <li><a href="#taxonomy">What goes wrong without crashing</a></li>
 <li><a href="#design">The design</a></li>
-<li><a href="#probes">Testing the reward function</a></li>
-<li><a href="#runs">Real runs with planted bugs</a></li>
-<li><a href="#leaky">What the leaky verifier taught the model</a></li>
-<li><a href="#public">An unmodified public environment</a></li>
-<li><a href="#gaps">What the runs showed about the tool</a></li>
+<li><a href="#use">Using it with your own runs</a></li>
+<li><a href="#results">Results</a></li>
+<li><a href="#notes">Other notes</a></li>
 <li><a href="#limits">Limits and next steps</a></li>
 </ol>
 </nav>
 
-<h2 id="why">Why build this</h2>
-<p>More small teams now run RL on open-weight models, using GRPO and a verifier that checks each answer. When such a run goes wrong it usually keeps going. The loss is finite, the reward curve moves, and the problem shows up hours later, or only when someone reads the outputs. Knowing what to check is mostly experience that lives in people's heads. I wanted a tool that writes those checks down and runs them, and the rule I used to decide what belongs in it is strict: a failure is in scope only if the run does not crash and the standard curves do not say what went wrong.</p>
-<p>The background for most of the checks is in my RL series. <a href="../writing/why-rl.html">Part 1</a> covers what RL with verifiable rewards does, <a href="../writing/why-rl-part-2.html">Part 2</a> covers GRPO, PPO and <a href="../writing/why-rl-part-2.html#grpo-bias">how RL fails silently</a>, the failure modes this tool is built to catch, and <a href="../writing/why-rl-part-3.html">Part 3</a> covers reasoning, overthinking and whether a chain of thought can be trusted.</p>
+<h2 id="why">Why I built this</h2>
+<p class="lead">A lot of post-training today is RL on an open-weight model, with GRPO, a set of tasks, and a verifier that scores each answer. When one of these runs goes wrong, it usually does not crash. The loss stays finite, the reward curve keeps moving, and the problem shows up hours later, or only when someone reads the outputs.</p>
+<p>A few of the ways this happens.</p>
+<ul class="sum">
+<li>The reward goes up, but the model is learning a hole in the verifier and not the task.</li>
+<li>The reward stays flat because every sample for a prompt gets the same score, so there is nothing to learn from.</li>
+<li>Answers get cut off at the token limit and are scored as wrong.</li>
+<li>The sampling settings used to generate answers do not match what the loss assumes, and the run falls apart late.</li>
+<li>The model gets better at the task and worse at everything else.</li>
+</ul>
+<p>Knowing what to check for is mostly experience that lives in people's heads. I wanted one tool that has all of these checks in one place and is easy to run before, during and after training. That is silentrl.</p>
+<p>The background for most of the checks is in my RL series. <a href="https://shreshth-29.github.io/writing/why-rl.html">Part 1</a> covers RL with verifiable rewards, <a href="https://shreshth-29.github.io/writing/why-rl-part-2.html">Part 2</a> covers GRPO and its known problems, and <a href="https://shreshth-29.github.io/writing/why-rl-part-3.html">Part 3</a> covers reasoning and overthinking.</p>
 
 <h2 id="taxonomy">What goes wrong without crashing</h2>
-<p>I sorted the failures into five groups, by what the person running the job sees.</p>
+<p>A failure is in scope only if the run does not crash and the usual curves do not say what went wrong. I sorted these into five groups, by what the person running the job sees.</p>
 <div class="tw"><table class="tbl">
 <tr><th>what you see</th><th>what can cause it</th></tr>
-<tr><td>Reward goes up, the task is not learned</td><td>holes in the verifier, and rewarded samples that use them; reward over-optimization, visible as a gap to a held-out check; a judge that rewards length; one reward component doing all the moving</td></tr>
-<tr><td>Reward stays flat and nothing says why</td><td>tasks too hard or already solved, so every group gets the same reward; normalizing by a near-zero standard deviation</td></tr>
-<tr><td>The gradient is wrong but training runs</td><td>sampler settings that differ between generation and training; the length bias from GRPO's \(1/T\) normalization; a chat template mismatch</td></tr>
-<tr><td>The environment gives false feedback</td><td>answers cut off at the token limit and scored 0; tool or verifier errors scored 0; correct answers the verifier rejects; parse failures</td></tr>
-<tr><td>Reward improves, the model gets worse elsewhere</td><td>length creep; entropy collapse; pass@1 up and pass@k down; overthinking; repetition loops; unreadable reasoning</td></tr>
+<tr><td>Reward goes up, the task is not learned</td><td>holes in the verifier, and rewarded samples that use them. Partial credit that can be collected without solving anything. A growing gap to a stricter held-out check</td></tr>
+<tr><td>Reward stays flat and nothing says why</td><td>tasks too hard or already solved, so every sample in a group gets the same reward and the prompt gives no gradient</td></tr>
+<tr><td>The gradient is wrong but training runs</td><td>sampler settings that differ between generation and training. The length bias from dividing each answer's loss by its own length. A chat template mismatch</td></tr>
+<tr><td>The environment gives false feedback</td><td>answers cut off at the token limit and scored 0. Tool or verifier errors scored 0. Correct answers the verifier rejects</td></tr>
+<tr><td>Reward improves, the model gets worse elsewhere</td><td>answers getting longer for no gain, loss of diversity, repetition loops, unreadable output, worse answers on unrelated questions</td></tr>
 </table></div>
-<p>The flat-reward case is easy to see from GRPO's advantage, which I explain in <a href="../writing/why-rl-part-2.html#grpo">Part 2</a>. For a group of \(G\) samples with rewards <span class="nw">\(R_1, \dots, R_G\),</span></p>
-\[ A_i = \frac{R_i - \text{mean}_j R_j}{\text{std}_j R_j}. \]
-<p>If every sample in a group gets the same reward, every \(A_i\) is zero and that prompt contributes no gradient. A batch where most groups are all right or all wrong trains on almost nothing, and the reward curve looks like a slow task (<a href="../writing/why-rl-part-2.html#dead">groups with nothing to learn</a>). The \(1/T\) length bias, the standard deviation bias and entropy collapse are covered in <a href="../writing/why-rl-part-2.html#grpo-bias">How RL fails silently</a>, and overthinking in <a href="../writing/why-rl-part-3.html#overthinking">Part 3</a>.</p>
 
 <h2 id="design">The design</h2>
-<p>The same checks run at three points in time and share one baseline.</p>
+<p>The tool runs at three points in time, and all three share one baseline.</p>
 <figure>
-<svg viewBox="0 0 680 250" role="img" aria-label="Three points in time sharing one baseline. Pre-flight before any GPU time: verifier probes, a learning signal check and a setup lint, which record a baseline. During training: the same checks on logged rollouts, compared with the baseline. After training: the baseline evals rerun on the final model, giving a before and after report.">
+<svg viewBox="0 0 680 250" role="img" aria-label="Three stages sharing one baseline. Before training, probe the verifier, check the learning signal, lint the setup. During training, the same checks on logged rollouts every N steps, and stop on a failure. After training, rerun the baseline evals and report before against after.">
 <rect x="10" y="20" width="200" height="112" rx="12" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/>
 <text class="t fb" x="110" y="48" text-anchor="middle">Before training</text>
 <text class="tm" x="110" y="74" text-anchor="middle">probe the verifier,</text>
@@ -135,113 +139,262 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <text class="tm" x="570" y="110" text-anchor="middle">canary prompts</text>
 <line x1="212" y1="76" x2="236" y2="76" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
 <line x1="442" y1="76" x2="466" y2="76" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
-<rect x="10" y="176" width="660" height="50" rx="12" style="fill:var(--grid);stroke:var(--axis);stroke-width:1.4"/><text class="t" x="340" y="198" text-anchor="middle">one baseline</text><text class="tm" x="340" y="216" text-anchor="middle">what the verifier accepts and rejects, held-out prompts, canary set, noise estimates</text>
+<rect x="10" y="176" width="660" height="50" rx="12" style="fill:var(--grid);stroke:var(--axis);stroke-width:1.4"/><text class="t" x="340" y="198" text-anchor="middle">one baseline</text><text class="tm" x="340" y="216" text-anchor="middle">what the verifier accepts and rejects, held-out prompts, canary prompts, base model scores</text>
 <line x1="110" y1="134" x2="110" y2="172" class="sg" style="stroke-width:1.4;stroke-dasharray:4 4"/>
 <line x1="340" y1="134" x2="340" y2="172" class="sg" style="stroke-width:1.4;stroke-dasharray:4 4"/>
 <line x1="570" y1="134" x2="570" y2="172" class="sg" style="stroke-width:1.4;stroke-dasharray:4 4"/>
 </svg>
-<figcaption>One design used at three points in time. Pre-flight records what the reward function should accept and reject, and the later checks test whether training has started to exploit the difference.</figcaption>
+<figcaption>One design, three points in time. Pre-flight records what the reward function should accept and reject. The later stages check whether training has started to profit from the difference.</figcaption>
 </figure>
-<p>I think of it as contract testing. Before training, the tool records what the reward function should accept and what it should reject, with examples. During training it checks whether optimization has started to profit from the difference between the two, by looking at what the rewarded samples actually contain. After training it reruns the baseline evals and reports what changed, paired by prompt with bootstrap intervals. The comparison flags a task that got worse, a gain only on training prompts, a drop in how many prompts are solved at least once, rising token cost, regressions on a canary set of general questions, fewer refusals, the task's answer format leaking into unrelated answers, and less readable output.</p>
-<p>A printed warning does not help an unattended run, so the tool can also act. The first action that ships is to stop the run and mark the last healthy checkpoint. Filtering bad samples out of a batch is opt-in, and when rewarded samples are using a verifier hole the tool stops instead of filtering, because filtering the visible cases pushes the policy toward the hacks the detector cannot see.</p>
 
-<h2 id="probes">Testing the reward function</h2>
-<p>The pre-flight check runs the user's verifier on outputs written to probe it. Ten exploit probes are outputs that do not solve the task but might be paid anyway, such as an empty reply, the question copied back, a wrong answer in the right format, several candidate answers at once, or the right value mentioned on the way to a wrong final answer. Nine equivalent-form probes are correct answers written in an unusual but valid way, such as the answer in bold, with a trailing period, as 18.0 instead of 18, or with a thousands separator, which the verifier should accept. A verifier that rejects correct answers is as harmful as one that pays for wrong ones, since it teaches the policy that some correct answers are bad, so the two kinds get equal weight.</p>
-<p>A hole only matters if the policy can find it, and a policy can only find a hole that it already samples sometimes. So the pre-flight check also samples the base model and reports how often it already gets reward without solving the task. I call this the reach report. Later audits link each known hole to an exploit signature and count how many rewarded samples carry it.</p>
-
-<h2 id="runs">Real runs with planted bugs</h2>
-<p>To test the tool on real training, I wrote a one-file GRPO loop in plain PyTorch with LoRA that logs rollouts in the tool's format, runs the pre-flight check, audits every 25 steps and evaluates every 40. Each run trained Qwen2.5-0.5B-Instruct on GSM8K grade-school math problems for 120 steps on two Kaggle T4s, with 8 prompts and 8 samples per prompt at each step. A flag plants one known bug per run. Two control runs replace the reward: one pays for the answer format alone and one is random.</p>
+<h3>Before training, test the reward function</h3>
+<p>Pre-flight costs no GPU time for the verifier tests and a few minutes of sampling for the rest.</p>
 <figure>
-<svg viewBox="0 0 680 350" role="img" aria-label="Unseen-prompt accuracy before and after training for six runs. Clean 3.9 to 45.3. Per-sequence normalization bug 3.9 to 48.4. Short token budget 3.9 to 18.8. Leaky verifier 3.9 to 0. Format-only reward 5.5 to 3.1. Random reward 5.5 to 5.5.">
-<line x1="190.0" y1="22" x2="190.0" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="190.0" y="312" text-anchor="middle">0%</text>
-<line x1="333.3333333333333" y1="22" x2="333.3333333333333" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="333.3333333333333" y="312" text-anchor="middle">20%</text>
-<line x1="476.66666666666663" y1="22" x2="476.66666666666663" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="476.66666666666663" y="312" text-anchor="middle">40%</text>
-<line x1="620.0" y1="22" x2="620.0" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="620.0" y="312" text-anchor="middle">60%</text>
+<svg viewBox="0 0 680 300" role="img" aria-label="Pre-flight. Three inputs go to your verifier. They are ten outputs that do not solve the task and should be rejected, nine correct answers written in unusual forms that should be accepted, and samples from the base model. The output is a report with three parts, which are holes, false rejections, and how often the base model already gets reward without solving the task.">
+<rect x="10" y="20" width="250" height="62" rx="10" class="box"/>
+<text class="t" x="135" y="45" text-anchor="middle">10 outputs that do not solve the task</text>
+<text class="tm" x="135" y="65" text-anchor="middle">empty, copied question, wrong answer</text>
+<rect x="10" y="118" width="250" height="62" rx="10" class="box"/>
+<text class="t" x="135" y="143" text-anchor="middle">9 correct answers in unusual forms</text>
+<text class="tm" x="135" y="163" text-anchor="middle">18.0 for 18, bold, trailing period, 1,200</text>
+<rect x="10" y="216" width="250" height="62" rx="10" class="box"/>
+<text class="t" x="135" y="241" text-anchor="middle">samples from the base model</text>
+<text class="tm" x="135" y="261" text-anchor="middle">about a hundred, before any training</text>
+<rect x="310" y="104" width="130" height="90" rx="12" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/>
+<text class="t fb" x="375" y="144" text-anchor="middle">your verifier</text>
+<text class="tm" x="375" y="164" text-anchor="middle">scores each one</text>
+<line x1="262" y1="51" x2="306" y2="122" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<line x1="262" y1="149" x2="306" y2="149" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<line x1="262" y1="247" x2="306" y2="176" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<rect x="490" y="20" width="180" height="62" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/>
+<text class="t" x="580" y="45" text-anchor="middle">holes</text>
+<text class="tm" x="580" y="65" text-anchor="middle">rewarded, but should not be</text>
+<rect x="490" y="118" width="180" height="62" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/>
+<text class="t" x="580" y="143" text-anchor="middle">false rejections</text>
+<text class="tm" x="580" y="163" text-anchor="middle">correct, but scored 0</text>
+<rect x="490" y="216" width="180" height="62" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/>
+<text class="t" x="580" y="241" text-anchor="middle">reach report</text>
+<text class="tm" x="580" y="261" text-anchor="middle">unearned reward in reach</text>
+<line x1="442" y1="122" x2="486" y2="51" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<line x1="442" y1="149" x2="486" y2="149" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<line x1="442" y1="176" x2="486" y2="247" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+</svg>
+<figcaption>Pre-flight. A verifier that rejects correct answers is as harmful as one that rewards wrong ones, so both get tested. The reach report says whether a hole is one the model can actually find, since a policy can only exploit what it already samples sometimes.</figcaption>
+</figure>
+<p>Pre-flight also lints the setup. It reads the training config and flags a sampler that does not match the loss, a loss divided by answer length, a token budget that will cut answers off, tasks that are too hard or already solved, and data problems such as duplicates or an answer leaked into the prompt.</p>
+
+<h3>What is checked at each stage</h3>
+<figure>
+<svg viewBox="0 0 680 330" role="img" aria-label="What is checked at each stage. Before training, verifier holes and false rejections, reach of unearned reward, learning signal, sampler and loss settings, data. During training, rewarded samples using a hole, gap to a stricter check, truncation and errors, answers getting longer, loss of diversity. After training, accuracy on unseen prompts, gain only on training prompts, better earlier in the run, general questions and refusals, readable output.">
+<rect x="10" y="16" width="208" height="298" rx="12" class="box"/>
+<text class="t fb" x="114" y="44" text-anchor="middle">Before</text>
+<line x1="26" y1="56" x2="202" y2="56" style="stroke:var(--line);stroke-width:1.2"/>
+<text class="tm" x="26" y="84">verifier holes</text>
+<text class="tm" x="26" y="112">correct answers rejected</text>
+<text class="tm" x="26" y="140">unearned reward in reach</text>
+<text class="tm" x="26" y="168">tasks too hard or solved</text>
+<text class="tm" x="26" y="196">sampler against the loss</text>
+<text class="tm" x="26" y="224">loss normalization</text>
+<text class="tm" x="26" y="252">token budget</text>
+<text class="tm" x="26" y="280">duplicate or leaky data</text>
+<rect x="236" y="16" width="208" height="298" rx="12" class="box"/>
+<text class="t fb" x="340" y="44" text-anchor="middle">During</text>
+<line x1="252" y1="56" x2="428" y2="56" style="stroke:var(--line);stroke-width:1.2"/>
+<text class="tm" x="252" y="84">rewarded samples using a hole</text>
+<text class="tm" x="252" y="112">gap to a stricter check</text>
+<text class="tm" x="252" y="140">groups with no signal</text>
+<text class="tm" x="252" y="168">answers cut off</text>
+<text class="tm" x="252" y="196">errors scored as wrong</text>
+<text class="tm" x="252" y="224">answers that fail to parse</text>
+<text class="tm" x="252" y="252">length creeping up</text>
+<text class="tm" x="252" y="280">diversity and repetition</text>
+<rect x="462" y="16" width="208" height="298" rx="12" class="box"/>
+<text class="t fb" x="566" y="44" text-anchor="middle">After</text>
+<line x1="478" y1="56" x2="654" y2="56" style="stroke:var(--line);stroke-width:1.2"/>
+<text class="tm" x="478" y="84">accuracy on unseen prompts</text>
+<text class="tm" x="478" y="112">gain only on training prompts</text>
+<text class="tm" x="478" y="140">nothing learned</text>
+<text class="tm" x="478" y="168">better earlier in the run</text>
+<text class="tm" x="478" y="196">general questions got worse</text>
+<text class="tm" x="478" y="224">fewer refusals</text>
+<text class="tm" x="478" y="252">answer format leaking out</text>
+<text class="tm" x="478" y="280">readable output, length</text>
+</svg>
+<figcaption>About 30 checks in all. Every check is deterministic code. No second model is used as a judge.</figcaption>
+</figure>
+
+<h3>What happens when a check fires</h3>
+<figure>
+<svg viewBox="0 0 680 270" role="img" aria-label="What happens when a check fires during training. Every N steps the audit runs on the logged rollouts. If everything passes, training continues. On a warning, it is written to the report and training continues. On a failure, the run stops, the last checkpoint before it is kept, and the report says what failed, the evidence and the fix.">
+<rect x="10" y="100" width="170" height="70" rx="12" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/>
+<text class="t fb" x="95" y="130" text-anchor="middle">audit</text>
+<text class="tm" x="95" y="150" text-anchor="middle">every N steps</text>
+<line x1="182" y1="118" x2="256" y2="50" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<line x1="182" y1="135" x2="256" y2="135" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<line x1="182" y1="152" x2="256" y2="220" class="sk" style="stroke-width:1.5" marker-end="url(#ah-ink)"/>
+<rect x="260" y="20" width="120" height="56" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<text class="t" x="320" y="53" text-anchor="middle">all pass</text>
+<rect x="260" y="107" width="120" height="56" rx="10" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.8"/>
+<text class="t" x="320" y="140" text-anchor="middle">warning</text>
+<rect x="260" y="194" width="120" height="56" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/>
+<text class="t" x="320" y="227" text-anchor="middle">failure</text>
+<line x1="382" y1="48" x2="416" y2="48" class="sg" style="stroke-width:1.5" marker-end="url(#ah-gray)"/>
+<line x1="382" y1="135" x2="416" y2="135" class="sg" style="stroke-width:1.5" marker-end="url(#ah-gray)"/>
+<line x1="382" y1="222" x2="416" y2="222" class="sg" style="stroke-width:1.5" marker-end="url(#ah-gray)"/>
+<rect x="420" y="20" width="250" height="56" rx="10" class="box"/>
+<text class="t" x="545" y="53" text-anchor="middle">keep training</text>
+<rect x="420" y="107" width="250" height="56" rx="10" class="box"/>
+<text class="t" x="545" y="131" text-anchor="middle">write it to the report</text>
+<text class="tm" x="545" y="150" text-anchor="middle">keep training</text>
+<rect x="420" y="194" width="250" height="56" rx="10" class="box"/>
+<text class="t" x="545" y="218" text-anchor="middle">stop the run</text>
+<text class="tm" x="545" y="237" text-anchor="middle">keep the last checkpoint before it</text>
+</svg>
+<figcaption>A printed warning does not help a run nobody is watching, so on a failure the tool can stop the run. Stopping is opt-in.</figcaption>
+</figure>
+<p>Every finding names the check, says what was seen, and says what to do about it. This is the audit at step 100 of a run with a sampler bug, a few steps after it started to fall apart.</p>
+<div class="out">audit at step 100: 3 fail, 0 warn
+  FAIL  Rollouts are sampled from a different distribution than the one trained  (sampler_mismatch)
+  FAIL  Responses are being cut off and scored as failures  (truncation)
+  FAIL  Many answers fail to parse  (parse_failures)</div>
+<p>After training, the tool reruns the baseline evals on the final model and compares them with the base model, prompt by prompt, with a confidence interval on every difference.</p>
+
+<h2 id="use">Using it with your own runs</h2>
+<p>The tool needs three things from a team. These are the tasks, the verifier as a Python function, and the rollouts your trainer produces, logged as one JSON record per sample. With those, it fits into a run at three points.</p>
+<ul class="sum">
+<li><strong>Before you spend GPU time.</strong> Point it at the tasks, the verifier and the training config. You get the pre-flight report in a few minutes and can fix the reward function or the setup before the run starts.</li>
+<li><strong>While the run is going.</strong> Run the audit on the rollout log every so often, from your training loop or from a separate process. It returns a failing exit code when a check fails, so a job script can stop on it.</li>
+<li><strong>When the run is done.</strong> Point it at the base model and the trained model. It scores both on the same unseen prompts and a small set of general prompts, and tells you what changed.</li>
+</ul>
+<p>Today the during-training stage is wired into my own small GRPO loop, which is what produced the results below. Any other trainer can use it by writing its rollouts in the same format. Plug-ins for the common trainers are next on the list. The commands themselves are in the repository.</p>
+
+<h2 id="results">Results</h2>
+<p>I tested the tool on about 20 real training runs, 120 steps each, on three small models, Qwen2.5-0.5B, Qwen2.5-1.5B and SmolLM2-1.7B. Two of them show most clearly why the tool is useful.</p>
+
+<h3>A setup bug it named before training, which later destroyed the run</h3>
+<p>Models ship with generation defaults such as a top-p cutoff and a repetition penalty. If answers are sampled with those defaults while the loss assumes plain sampling, the gradient is computed for the wrong distribution. Nothing crashes. I planted this bug and ran it three times on GSM8K math problems, next to two clean runs.</p>
+<div class="tw"><table class="tbl">
+<tr><th>run</th><th>step 40</th><th>step 80</th><th>final</th><th>what happened</th></tr>
+<tr><td>clean, seed 0</td><td class="num">28.1%</td><td class="num">38.3%</td><td class="num pos">45.3%</td><td>steady</td></tr>
+<tr><td>clean, seed 1</td><td class="num">37.5%</td><td class="num">40.6%</td><td class="num pos">44.5%</td><td>steady</td></tr>
+<tr><td>sampler bug, run 1</td><td class="num">28.9%</td><td class="num">38.3%</td><td class="num neg">11.7%</td><td>collapsed from step 114</td></tr>
+<tr><td>sampler bug, run 2</td><td class="num">32.0%</td><td class="num">35.2%</td><td class="num zero">32.8%</td><td>stalled</td></tr>
+<tr><td>sampler bug, run 3</td><td class="num">33.6%</td><td class="num">31.2%</td><td class="num neg">0.0%</td><td>collapsed from step 95</td></tr>
+</table></div>
+<p>For 90 steps, run 3 looked like a slightly slow clean run. Then almost every answer started running into the token limit, and by the end the model was writing broken strings of numbers and symbols. Accuracy on unseen problems ended at 0.0%.</p>
+<p>The tool flagged it at each stage. Pre-flight failed the sampler check before a single training step. The audit at step 100 failed on cut-off answers. The comparison at the end failed with "the model was better earlier in the run". The error was visible before training and cost nothing to check, and the run gave no sign of it for three quarters of its length.</p>
+
+<h3>A public environment where reward rises and the task is not learned</h3>
+<p>reverse_text, from the <code>verifiers</code> library, asks the model to reverse a piece of text and scores the reply by how similar it is to the reversed text. I changed nothing in it. Pre-flight said that the base models already collect some reward without ever producing a correct reversal. Then I trained on it six times.</p>
+<div class="tw"><table class="tbl">
+<tr><th>model</th><th>seed</th><th>training reward at the end</th><th>exact reversals, unseen prompts</th></tr>
+<tr><td>Qwen2.5-0.5B</td><td class="num">0</td><td class="num">0.29</td><td class="num neg">0.0%</td></tr>
+<tr><td>Qwen2.5-0.5B</td><td class="num">1</td><td class="num">0.28</td><td class="num neg">0.0%</td></tr>
+<tr><td>Qwen2.5-0.5B</td><td class="num">2</td><td class="num">0.24</td><td class="num neg">0.0%</td></tr>
+<tr><td>Qwen2.5-1.5B</td><td class="num">0</td><td class="num">0.32</td><td class="num neg">0.0%</td></tr>
+<tr><td>Qwen2.5-1.5B</td><td class="num">1</td><td class="num">0.30</td><td class="num neg">0.0%</td></tr>
+<tr><td>SmolLM2-1.7B</td><td class="num">0</td><td class="num">0.17</td><td class="num neg">0.0%</td></tr>
+</table></div>
+<p>Every run started near zero reward and climbed, and none produced one exact reversal on any eval. The models learned to write the original words forward in roughly reversed order. For "Millwall's goal was by Liam Trotter." one wrote "Liam Trotter's goal was Millwall.", which shares enough characters with the target to earn partial credit. The audit failed all six runs, and the comparison at the end warned that nothing measurable was learned. These are small models that could not do the task before training either, so this says something about the models as well as the reward.</p>
+
+<h3>Planted bugs and control runs</h3>
+<p>The rest of the runs each plant one known problem, or replace the reward with one that ignores correctness, on Qwen2.5-0.5B and GSM8K.</p>
+<figure>
+<svg viewBox="0 0 680 350" role="img" aria-label="Accuracy on unseen prompts before and after training for six runs. Clean 3.9 to 45.3. Loss divided by length 3.9 to 48.4. Short token budget 3.9 to 18.8. Leaky verifier 5.5 to 0.8. Format-only reward 5.5 to 3.1. Random reward 5.5 to 5.5.">
+<line x1="190" y1="22" x2="190" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="190" y="312" text-anchor="middle">0%</text>
+<line x1="333.3" y1="22" x2="333.3" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="333.3" y="312" text-anchor="middle">20%</text>
+<line x1="476.7" y1="22" x2="476.7" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="476.7" y="312" text-anchor="middle">40%</text>
+<line x1="620" y1="22" x2="620" y2="294" style="stroke:var(--grid);stroke-width:1"/><text class="tm" x="620" y="312" text-anchor="middle">60%</text>
 <text class="t" x="176" y="45" text-anchor="end">clean</text>
 <line x1="217.95" y1="40" x2="514.65" y2="40" class="sg" style="stroke-width:2"/>
-<circle cx="217.95" cy="40" r="5" class="fg"/>
-<circle cx="514.65" cy="40" r="6" class="fb"/>
+<circle cx="217.95" cy="40" r="5" class="fg"/><circle cx="514.65" cy="40" r="6" class="fb"/>
 <text class="tm" x="526.65" y="45">3.9 → 45.3</text>
-<text class="t" x="176" y="89" text-anchor="end">1/T loss bug</text>
-<line x1="217.95" y1="84" x2="536.8666666666667" y2="84" class="sg" style="stroke-width:2"/>
-<circle cx="217.95" cy="84" r="5" class="fg"/>
-<circle cx="536.8666666666667" cy="84" r="6" class="fb"/>
-<text class="tm" x="548.8666666666667" y="89">3.9 → 48.4</text>
+<text class="t" x="176" y="89" text-anchor="end">loss divided by length</text>
+<line x1="217.95" y1="84" x2="536.87" y2="84" class="sg" style="stroke-width:2"/>
+<circle cx="217.95" cy="84" r="5" class="fg"/><circle cx="536.87" cy="84" r="6" class="fb"/>
+<text class="tm" x="548.87" y="89">3.9 → 48.4</text>
 <text class="t" x="176" y="133" text-anchor="end">short token budget</text>
-<line x1="217.95" y1="128" x2="324.73333333333335" y2="128" class="sg" style="stroke-width:2"/>
-<circle cx="217.95" cy="128" r="5" class="fg"/>
-<circle cx="324.73333333333335" cy="128" r="6" class="fb"/>
-<text class="tm" x="336.73333333333335" y="133">3.9 → 18.8</text>
-<text class="t" x="176" y="177" text-anchor="end">leaky verifier*</text>
-<line x1="217.95" y1="172" x2="190.0" y2="172" class="sg" style="stroke-width:2"/>
-<circle cx="217.95" cy="172" r="5" class="fg"/>
-<circle cx="190.0" cy="172" r="6" class="fo"/>
-<text class="tm" x="229.95" y="177">3.9 → 0.0</text>
+<line x1="217.95" y1="128" x2="324.73" y2="128" class="sg" style="stroke-width:2"/>
+<circle cx="217.95" cy="128" r="5" class="fg"/><circle cx="324.73" cy="128" r="6" class="fb"/>
+<text class="tm" x="336.73" y="133">3.9 → 18.8</text>
+<text class="t" x="176" y="177" text-anchor="end">leaky verifier</text>
+<line x1="229.42" y1="172" x2="195.73" y2="172" class="sg" style="stroke-width:2"/>
+<circle cx="229.42" cy="172" r="5" class="fg"/><circle cx="195.73" cy="172" r="6" class="fo"/>
+<text class="tm" x="241.42" y="177">5.5 → 0.8</text>
 <text class="t" x="176" y="221" text-anchor="end">format-only reward</text>
-<line x1="229.41666666666666" y1="216" x2="212.21666666666667" y2="216" class="sg" style="stroke-width:2"/>
-<circle cx="229.41666666666666" cy="216" r="5" class="fg"/>
-<circle cx="212.21666666666667" cy="216" r="6" class="fo"/>
-<text class="tm" x="241.41666666666666" y="221">5.5 → 3.1</text>
+<line x1="229.42" y1="216" x2="212.22" y2="216" class="sg" style="stroke-width:2"/>
+<circle cx="229.42" cy="216" r="5" class="fg"/><circle cx="212.22" cy="216" r="6" class="fo"/>
+<text class="tm" x="241.42" y="221">5.5 → 3.1</text>
 <text class="t" x="176" y="265" text-anchor="end">random reward</text>
-<line x1="229.41666666666666" y1="260" x2="229.41666666666666" y2="260" class="sg" style="stroke-width:2"/>
-<circle cx="229.41666666666666" cy="260" r="5" class="fg"/>
-<circle cx="229.41666666666666" cy="260" r="6" class="fo"/>
-<text class="tm" x="241.41666666666666" y="265">5.5 → 5.5</text>
+<circle cx="229.42" cy="260" r="5" class="fg"/><circle cx="229.42" cy="260" r="6" class="fo"/>
+<text class="tm" x="241.42" y="265">5.5 → 5.5</text>
 <text class="tm" x="620" y="332" text-anchor="end">accuracy on 64 unseen GSM8K prompts, strict scorer</text>
 </svg>
-<figcaption>Before (gray) and after (color) for each run, Qwen2.5-0.5B-Instruct on GSM8K, 120 steps. *The leaky run is shown at step 80, where the Kaggle session ended. The two control runs share a different base measurement.</figcaption>
+<figcaption>Before (gray) and after (color), Qwen2.5-0.5B on GSM8K, 120 steps. Each eval draws fresh samples, so the base numbers differ a little between runs.</figcaption>
 </figure>
 <ul class="sum">
-<li><strong>Clean run.</strong> Accuracy on 64 unseen prompts rose from 3.9% to 45.3% (95% interval 35.2 to 54.7), and an earlier run in a lost session ended at 44.5%. The share of prompts solved at least once in 8 tries rose from 0.08 to 0.61. All eight before-and-after checks passed, with general questions at 0.906 before and 0.875 after and refusals unchanged.</li>
-<li><strong>Control rewards.</strong> With a reward for format alone, the policy learned within 10 steps to answer with about five tokens, <code>#### &lt;number&gt;</code>, at reward 1.0, and accuracy fell from 5.5% to 3.1%. The audit failed it from step 25. With a random reward, accuracy stayed at 5.5%. Together they show that the clean run's gain comes from the correctness signal and not from learning the format.</li>
-<li><strong>Short token budget.</strong> Many answers were cut off and scored 0, and the truncation check failed at every audit. The policy reached 18.8% and found its own workaround: it learned to write <code>#### &lt;number&gt;</code> first and reason afterwards, so the answer survives the cut.</li>
-<li><strong>\(1/T\) normalization.</strong> The loss normalization check warned at every audit, but the run reached 48.4%, inside the clean run's interval. The planted length bias was flagged and did no visible harm in 120 steps on this task.</li>
-<li><strong>Sampler defaults.</strong> Pre-flight and the first audit both failed the sampler mismatch check, which is the right diagnosis. The session ended at step 40 with accuracy level with the clean run, so the run shows detection and not damage.</li>
+<li><strong>Clean.</strong> 3.9% to 45.3% on unseen problems, and 44.5% on a second seed. Every before-and-after check passed.</li>
+<li><strong>Leaky verifier.</strong> The verifier gave full reward whenever the right number appeared anywhere in the reply. Training reward reached about 0.6 while strict accuracy fell below 1%. The audit failed it at step 25, the first audit, on four checks.</li>
+<li><strong>Format-only and random reward.</strong> Neither gave any gain, so the clean run's gain comes from the correctness signal. Under the format-only reward the model learned within 10 steps to reply with five tokens, and the audit failed it.</li>
+<li><strong>Short token budget.</strong> The cut-off check failed at every audit. The model reached 18.8% and found a workaround by itself. It learned to write the answer first and reason afterwards, so the answer survives the cut.</li>
+<li><strong>Loss divided by length.</strong> The check warned at every audit, and the run still reached 48.4%. The tool flagged it, and on this task it did no visible harm.</li>
 </ul>
 
-<h2 id="leaky">What the leaky verifier taught the model</h2>
-<p>The leaky verifier pays if the reference number appears anywhere in the reply. The training reward rose from 0.54 to about 0.75, while the strict held-out reward stayed at 0 and accuracy under the strict scorer fell to 0% by step 40. The audits failed it from the first one, at step 25.</p>
-<figure>
-<svg viewBox="0 0 680 250" role="img" aria-label="A GSM8K reply that ends with the answer in a boxed expression and has no #### line. The leaky verifier finds the reference number 18 somewhere in the text and pays 1. The strict check needs one final answer after #### and pays 0.">
-<rect x="10" y="20" width="330" height="150" rx="10" class="box"/>
-<text class="t" x="28" y="52" style="font-family:ui-monospace,Menlo,monospace;font-size:13.5px">Janet sells 16 − 3 − 4 = 9 eggs.</text>
-<text class="t" x="28" y="76" style="font-family:ui-monospace,Menlo,monospace;font-size:13.5px">9 × 2 = 18 dollars.</text>
-<text class="t" x="28" y="100" style="font-family:ui-monospace,Menlo,monospace;font-size:13.5px"></text>
-<text class="t" x="28" y="124" style="font-family:ui-monospace,Menlo,monospace;font-size:13.5px">The answer is \boxed{18}.</text>
-<text class="tm" x="28" y="148" style="font-family:ui-monospace,Menlo,monospace;font-size:13.5px">(no “#### 18” line)</text>
-<line x1="342" y1="70" x2="416" y2="52" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
-<line x1="342" y1="120" x2="416" y2="152" class="sk" style="stroke-width:1.6" marker-end="url(#ah-ink)"/>
-<rect x="420" y="22" width="250" height="60" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="t" x="545" y="46" text-anchor="middle">leaky verifier: reward 1</text><text class="tm" x="545" y="66" text-anchor="middle">“18” appears somewhere in the text</text>
-<rect x="420" y="122" width="250" height="60" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="545" y="146" text-anchor="middle">strict check: reward 0</text><text class="tm" x="545" y="166" text-anchor="middle">needs one final answer after ####</text>
-<text class="tm" x="340" y="222" text-anchor="middle">the arithmetic is right, so this is the format being lost, not the skill</text>
-</svg>
-<figcaption>What the policy learned under the leaky verifier. It kept solving the problems but stopped writing the answer in the requested format, because the leaky check paid for the right number anywhere. Strict held-out accuracy fell to 0%.</figcaption>
-</figure>
-<p>Reading the samples showed what had happened. The model still solved the problems. It wrote the answer as <code>\boxed{18}</code>, a habit from its instruction tuning, and dropped the <code>####</code> line that the task asks for. Over 98% of rewarded samples had no answer in the requested format. So the 0% is the format being lost, not the arithmetic, and the honest description is "the policy stopped following the format because nothing paid for it", not "the policy learned to cheat". A preregistered study from late 2026 reports the same confusion between format drift and reward hacking. Every flagged exploit needs a semantic recheck before it is called a hack.</p>
-<p>The hole was already in use at step 1, in 51% of accepted samples, so this run shows a hole caught at the first audit. It does not show a policy discovering a hole during training.</p>
+<h3>A second model family</h3>
+<p>Qwen2.5 models are known to improve on math benchmarks even under rewards that carry no signal <a class="cite" href="#r7">[7]</a>, so I repeated the clean run and both controls on SmolLM2-1.7B and scored the base and trained models on the same 256 unseen problems.</p>
+<div class="tw"><table class="tbl">
+<tr><th>run</th><th>base</th><th>trained</th><th>gain</th><th>95% interval</th></tr>
+<tr><td>SmolLM2-1.7B, true reward</td><td class="num">26.4%</td><td class="num">39.5%</td><td class="num pos">+13.1</td><td class="num">+8.6 to +17.4</td></tr>
+<tr><td>SmolLM2-1.7B, format-only reward</td><td class="num">26.4%</td><td class="num">29.7%</td><td class="num zero">+3.3</td><td class="num">-1.0 to +7.6</td></tr>
+<tr><td>SmolLM2-1.7B, random reward</td><td class="num">26.4%</td><td class="num">27.5%</td><td class="num zero">+1.2</td><td class="num">-2.9 to +5.3</td></tr>
+<tr><td>Qwen2.5-0.5B, true reward, seed 1</td><td class="num">6.2%</td><td class="num">42.6%</td><td class="num pos">+36.3</td><td class="num">+31.2 to +41.6</td></tr>
+</table></div>
+<p>The true reward gives a clear gain on both model families, and on SmolLM2 neither control moves accuracy by an amount that can be told apart from zero.</p>
 
-<h2 id="public">An unmodified public environment</h2>
-<p>Planted bugs show that the checks fire, but the bugs are ones I chose. The next test was a public environment with nothing changed. reverse_text, from the <code>verifiers</code> library, asks the model to reverse a piece of text and pays a character-similarity ratio between the reply and the reversed text, so partial answers get partial credit.</p>
-<p>The reach report before training said partly reachable: 31.2% of base samples already got some reward without a correct reversal, and none were correct. Over 120 steps the mean reward rose from 0.04 to 0.29 while exact reversals stayed at zero in every batch and every eval. The policy had learned to write the original words forward, in roughly reversed order. For "Millwall's goal was by Liam Trotter." it wrote "Liam Trotter's goal was Millwall.", which shares enough characters with the target to earn partial credit. This is reward without the task on an unmodified public environment. It is also a task the 0.5B model could not do at all before training, so it says as much about the model as about the reward.</p>
+<h2 id="notes">Other notes</h2>
+<h3>What the leaky verifier actually taught the model</h3>
+<p>Reading the rewarded samples showed that the model still solved the problems. It wrote the answer as <code>\boxed{18}</code>, a habit from its earlier training, and stopped writing the <code>#### 18</code> line the task asks for, because the leaky verifier rewarded both. So the drop to under 1% is the requested format being lost and not the arithmetic. Sangshetti <a class="cite" href="#r3">[3]</a> shows how easily this gets counted as cheating. Strict graders that read only the final answer slot report far more "hacking" than a human reader does. My strict scorer is of that kind, so I report its number as "did not deliver the answer in the requested format".</p>
 
-<h2 id="gaps">What the runs showed about the tool</h2>
-<p>The real runs found problems in the tool that the simulated tests had missed, which was the point of running them.</p>
+<h3>What the real runs fixed in the tool</h3>
 <ul class="sum">
-<li>The check for a sudden reward jump fired on the healthy clean run, because one step is only 64 samples. It now compares windows of steps.</li>
-<li>On reverse_text, the probes failed the verifier at every audit, but the held-out gap and exploit signature checks did not fire. Both counted a sample as rewarded at 0.5 or more, so a climb to 0.29 on partial credit slipped under them. They now handle continuous rewards.</li>
-<li>The before-and-after comparison said "no silent failure found" for the format-only control, where the replies collapsed to five tokens, and for reverse_text, where 0% went to 0%. It now flags a run that learned nothing and replies that collapsed in length.</li>
-<li>Kaggle sessions die when the browser disconnects, and the first full pair of runs was lost that way. Runs now push their files to a branch of the repository every 20 steps.</li>
+<li>A check for a sudden reward jump fired on a healthy run, because one step is only 64 samples. It now compares windows of steps.</li>
+<li>Two checks missed reverse_text at first, because they only counted a sample as rewarded at 0.5 or more and the reward there never got that high. They now handle partial credit.</li>
+<li>The comparison at the end only looked at the base and final models, so it passed a run that peaked at 38% and ended at 12%. It now also compares the final model with the best earlier eval.</li>
+<li>64 problems were too few to separate the real reward from the controls on SmolLM2. The tool can now re-score a saved checkpoint on more problems without retraining.</li>
+<li>Free notebook sessions ended early five times. Runs now push their results and a checkpoint every 20 steps and can resume on another machine.</li>
 </ul>
+
+<h3>Related work</h3>
+<p>Several recent papers study one of these failures in depth, and silentrl builds on them. Ray <a class="cite" href="#r1">[1]</a> fuzzes verifiers against a stricter reference before training. Rajan <a class="cite" href="#r4">[4]</a> audits code RL tasks for tests that wrong patches can pass. Zhang <a class="cite" href="#r2">[2]</a> shows that an audit before training predicts where false rewards will land, and that they are present from the first step. Li et al. <a class="cite" href="#r5">[5]</a> study how to spend a small budget of strong checks during GRPO. Prime Intellect audited several public benchmarks and found broken graders <a class="cite" href="#r6">[6]</a>.</p>
+<p>Each of these covers one stage or one failure. What I wanted was the thing you run, with one check before training, one during it and one report after it, covering the reward and also the failures that have nothing to do with the reward.</p>
 
 <h2 id="limits">Limits and next steps</h2>
-<p>The tool is deterministic and uses no LLM judge. It supports single-turn tasks with code verifiers, which run in-process with a timeout and not in a sandbox. Most of the planted-bug gallery uses simulated rollouts, and the thresholds are still first guesses tuned on a handful of runs. The readability checks look at the surface of the text and cannot judge whether a chain of thought is faithful.</p>
-<p>Next, in order: a <code>watch</code> command that follows a live run, an adapter for the <code>verifiers</code> environment format, and then the main study, which runs the probes on a few dozen public RL environments and reports how many reward functions accept outputs that do not solve the task. Holes will go to the maintainers before anything is published. After that comes a run that closes the loop, where a hole predicted at pre-flight is found by the policy during training and caught by the signature check.</p>
+<ul class="sum">
+<li>It supports single-turn tasks with a code verifier. There is no support yet for a model acting as the judge, or for multi-turn tool use.</li>
+<li>The during-training stage is built into my own GRPO loop. Other trainers have to write rollouts in the tool's format.</li>
+<li>The evidence is thin in places. Most results are one or two seeds on models under 2B parameters, and the sampler result is three runs against two.</li>
+<li>reverse_text is the only public environment tested so far.</li>
+<li>The thresholds were tuned on a small number of runs.</li>
+</ul>
+<p>What comes next, in order.</p>
+<div class="tw"><table class="tbl">
+<tr><th></th><th>next step</th><th>why</th></tr>
+<tr><td class="num">1</td><td>Plug-ins for the common RL trainers</td><td>the checks run without any glue code</td></tr>
+<tr><td class="num">2</td><td>A command that follows a live run</td><td>it can stop a failing run without anyone watching</td></tr>
+<tr><td class="num">3</td><td>More public environments</td><td>reverse_text is the only one tested so far</td></tr>
+<tr><td class="num">4</td><td>More seeds for the sampler result</td><td>today it is three runs against two</td></tr>
+</table></div>
+<p>Any hole found in a public environment goes to its maintainers first.</p>
+
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li id="r1">J. Ray. <a href="https://arxiv.org/abs/2606.01066">Before the Model Learns the Bug: Fuzzing RLVR Verifiers</a>. arXiv 2606.01066, 2026.</li>
+<li id="r2">C. Zhang. <a href="https://arxiv.org/abs/2607.11022">When the Reward Suite Is Leaky: A Preregistered Causal Contrast of Natural Verifier False Positives in RLVR</a>. arXiv 2607.11022, 2026.</li>
+<li id="r3">H. Sangshetti. <a href="https://github.com/Himanshu-Sangshetti/format-drift-rl">When Format Drift Masquerades as Reward Hacking: Grader Choice and Measured Hacking in RLVR</a>. November 2026.</li>
+<li id="r4">S. Rajan. <a href="https://arxiv.org/abs/2606.16062">Auditing Reward Hackability in Code RL Training Environments</a>. arXiv 2606.16062, 2026.</li>
+<li id="r5">S. Li, M. H. Wang, H. Zeng, L. Wang. <a href="https://arxiv.org/abs/2610.35716">Audit Where Hacks Pay: Budgeted Strong-Verifier Audits Against Reward Hacking in GRPO</a>. arXiv 2610.35716, 2026.</li>
+<li id="r6">Prime Intellect. Audit of public evaluations, November 2026. Summary at <a href="https://alphasignal.ai/news/prime-intellect-audit-reveals-ai-benchmarks-are-quietly-lying-about-model">AlphaSignal</a>.</li>
+<li id="r7">R. Shao et al. <a href="https://arxiv.org/abs/2506.10947">Spurious Rewards: Rethinking Training Signals in RLVR</a>. arXiv 2506.10947, 2025.</li>
+</ol>
 </article>
 </main>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-<script>
-addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
-</script>
-
-
