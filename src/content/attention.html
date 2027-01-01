@@ -120,7 +120,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <nav class="toc" aria-label="Contents">
 <ol>
-<li><a href="#problem">Predicting the next word</a></li>
+<li><a href="#problem">Modeling language</a></li>
+<li><a href="#history">A short history</a></li>
+<li><a href="#pipeline">The pipeline</a></li>
 <li><a href="#context">The "bank" problem</a></li>
 <li><a href="#sideways">Sideways mixing</a></li>
 <li><a href="#delta">Adding context: h + Δh</a></li>
@@ -133,10 +135,142 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </ol>
 </nav>
 
-<h2 id="problem">Predicting the next word</h2>
-<p>A language model does one thing: given the words so far, guess the next one. "The cat sat on the" should end with something like "mat". For now, pretend every word is one token (the real split is in the <a href="../notes/tokenization.html">tokenization note</a>).</p>
-<p>The first step is easy. Look up each word in an embedding table and get a vector, <span class="nw">\(h_i = E[t_i] + P[i]\),</span> the word's vector plus a vector for its position. Then at the last position, turn that vector into a score for every word in the vocabulary and pick a likely one.</p>
-<p>The catch is that the vector for a word, fresh out of the table, knows only that word. It has no idea what came before it.</p>
+<h2 id="problem">Modeling language</h2>
+<p>The goal is a model of language: something that has absorbed how words fit together, well enough to read and write text. That sounds vague, so it helps to turn it into one precise task:</p>
+<p class="aside"><strong>Given the words so far, in order, predict the next word.</strong></p>
+<p>This looks like a narrow task, but doing it well requires almost everything we mean by "knowing a language":</p>
+<div class="tw"><table class="tbl">
+<tr><th>Prefix</th><th>A good next word</th><th>What it takes</th></tr>
+<tr><td>"The keys to the cabinet …"</td><td>"are"</td><td>grammar: the verb agrees with "keys", not the nearer "cabinet"</td></tr>
+<tr><td>"She was starving, so she …"</td><td>"ate"</td><td>meaning: cause and effect</td></tr>
+<tr><td>"The capital of France is …"</td><td>"Paris"</td><td>knowledge about the world</td></tr>
+<tr><td>"He swam across the river to the bank and …"</td><td>"climbed out"</td><td>context: which "bank" this is</td></tr>
+<tr><td>"2, 4, 8, 16, …"</td><td>"32"</td><td>spotting a pattern</td></tr>
+</table></div>
+<p>A model that gets all of these right, across billions of sentences, has had to learn grammar, semantics, facts and some reasoning, because each of them makes its predictions better. So all of that gets packaged into one simple objective. A second bonus is that the data labels itself: every sentence ever written is a set of (prefix, next word) examples, no annotation needed.</p>
+<p>The model does not output a single word. It outputs a probability for every word in its vocabulary, and we either pick a likely one or sample from the distribution.</p>
+<figure>
+<svg viewBox="0 0 680 176" role="img" aria-label="Five word boxes, The cat sat on the, go into a box labelled language model, which outputs probabilities for the next word: mat 0.41, floor 0.22, sofa 0.12, roof 0.05.">
+<rect x="20" y="70" width="58" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="49.0" y="92.0" text-anchor="middle">The</text>
+<rect x="86" y="70" width="58" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="115.0" y="92.0" text-anchor="middle">cat</text>
+<rect x="152" y="70" width="58" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="181.0" y="92.0" text-anchor="middle">sat</text>
+<rect x="218" y="70" width="58" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="247.0" y="92.0" text-anchor="middle">on</text>
+<rect x="284" y="70" width="58" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="313.0" y="92.0" text-anchor="middle">the</text>
+<line class="v sk" x1="352" y1="87" x2="392" y2="87" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="394" y="52" width="120" height="70" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:2"/><text class="t" x="454.0" y="83.0" text-anchor="middle">language</text><text class="t" x="454.0" y="101.0" text-anchor="middle">model</text>
+<line class="v sk" x1="516" y1="87" x2="546" y2="87" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<text class="tm" x="552" y="44">mat</text>
+<rect x="596" y="33" width="45" height="14" rx="3" class="ft" style="opacity:0.76"/>
+<text class="tm" x="647" y="44">0.41</text>
+<text class="tm" x="552" y="74">floor</text>
+<rect x="596" y="63" width="24" height="14" rx="3" class="ft" style="opacity:0.57"/>
+<text class="tm" x="626" y="74">0.22</text>
+<text class="tm" x="552" y="104">sofa</text>
+<rect x="596" y="93" width="13" height="14" rx="3" class="ft" style="opacity:0.47"/>
+<text class="tm" x="615" y="104">0.12</text>
+<text class="tm" x="552" y="134">roof</text>
+<rect x="596" y="123" width="6" height="14" rx="3" class="ft" style="opacity:0.40"/>
+<text class="tm" x="608" y="134">0.05</text>
+<text class="tm" x="170" y="140" text-anchor="middle">the words so far</text><text class="tm" x="610" y="160" text-anchor="middle">probability of each next word</text>
+</svg>
+<figcaption>The whole task in one picture. The rest of this post is about what goes inside the box.</figcaption>
+</figure>
+<p>Generating text is then just repetition: predict a word, append it, predict again.</p>
+
+<h2 id="history">A short history</h2>
+<p>Much of NLP research has been about building that box. Early neural language models looked at a fixed window of the last few words, each turned into a learned vector <a href="https://www.jmlr.org/papers/v3/bengio03a.html">[Bengio et al., 2003]</a>. Recurrent networks (RNNs) read the words one at a time and carry a running memory vector forward <a href="https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.html">[Mikolov et al., 2010]</a>, and LSTMs added gates so that the memory survives over longer stretches <a href="https://doi.org/10.1162/neco.1997.9.8.1735">[Hochreiter and Schmidhuber, 1997]</a>. For translation, an encoder RNN squeezed the whole input sentence into one vector and a decoder RNN generated from it <a href="https://arxiv.org/abs/1409.3215">[Sutskever et al., 2014]</a>. That single vector was a bottleneck, and attention was introduced to fix it: the decoder could look back at every input word and pick the relevant ones <a href="https://arxiv.org/abs/1409.0473">[Bahdanau et al., 2014]</a>.</p>
+<figure>
+<svg viewBox="0 0 680 166" role="img" aria-label="Timeline: LSTM 1997, neural language model 2003, RNN language model 2010, seq2seq 2014, attention 2014, Transformer 2017.">
+<line class="ax" x1="30" y1="70" x2="650" y2="70" style="stroke-width:2"/>
+<circle cx="60" cy="70" r="6" class="fb"/>
+<text class="t" x="60" y="50" text-anchor="middle">1997</text>
+<text class="t" x="60" y="100" text-anchor="middle" style="font-weight:500">LSTM</text>
+<text class="tm" x="60" y="120" text-anchor="middle">gated memory</text>
+<circle cx="172" cy="70" r="6" class="fb"/>
+<text class="t" x="172" y="50" text-anchor="middle">2003</text>
+<text class="t" x="172" y="100" text-anchor="middle" style="font-weight:500">neural LM</text>
+<text class="tm" x="172" y="120" text-anchor="middle">word vectors</text>
+<circle cx="284" cy="70" r="6" class="fb"/>
+<text class="t" x="284" y="50" text-anchor="middle">2010</text>
+<text class="t" x="284" y="100" text-anchor="middle" style="font-weight:500">RNN LM</text>
+<text class="tm" x="284" y="120" text-anchor="middle">running memory</text>
+<circle cx="396" cy="70" r="6" class="fb"/>
+<text class="t" x="396" y="50" text-anchor="middle">2014</text>
+<text class="t" x="396" y="100" text-anchor="middle" style="font-weight:500">seq2seq</text>
+<text class="tm" x="396" y="120" text-anchor="middle">encoder, decoder</text>
+<circle cx="508" cy="70" r="6" class="fb"/>
+<text class="t" x="508" y="50" text-anchor="middle">2014</text>
+<text class="t" x="508" y="100" text-anchor="middle" style="font-weight:500">attention</text>
+<text class="tm" x="508" y="120" text-anchor="middle">look back</text>
+<circle cx="620" cy="70" r="8" class="fo"/>
+<text class="t" x="620" y="50" text-anchor="middle">2017</text>
+<text class="t" x="620" y="100" text-anchor="middle" style="font-weight:700">Transformer</text>
+<text class="tm" x="620" y="120" text-anchor="middle">attention only</text>
+<text class="tm" x="340" y="152" text-anchor="middle">Each step kept the goal, predict the next word, and changed how the model carries context.</text>
+</svg>
+<figcaption>Language models before the transformer.</figcaption>
+</figure>
+<p>RNNs have two problems. Information from far back has to survive many steps of the running memory, and the words have to be processed one after another, which is slow on GPUs. In 2017, "Attention Is All You Need" dropped the recurrence entirely and kept only attention <a href="https://arxiv.org/abs/1706.03762">[Vaswani et al., 2017]</a>. Every word can look at every earlier word directly, and all positions are processed in parallel. That model, the <strong>transformer</strong>, transforms a sequence of vectors into a new sequence of vectors, one layer at a time, and it is the architecture behind GPT, Llama and essentially every large language model today.</p>
+
+<h2 id="pipeline">The pipeline</h2>
+<p>Before opening the box, here is the path a sentence takes from text to a prediction.</p>
+<ol class="steps">
+<li><strong>Split the text into tokens.</strong> A token is the basic unit the model reads. For now, think of it as a word. In practice it is often a piece of a word ("unbelievable" might be "un", "believ", "able"), and the <a href="../notes/tokenization.html">tokenization note</a> has the details. A sentence becomes a list of token ids, <span class="nw">\(t_1, t_2, \dots, t_T\).</span></li>
+<li><strong>Turn each token into a vector.</strong> As usual in neural networks, the model works with vectors, not symbols. It keeps a learned table \(E\) with one row per token in the vocabulary, and token \(t_i\) becomes the row <span class="nw">\(E[t_i]\),</span> a vector of \(d\) numbers. Training moves these vectors so that tokens used in similar ways end up near each other.</li>
+<li><strong>Add position.</strong> The next step treats the vectors as a set: nothing in it knows which came first. But order matters, "dog bites man" and "man bites dog" contain the same words. So each position \(i\) gets its own vector <span class="nw">\(P[i]\),</span> added to the token's vector: <span class="nw">\(h_i = E[t_i] + P[i]\).</span> The original transformer used fixed sine and cosine waves of different frequencies for <span class="nw">\(P\),</span> so every position gets a distinct pattern. Modern models rotate vectors instead (RoPE); the <a href="../notes/position-encoding.html">position encoding note</a> goes through both.</li>
+<li><strong>Apply the model.</strong> A learned function takes all \(T\) vectors and returns \(T\) new vectors of the same size. This is the box.</li>
+<li><strong>Unembed.</strong> The output vector at the last position is multiplied by a matrix \(W_U\) (<span class="nw">\(d \times V\))</span>, giving one score per vocabulary word, and a softmax turns the scores into probabilities.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 680 372" role="img" aria-label="Pipeline: the sentence The cat sat on is split into tokens t1 to t4; each token gets a vector from the embedding table E plus a position vector P; the vectors go into the model, a learned function; the last output vector is multiplied by the unembedding W U to give scores over the vocabulary, giving the next word mat.">
+<rect x="40" y="330" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="80.0" y="350.0" text-anchor="middle">The</text>
+<line class="v sg" x1="80" y1="328" x2="80" y2="302" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="40" y="270" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="80.0" y="290.0" text-anchor="middle">t<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
+<line class="v sg" x1="80" y1="268" x2="80" y2="246" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="40" y="210" width="80" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="80.0" y="232.0" text-anchor="middle">E[t<tspan baseline-shift="sub" font-size="72%">1</tspan>]</text>
+<text class="t" x="80" y="196" text-anchor="middle">+</text>
+<rect x="40" y="154" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="80.0" y="174.0" text-anchor="middle">P[1]</text>
+<line class="v sk" x1="80" y1="152" x2="80" y2="132" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="150" y="330" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="190.0" y="350.0" text-anchor="middle">cat</text>
+<line class="v sg" x1="190" y1="328" x2="190" y2="302" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="150" y="270" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="190.0" y="290.0" text-anchor="middle">t<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
+<line class="v sg" x1="190" y1="268" x2="190" y2="246" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="150" y="210" width="80" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="190.0" y="232.0" text-anchor="middle">E[t<tspan baseline-shift="sub" font-size="72%">2</tspan>]</text>
+<text class="t" x="190" y="196" text-anchor="middle">+</text>
+<rect x="150" y="154" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="190.0" y="174.0" text-anchor="middle">P[2]</text>
+<line class="v sk" x1="190" y1="152" x2="190" y2="132" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="260" y="330" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="300.0" y="350.0" text-anchor="middle">sat</text>
+<line class="v sg" x1="300" y1="328" x2="300" y2="302" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="260" y="270" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="300.0" y="290.0" text-anchor="middle">t<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
+<line class="v sg" x1="300" y1="268" x2="300" y2="246" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="260" y="210" width="80" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="300.0" y="232.0" text-anchor="middle">E[t<tspan baseline-shift="sub" font-size="72%">3</tspan>]</text>
+<text class="t" x="300" y="196" text-anchor="middle">+</text>
+<rect x="260" y="154" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="300.0" y="174.0" text-anchor="middle">P[3]</text>
+<line class="v sk" x1="300" y1="152" x2="300" y2="132" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="370" y="330" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="410.0" y="350.0" text-anchor="middle">on</text>
+<line class="v sg" x1="410" y1="328" x2="410" y2="302" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="370" y="270" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="410.0" y="290.0" text-anchor="middle">t<tspan baseline-shift="sub" font-size="72%">4</tspan></text>
+<line class="v sg" x1="410" y1="268" x2="410" y2="246" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+<rect x="370" y="210" width="80" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="410.0" y="232.0" text-anchor="middle">E[t<tspan baseline-shift="sub" font-size="72%">4</tspan>]</text>
+<text class="t" x="410" y="196" text-anchor="middle">+</text>
+<rect x="370" y="154" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="410.0" y="174.0" text-anchor="middle">P[4]</text>
+<line class="v sk" x1="410" y1="152" x2="410" y2="132" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="30" y="78" width="430" height="52" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:2"/><text class="t" x="245.0" y="100.0" text-anchor="middle">the model: a learned function of all the vectors</text><text class="tm" x="245.0" y="118.0" text-anchor="middle">(the rest of this post opens this box)</text>
+<line class="v sk" x1="410" y1="76" x2="410" y2="52" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="366" y="20" width="88" height="30" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="410.0" y="40.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">last</tspan></text>
+<line class="v sk" x1="456" y1="35" x2="488" y2="35" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="490" y="18" width="88" height="34" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="t" x="534.0" y="40.0" text-anchor="middle">× W<tspan baseline-shift="sub" font-size="72%">U</tspan></text>
+<line class="v sk" x1="580" y1="35" x2="600" y2="35" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="602" y="18" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="637.0" y="40.0" text-anchor="middle">"mat"</text>
+<text class="tm" x="470" y="345">sentence</text>
+<text class="tm" x="470" y="285">tokens</text>
+<text class="tm" x="470" y="227">token vectors (embedding table E)</text>
+<text class="tm" x="470" y="169">position vectors (what slot?)</text>
+<text class="tm" x="534" y="70" text-anchor="middle">unembed: scores over</text><text class="tm" x="534" y="84" text-anchor="middle">the vocabulary, softmax</text>
+</svg>
+<figcaption>From a sentence to a prediction. Everything except the purple box is a lookup, an addition or one matrix multiply. All of the interesting work happens in the box.</figcaption>
+</figure>
+<p>So the question becomes: what function goes in the box? It has to take vectors that each know only their own token (and position), and produce, at the last position, a vector that knows enough about the whole sentence to predict what comes next. The next section shows why that is hard.</p>
 
 <h2 id="context">The "bank" problem</h2>
 <p>Take "He swam across the river to the bank". The vector for "bank" comes from a lookup, so it is exactly the same vector as in "the bank raised interest rates". One table entry has to cover both the riverside and the money meaning.</p>
@@ -222,7 +356,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>Left: MLPs work within each position. Right: attention moves information between positions. In a decoder, a token can only read itself and earlier tokens.</figcaption>
 </figure>
 <p>So we need a separate mechanism whose only purpose is <strong>sideways mixing</strong>: moving information across positions. That mechanism is attention, and in a transformer it is the only component that does this.</p>
-<p>A bit of history. Attention was first introduced by Bahdanau, Cho and Bengio in 2014 for machine translation with recurrent networks (an RNN encoder-decoder), where the decoder learned to look back at the relevant source words instead of squeezing the whole sentence into one vector <a href="https://arxiv.org/abs/1409.0473">[Bahdanau et al., 2014]</a>. The 2017 transformer paper, "Attention is all you need", dropped the recurrence and kept only attention <a href="https://arxiv.org/abs/1706.03762">[Vaswani et al., 2017]</a>.</p>
+<p>This is the same idea Bahdanau et al. introduced for translation, used here for every token looking at the tokens before it.</p>
 
 <h2 id="delta">Adding context: h + Δh</h2>
 <p>We do not want to throw the "bank" vector away. We want to <em>add</em> context to it:</p>
