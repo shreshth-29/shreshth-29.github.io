@@ -139,7 +139,7 @@ The answer is 100.</code></pre>
 </tr>
 </tbody>
 </table></div>
-<p>R1 used about 800k pairs (600k reasoning and 200k general) to fine-tune small Qwen and Llama models for a couple of epochs, with plain SFT and nothing RL-specific. These beat RL done directly on the small models. RL needs the model to find good reasoning by sampling, and a small model rarely produces a correct long chain, so it gets little reward, while distillation shows it the paths. RL discovers with the big model and distillation transfers. I cover the RL side in <a href="../writing/why-rl-part-3.html">Part 3 of Why RL?</a>.</p>
+<p>R1 used about 800k pairs (600k reasoning and 200k general) to fine-tune small Qwen and Llama models for a couple of epochs, with plain SFT and nothing RL-specific. These beat RL done directly on the small models. RL needs the model to find good reasoning by sampling, and a small model rarely produces a correct long chain, so it gets little reward, while distillation shows it the paths. RL discovers with the big model and distillation transfers. I cover the RL side in <a href="../writing/why-rl-part-3.html">Part 3 of RL for language models</a>.</p>
 <div class="tw2"><table>
 <colgroup>
 <col style="width: 33%" />
@@ -184,7 +184,7 @@ The answer is 100.</code></pre>
 <h2 id="refinements">Refinements</h2>
 <ul>
 <li><strong>Reverse KL</strong> (MiniLLM). Forward KL makes a small student spread its mass over everything the teacher might say, giving blurry text. Mode-seeking reverse KL lets it commit to what it can do well.</li>
-<li><strong>On-policy distillation</strong> (GKD). The student generates and the teacher scores those tokens, which avoids exposure bias, where the student never learns to recover from its own mistakes. This is the on-policy idea from <a href="../writing/why-rl.html#mistakes">Why RL?</a>.</li>
+<li><strong>On-policy distillation</strong> (GKD). The student generates and the teacher scores those tokens, which avoids exposure bias, where the student never learns to recover from its own mistakes. This is the on-policy idea from <a href="../writing/why-rl.html#mistakes">RL for language models</a>.</li>
 </ul>
 <h2 id="synthetic">Synthetic data</h2>
 <p>Data is generated with Self-Instruct and Alpaca-style prompting (a strong model writes instructions and answers from seeds), rejection sampling (sample many, keep those passing a check), and persona or seed prompting for diversity. Filtering does most of the work: verifiers for math and code, a reward model or LLM judge, deduplication, decontamination against evals, and length and format checks.</p>

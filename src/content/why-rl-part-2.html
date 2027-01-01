@@ -84,9 +84,9 @@ ol.steps li{margin-bottom:.45em}
 
 <main>
 <article>
-<h1>Why RL? Part 2: GRPO, PPO and DPO</h1>
+<h1>RL for language models, Part 2: GRPO, PPO and DPO</h1>
 
-<p class="note">This is a long post. It derives each algorithm from the equations up and works through examples with numbers. The sections build on each other, but if you already know GRPO and PPO you can skip to <a href="#grpo-bias">how RL fails silently</a>, and if you are only interested in preference learning you can skip to <a href="#dpo">DPO</a>.</p>
+<p class="note">This is a long post. It derives each algorithm from the equations up and works through examples with numbers. The sections build on each other, but if you already know GRPO and PPO you can skip to <a href="#grpo-bias">silent failure modes</a>, and if you are only interested in preference learning you can skip to <a href="#dpo">DPO</a>.</p>
 
 <p>In <a href="why-rl.html">part 1</a> I argued that RL helps language models because the model learns from its own samples, including its own mistakes, and because a negative advantage can push a wrong response down, which supervised fine-tuning cannot do. The algorithm there was REINFORCE with a baseline. For a prompt <span class="nw">\(x\),</span> sample \(N\) responses from the current policy, score each with a reward <span class="nw">\(R(x, y_i)\),</span> and update the weights by gradient ascent on</p>
 \[ \nabla_\theta J \;\approx\; \frac{1}{N}\sum_{i=1}^{N} A_i \sum_{t=1}^{T_i} \nabla_\theta \log \pi_\theta\big(y_{i,t} \mid x,\, y_{i,\lt t}\big), \qquad A_i = R(x, y_i) - b. \]
@@ -133,17 +133,17 @@ ol.steps li{margin-bottom:.45em}
 </figure>
 
 <nav class="toc" aria-label="Contents">
-<p>Already know GRPO and the PPO clip? Skip ahead to <a href="#critic">the critic</a>, or straight to <a href="#grpo-bias">how RL fails silently</a>.</p>
+<p>Already know GRPO and the PPO clip? Skip ahead to <a href="#critic">the critic</a>, or straight to <a href="#grpo-bias">silent failure modes</a>.</p>
 <ol>
 <li><a href="#grpo">GRPO, a group baseline</a></li>
 <li><a href="#reuse">Reusing rollouts</a></li>
 <li><a href="#trpo">Falling off a cliff, and TRPO</a></li>
 <li><a href="#ppo">PPO and the clip</a></li>
-<li><a href="#critic">What GRPO gives up, the critic</a></li>
+<li><a href="#critic">The critic</a></li>
 <li><a href="#ppo-full">The full PPO setup</a></li>
-<li><a href="#grpo-bias">How RL fails silently</a></li>
+<li><a href="#grpo-bias">Silent failure modes</a></li>
 <li><a href="#dpo">DPO, dropping sampling</a></li>
-<li><a href="#dpo-limits">Where DPO goes off-policy</a></li>
+<li><a href="#dpo-limits">DPO is off-policy</a></li>
 <li><a href="#summary">Summary</a></li>
 </ol>
 </nav>
@@ -151,7 +151,7 @@ ol.steps li{margin-bottom:.45em}
 <h2 id="grpo">GRPO, a group baseline</h2>
 <p>GRPO, introduced in DeepSeekMath and used to train DeepSeek-R1 <a class="cite" href="#ref-6">[6]</a>, is the simplest of the modern algorithms. It works on <strong>rollouts</strong>, so that word needs a precise meaning first.</p>
 
-<h3>What a rollout is</h3>
+<h3>Rollouts</h3>
 <p>A rollout is one complete response sampled from the current policy for a prompt, together with the reward it received. In words: give the model a prompt, let it generate one token at a time by sampling from its own output distribution until it emits the end-of-sequence token, then score the finished response. In symbols, for a prompt <span class="nw">\(x\),</span> the response \(y = (y_1, \dots, y_T)\) is built one token at a time,</p>
 <ol class="steps">
 <li>\( y_1 \sim \pi_\theta(\cdot \mid x) \)</li>
@@ -381,7 +381,7 @@ ol.steps li{margin-bottom:.45em}
 <figcaption>One iteration of batch reuse, as in PPO and GRPO. A batch is generated with frozen weights, used for a few gradient steps, then discarded. The next batch always comes from the updated policy.</figcaption>
 </figure>
 
-<h3>Why the ratio alone is not enough</h3>
+<h3>The limits of the ratio</h3>
 <p>Nothing in \(L(\theta)\) stops the policy from moving far from \(\pi_{\text{old}}\) within one batch, and two things go wrong when it does.</p>
 <p><strong>1. One token can dominate the update.</strong> Consider a minibatch of four tokens.</p>
 <div class="tw"><table class="tbl">
@@ -507,7 +507,7 @@ ol.steps li{margin-bottom:.45em}
 </ol>
 <p>With a single gradient step per batch every ratio is 1, and this reduces to the update from the GRPO section.</p>
 
-<h2 id="critic">What GRPO gives up, the critic</h2>
+<h2 id="critic">The critic</h2>
 <p>The second problem from the start of this post is coarse credit, and GRPO does not solve it. PPO, which GRPO was derived from, addresses it with a second network, the <strong>critic</strong> or value model <span class="nw">\(V_\psi\),</span> which predicts the expected final reward from each point in a response,</p>
 \[ V_\psi(s_t) \;\approx\; \mathbb{E}\big[\, R \mid s_t \,\big], \]
 <p>where the expectation is over the ways the current policy could finish the response. The critic is usually the same size as the policy, with the vocabulary head replaced by a head that outputs one number per position. There is no label saying what the value of a partial response should be, so it is trained by regression on the final rewards that actual rollouts achieved,</p>
@@ -631,7 +631,7 @@ ol.steps li{margin-bottom:.45em}
 </ol>
 <p>Typical settings are <span class="nw">\(\epsilon = 0.2\),</span> \(\lambda \approx 0.95\) and \(\beta\) between 0.01 and 0.1. This setup holds four models in memory, the policy and critic, which are trained, and the reference and reward model, which are frozen. The critic is also hard to train when the only reward arrives at the end of a response thousands of tokens long. These two costs are why GRPO dropped the critic, accepting coarser credit in exchange for one fewer full-size network and a simpler training problem. Most open reasoning models since DeepSeek-R1 have been trained with critic-free methods in the GRPO family.</p>
 
-<h2 id="grpo-bias">How RL fails silently</h2>
+<h2 id="grpo-bias">Silent failure modes</h2>
 <p>The failures in this section do not crash a run. The loss stays finite, the reward curve moves, and the problem shows up only much later, or only when someone reads the outputs. Some come from details of the GRPO objective, the \(1/T_i\) and the division by the standard deviation, which Liu et al. analyzed in Dr. GRPO <a class="cite" href="#ref-8">[8]</a>. Others come from the policy gradient itself. A broader catalogue, including verifier holes and reward over-optimization <a class="cite" href="#ref-19">[19]</a>, is what my <a href="../projects/silentrl.html">silentrl</a> tool checks for.</p>
 <figure>
 <svg viewBox="0 0 680 150" role="img" aria-label="Four boxes: length bias, where wrong answers get longer; standard deviation bias, where noisy prompts get big weights; dead groups, where compute is spent for zero gradient; and entropy collapse, where reward plateaus and diversity is gone.">
@@ -880,7 +880,7 @@ ol.steps li{margin-bottom:.45em}
 \[ \nabla_\theta\mathcal{L}_{\text{DPO}} \;=\; -\beta\;\sigma\big(\hat r_\theta(y_l) - \hat r_\theta(y_w)\big)\Big[\nabla_\theta\log\pi_\theta(y_w) - \nabla_\theta\log\pi_\theta(y_l)\Big]. \]
 <p>The bracket is an SFT step on the preferred response and an anti-SFT step on the rejected one. The weight in front is large when the implicit reward ranks the pair the wrong way, 0.5 when they are tied, as at the start of training when <span class="nw">\(\pi_\theta = \pi_{\text{ref}}\),</span> and small once the pair is ranked correctly by a margin. Without it every pair would keep pushing the rejected response down forever. In policy gradient terms, this is the REINFORCE update on two fixed responses with advantages of opposite sign, and no sampling.</p>
 
-<h2 id="dpo-limits">Where DPO goes off-policy</h2>
+<h2 id="dpo-limits">DPO is off-policy</h2>
 <p>The RLHF objective is an expectation under the policy, so it is on-policy. DPO never optimizes it by sampling. It solves it on paper in step 1, which assumes the reward is known for every possible response, and then fits that reward from a fixed dataset. RLHF has the same fitting step for its reward model, but then returns to the on-policy objective, samples from the current policy, and queries the reward model on whatever the policy produces. DPO stops after fitting, so its implicit reward, and therefore the policy, is constrained only on the responses in the dataset. The KL to the reference is also only implicit, inside <span class="nw">\(\hat r_\theta\).</span> Nothing during training measures it.</p>
 <figure>
 <svg viewBox="0 0 680 250" role="img" aria-label="The space of all responses. A small region holds the preference dataset, where DPO constrains the implicit reward. The policy moves over time out of that region into responses no one labelled, where nothing constrains it. RLHF samples from wherever the policy is and scores it with the reward model.">

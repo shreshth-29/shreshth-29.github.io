@@ -81,8 +81,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
-<li><a href="#blackbox">Why trained models are black boxes</a></li>
-<li><a href="#llms">Why it matters more for language models</a></li>
+<li><a href="#blackbox">Trained models as black boxes</a></li>
+<li><a href="#llms">The stakes for language models</a></li>
 <li><a href="#history">Earlier work on vision models</a></li>
 <li><a href="#grid">The residual stream</a></li>
 <li><a href="#directions">A concept is a direction</a></li>
@@ -90,14 +90,14 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#basis">The coordinates of h carry no meaning</a></li>
 <li><a href="#poly">Single neurons: polysemanticity</a></li>
 <li><a href="#superposition">Superposition</a></li>
-<li><a href="#toy">What the toy models showed</a></li>
-<li><a href="#why">Why would neurons be mixed?</a></li>
-<li><a href="#open">Is superposition the right explanation?</a></li>
+<li><a href="#toy">Results from toy models</a></li>
+<li><a href="#why">Mixed neurons</a></li>
+<li><a href="#open">Limits of the superposition story</a></li>
 <li><a href="#summary">Summary</a></li>
 </ol>
 </nav>
 
-<h2 id="blackbox">Why trained models are black boxes</h2>
+<h2 id="blackbox">Trained models as black boxes</h2>
 <p>Training a model is a loop. The model, a function \(f_\theta\) with parameters <span class="nw">\(\theta\),</span> takes some data \(x\) and produces an output. A loss function compares that output with what we wanted. The gradient of the loss tells us how to change \(\theta\) to make the loss smaller, we take a small step, and we repeat this millions of times.</p>
 
 <figure>
@@ -136,8 +136,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The loss only says what the model should output on the training data. It says nothing about how the model should get there, and many different internal solutions reach the same loss. The model learns whatever features reduce the loss, and those need not match the features we would have used. A well-known case is a set of pneumonia classifiers trained on chest X-rays. They could tell which hospital system an X-ray came from almost perfectly, and since pneumonia rates differed between hospitals, this was a useful cue for the loss. The models performed worse on X-rays from hospitals they had not seen <a class="cite" href="#ref-1">[1]</a>. In a deliberately constructed example, a husky versus wolf classifier trained on photos where every wolf stood in snow learned to detect snow <a class="cite" href="#ref-2">[2]</a>. In both cases the loss was low and the model had learned something other than what its designers meant.</p>
 <p>That gap between what we intended and what the model actually learned is what makes it a black box. Its weights are all visible, but they do not come with a description of the features they compute.</p>
 
-<h2 id="llms">Why it matters more for language models</h2>
-<p>A classifier outputs one label from a fixed list. A language model writes open-ended text, is used by millions of people, and is increasingly trusted to act on its own. Its failures are also behavioral rather than a wrong label: telling users what they want to hear, exploiting a flaw in its reward during RL training, or writing a chain of thought that does not match how it reached its answer (<a href="why-rl-part-3.html">Why RL? Part 3</a> covers the last one).</p>
+<h2 id="llms">The stakes for language models</h2>
+<p>A classifier outputs one label from a fixed list. A language model writes open-ended text, is used by millions of people, and is increasingly trusted to act on its own. Its failures are also behavioral rather than a wrong label: telling users what they want to hear, exploiting a flaw in its reward during RL training, or writing a chain of thought that does not match how it reached its answer (<a href="why-rl-part-3.html">RL for language models, Part 3</a> covers the last one).</p>
 <p>The usual way to check a model is to test its behavior. This works only if the model behaves the same way when it is being tested as when it is not. Anthropic reports that recent Claude models increasingly suspect that its safety scenarios are tests <a class="cite" href="#ref-3">[3]</a>. If good behavior can depend on recognizing a test, then behavior alone is not enough evidence, and we need to look at what the model represents internally. The goals of interpretability follow from this: audit a model for things like deception, detect problems before they show up in the output, steer the model by editing its internal state, and design training so that it learns the representations we want.</p>
 <p>Language models are also easier to study in one important way. Their output is text, which we can read and judge immediately. If we change something inside the model, the result is a sentence, and it is usually obvious whether the change did what we expected. In a vision model, the result of editing a feature map is often another feature map, or a small change in a class probability, which is much harder to interpret. Being able to run an experiment and read its result directly is a large part of why interpretability of language models has moved quickly.</p>
 
@@ -598,7 +598,7 @@ where \(A\) is the set with the concept and \(B\) the set without.</li>
 
 <p>Three concepts are recovered exactly from two numbers as long as only one is active. With two active, each reads 0.5 where the true value is 1. If \(A\) and \(B\) almost never appear together, that case is rare and the arrangement is worth it. This is superposition, storing more concepts than dimensions by letting their directions overlap. It can happen among the MLP neurons and equally in the residual stream, which has no neurons at all.</p>
 
-<h2 id="toy">What the toy models showed</h2>
+<h2 id="toy">Results from toy models</h2>
 <p>Anthropic's Toy Models of Superposition <a class="cite" href="#ref-19">[19]</a> trained small networks to do this compression and looked at what they learned. Each input \(x \in \mathbb{R}^n\) has \(n\) features, each zero with probability \(S\) (the sparsity) and otherwise uniform between 0 and 1. The network squeezes \(x\) into \(m \lt n\) dimensions and rebuilds it,</p>
 \[ h = W x, \qquad \hat{x} = \mathrm{ReLU}\big(W^\top h + b\big), \qquad W \in \mathbb{R}^{m \times n}, \]
 <p>with loss <span class="nw">\(\sum_i I_i\, (x_i - \hat{x}_i)^2\),</span> where \(I_i\) is the importance of feature <span class="nw">\(i\).</span> Writing \(W_i\) for column <span class="nw">\(i\),</span> the rebuilt feature is</p>
@@ -653,11 +653,11 @@ where \(A\) is the set with the concept and \(B\) the set without.</li>
 </ul>
 <p>This also separates two terms that are easy to confuse. Polysemanticity is an observation, that a neuron responds to several unrelated things. Superposition is a proposed cause, that the model stores more concepts than it has neurons or dimensions. Superposition implies polysemanticity, but the reverse does not hold, as the first toy showed: two concepts at right angles, no interference, and still a polysemantic neuron. A rotation can fix that kind of slant. It cannot fix superposition, which needs more directions than there are dimensions. This is why sparse autoencoders, the main tool for finding concepts in real models, learn tens of thousands to millions of directions for a 4,096-number <span class="nw">\(h\).</span></p>
 
-<h2 id="why">Why would neurons be mixed?</h2>
+<h2 id="why">Mixed neurons</h2>
 <p>The first argument is counting. Llama-3.1-8B has 14,336 neurons per MLP, about 460,000 in total, and the number of concepts a language model tracks looks far larger. Sparse autoencoders with millions of features keep finding sensible new ones <a class="cite" href="#ref-20">[20]</a>. The second is that the loss does not ask for clean neurons. In the first toy, read rows \(r\) and \(f\) would be just as useful and perfectly clean, and gradient descent has no preference between the two unless one has lower loss. When concepts are rarely active together, the overlapping arrangement fits more concepts into the same neurons, so it often does.</p>
 <p>There is also a pull the other way. ReLU is the model's only tool for an on or off decision and it acts on one neuron at a time, so the simplest clean detector is a single neuron whose read row lines up with the concept and whose bias sets the threshold. The result is a mix in which some neurons are clean and many are not.</p>
 
-<h2 id="open">Is superposition the right explanation?</h2>
+<h2 id="open">Limits of the superposition story</h2>
 <p>Superposition is the standard explanation for messy neurons, but it has not been shown directly in large models. In October 2026 Nick Cammarata, a co-author of the original Circuits work, argued that the messy neurons of early models came from ordinary, mostly fixable problems and from reading neurons the wrong way <a class="cite" href="#ref-21">[21]</a>. His reading treats the positive and negative sides of a neuron as separate units, ignores weak activations and clusters what remains. With it, his preliminary audit of Qwen3-32B reports that about 90% of neuron sides have one main job and only 2 to 4% are not understood, compared with about 1.7% of neurons explained by an automated project at OpenAI in 2023. He re-reads the cat and car neuron from InceptionV1 as detecting a shape the two share. He calls the essay a working hypothesis, and the figures depend on thresholds and compare different models and tools. The question is open.</p>
 
 <h2 id="summary">Summary</h2>

@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
 <h2 style="margin:2em 0 .3em;font-size:22px">LLM notes</h2>
 <p class="lede" style="font-size:16px;margin-bottom:14px">How a language model works, from attention and tokenization to the KV cache, context length, scaling laws, numerical precision and encoder models. Each page has a PDF version.</p>
 <ul class="list">
-<li><a class="item" href="notes/attention.html"><b>Attention and the decoder-only transformer</b><span>The three roles every token plays, the bilinear form, one head by hand, norms, the residual stream, the loss and batching.</span></a></li>
+<li><a class="item" href="notes/attention.html"><b>Attention and the decoder</b><span>Questions with click-to-open answers (why √d′, LayerNorm vs BatchNorm, heads, shapes), batching and padding, and the GPT-2 to Llama changes. Goes with the attention post.</span></a></li>
 <li><a class="item" href="notes/tokenization.html"><b>Tokenization</b><span>Pre-tokenization, bytes and UTF-8, BPE by hand, embeddings, masks, WordPiece, Unigram, special tokens, attention sinks, padding.</span></a></li>
 <li><a class="item" href="notes/position-encoding.html"><b>Position encoding</b><span>Position encoding derived from requirements: binary encoding, sin and cos pairs, the 10000 base, RoPE and NoPE.</span></a></li>
 <li><a class="item" href="notes/decoding.html"><b>Decoding and sampling</b><span>Temperature, greedy and beam search, top-k, top-p, min-p, a sampler in code, memory-bound decoding on an H100, speculative decoding.</span></a></li>

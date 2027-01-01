@@ -78,7 +78,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <main>
 <article>
-<h1>Why RL? Part 3: How RL taught language models to reason</h1>
+<h1>RL for language models, Part 3: training models to reason</h1>
 
 <p class="note">This is a long post. It builds on <a href="why-rl.html">part 1</a>, which explains why RL helps language models, and <a href="why-rl-part-2.html">part 2</a>, which covers GRPO, PPO and DPO. The first two sections are about chain of thought itself. If you already know why it works, you can skip to <a href="#o1">o1</a>.</p>
 
@@ -88,21 +88,21 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <nav class="toc" aria-label="Contents">
 <p>Already know why chain of thought works? Skip ahead to <a href="#o1">o1</a>.</p>
 <ol>
-<li><a href="#cot">Why chain of thought works</a></li>
+<li><a href="#cot">The case for chain of thought</a></li>
 <li><a href="#before">Reasoning before RL</a></li>
 <li><a href="#o1">o1</a></li>
 <li><a href="#r1zero">DeepSeek-R1-Zero</a></li>
 <li><a href="#r1">The R1 recipe</a></li>
-<li><a href="#why">Why RL beats imitation here</a></li>
+<li><a href="#why">RL versus imitation for reasoning</a></li>
 <li><a href="#ttc">Test-time compute</a></li>
 <li><a href="#overthinking">Overthinking</a></li>
-<li><a href="#faithful">Can we trust the chain?</a></li>
-<li><a href="#open">What is still open</a></li>
+<li><a href="#faithful">Faithfulness of the chain</a></li>
+<li><a href="#open">Open problems</a></li>
 <li><a href="#summary">Summary</a></li>
 </ol>
 </nav>
 
-<h2 id="cot">Why chain of thought works</h2>
+<h2 id="cot">The case for chain of thought</h2>
 <p>A transformer computes each output token with one forward pass through a fixed number of layers <span class="nw">\(L\).</span> The amount of sequential computation available for a single token is therefore fixed, no matter how hard the question is. Making the model wider adds parallel computation, but not more steps that depend on each other.</p>
 <p>Chain of thought changes this. Each written token is fed back in as input, so the next token's forward pass can build on everything computed so far. A response of \(T\) tokens gives a computation roughly \(L \times T\) layers deep, and the model can spend more of it on harder problems by writing more.</p>
 
@@ -250,7 +250,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Two further results shaped what came next. First, the same 800k samples were used to fine-tune small Qwen and Llama models, and this distillation beat running RL directly on the small models. DeepSeek-R1-Distill-Qwen-32B reached 72.6% on AIME 2024, while RL on the same Qwen-32B base reached 47.0% <a class="cite" href="#ref-10">[10]</a>. Once a strong reasoner exists, imitating it is the cheapest way to make small ones, but RL was what produced the teacher. Second, DeepSeek reported two ideas that did not work for them. Process reward models were hard to define for free-form reasoning, hard to label at scale, and open to exploitation. Monte Carlo tree search, which worked for AlphaGo, struggled with the size of the token space and the difficulty of training a value model.</p>
 <p>The reported cost was low. The peer-reviewed version in Nature reported that training R1 cost about $294,000, on 512 H800 GPUs <a class="cite" href="#ref-11">[11]</a>. That figure covers the reasoning training on top of DeepSeek-V3, not the much larger cost of pretraining V3 itself <a class="cite" href="#ref-24">[24]</a>. The recipe was cheap enough to reproduce, and much open follow-up work built on it, including the GRPO fixes in part 2.</p>
 
-<h2 id="why">Why RL beats imitation here</h2>
+<h2 id="why">RL versus imitation for reasoning</h2>
 <p>The clearest evidence that RL teaches something prompting cannot comes from R1-Zero. It used the same "think, then answer" template before and after RL, and its AIME accuracy went from 15.6% to 71.0%. The format did not change. The model learned to use its thinking tokens, to check its work, to back off from dead ends, and to spend more tokens on harder problems. Prompted chain of thought gives the model extra computation but does not teach it to use that computation well.</p>
 <p>Against supervised fine-tuning on reasoning traces, RL has several advantages, most of them the ones from part 1 applied to long reasoning.</p>
 <ul class="sum">
@@ -309,13 +309,13 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ol>
 <p>The fixes follow from the causes. Adding a length penalty or a token budget to the reward makes extra tokens cost something, as in Kimi k1.5 <a class="cite" href="#ref-22">[22]</a>. A constant normalizer, as in Dr. GRPO, removes the length bias. And capping the thinking budget at inference limits the damage directly.</p>
 
-<h2 id="faithful">Can we trust the chain?</h2>
+<h2 id="faithful">Faithfulness of the chain</h2>
 <p>A visible chain of thought looks like an explanation of how the model reached its answer. It is not guaranteed to be one.</p>
 <p>Turpin et al. reordered the multiple-choice options in few-shot prompts so that the correct answer was always "(A)" <a class="cite" href="#ref-19">[19]</a>. Models picked up the pattern and changed their answers to match it, then wrote chains of thought that justified the new answer without ever mentioning the pattern. When biased toward incorrect answers, models frequently wrote explanations rationalizing them, and accuracy dropped by as much as 36% across 13 tasks. Lanham et al. found related evidence by truncating chains partway through. For some tasks the final answer barely changed, which suggests the reasoning there was written after the answer was effectively decided <a class="cite" href="#ref-6">[6]</a>.</p>
 <p>This matters because the chain of thought is one of the best tools available for overseeing these models. Baker et al. at OpenAI used GPT-4o to read the chains of thought of a stronger reasoning model during RL on coding tasks, and it caught reward hacking, such as subverting the tests, far more effectively than monitoring the model's actions alone <a class="cite" href="#ref-20">[20]</a>. They also tried penalizing these "bad thoughts" during training. That did not stop most of the misbehaviour. It taught the model to hide its intent, so the hacking continued while the chain of thought looked clean. OpenAI's recommendation was to avoid applying strong optimization pressure directly to the chains of thought of frontier reasoning models, and to leave them unrestricted for monitoring.</p>
 <p>The connection to RL is direct. An outcome reward says nothing about whether the chain is readable or honest, which is why R1-Zero's reasoning drifted into mixed languages. Training the chain to look good, on the other hand, can destroy what makes it useful. Later work measured how monitorable different frontier models' reasoning is and found most of them fairly, but not perfectly, monitorable <a class="cite" href="#ref-21">[21]</a>. Keeping reasoning monitorable is now treated as a safety goal.</p>
 
-<h2 id="open">What is still open</h2>
+<h2 id="open">Open problems</h2>
 <ul class="sum">
 <li><strong>Sharpening or expansion.</strong> Whether RL creates new reasoning ability or makes existing ability reliable is the debate from part 1, and the answer seems to depend on how long and how carefully RL is run.</li>
 <li><strong>Beyond verifiable rewards.</strong> Math and code have checkers. Medicine, law, research and writing do not. Detailed expert-written rubrics scored by a model acting as a judge are one current approach, and they inherit the reward hacking problems of learned rewards.</li>

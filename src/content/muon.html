@@ -82,11 +82,11 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#valley">The setup: a narrow valley</a></li>
 <li><a href="#adam">Adam: a step of about η for every weight</a></li>
 <li><a href="#rotated">Rotate the valley</a></li>
-<li><a href="#muon">What Muon does</a></li>
-<li><a href="#data">Where coupling comes from</a></li>
-<li><a href="#matrix">From two weights to a weight matrix</a></li>
+<li><a href="#muon">The Muon update</a></li>
+<li><a href="#data">The source of coupling</a></li>
+<li><a href="#matrix">Scaling up to a weight matrix</a></li>
 <li><a href="#practice">Muon in practice</a></li>
-<li><a href="#mine">What I saw in my own runs</a></li>
+<li><a href="#mine">Results from my runs</a></li>
 <li><a href="#unsure">Food for thought</a></li>
 <li><a href="#summary">Summary</a></li>
 <li><a href="#appendix">Appendix I: why steep and flat are eigenvectors</a></li>
@@ -208,7 +208,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 \[ H^{-1} = \begin{pmatrix} 0.505 & -0.495 \\ -0.495 & 0.505 \end{pmatrix}, \qquad \Delta w = -H^{-1}\begin{pmatrix} 50.5 \\ 49.5 \end{pmatrix} = \begin{pmatrix} -1 \\ 0 \end{pmatrix}. \]
 <p>The ideal step moves \(w_1\) by \(-1\) and leaves \(w_2\) alone. It can do that because \(H^{-1}\) has off-diagonal entries. It uses <span class="nw">\(g_1\),</span> through the <span class="nw">\(-0.495\),</span> to cancel the part of \(g_2\) that came from \(w_1\)'s error.</p>
 
-<h3>Why Adam fails here</h3>
+<h3>Where Adam fails</h3>
 <p>Adam's step for \(w_2\) is <span class="nw">\(-\eta\, g_2/\sqrt{v_2}\).</span> It sees only <span class="nw">\(g_2 = 49.5\),</span> a large gradient, and moves \(w_2\) away from the value it should keep. The two weights keep pushing each other off their targets, so the optimizer cannot settle along the flat direction. And because \(g_1\) and \(g_2\) are about the same size, Adam divides both by about the same number. Its per-weight scaling does nothing useful here, and it behaves like plain gradient descent with a rescaled learning rate.</p>
 
 <figure>
@@ -247,7 +247,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </table></div>
 <p>The valley is the same, only rotated, and Adam crawls again. The ideal \(P\) here is <span class="nw">\(H^{-1}\),</span> which has large off-diagonal entries, and a diagonal \(P\) cannot represent it. Per-weight scaling can stretch along the axes, but it cannot rotate.</p>
 
-<h2 id="muon">What Muon does</h2>
+<h2 id="muon">The Muon update</h2>
 <p>Fixing the rotated valley needs a step in which each weight's update uses the other weights' gradients, a \(P\) with off-diagonal entries. Another way to say it is that the step should be normalized along the valley's own directions rather than along the axes. In coordinates \(a = (w_1 + w_2)/\sqrt2\) and <span class="nw">\(b = (w_1 - w_2)/\sqrt2\),</span> the rotated valley is aligned again, and dividing by the gradient's size along \(a\) and \(b\) separately would work, as Adam does in the aligned case. In a real network nobody knows that rotation, and computing \(H^{-1}\) for billions of weights is out of the question.</p>
 <p>Muon's answer, for one weight matrix at a time, is to take the directions from the update itself <a class="cite" href="#ref-1">[1]</a>. A layer's gradient is a matrix <span class="nw">\(G\),</span> and its singular value decomposition</p>
 \[ G = U\Sigma V^\top = \sum_i \sigma_i\, \mathbf{u}_i \mathbf{v}_i^\top \]
@@ -286,7 +286,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <tr><td>Muon, \(UV^\top\)</td><td class="num">1</td><td class="num">1</td><td>no single direction</td></tr>
 </table></div>
 
-<h3>Why equal strength helps</h3>
+<h3>The case for equal strength</h3>
 <p>In real layers the singular values of the gradient are very uneven. Keller Jordan observed that the updates SGD with momentum and Adam produce for transformer weight matrices have a very high condition number, so they are nearly low rank and dominated by a few directions <a class="cite" href="#ref-1">[1]</a>. A step that follows such an update spends almost all of its movement on those few loud directions. The quiet directions barely learn, and the loud ones cap the learning rate, which is the narrow valley again, now inside a matrix. Muon lifts every direction to the same strength, so quiet directions learn as fast as loud ones and no single direction caps <span class="nw">\(\eta\).</span> The intuition is that a direction is quiet mostly because the input pattern behind it is rare, not because it is unimportant.</p>
 
 <h3>The link to non-diagonal preconditioning</h3>
@@ -295,14 +295,14 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <h3>Computing it</h3>
 <p>An exact SVD every step would be too slow on GPUs, so Muon approximates \(UV^\top\) with about five iterations of a Newton-Schulz polynomial. Each iteration uses only matrix multiplications, so it runs fast in bfloat16 and costs a few percent of the step time. The polynomial leaves the directions alone and pushes every singular value toward 1. The result is approximate, with singular values roughly between 0.7 and 1.2, which works fine in practice. As with Adam, the step does not shrink near a minimum, since its singular values are 1 however small \(G\) is, so the learning-rate schedule has to do the slowing down.</p>
 
-<h2 id="data">Where coupling comes from</h2>
+<h2 id="data">The source of coupling</h2>
 <p>Coupling comes from the data. Take linear regression with two inputs, \(\hat y = w_1 x_1 + w_2 x_2\) and <span class="nw">\(L = \tfrac12\,\mathbb{E}\big[(\hat y - y)^2\big]\).</span> Differentiating twice gives</p>
 \[ H = \begin{pmatrix} \mathbb{E}[x_1^2] & \mathbb{E}[x_1 x_2] \\ \mathbb{E}[x_1 x_2] & \mathbb{E}[x_2^2] \end{pmatrix}. \]
 <p>The diagonal says how large each input is, and the off-diagonal says how much the two inputs occur together. The rotated valley is exactly the case \(\mathbb{E}[x_1^2] = \mathbb{E}[x_2^2] = 50.5\) and <span class="nw">\(\mathbb{E}[x_1 x_2] = 49.5\),</span> a correlation of 0.98.</p>
 <p>When two inputs nearly always appear together, the model cannot tell which weight caused an error. An error caused by a wrong \(w_1\) also shows up in <span class="nw">\(g_2\),</span> because \(x_2\) was present too. Only the sum \(w_1 + w_2\) is easy to learn, which is the steep direction. The difference \(w_1 - w_2\) is hard, because the data rarely separates the two inputs, which is the flat direction.</p>
 <p>The inputs to a layer in a real network are highly correlated. Features fire together, and tokens in similar contexts have similar embeddings. So the coupling sits mostly inside each weight matrix, among the weights that read the same input vector, and the Hessian is roughly block-diagonal by layer. That is the coupling Muon targets, one matrix at a time.</p>
 
-<h2 id="matrix">From two weights to a weight matrix</h2>
+<h2 id="matrix">Scaling up to a weight matrix</h2>
 <p>Take one linear layer in the middle of a network, <span class="nw">\(h = Wx\),</span> followed by everything else and a loss. By the chain rule, with \(\boldsymbol\delta = \partial L / \partial h\) the gradient arriving at the layer's output,</p>
 \[ \frac{\partial L}{\partial W_{ij}} = \delta_i\, x_j, \qquad G = \frac{\partial L}{\partial W} = \boldsymbol\delta\,\mathbf{x}^\top, \]
 <p>averaged over the batch. A gradient step changes the layer's output for an input \(\mathbf{x}\) by</p>
@@ -341,7 +341,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <h3>Results at scale</h3>
 <p>Keller Jordan introduced Muon in late 2024 through the NanoGPT speedrun, where switching from AdamW to Muon set a new record in October 2024 by training about 35% faster, and Muon stayed in every record set after that <a class="cite" href="#ref-1">[1]</a>. His blog post covers the design choices, the Newton-Schulz coefficients and the speedrun results in more detail <a class="cite" href="#ref-1">[1]</a>. Moonshot AI then scaled it up. They found two changes necessary at scale, adding weight decay and adjusting the per-parameter update scale, and in their scaling-law experiments Muon reached the same loss as AdamW with about 52% of the training FLOPs, roughly twice the compute efficiency <a class="cite" href="#ref-3">[3]</a>. Their later Kimi K2, a 1-trillion-parameter mixture-of-experts model, was pretrained on 15.5 trillion tokens with a Muon variant called MuonClip, which adds a clip on the attention query and key weights to prevent instability, and the run had no loss spikes <a class="cite" href="#ref-4">[4]</a>.</p>
 
-<h2 id="mine">What I saw in my own runs</h2>
+<h2 id="mine">Results from my runs</h2>
 <p>I compared the two optimizers in a much smaller setting, <a href="../projects/adamw-vs-muon.html">fine-tuning SmolLM2-135M on SST-2</a>, a sentiment classification task. Muon ran on the 210 block matrices with AdamW on the embedding, norms and head, against AdamW on everything, with three seeds for the main pair.</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>AdamW, lr 2e-5</th><th>Muon, lr 1e-3</th></tr>

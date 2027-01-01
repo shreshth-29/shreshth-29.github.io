@@ -83,15 +83,15 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <ol>
 <li><a href="#problem">The problem: un-mixing h</a></li>
 <li><a href="#sae">The sparse autoencoder</a></li>
-<li><a href="#sparsity">Why sparsity</a></li>
+<li><a href="#sparsity">Sparsity</a></li>
 <li><a href="#two">Two vectors per feature</a></li>
-<li><a href="#meaning">How features get their meaning</a></li>
-<li><a href="#found">What SAEs found</a></li>
+<li><a href="#meaning">Giving features a meaning</a></li>
+<li><a href="#found">Findings from SAEs</a></li>
 <li><a href="#transcoder">Transcoders: the rule, not the photo</a></li>
 <li><a href="#crosscoder">Crosscoders: diffing two models</a></li>
 <li><a href="#nla">Natural language autoencoders</a></li>
 <li><a href="#steering">Steering in detail</a></li>
-<li><a href="#limits">Where these tools fall short</a></li>
+<li><a href="#limits">Limitations</a></li>
 <li><a href="#summary">Summary</a></li>
 </ol>
 </nav>
@@ -315,7 +315,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <li><strong>Decoder columns are kept at length 1.</strong> Otherwise the SAE could shrink every \(f_i\) to dodge the penalty and lengthen the columns to compensate.</li>
 </ul>
 
-<h2 id="sparsity">Why sparsity</h2>
+<h2 id="sparsity">Sparsity</h2>
 <p>After training, each \(h\) becomes a code \(f\) in which only a handful of the 65,536 features are on.</p>
 
 <figure>
@@ -604,7 +604,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <p>Reading feature 1 with its own direction gives <span class="nw">\(d_1^\top h = 1.6\),</span> because \(d_2\) leaks 0.6 into it. The encoder row \(e_1 = (1, -0.75)\) is tilted to be at right angles to <span class="nw">\(d_2\),</span> so \(d_2\) contributes nothing and <span class="nw">\(e_1^\top h = 1.6 - 0.6 = 1\),</span> the true amount. Training tilts each encoder row this way to cancel the overlap from other features.</p>
 <p>The tilt is useful for measuring and harmful for writing. Adding \(e_1\) to \(h = 0\) gives <span class="nw">\((1, -0.75)\),</span> which the encoder reads as 1.56 of feature 1 and \(-0.94\) of feature 2, an unwanted push against feature 2. Adding \(d_1\) gives <span class="nw">\((1, 0)\),</span> which reads as exactly 1 of feature 1 and 0 of feature 2. The rule is to measure with the encoder and write with the decoder.</p>
 
-<h2 id="meaning">How features get their meaning</h2>
+<h2 id="meaning">Giving features a meaning</h2>
 <p>A feature's index means nothing. Feature 31,164 is a slot that training happened to fill with some direction, and its meaning has to be worked out from when it fires. There are two ways to do it.</p>
 
 <figure>
@@ -643,7 +643,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <tr><td>Dead and dense features</td><td>units that never fire, or fire on almost everything</td></tr>
 </table></div>
 
-<h2 id="found">What SAEs found</h2>
+<h2 id="found">Findings from SAEs</h2>
 <p><strong>Towards Monosemanticity</strong> <a class="cite" href="#ref-4">[4]</a> trained SAEs on the 512 MLP neurons of a one-layer transformer, over billions of tokens. The features were combinations of neurons that each responded to one thing, such as DNA sequences, legal language, HTTP requests, Hebrew text or nutrition statements, where the individual neurons had been polysemantic. Larger dictionaries split features into narrower ones.</p>
 <p><strong>Scaling Monosemanticity</strong> <a class="cite" href="#ref-5">[5]</a> trained SAEs with up to 34 million features on the middle-layer residual stream of Claude 3 Sonnet. The features were abstract. The Golden Gate Bridge feature fired on the bridge's name in many languages and on images of it, although the SAE was trained on text. There were features for code bugs, sycophantic praise, secrecy and deception. And the features were causal. Pinning the Golden Gate feature at a high value is how Golden Gate Claude was made. The authors also noted the limits: the dictionary is incomplete, many features in the largest SAE never fired, and the rebuild always leaves some error.</p>
 <p>For open models, Google DeepMind released Gemma Scope, a set of SAEs for every layer of the Gemma 2 models <a class="cite" href="#ref-6">[6]</a>.</p>
@@ -898,14 +898,14 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <figcaption>Steering a concept that lies on a circle. A straight push from Monday to Thursday cuts through the middle, which corresponds to no day, and the output becomes noise. Moving along the circle changes the day smoothly.</figcaption>
 </figure>
 
-<h2 id="limits">Where these tools fall short</h2>
+<h2 id="limits">Limitations</h2>
 <p>When the concept is known in advance, simple methods often match or beat SAEs. Google DeepMind's interpretability team tested whether SAE features help detect harmful intent in prompts written in styles the detector had not seen, expecting that "real concepts" would generalize better. A plain linear probe on the raw residual stream did better than probes built on SAE features <a class="cite" href="#ref-16">[16]</a>, and the team deprioritized SAE research. The AxBench benchmark found that prompting beat representation-based steering, and difference of means beat SAEs for detection <a class="cite" href="#ref-17">[17]</a>. A position paper reconciling these results argues that SAEs are for discovering concepts nobody thought to look for, while a supervised direction is better for acting on a concept you can already name <a class="cite" href="#ref-18">[18]</a>. SAE features are also not unique. A different dictionary size or random seed gives a different set, and features can absorb parts of each other, as when a general "starts with S" feature fails to fire on "snake" because a more specific feature has taken over that case.</p>
 
 <h2 id="summary">Summary</h2>
 <ul class="sum">
 <li><strong>The goal.</strong> Recover a large dictionary of concept directions and a sparse code for each \(h\) from activations alone.</li>
 <li><strong>Sparse autoencoder.</strong> A wide ReLU layer with a linear decoder, trained to rebuild \(h\) with a penalty on how many features are active. The linear decoder keeps each feature a direction.</li>
-<li><strong>Why sparsity.</strong> Many recipes rebuild the same <span class="nw">\(h\).</span> The penalty picks the shortest one and pulls the dictionary onto the spikes of the activation cloud, on the assumption that each token involves only a few concepts.</li>
+<li><strong>Sparsity.</strong> Many recipes rebuild the same <span class="nw">\(h\).</span> The penalty picks the shortest one and pulls the dictionary onto the spikes of the activation cloud, on the assumption that each token involves only a few concepts.</li>
 <li><strong>Two vectors.</strong> Measure a feature with its encoder row and write it with its decoder column.</li>
 <li><strong>Transcoders and crosscoders.</strong> Transcoders rebuild an MLP's output from its input, giving rules that chain into circuits. Crosscoders share one dictionary across two models or layers, giving a diff.</li>
 <li><strong>Steering.</strong> Add, ablate or clamp a direction. Ablation and clamping adapt to the current reading. Curved concepts need curved edits.</li>

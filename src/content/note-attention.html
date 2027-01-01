@@ -94,10 +94,8 @@ blockquote.aside{margin:1.2em 0}
 </style>
 <main>
 <article>
-<h1>Attention and the decoder-only transformer</h1>
-<p class="series">LLM notes, 1 of 12</p>
-<p>These notes build a decoder-only transformer (GPT, Llama) from one question: how does a word get to know its neighbours? The story comes first, with pictures. The math follows once the idea is clear, and the side questions (why LayerNorm, why not BatchNorm, why √d and so on) are collected at the end as click-to-open Q&amp;A.</p>
-
+<h1>Attention and the decoder: notes</h1>
+<p>Reference and interview notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here: notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
 <details class="more">
 <summary>Notation and shapes (open if a symbol is unclear)</summary>
 <div class="tw"><table class="tbl">
@@ -119,810 +117,13 @@ blockquote.aside{margin:1.2em 0}
 <p>The full output matrix of a layer is the \(n\) head blocks stacked vertically:</p>
 \[ W_O^{\text{full}} = \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} \in \mathbb{R}^{nd' \times d} = \mathbb{R}^{d \times d}. \]
 </details>
-
-<nav class="toc" aria-label="Contents">
-<ol>
-<li><a href="#problem">The problem</a></li>
-<li><a href="#context">Why context matters</a></li>
-<li><a href="#sideways">Sideways mixing</a></li>
-<li><a href="#delta">h becomes h + Δh</a></li>
-<li><a href="#qkv">Where the weights come from: query, key, value</a></li>
-<li><a href="#formula">The full formula</a></li>
-<li><a href="#mlp">Then the MLP</a></li>
-<li><a href="#stack">Layers, heads and the residual stream</a></li>
-<li><a href="#training">Generating text and training</a></li>
-<li><a href="#bilinear">The math view: the bilinear form</a></li>
-<li><a href="#cost">The cost of attention</a></li>
-<li><a href="#llama">From GPT-2 to Llama</a></li>
+<nav class="toc" aria-label="Contents"><ol>
 <li><a href="#qa">Questions</a></li>
-</ol>
-</nav>
-
-<h2 id="problem">1. The problem: predict the next word</h2>
-<p>A language model does one thing: given the words so far, guess the next one. "The cat sat on the" should end with something like "mat". For now, pretend every word is one token (the real split is in the <a href="tokenization.html">tokenization note</a>).</p>
-<p>The first step is easy. Look up each word in an embedding table and get a vector, <span class="nw">\(h_i = E[t_i] + P[i]\),</span> the word's vector plus a vector for its position. Then at the last position, turn that vector into a score for every word in the vocabulary and pick a likely one.</p>
-<p>The catch is that the vector for a word, fresh out of the table, knows only that word. It has no idea what came before it.</p>
-
-<h2 id="context">2. Why context matters: the "bank" problem</h2>
-<p>Take "He swam across the river to the bank". The vector for "bank" comes from a lookup, so it is exactly the same vector as in "the bank raised interest rates". One table entry has to cover both the riverside and the money meaning.</p>
-<figure>
-<svg viewBox="0 0 680 250" role="img" aria-label="Eight word boxes for He swam across the river to the bank, each with its own vector arrow h1 to h8. The vector for bank is the same whatever the sentence, so it is ambiguous between money and riverside.">
-<text class="t" x="20" y="24" style="font-size:15px">Before attention: each vector only knows its own word</text>
-<rect x="30" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="63.0" y="172.0" text-anchor="middle">He</text>
-<line class="v sg" x1="63" y1="146" x2="83.5" y2="89.6" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="63" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
-<rect x="110" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="143.0" y="172.0" text-anchor="middle">swam</text>
-<line class="v sg" x1="143" y1="146" x2="189.0" y2="107.4" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="143" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
-<rect x="190" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="223.0" y="172.0" text-anchor="middle">across</text>
-<line class="v sg" x1="223" y1="146" x2="212.6" y2="86.9" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="223" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
-<rect x="270" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="303.0" y="172.0" text-anchor="middle">the</text>
-<line class="v sg" x1="303" y1="146" x2="308.2" y2="86.2" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="303" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">4</tspan></text>
-<rect x="350" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="383.0" y="172.0" text-anchor="middle">river</text>
-<line class="v st" x1="383" y1="146" x2="413.0" y2="94.0" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<text class="tm" x="383" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">5</tspan></text>
-<rect x="430" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="463.0" y="172.0" text-anchor="middle">to</text>
-<line class="v sg" x1="463" y1="146" x2="442.5" y2="89.6" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="463" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">6</tspan></text>
-<rect x="510" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="543.0" y="172.0" text-anchor="middle">the</text>
-<line class="v sg" x1="543" y1="146" x2="548.2" y2="86.2" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="543" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">7</tspan></text>
-<rect x="590" y="150" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="t" x="623.0" y="172.0" text-anchor="middle">bank</text>
-<line class="v so" x1="623" y1="146" x2="623.0" y2="86.0" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
-<text class="tm" x="623" y="204" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">8</tspan></text>
-<text class="tm" x="617" y="62" text-anchor="end" style="fill:var(--orange)">money? riverside?</text>
-<text class="tm" x="340" y="236" text-anchor="middle">h8 is the same vector in "the bank raised rates" and in "swam to the bank": the embedding cannot tell them apart.</text>
-</svg>
-<figcaption>Each word becomes a vector <span class="nw">\(h_i\).</span> At this point "bank" is ambiguous, because its vector does not depend on the sentence.</figcaption>
-</figure>
-<p>To predict what comes after "bank" (maybe "and climbed out", not "and opened an account"), the model needs a vector for "bank" that has absorbed "swam" and "river". So every token needs to pull in information from the other tokens. That is the whole job of attention.</p>
-
-<h2 id="sideways">3. Sideways mixing, and why an MLP cannot do it</h2>
-<p>An MLP is a very powerful thing. Give it a vector and it can learn nearly any nonlinear function of that vector. But in a transformer the MLP is applied to each position separately, with the same weights. It takes \(h_i\) in and gives a new \(h_i\) out, and it never looks at <span class="nw">\(h_{i-1}\).</span></p>
-<figure>
-<svg viewBox="0 0 680 244" role="img" aria-label="Left: four tokens each go through their own MLP box with no connection between them. Right: one attention block where each token receives dashed lines from itself and every earlier token.">
-<text class="t" x="160" y="24" text-anchor="middle" style="font-size:15px">MLP: each token on its own</text>
-<rect x="40" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="65.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
-<rect x="40" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="65.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
-<rect x="110" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="135.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
-<rect x="110" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="135.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
-<rect x="180" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="205.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
-<rect x="180" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="205.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
-<rect x="250" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="275.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">4</tspan></text>
-<rect x="250" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="275.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">4</tspan></text>
-<rect x="40" y="112" width="50" height="40" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="65.0" y="137.0" text-anchor="middle">MLP</text>
-<line class="v sk" x1="65" y1="184" x2="65" y2="154" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<line class="v sk" x1="65" y1="110" x2="65" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="110" y="112" width="50" height="40" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="135.0" y="137.0" text-anchor="middle">MLP</text>
-<line class="v sk" x1="135" y1="184" x2="135" y2="154" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<line class="v sk" x1="135" y1="110" x2="135" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="180" y="112" width="50" height="40" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="205.0" y="137.0" text-anchor="middle">MLP</text>
-<line class="v sk" x1="205" y1="184" x2="205" y2="154" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<line class="v sk" x1="205" y1="110" x2="205" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="250" y="112" width="50" height="40" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="275.0" y="137.0" text-anchor="middle">MLP</text>
-<line class="v sk" x1="275" y1="184" x2="275" y2="154" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<line class="v sk" x1="275" y1="110" x2="275" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<text class="t" x="510" y="24" text-anchor="middle" style="font-size:15px">Attention: tokens read each other</text>
-<rect x="390" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="415.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
-<rect x="390" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="415.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">1</tspan></text>
-<rect x="460" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="485.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
-<rect x="460" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="485.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">2</tspan></text>
-<rect x="530" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="555.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
-<rect x="530" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="555.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">3</tspan></text>
-<rect x="600" y="186" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="625.0" y="206.0" text-anchor="middle">h<tspan baseline-shift="sub" font-size="72%">4</tspan></text>
-<rect x="600" y="52" width="50" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="625.0" y="72.0" text-anchor="middle">h′<tspan baseline-shift="sub" font-size="72%">4</tspan></text>
-<rect x="384" y="112" width="262" height="40" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="515.0" y="137.0" text-anchor="middle">attention</text>
-<line class="v sk" x1="415" y1="110" x2="415" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<line class="v sk" x1="485" y1="110" x2="485" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<line class="v sk" x1="555" y1="110" x2="555" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<line class="v sk" x1="625" y1="110" x2="625" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<path d="M415 184 C415 168 625 170 625 156" class="v st" style="stroke-width:1.6;opacity:.85" marker-end="url(#ah-teal)"/>
-<path d="M485 184 C485 168 625 170 625 156" class="v st" style="stroke-width:1.6;opacity:.85" marker-end="url(#ah-teal)"/>
-<path d="M555 184 C555 168 625 170 625 156" class="v st" style="stroke-width:1.6;opacity:.85" marker-end="url(#ah-teal)"/>
-<path d="M625 184 C625 168 625 170 625 156" class="v st" style="stroke-width:1.6;opacity:.85" marker-end="url(#ah-teal)"/>
-<text class="tm" x="520" y="232" text-anchor="middle" style="fill:var(--teal)">shown for h4: it reads h1, h2, h3 and itself</text>
-</svg>
-<figcaption>Left: MLPs work within each position. Right: attention moves information between positions. In a decoder, a token can only read itself and earlier tokens.</figcaption>
-</figure>
-<p>So we need a separate mechanism whose only purpose is <strong>sideways mixing</strong>: moving information across positions. That mechanism is attention, and in a transformer it is the only component that does this.</p>
-<p>A bit of history. Attention was first introduced by Bahdanau, Cho and Bengio in 2014 for machine translation with recurrent networks (an RNN encoder-decoder), where the decoder learned to look back at the relevant source words instead of squeezing the whole sentence into one vector <a href="https://arxiv.org/abs/1409.0473">[Bahdanau et al., 2014]</a>. The 2017 transformer paper, "Attention is all you need", dropped the recurrence and kept only attention <a href="https://arxiv.org/abs/1706.03762">[Vaswani et al., 2017]</a>.</p>
-
-<h2 id="delta">4. The idea: h becomes h + Δh</h2>
-<p>We do not want to throw the "bank" vector away. We want to <em>add</em> context to it:</p>
-\[ h_i \;\longrightarrow\; h_i + \Delta h_i \]
-<p>where \(\Delta h_i\) is built from the other tokens' vectors. The simplest choice is a weighted sum of them:</p>
-\[ \Delta h_1 = \alpha_{11} h_1 + \alpha_{12} h_2 + \alpha_{13} h_3 + \dots \]
-<p>and in general</p>
-\[ \Delta h_i = \sum_{j} \alpha_{ij}\, h_j . \]
-<p>Read \(\alpha_{ij}\) as "how much token \(i\) attends to token \(j\)". If \(\alpha_{ij}\) is large, a lot of \(h_j\) gets mixed into <span class="nw">\(h_i\).</span></p>
-<figure>
-<svg viewBox="0 0 680 264" role="img" aria-label="Eight word boxes with lines of varying thickness to a box labelled h plus delta h above bank. The line from river is thickest with weight 0.55, swam 0.18, bank itself 0.15, the rest near zero.">
-<text class="t" x="20" y="24" style="font-size:15px">Δh for "bank" is a weighted mix of the other vectors</text>
-<rect x="30" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="63.0" y="202.0" text-anchor="middle">He</text>
-<line class="v st" x1="63" y1="178" x2="620" y2="92" style="stroke-width:0.8;opacity:0.37"/>
-<text class="tm" x="63" y="232" text-anchor="middle">α = 0.02</text>
-<rect x="110" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="143.0" y="202.0" text-anchor="middle">swam</text>
-<line class="v st" x1="143" y1="178" x2="620" y2="92" style="stroke-width:2.8;opacity:0.53"/>
-<text class="tm" x="143" y="232" text-anchor="middle">α = 0.18</text>
-<rect x="190" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="223.0" y="202.0" text-anchor="middle">across</text>
-<line class="v st" x1="223" y1="178" x2="620" y2="92" style="stroke-width:1.1;opacity:0.39"/>
-<text class="tm" x="223" y="232" text-anchor="middle">α = 0.04</text>
-<rect x="270" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="303.0" y="202.0" text-anchor="middle">the</text>
-<line class="v st" x1="303" y1="178" x2="620" y2="92" style="stroke-width:0.8;opacity:0.37"/>
-<text class="tm" x="303" y="232" text-anchor="middle">α = 0.02</text>
-<rect x="350" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="383.0" y="202.0" text-anchor="middle">river</text>
-<line class="v st" x1="383" y1="178" x2="620" y2="92" style="stroke-width:7.2;opacity:0.90"/>
-<text class="tm" x="383" y="232" text-anchor="middle">α = 0.55</text>
-<rect x="430" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="463.0" y="202.0" text-anchor="middle">to</text>
-<line class="v st" x1="463" y1="178" x2="620" y2="92" style="stroke-width:0.8;opacity:0.37"/>
-<text class="tm" x="463" y="232" text-anchor="middle">α = 0.02</text>
-<rect x="510" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="543.0" y="202.0" text-anchor="middle">the</text>
-<line class="v st" x1="543" y1="178" x2="620" y2="92" style="stroke-width:0.8;opacity:0.37"/>
-<text class="tm" x="543" y="232" text-anchor="middle">α = 0.02</text>
-<rect x="590" y="180" width="66" height="34" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="t" x="623.0" y="202.0" text-anchor="middle">bank</text>
-<line class="v st" x1="623" y1="178" x2="620" y2="92" style="stroke-width:2.4;opacity:0.50"/>
-<text class="tm" x="623" y="232" text-anchor="middle">α = 0.15</text>
-<rect x="560" y="52" width="120" height="40" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="620.0" y="77.0" text-anchor="middle">h + Δh</text>
-<text class="tm" x="540" y="66" text-anchor="end">bank, now "riverside"</text>
-<text class="tm" x="340" y="254" text-anchor="middle">Line thickness is the weight α. The weights are illustrative; they sum to 1.</text>
-</svg>
-<figcaption>For "bank", a good set of weights puts most of the mass on "river" and some on "swam", so the updated vector leans toward the riverside meaning.</figcaption>
-</figure>
-<p>Two questions are left. How does the model decide the weights \(\alpha_{ij}\)? And should it really mix in the raw vector <span class="nw">\(h_j\),</span> or something computed from it? Both are answered by the same trick.</p>
-
-<h2 id="qkv">5. Where the weights come from: query, key and value</h2>
-<p>To fill in <span class="nw">\(\Delta h_i\),</span> token \(i\) needs two things:</p>
-<ol>
-<li>a relevance score \(s_{ij}\) for each earlier token \(j\) (where to look),</li>
-<li>a choice of what to bring back from token <span class="nw">\(j\).</span></li>
-</ol>
-<p>The transformer gets both by giving every token three roles, each computed by its own learned matrix.</p>
-<figure>
-<svg viewBox="0 0 680 248" role="img" aria-label="One token vector x j goes through three matrices W Q, W K and W V to give a query, what am I looking for, a key, what do I offer as a match, and a value, what do I hand over if picked.">
-<rect x="20" y="96" width="90" height="46" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.8"/><text class="t" x="65.0" y="115.0" text-anchor="middle">x<tspan baseline-shift="sub" font-size="72%">j</tspan></text><text class="tm" x="65.0" y="133.0" text-anchor="middle">one token</text>
-<line class="v sb" x1="112" y1="119" x2="196" y2="49" marker-end="url(#ah-blue)" style="stroke-width:1.8"/>
-<rect x="198" y="30" width="62" height="38" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/><text class="t" x="229.0" y="54.0" text-anchor="middle">W<tspan baseline-shift="sub" font-size="72%">Q</tspan></text>
-<line class="v sb" x1="262" y1="49" x2="300" y2="49" marker-end="url(#ah-blue)" style="stroke-width:1.8"/>
-<rect x="302" y="30" width="110" height="38" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/><text class="t" x="357.0" y="54.0" text-anchor="middle">query q<tspan baseline-shift="sub" font-size="72%">j</tspan></text>
-<text class="tm" x="424" y="54">"what am I looking for?"</text>
-<line class="v st" x1="112" y1="119" x2="196" y2="119" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="198" y="100" width="62" height="38" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="229.0" y="124.0" text-anchor="middle">W<tspan baseline-shift="sub" font-size="72%">K</tspan></text>
-<line class="v st" x1="262" y1="119" x2="300" y2="119" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="302" y="100" width="110" height="38" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="357.0" y="124.0" text-anchor="middle">key k<tspan baseline-shift="sub" font-size="72%">j</tspan></text>
-<text class="tm" x="424" y="124">"what do I offer as a match?"</text>
-<line class="v so" x1="112" y1="119" x2="196" y2="189" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
-<rect x="198" y="170" width="62" height="38" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="t" x="229.0" y="194.0" text-anchor="middle">W<tspan baseline-shift="sub" font-size="72%">V</tspan></text>
-<line class="v so" x1="262" y1="189" x2="300" y2="189" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
-<rect x="302" y="170" width="110" height="38" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="t" x="357.0" y="194.0" text-anchor="middle">value v<tspan baseline-shift="sub" font-size="72%">j</tspan></text>
-<text class="tm" x="424" y="194">"what do I hand over if picked?"</text>
-<text class="tm" x="340" y="236" text-anchor="middle">Same vector, three different jobs, so three different learned projections.</text>
-</svg>
-<figcaption>Every token plays three roles. When it is the one looking, it uses its query. When it is being looked at, it offers its key for matching and its value as content.</figcaption>
-</figure>
-<div class="tw"><table class="tbl">
-<tr><th>Vector</th><th>Plain meaning</th><th>Example</th></tr>
-<tr><td><strong>Query</strong> \(q_i = x_i W_Q\)</td><td>what I am looking for</td><td>"an adjective"</td></tr>
-<tr><td><strong>Key</strong> \(k_j = x_j W_K\)</td><td>what I offer as a match</td><td>"I am an adjective"</td></tr>
-<tr><td><strong>Value</strong> \(v_j = x_j W_V\)</td><td>what I pass on if I am selected (my content)</td><td>its content, e.g. the word itself ("<em>red</em>")</td></tr>
-</table></div>
-<p>The score is how well my question matches your offer, a dot product:</p>
-\[ s_{ij} = q_i \cdot k_j \]
-<p>and what comes back is your value, weighted by that match. So the sum we want has the shape</p>
-\[ \Delta h_i \;\propto\; \sum_j (q_i \cdot k_j)\; v_j \]
-<p>(the real weights are normalized first, in the next section).</p>
-
-<h3>A translator by hand</h3>
-<blockquote class="aside"><em>"My language model tells me the next word should be an adjective. Find me an adjective in the input."</em></blockquote>
-<p>If you were programming a translator by hand, you would:</p>
-<ol>
-<li><strong>find</strong> the input word that is most likely an adjective (the scores and softmax: the attention function),</li>
-<li><strong>look up</strong> that word (the weighted average of values),</li>
-<li><strong>translate</strong> it, e.g. with a dictionary (the output projection, and later the MLP).</li>
-</ol>
-<p>An attention head is a <em>continuous</em> version of these three steps.</p>
-
-<h3>Why three different matrices?</h3>
-<p>Why not just use \(x\) itself for all three, and score with \(x_i \cdot x_j\)? Because the three jobs are different.</p>
-<ul class="sum">
-<li><strong>Query vs key.</strong> The question and the answer are different things. A verb looking for its subject asks "where is a noun?", and the noun's answer is "I am a noun". With \(x_i \cdot x_j\) a token can only find tokens similar to itself, the score is symmetric ("sat looks at cat" would equal "cat looks at sat"), and each token mostly likes itself. Separate \(W_Q\) and \(W_K\) fix all three.</li>
-<li><strong>Key vs value.</strong> The key is what a source is <em>matched on</em>; the value is what it <em>hands over</em>. The adjective is found because its key says "I am an adjective", but what comes back is its content (which adjective it is), which the key may not contain at all.</li>
-<li><strong>Value vs output.</strong> What is read from the source should be written to a different place in the destination, so it does not scramble the destination's own identity. That is <span class="nw">\(W_O\),</span> which comes up with the formula.</li>
-</ul>
-<p>There is also a neat math way to see this, as a sum of learned matching rules. It is in the collapsible <a href="#bilinear">bilinear form section</a>.</p>
-
-<h3>A soft dictionary lookup</h3>
-<p>A Python dictionary is the hard version of the same three steps:</p>
-<div class="tw"><table class="tbl">
-<tr><th></th><th>Dictionary <code>d[q]</code></th><th>Attention</th></tr>
-<tr><td>Compare</td><td>the query must <em>equal</em> one key</td><td>the query is scored against <em>every</em> key, \(q_i \cdot k_j\)</td></tr>
-<tr><td>Select</td><td>exactly one entry</td><td>softmax weights <span class="nw">\(a_{ij}\),</span> summing to 1</td></tr>
-<tr><td>Return</td><td>that entry's value</td><td>the weighted average \(\sum_j a_{ij} v_j\)</td></tr>
-<tr><td>Learnable?</td><td>no</td><td>yes: \(W_Q, W_K, W_V\) are trained by gradient descent</td></tr>
-</table></div>
-<p>When one score dominates, the softmax is nearly one-hot and attention behaves like an exact lookup. When scores are close, it returns a blend.</p>
-<div class="tw"><table class="tbl">
-<tr><th>Translator step</th><th>Matrices</th></tr>
-<tr><td>1. find the adjective</td><td><span class="nw">\(W_Q\),</span> <span class="nw">\(W_K\),</span> softmax</td></tr>
-<tr><td>2. look it up</td><td><span class="nw">\(W_V\),</span> weights \(a_{ij}\)</td></tr>
-<tr><td>3. write it into my own vector</td><td>\(W_O\)</td></tr>
-</table></div>
-<p>The real "translation" (dictionary knowledge) is mostly done by the MLP after attention; \(W_O\) only decides where in the destination's stream the result is written.</p>
-
-<h3>Toy example: "if I am a verb, look for a noun"</h3>
-<p>Let the four coordinates of a word vector mean (noun, verb, determiner, plural), with</p>
-\[ E[\text{the}] = (0,0,1,0) \]
-\[ E[\text{cat}] = (1,0,0,0) \]
-\[ E[\text{dogs}] = (1,0,0,1) \]
-\[ E[\text{sat}] = (0,1,0,0) \]
-<p>Give the head a one-dimensional query that reads the verb coordinate, <span class="nw">\(u = (0,1,0,0)\),</span> and a key that reads the noun coordinate, <span class="nw">\(v = (4,0,0,0)\).</span> So \(q = x \cdot u\) and <span class="nw">\(k = x \cdot v\).</span></p>
-<div class="tw"><table class="tbl">
-<tr><th>Word</th><th>query \(E[t] \cdot u\)</th><th>key \(E[t] \cdot v\)</th></tr>
-<tr><td>the</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td>cat</td><td class="num">0</td><td class="num">4</td></tr>
-<tr><td>dogs</td><td class="num">0</td><td class="num">4</td></tr>
-<tr><td>sat</td><td class="num">1</td><td class="num">0</td></tr>
-</table></div>
-<p>The query of "sat" is 1, "I am looking for a noun"; the keys of "cat" and "dogs" are 4, "I am a noun". A pair scores only if both filters pass. Out of 16 pairs, only (sat, cat) and (sat, dogs) get score 4. Everything else is 0. The plural coordinate is never read, so the head is blind to it when <em>matching</em>.</p>
-<p>The value is a separate choice. If \(W_V\) reads the (noun, plural) coordinates, then "sat" finds its subject through the key and gets back whether that subject is plural through the value, even though the matching ignored plurality. That is exactly the key versus value split.</p>
-<p>On "the cat sat": position 3 has scores <span class="nw">\((0, 4, 0)\),</span> giving attention <span class="nw">\((0.018, 0.965, 0.018)\).</span> Position 2 has scores <span class="nw">\((0, 0)\),</span> giving <span class="nw">\((0.5, 0.5)\):</span> nothing matched, so the row is flat, not empty.</p>
-<h2 id="formula">6. The full formula</h2>
-<h3>Per token</h3>
-<p>Each token computes its three vectors:</p>
-\[ q_i = x_i W_Q \quad (1 \times d') \]
-\[ k_j = x_j W_K \quad (1 \times d') \]
-\[ v_j = x_j W_V \quad (1 \times d') \]
-<p>The raw score of token \(i\) for token \(j\) is</p>
-\[ s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d'}} . \]
-<p>Raw scores can be negative and do not sum to 1, so they go through a softmax over the allowed positions, <span class="nw">\(j \le i\):</span></p>
-\[ a_{ij} = \frac{e^{s_{ij}}}{\sum_{l \le i} e^{s_{il}}} \]
-<p>Now the weights are positive and sum to 1, so the result is a proper weighted average and its size does not blow up with the number of tokens. The mixture of values is</p>
-\[ z_i = \sum_{j \le i} a_{ij}\, v_j \quad (1 \times d') \]
-<p>and \(W_O\) writes it back into the stream at full width:</p>
-\[ h_i = z_i W_O \quad (1 \times d) \]
-<p>Note \(j \le i\) includes the token itself.</p>
-
-<h3>Why divide by √d′</h3>
-<p>If the entries of \(q\) and \(k\) are independent with mean 0 and variance 1, then each product \(q_r k_r\) has variance 1, and the sum of \(d'\) of them has variance <span class="nw">\(d'\).</span> The mean stays 0, so what grows is the <em>spread</em>: scores land around <span class="nw">\(\pm\sqrt{d'}\),</span> about \(\pm 8\) for <span class="nw">\(d' = 64\).</span></p>
-<p>That matters because the softmax is not scale-free. It exponentiates score <em>differences</em>, and big differences push it into a flat region where its output barely reacts to its input.</p>
-<figure>
-<svg viewBox="0 0 680 250" role="img" aria-label="Softmax weight of the winning token as a function of the score gap with two tokens. It rises steeply from 0.5 at gap 0 and is flat beyond a gap of about 5, where the gradient is nearly zero.">
-<line class="ax" x1="70" y1="200" x2="490" y2="200"/><line class="ax" x1="70" y1="30" x2="70" y2="200"/>
-<rect x="245.0" y="30" width="245.0" height="170" style="fill:var(--orange);opacity:.08"/>
-<polyline class="v sb" points="70.0,200.0 73.5,191.5 77.0,183.1 80.5,174.7 84.0,166.4 87.5,158.4 91.0,150.5 94.5,142.8 98.0,135.4 101.5,128.3 105.0,121.4 108.5,114.9 112.0,108.7 115.5,102.8 119.0,97.3 122.5,92.0 126.0,87.1 129.5,82.5 133.0,78.2 136.5,74.2 140.0,70.5 143.5,67.1 147.0,63.9 150.5,61.0 154.0,58.3 157.5,55.8 161.0,53.5 164.5,51.4 168.0,49.5 171.5,47.7 175.0,46.1 178.5,44.7 182.0,43.3 185.5,42.1 189.0,41.0 192.5,40.0 196.0,39.0 199.5,38.2 203.0,37.4 206.5,36.7 210.0,36.1 213.5,35.5 217.0,35.0 220.5,34.6 224.0,34.1 227.5,33.7 231.0,33.4 234.5,33.1 238.0,32.8 241.5,32.5 245.0,32.3 248.5,32.1 252.0,31.9 255.5,31.7 259.0,31.5 262.5,31.4 266.0,31.3 269.5,31.1 273.0,31.0 276.5,30.9 280.0,30.8 283.5,30.8 287.0,30.7 290.5,30.6 294.0,30.6 297.5,30.5 301.0,30.5 304.5,30.4 308.0,30.4 311.5,30.3 315.0,30.3 318.5,30.3 322.0,30.3 325.5,30.2 329.0,30.2 332.5,30.2 336.0,30.2 339.5,30.2 343.0,30.1 346.5,30.1 350.0,30.1 353.5,30.1 357.0,30.1 360.5,30.1 364.0,30.1 367.5,30.1 371.0,30.1 374.5,30.1 378.0,30.1 381.5,30.0 385.0,30.0 388.5,30.0 392.0,30.0 395.5,30.0 399.0,30.0 402.5,30.0 406.0,30.0 409.5,30.0 413.0,30.0 416.5,30.0 420.0,30.0 423.5,30.0 427.0,30.0 430.5,30.0 434.0,30.0 437.5,30.0 441.0,30.0 444.5,30.0 448.0,30.0 451.5,30.0 455.0,30.0 458.5,30.0 462.0,30.0 465.5,30.0 469.0,30.0 472.5,30.0 476.0,30.0 479.5,30.0 483.0,30.0 486.5,30.0 490.0,30.0"/>
-<circle cx="70.0" cy="200.0" r="4" class="fb"/>
-<text class="tm" x="70.0" y="218" text-anchor="middle">0</text>
-<circle cx="105.0" cy="121.4" r="4" class="fb"/>
-<text class="tm" x="105.0" y="218" text-anchor="middle">1</text>
-<circle cx="140.0" cy="70.5" r="4" class="fb"/>
-<text class="tm" x="140.0" y="218" text-anchor="middle">2</text>
-<circle cx="245.0" cy="32.3" r="4" class="fb"/>
-<text class="tm" x="245.0" y="218" text-anchor="middle">5</text>
-<circle cx="420.0" cy="30.0" r="4" class="fb"/>
-<text class="tm" x="420.0" y="218" text-anchor="middle">10</text>
-<text class="tm" x="280.0" y="238" text-anchor="middle">score gap between two tokens</text>
-<text class="tm" x="60" y="36" text-anchor="end">1.0</text><text class="tm" x="60" y="200" text-anchor="end">0.5</text>
-<text class="tm" x="367.5" y="160" text-anchor="middle" style="fill:var(--orange)">saturated: flat, gradient ≈ 0</text>
-<text class="tm" x="510" y="60">weight of the winner</text><text class="tm" x="510" y="78">= 1 / (1 + e^(−gap))</text>
-<text class="tm" x="510" y="116">gap 0 → 0.50</text><text class="tm" x="510" y="134">gap 1 → 0.73</text><text class="tm" x="510" y="152">gap 2 → 0.88</text><text class="tm" x="510" y="170">gap 5 → 0.993</text><text class="tm" x="510" y="188">gap 10 → 0.99995</text>
-</svg>
-<figcaption>With two tokens the softmax depends only on the gap between their scores. Nudging the gap by 1 moves the weight by 0.23 at gap 0 but by 0.00003 at gap 10. The gradient is exactly that response, so in the flat part learning stalls.</figcaption>
-</figure>
-<p>Scaling a quantity by \(c\) multiplies its variance by <span class="nw">\(c^2\),</span> so dividing by \(\sqrt{d'}\) brings the variance back to</p>
-\[ \frac{d'}{(\sqrt{d'})^2} = 1 . \]
-<p>Dividing by \(d'\) instead would give variance <span class="nw">\(1/d'\):</span> scores near 0, uniform attention, unable to focus. The full worked example of a head locked on the wrong token is in the <a href="#qa-sqrt">Q&amp;A</a>.</p>
-
-<h3>All tokens at once, in matrices</h3>
-<p>Stack the token vectors as rows of <span class="nw">\(X\):</span></p>
-\[ Q = XW_Q \]
-\[ K = XW_K \]
-\[ V = XW_V \]
-\[ S = \frac{QK^\top}{\sqrt{d'}} \quad (T \times T) \]
-<p>Token \(i\) must not attend to <span class="nw">\(j > i\),</span> because when generating, the future does not exist yet. The mask is added to the scores, before the softmax:</p>
-\[ M_{ij} = \begin{cases} 0 & j \le i \\ -\infty & j > i \end{cases} \]
-\[ A = \operatorname{softmax}_{\text{rows}}(S + M) \]
-<p>Since <span class="nw">\(e^{-\infty} = 0\),</span> the result has \(A_{ij} = 0\) for <span class="nw">\(j > i\).</span> \(A\) is lower triangular, and every row sums to 1.</p>
-<figure>
-<svg viewBox="0 0 680 280" role="img" aria-label="A four by four grid of attention weights for the cat sat on. The upper triangle is masked. Each row sums to one; the row for sat puts 0.83 on cat.">
-<text class="t" x="20" y="22" style="font-size:15px">Scores s(i, j) = q(i) · k(j), then the mask, then a softmax per row</text>
-<text class="tm" x="173.0" y="50" text-anchor="middle">k: the</text>
-<text class="tm" x="219.0" y="50" text-anchor="middle">k: cat</text>
-<text class="tm" x="265.0" y="50" text-anchor="middle">k: sat</text>
-<text class="tm" x="311.0" y="50" text-anchor="middle">k: on</text>
-<text class="tm" x="140" y="87.0" text-anchor="end">q: the</text>
-<rect x="150" y="60" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.97"/><text class="t" x="172.0" y="87.0" text-anchor="middle" style="font-size:12.5px">1.00</text>
-<rect x="196" y="60" width="43" height="43" rx="5" style="fill:var(--grid)"/><text class="tm" x="218.0" y="87.0" text-anchor="middle">−∞</text>
-<rect x="242" y="60" width="43" height="43" rx="5" style="fill:var(--grid)"/><text class="tm" x="264.0" y="87.0" text-anchor="middle">−∞</text>
-<rect x="288" y="60" width="43" height="43" rx="5" style="fill:var(--grid)"/><text class="tm" x="310.0" y="87.0" text-anchor="middle">−∞</text>
-<text class="tm" x="140" y="133.0" text-anchor="end">q: cat</text>
-<rect x="150" y="106" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.35"/><text class="t" x="172.0" y="133.0" text-anchor="middle" style="font-size:12.5px">0.27</text>
-<rect x="196" y="106" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.74"/><text class="t" x="218.0" y="133.0" text-anchor="middle" style="font-size:12.5px">0.73</text>
-<rect x="242" y="106" width="43" height="43" rx="5" style="fill:var(--grid)"/><text class="tm" x="264.0" y="133.0" text-anchor="middle">−∞</text>
-<rect x="288" y="106" width="43" height="43" rx="5" style="fill:var(--grid)"/><text class="tm" x="310.0" y="133.0" text-anchor="middle">−∞</text>
-<text class="tm" x="140" y="179.0" text-anchor="end">q: sat</text>
-<rect x="150" y="152" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.18"/><text class="t" x="172.0" y="179.0" text-anchor="middle" style="font-size:12.5px">0.08</text>
-<rect x="196" y="152" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.83"/><text class="t" x="218.0" y="179.0" text-anchor="middle" style="font-size:12.5px">0.83</text>
-<rect x="242" y="152" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.20"/><text class="t" x="264.0" y="179.0" text-anchor="middle" style="font-size:12.5px">0.09</text>
-<rect x="288" y="152" width="43" height="43" rx="5" style="fill:var(--grid)"/><text class="tm" x="310.0" y="179.0" text-anchor="middle">−∞</text>
-<text class="tm" x="140" y="225.0" text-anchor="end">q: on</text>
-<rect x="150" y="198" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.19"/><text class="t" x="172.0" y="225.0" text-anchor="middle" style="font-size:12.5px">0.08</text>
-<rect x="196" y="198" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.20"/><text class="t" x="218.0" y="225.0" text-anchor="middle" style="font-size:12.5px">0.10</text>
-<rect x="242" y="198" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.68"/><text class="t" x="264.0" y="225.0" text-anchor="middle" style="font-size:12.5px">0.66</text>
-<rect x="288" y="198" width="43" height="43" rx="5" style="fill:var(--blue);opacity:0.26"/><text class="t" x="310.0" y="225.0" text-anchor="middle" style="font-size:12.5px">0.16</text>
-<text class="tm" x="242" y="264" text-anchor="middle">each row sums to 1</text>
-<text class="tm" x="390" y="96">Upper triangle: the future.</text><text class="tm" x="390" y="114">Masked to −∞ before the softmax,</text><text class="tm" x="390" y="132">so its weight is exactly 0.</text>
-<text class="tm" x="390" y="170">Row "sat" puts 0.83 on "cat":</text><text class="tm" x="390" y="188">the verb found its subject.</text>
-</svg>
-<figcaption>The attention matrix \(A\) for four tokens, with made-up scores. Rows are the tokens doing the looking, columns the tokens being looked at.</figcaption>
-</figure>
-<p>Then the whole head is one chain of matrix products:</p>
-\[ \underbrace{A}_{T \times T}\;\underbrace{X}_{T \times d}\;\underbrace{W_V}_{d \times d'}\;\underbrace{W_O}_{d' \times d} = \underbrace{H}_{T \times d} \]
-<p>This is the famous formula from the 2017 paper, with the mask written in:</p>
-<figure>
-<svg viewBox="0 0 680 180" role="img" aria-label="Flow of the attention formula: Q times K transpose, divided by root d prime, plus the mask, softmax per row to give A, times V, giving Z.">
-<rect x="14" y="70" width="70" height="44" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t" x="49.0" y="88.0" text-anchor="middle">Q</text><text class="tm" x="49.0" y="106.0" text-anchor="middle">T × d′</text>
-<rect x="98" y="70" width="70" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="133.0" y="88.0" text-anchor="middle">Kᵀ</text><text class="tm" x="133.0" y="106.0" text-anchor="middle">d′ × T</text>
-<line class="v sk" x1="170" y1="92" x2="196" y2="92" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="198" y="70" width="92" height="44" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:2"/><text class="t" x="244.0" y="88.0" text-anchor="middle">QKᵀ / √d′</text><text class="tm" x="244.0" y="106.0" text-anchor="middle">T × T scores</text>
-<line class="v sk" x1="292" y1="92" x2="316" y2="92" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="318" y="70" width="70" height="44" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:2"/><text class="t" x="353.0" y="88.0" text-anchor="middle">+ mask</text><text class="tm" x="353.0" y="106.0" text-anchor="middle">−∞ above</text>
-<line class="v sk" x1="390" y1="92" x2="414" y2="92" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="416" y="70" width="90" height="44" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:2"/><text class="t" x="461.0" y="88.0" text-anchor="middle">softmax</text><text class="tm" x="461.0" y="106.0" text-anchor="middle">per row → A</text>
-<line class="v sk" x1="508" y1="92" x2="532" y2="92" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="534" y="70" width="56" height="44" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="562.0" y="88.0" text-anchor="middle">× V</text><text class="tm" x="562.0" y="106.0" text-anchor="middle">T × d′</text>
-<line class="v sk" x1="592" y1="92" x2="612" y2="92" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="614" y="70" width="56" height="44" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="642.0" y="88.0" text-anchor="middle">Z</text><text class="tm" x="642.0" y="106.0" text-anchor="middle">T × d′</text>
-<text class="tm" x="243" y="40" text-anchor="middle">where to look</text><line class="ax" x1="14" y1="48" x2="506" y2="48"/>
-<text class="tm" x="602" y="40" text-anchor="middle">what comes back</text><line class="ax" x1="534" y1="48" x2="670" y2="48"/>
-<text class="t" x="340" y="160" text-anchor="middle">Attention(Q, K, V) = softmax( QKᵀ / √d′ + M ) V</text>
-</svg>
-<figcaption>\(Q\) and \(K\) decide where to look. \(V\) decides what comes back. The softmax is the only nonlinear step.</figcaption>
-</figure>
-
-<details class="more">
-<summary>Worked example: one head by hand</summary>
-\[ X = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix} \]
-\[ W_Q = W_O = I \]
-\[ W_K = \begin{bmatrix} 0 & -1 \\ 2 & 0 \end{bmatrix} \]
-\[ W_V = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \]
-<p>(Skipping the \(\sqrt{d'}\) division to keep the arithmetic clean.)</p>
-\[ Q = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix} \]
-\[ K = XW_K = \begin{bmatrix} 0 & -1 \\ 2 & 0 \\ 2 & -1 \end{bmatrix} \]
-\[ V = XW_V = \begin{bmatrix} 0 & 1 \\ 1 & 0 \\ 1 & 1 \end{bmatrix} \]
-\[ S = QK^\top = \begin{bmatrix} 0 & 2 & 2 \\ -1 & 0 & -1 \\ -1 & 2 & 1 \end{bmatrix} \]
-\[ S + M = \begin{bmatrix} 0 & -\infty & -\infty \\ -1 & 0 & -\infty \\ -1 & 2 & 1 \end{bmatrix} \]
-<p>Row 3 of the softmax: <span class="nw">\(e^{-1} = 0.368\),</span> <span class="nw">\(e^{2} = 7.389\),</span> <span class="nw">\(e^{1} = 2.718\),</span> sum <span class="nw">\(= 10.475\).</span></p>
-\[ A = \begin{bmatrix} 1 & 0 & 0 \\ 0.269 & 0.731 & 0 \\ 0.035 & 0.705 & 0.260 \end{bmatrix} \]
-\[ H = AVW_O = \begin{bmatrix} 0 & 1 \\ 0.731 & 0.269 \\ 0.965 & 0.295 \end{bmatrix} \]
-\[ X' = X + H = \begin{bmatrix} 1 & 1 \\ 0.731 & 1.269 \\ 1.965 & 1.295 \end{bmatrix} \]
-<p>Things to notice:</p>
-<ul class="sum">
-<li>Softmax exaggerates: <span class="nw">\(a_i / a_j = e^{s_i - s_j}\),</span> so a score gap of 1 is a ratio of about 2.7, and a gap of 5 is about 148.</li>
-<li>Position 2 was selected because of its key <span class="nw">\((2, 0)\),</span> but what came back was its value <span class="nw">\((1, 0)\).</span> Why a token is picked and what it hands over are separate.</li>
-<li>The softmax is the only nonlinear step. With \(A\) frozen, the rest is linear.</li>
-<li>Token 1 scored tokens 2 and 3 highly, but the mask removed them. The mask does not change what a token wants, only what is allowed.</li>
-</ul>
-<p>The score matrix \(S\) here is also the token table \(E\, W_{QK} E^\top\) for three tokens A, B, C with embeddings equal to the rows of <span class="nw">\(X\).</span> Compare with plain similarity:</p>
-\[ E E^\top = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{bmatrix} \]
-\[ E\, W_{QK} E^\top = \begin{bmatrix} 0 & 2 & 2 \\ -1 & 0 & -1 \\ -1 & 2 & 1 \end{bmatrix} \]
-<p>Left: symmetric, each token likes itself. Right: A looks for B (score 2) and not itself (score 0), and it is not symmetric (A to B is <span class="nw">\(+2\),</span> B to A is <span class="nw">\(-1\))</span>.</p>
-</details>
-
-<h2 id="mlp">7. Then the MLP</h2>
-<p>After attention, "bank" has context mixed in. Now the model has to <em>use</em> it: work out that this is the riverside bank and what that implies for the next word. That is per-token thinking, which is exactly what the MLP is good at. So every layer is attention (share information) followed by an MLP (process it), each adding its result to the stream.</p>
-<figure>
-<svg viewBox="0 0 680 300" role="img" aria-label="Four token columns. Each column first receives an addition from a shared attention block, then passes through its own MLP, whose output is added back to the same column.">
-<rect x="60" y="256" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="100.0" y="276.0" text-anchor="middle">the</text>
-<line class="v sg" x1="100" y1="254" x2="100" y2="36" style="stroke-width:2"/>
-<circle cx="100" cy="176" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="100" y="181" text-anchor="middle">+</text>
-<circle cx="100" cy="86" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="100" y="91" text-anchor="middle">+</text>
-<rect x="116" y="100" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="148.0" y="122.0" text-anchor="middle">MLP</text>
-<path d="M100 150 H148 V136" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<path d="M148 98 V86 H112" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<rect x="210" y="256" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="250.0" y="276.0" text-anchor="middle">cat</text>
-<line class="v sg" x1="250" y1="254" x2="250" y2="36" style="stroke-width:2"/>
-<circle cx="250" cy="176" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="250" y="181" text-anchor="middle">+</text>
-<circle cx="250" cy="86" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="250" y="91" text-anchor="middle">+</text>
-<rect x="266" y="100" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="298.0" y="122.0" text-anchor="middle">MLP</text>
-<path d="M250 150 H298 V136" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<path d="M298 98 V86 H262" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<rect x="360" y="256" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="400.0" y="276.0" text-anchor="middle">sat</text>
-<line class="v sg" x1="400" y1="254" x2="400" y2="36" style="stroke-width:2"/>
-<circle cx="400" cy="176" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="400" y="181" text-anchor="middle">+</text>
-<circle cx="400" cy="86" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="400" y="91" text-anchor="middle">+</text>
-<rect x="416" y="100" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="448.0" y="122.0" text-anchor="middle">MLP</text>
-<path d="M400 150 H448 V136" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<path d="M448 98 V86 H412" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<rect x="510" y="256" width="80" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="550.0" y="276.0" text-anchor="middle">on</text>
-<line class="v sg" x1="550" y1="254" x2="550" y2="36" style="stroke-width:2"/>
-<circle cx="550" cy="176" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="550" y="181" text-anchor="middle">+</text>
-<circle cx="550" cy="86" r="9" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="550" y="91" text-anchor="middle">+</text>
-<rect x="566" y="100" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="tm" x="598.0" y="122.0" text-anchor="middle">MLP</text>
-<path d="M550 150 H598 V136" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<path d="M598 98 V86 H562" class="v sb" style="stroke-width:1.4" marker-end="url(#ah-blue)"/>
-<rect x="40" y="196" width="600" height="32" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="340.0" y="217.0" text-anchor="middle">attention: each position adds Δh built from itself and earlier positions</text>
-<line class="v st" x1="100" y1="196" x2="100" y2="186" style="stroke-width:1.4"/>
-<line class="v st" x1="250" y1="196" x2="250" y2="186" style="stroke-width:1.4"/>
-<line class="v st" x1="400" y1="196" x2="400" y2="186" style="stroke-width:1.4"/>
-<line class="v st" x1="550" y1="196" x2="550" y2="186" style="stroke-width:1.4"/>
-<text class="tm" x="340" y="24" text-anchor="middle">to the next layer, or to the unembedding</text>
-</svg>
-<figcaption>Attention mixes across positions, then each position's own MLP processes what arrived. Both only add to the vector.</figcaption>
-</figure>
-<p>The MLP, applied to each token vector separately:</p>
-\[ \mathrm{MLP}(x) = \mathrm{GELU}(xW_1 + b_1)\,W_2 + b_2 \]
-\[ W_1 \in \mathbb{R}^{d \times 4d}, \qquad W_2 \in \mathbb{R}^{4d \times d} \]
-<p>It expands to \(4d\) dimensions, applies the GELU nonlinearity, and projects back to <span class="nw">\(d\).</span> It uses no information from other positions. At the very top, the last position's vector goes through the unembedding \(W_U\) to give a score for every word in the vocabulary.</p>
-
-<h2 id="stack">8. Layers, heads and the residual stream</h2>
-<h3>One decoder layer</h3>
-<p>A real layer also has LayerNorm. In the modern "pre-norm" layout, each component reads a normalized copy of the stream and writes to the raw stream.</p>
-<figure>
-<svg viewBox="0 0 680 360" role="img" aria-label="One pre-norm decoder layer. The residual stream runs up the left. A branch takes LayerNorm, then n attention heads, and adds the result back. A second branch takes LayerNorm, then the MLP, and adds back.">
-<line class="v sg" x1="150" y1="330" x2="150" y2="30" style="stroke-width:3" marker-end="url(#ah-gray)"/>
-<text class="tm" x="150" y="348" text-anchor="middle">x (residual stream in)</text><text class="tm" x="162" y="30">y (out)</text>
-<path d="M150 290 H230" class="v st" style="stroke-width:1.5"/>
-<rect x="230" y="274" width="60" height="32" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="260.0" y="295.0" text-anchor="middle">LN</text>
-<line class="v st" x1="290" y1="290" x2="316" y2="290" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="318" y="268" width="140" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="388.0" y="295.0" text-anchor="middle">n heads</text>
-<path d="M388 266 V200 H162" class="v st" style="stroke-width:1.5" marker-end="url(#ah-teal)"/>
-<circle cx="150" cy="200" r="10" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="150" y="205" text-anchor="middle">+</text>
-<path d="M150 150 H230" class="v sb" style="stroke-width:1.5"/>
-<rect x="230" y="134" width="60" height="32" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="260.0" y="155.0" text-anchor="middle">LN</text>
-<line class="v sb" x1="290" y1="150" x2="316" y2="150" marker-end="url(#ah-blue)" style="stroke-width:1.8"/>
-<rect x="318" y="128" width="140" height="44" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/><text class="t" x="388.0" y="155.0" text-anchor="middle">MLP</text>
-<path d="M388 126 V62 H162" class="v sb" style="stroke-width:1.5" marker-end="url(#ah-blue)"/>
-<circle cx="150" cy="62" r="10" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="150" y="67" text-anchor="middle">+</text>
-<text class="tm" x="470" y="206">x′ = x + Σ heads</text><text class="tm" x="470" y="68">y = x′ + MLP(LN(x′))</text>
-<text class="tm" x="470" y="250">each branch reads a normalized</text><text class="tm" x="470" y="266">copy and adds to the raw stream</text>
-</svg>
-<figcaption>One pre-norm decoder layer. The stream goes straight up; attention and the MLP sit on side branches and add their output back.</figcaption>
-</figure>
-<p>Step by step:</p>
-\[ \tilde{X} = \mathrm{LN}_1(X) \]
-\[ A^{(m)} = \operatorname{softmax}_{\text{rows}}\!\Big(\frac{\tilde{X} W_Q^{(m)} W_K^{(m)\top} \tilde{X}^\top}{\sqrt{d'}} + M\Big) \]
-\[ H = \sum_{m=1}^{n} A^{(m)} \tilde{X}\, W_V^{(m)} W_O^{(m)} \]
-\[ X' = X + H \]
-\[ Y = X' + \mathrm{MLP}\big(\mathrm{LN}_2(X')\big) \]
-<ul class="sum">
-<li>\(X' = X + H\) adds to the raw <span class="nw">\(X\),</span> not to <span class="nw">\(\tilde{X}\).</span></li>
-<li>The MLP is also a residual, and it reads <span class="nw">\(\mathrm{LN}_2(X')\),</span> the stream after attention has written to it.</li>
-<li><strong>Nothing in a transformer ever overwrites the token vectors.</strong> Every attention head and every MLP only adds to them.</li>
-<li>The original 2017 paper used post-norm, <span class="nw">\(X' = \mathrm{LN}(X + H)\),</span> which normalizes the stream itself.</li>
-</ul>
-<p>LayerNorm, applied to each token vector separately:</p>
-\[ \mu = \frac{1}{d}\sum_{k=1}^{d} x_k \]
-\[ \sigma = \sqrt{\frac{1}{d}\sum_{k=1}^{d}(x_k - \mu)^2} \]
-\[ \mathrm{LN}(x)_k = \gamma_k \frac{x_k - \mu}{\sigma} + \beta_k \]
-<p>Why it works, and why BatchNorm would not, are two of the longer answers in the <a href="#qa">Q&amp;A</a>.</p>
-
-<h3>Many heads in one layer</h3>
-<p>A single head gives <em>one</em> softmax, so one weighted average per query: each position can gather only one kind of information per layer. If "sat" needs both its subject and the previous word, one head has to blur the two into a single average.</p>
-<p>So each layer runs several heads in parallel, each with its own \(W_Q, W_K, W_V\) and its own softmax. One head attends to the previous word, another to the subject of the verb, another to the matching bracket. Their outputs are concatenated and mixed by <span class="nw">\(W_O\).</span></p>
-<figure>
-<svg viewBox="0 0 680 310" role="img" aria-label="The normalized stream goes into n heads in parallel, each with its own projections and softmax, for example previous word, subject of verb, matching bracket. Their outputs are concatenated and multiplied by W O, which equals a sum over heads.">
-<rect x="20" y="120" width="110" height="44" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="75.0" y="138.0" text-anchor="middle">LN(x)</text><text class="tm" x="75.0" y="156.0" text-anchor="middle">T × d</text>
-<line class="v st" x1="132" y1="142" x2="196" y2="46" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="198" y="24" width="190" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="293.0" y="42.0" text-anchor="middle">head 1: previous word</text><text class="tm" x="293.0" y="60.0" text-anchor="middle">own W<tspan baseline-shift="sub" font-size="72%">Q</tspan>, W<tspan baseline-shift="sub" font-size="72%">K</tspan>, W<tspan baseline-shift="sub" font-size="72%">V</tspan>, softmax</text>
-<line class="v st" x1="390" y1="46" x2="444" y2="142" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<line class="v st" x1="132" y1="142" x2="196" y2="112" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="198" y="90" width="190" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="293.0" y="108.0" text-anchor="middle">head 2: subject of verb</text><text class="tm" x="293.0" y="126.0" text-anchor="middle">own W<tspan baseline-shift="sub" font-size="72%">Q</tspan>, W<tspan baseline-shift="sub" font-size="72%">K</tspan>, W<tspan baseline-shift="sub" font-size="72%">V</tspan>, softmax</text>
-<line class="v st" x1="390" y1="112" x2="444" y2="142" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<line class="v st" x1="132" y1="142" x2="196" y2="178" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="198" y="156" width="190" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="293.0" y="174.0" text-anchor="middle">head 3: matching bracket</text><text class="tm" x="293.0" y="192.0" text-anchor="middle">own W<tspan baseline-shift="sub" font-size="72%">Q</tspan>, W<tspan baseline-shift="sub" font-size="72%">K</tspan>, W<tspan baseline-shift="sub" font-size="72%">V</tspan>, softmax</text>
-<line class="v st" x1="390" y1="178" x2="444" y2="142" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<line class="v st" x1="132" y1="142" x2="196" y2="244" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="198" y="222" width="190" height="44" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="tm" x="293.0" y="240.0" text-anchor="middle">head n: …</text><text class="tm" x="293.0" y="258.0" text-anchor="middle">own W<tspan baseline-shift="sub" font-size="72%">Q</tspan>, W<tspan baseline-shift="sub" font-size="72%">K</tspan>, W<tspan baseline-shift="sub" font-size="72%">V</tspan>, softmax</text>
-<line class="v st" x1="390" y1="244" x2="444" y2="142" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
-<rect x="446" y="112" width="110" height="60" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.6"/><text class="t" x="501.0" y="138.0" text-anchor="middle">concat → W<tspan baseline-shift="sub" font-size="72%">O</tspan></text><text class="tm" x="501.0" y="156.0" text-anchor="middle">= Σ over heads</text>
-<line class="v sk" x1="558" y1="142" x2="590" y2="142" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="592" y="120" width="76" height="44" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="630.0" y="138.0" text-anchor="middle">H</text><text class="tm" x="630.0" y="156.0" text-anchor="middle">T × d</text>
-<text class="tm" x="340" y="296" text-anchor="middle">Each head has its own softmax, so one layer can look for several different things at once.</text>
-</svg>
-<figcaption>Several lookups side by side in one layer.</figcaption>
-</figure>
-<p>Each head \(m\) produces</p>
-\[ Z^{(m)} = A^{(m)} X W_V^{(m)} \quad (T \times d') \]
-<p>Concatenate, then project with the block matrix:</p>
-\[ \big[Z^{(1)} \cdots Z^{(n)}\big] \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} = \sum_{m=1}^{n} Z^{(m)} W_O^{(m)} \]
-<p>The concatenation is <span class="nw">\(T \times nd' = T \times d\).</span> So "concatenate then project" is the same as a sum over heads:</p>
-\[ H = \sum_{m=1}^{n} A^{(m)} X\, W_V^{(m)} W_O^{(m)} \]
-<div class="tw"><table class="tbl">
-<tr><th></th><th>Gives you</th></tr>
-<tr><td>More heads (width)</td><td>several different lookups in parallel, at the same level</td></tr>
-<tr><td>More layers (depth)</td><td>lookups built on top of earlier lookups: composition (e.g. induction heads, where a later head uses what an earlier head wrote)</td></tr>
-</table></div>
-
-<h3>Stacking layers</h3>
-<figure>
-<svg viewBox="0 0 680 372" role="img" aria-label="Stack from bottom to top: tokens, embedding plus position, layer 1, layer 2, dots, layer L, final LayerNorm and unembedding to logits, softmax to next-token probabilities.">
-<rect x="90" y="330" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="350.0" text-anchor="middle">tokens t₁ … t<tspan baseline-shift="sub" font-size="72%">T</tspan></text>
-<line class="v sk" x1="240" y1="328" x2="240" y2="316" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="286" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="306.0" text-anchor="middle">x⁽⁰⁾ = E[t] + P[i]</text>
-<line class="v sk" x1="240" y1="284" x2="240" y2="272" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="242" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="262.0" text-anchor="middle">layer 1</text>
-<line class="v sk" x1="240" y1="240" x2="240" y2="228" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="198" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="218.0" text-anchor="middle">layer 2</text>
-<line class="v sk" x1="240" y1="196" x2="240" y2="186" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<text class="t" x="240" y="172" text-anchor="middle">⋮</text>
-<rect x="90" y="118" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="138.0" text-anchor="middle">layer L</text>
-<line class="v sk" x1="240" y1="116" x2="240" y2="104" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="74" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="94.0" text-anchor="middle">final LN, × W<tspan baseline-shift="sub" font-size="72%">U</tspan> → logits  T × V</text>
-<line class="v sk" x1="240" y1="72" x2="240" y2="60" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="30" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="50.0" text-anchor="middle">softmax per row → next-token probabilities</text>
-<text class="tm" x="420" y="190">each layer: T × d in, T × d out,</text><text class="tm" x="420" y="208">its own weights, same shape</text>
-<text class="tm" x="420" y="246">the output of one layer is the</text><text class="tm" x="420" y="264">input of the next</text>
-</svg>
-<figcaption>The full decoder-only model, bottom to top.</figcaption>
-</figure>
-<ul class="sum">
-<li>\(x_i^{(0)} = E[t_i] + P[i]\) happens once, at the start. It is not part of a layer.</li>
-<li>Each layer takes a \(T \times d\) stream in and gives a \(T \times d\) stream out, and has its own weights.</li>
-<li>The output of one layer is the input of the next.</li>
-<li>\(W_U\) (<span class="nw">\(d \times V\))</span> projects into vocabulary space, so the logits for the whole sequence are <span class="nw">\(T \times V\).</span></li>
-<li>This is a decoder-only model (GPT style). What makes it a "decoder" is the causal mask. The 2017 decoder also had cross-attention to an encoder, which is absent here.</li>
-</ul>
-<p class="aside"><strong>Mental model.</strong> The weights \(W_Q, W_K, W_V, W_O\) are learned and different for every layer and every head; they are shared only across positions (and batch examples). The attention matrix \(A\) is computed fresh for every layer, head and input. Heads are several lookups side by side in one layer. Layers are lookups stacked on lookups.</p>
-
-<h3>The residual stream</h3>
-<p>Every layer only adds to what came in. So substituting layer 1 into layer 2, that into layer 3, and so on, all the additions pile up into one sum:</p>
-\[ x_i^{(L)} = x_i^{(0)} + \sum_{\ell=1}^{L}\sum_{m=1}^{n} h_i^{(\ell,m)} \]
-<p>Here \(x_i^{(0)}\) is the embedding of the token at position <span class="nw">\(i\),</span> and \(h_i^{(\ell,m)}\) is what head \(m\) of layer \(\ell\) wrote into position <span class="nw">\(i\).</span> The final vector is the embedding plus everything every head ever wrote. (This is the attention-only form. With MLPs, each layer contributes one more term of the same kind, <span class="nw">\(\mathrm{mlp}_i^{(\ell)}\),</span> and nothing else about the picture changes.)</p>
-<figure>
-<svg viewBox="0 0 680 220" role="img" aria-label="Unrolled view: a single horizontal stream from x zero to x L, with layer 1, layer 2 and layer L each adding into it through a plus node.">
-<line class="v sg" x1="60" y1="70" x2="640" y2="70" style="stroke-width:3" marker-end="url(#ah-gray)"/>
-<text class="t" x="40" y="75" text-anchor="end">x⁽⁰⁾</text><text class="t" x="656" y="75">x⁽ᴸ⁾</text>
-<circle cx="170" cy="70" r="11" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="170" y="75" text-anchor="middle">+</text>
-<rect x="95" y="128" width="150" height="46" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="170.0" y="147.0" text-anchor="middle">layer 1</text><text class="tm" x="170.0" y="165.0" text-anchor="middle">heads and MLP write</text>
-<line class="v sk" x1="170" y1="126" x2="170" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<circle cx="330" cy="70" r="11" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="330" y="75" text-anchor="middle">+</text>
-<rect x="255" y="128" width="150" height="46" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="330.0" y="147.0" text-anchor="middle">layer 2</text><text class="tm" x="330.0" y="165.0" text-anchor="middle">heads and MLP write</text>
-<line class="v sk" x1="330" y1="126" x2="330" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<circle cx="530" cy="70" r="11" style="fill:var(--bg);stroke:var(--gray);stroke-width:1.6"/><text class="t" x="530" y="75" text-anchor="middle">+</text>
-<rect x="455" y="128" width="150" height="46" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="530.0" y="147.0" text-anchor="middle">layer L</text><text class="tm" x="530.0" y="165.0" text-anchor="middle">heads and MLP write</text>
-<line class="v sk" x1="530" y1="126" x2="530" y2="84" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<text class="t" x="430" y="75" text-anchor="middle">…</text>
-<text class="tm" x="340" y="206" text-anchor="middle">one stream, and every layer only adds to it</text>
-</svg>
-<figcaption>The unrolled view.</figcaption>
-</figure>
-<p>The vector \(x_i\) at each position is called the <strong>residual stream</strong>. Think of it as a shared whiteboard with \(d\) dimensions:</p>
-<ul class="sum">
-<li>The embedding writes the first thing on the board: "I am this token, at this position".</li>
-<li>Each head, in order, reads what is currently on the board and writes something new.</li>
-<li><strong>Things are only added. Nothing is ever erased or overwritten.</strong> (A later head can cancel earlier information by adding its negative, but that is still an addition.)</li>
-<li>Heads never talk to each other directly. A head in layer 1 can influence a head in layer 2 only by writing to the board, which the later head then reads.</li>
-<li>The board is wide (\(d\) dimensions) and each head is narrow: it reads through \(W_Q, W_K, W_V\) (each down to \(d'\) dimensions) and writes through \(W_O\) (into a \(d'\)-dimensional subspace). Different heads can use different subspaces, so they do not have to disturb each other's writing.</li>
-</ul>
-<div class="tw"><table class="tbl">
-<tr><th>Matrix</th><th>Reads or writes</th><th>Whose stream</th><th>Purpose</th></tr>
-<tr><td>\(W_Q\)</td><td>reads</td><td>destination \(i\)</td><td>what am I looking for</td></tr>
-<tr><td>\(W_K\)</td><td>reads</td><td>source \(j\)</td><td>what do I offer as a match</td></tr>
-<tr><td>\(W_V\)</td><td>reads</td><td>source \(j\)</td><td>what content do I hand over</td></tr>
-<tr><td>\(W_O\)</td><td>writes</td><td>destination \(i\)</td><td>where in the stream the result goes</td></tr>
-</table></div>
-<p>So \(W_{QK} = W_Q W_K^\top\) is all reading (where to look), and \(W_{OV} = W_V W_O\) is a read followed by the only write (what to move, and to where).</p>
-
-<details class="more">
-<summary>Why this sets up interpretability: the logits are a sum of votes</summary>
-<p>The last step, multiplying by <span class="nw">\(W_U\),</span> is linear, and a matrix product distributes over a sum. (Ignoring the final LayerNorm, or treating its scale as a fixed number.)</p>
-\[ \text{logits}_i = x_i^{(L)} W_U \]
-\[ = \underbrace{x_i^{(0)} W_U}_{\text{direct path}} + \sum_{\ell=1}^{L}\sum_{m=1}^{n} \underbrace{h_i^{(\ell,m)} W_U}_{\text{head } (\ell,m)} \]
-<p>That is \(1 + Ln\) terms. Every term is a \(1 \times V\) vector of "votes" over the vocabulary, and the logits are the sum of all the votes. So for any prediction you can ask: which head pushed this word up, and which pushed it down? This is called <strong>direct logit attribution</strong>, and it is the basic move of interpretability: break the output into a sum of parts and study each part. My <a href="../writing/interp-part-1.html">interpretability series</a> starts from here.</p>
-<p>Worked example with <span class="nw">\(d = 2\),</span> <span class="nw">\(V = 3\),</span> two heads:</p>
-\[ x^{(0)} = [1\;\;0] \]
-\[ h^{(1)} = [0\;\;2] \]
-\[ h^{(2)} = [1\;\;-1] \]
-\[ W_U = \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1 & 1 \end{bmatrix} \]
-\[ \underbrace{[1\;\;0\;\;-1]}_{\text{direct path}} + \underbrace{[0\;\;2\;\;2]}_{\text{head 1}} + \underbrace{[1\;\;-1\;\;-2]}_{\text{head 2}} = [2\;\;1\;\;-1] \]
-<p>Check: <span class="nw">\(x^{(L)} = [2\;\;1]\),</span> and <span class="nw">\([2\;\;1]\, W_U = [2\;\;1\;\;-1]\).</span> Word 1 has logit 2: 1 from the embedding, 0 from head 1, 1 from head 2. Head 1 pushed for words 2 and 3, head 2 pushed against them.</p>
-</details>
-
-<h2 id="training">9. Generating text and training</h2>
-<h3>The probability matrix</h3>
-\[ \Pr = \operatorname{softmax}_{\text{rows}}(\text{logits}) \in \mathbb{R}^{T \times V} \]
-\[ P_{ij} = \Pr(t_{i+1} = j \mid t_1, \dots, t_i) \]
-\[ \sum_{j=1}^{V} P_{ij} = 1 \]
-<p>Row \(i\) is the distribution over the next token, token <span class="nw">\(i+1\),</span> given tokens 1 to <span class="nw">\(i\).</span> It is not about token \(i\) itself, which is the input and already known. Example with vocabulary (the, cat, sat, mat) and input "the cat sat":</p>
-<div class="tw"><table class="tbl">
-<tr><th></th><th>the</th><th>cat</th><th>sat</th><th>mat</th></tr>
-<tr><td>row 1 (seen: the)</td><td class="num">0.05</td><td class="num">0.50</td><td class="num">0.05</td><td class="num">0.40</td></tr>
-<tr><td>row 2 (seen: the cat)</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0.85</td><td class="num">0.05</td></tr>
-<tr><td>row 3 (seen: the cat sat)</td><td class="num">0.60</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0.30</td></tr>
-</table></div>
-
-<h3>One sentence, many training examples</h3>
-<p>"hi my name is mark", feeding in the first 4 tokens:</p>
-<div class="tw"><table class="tbl">
-<tr><th>Row \(i\)</th><th>Context this row can see</th><th>Target</th></tr>
-<tr><td>1</td><td>hi</td><td>my</td></tr>
-<tr><td>2</td><td>hi my</td><td>name</td></tr>
-<tr><td>3</td><td>hi my name</td><td>is</td></tr>
-<tr><td>4</td><td>hi my name is</td><td>mark</td></tr>
-</table></div>
-<p>Two different jobs make this work. The mask ensures each row sees only its own prefix, so no row can cheat by looking at its target. The sum over \(i\) in the loss is what makes every prefix contribute.</p>
-
-<h3>The loss</h3>
-<p>Training sequence <span class="nw">\(t_1, \dots, t_{T+1}\).</span> Feed in the first <span class="nw">\(T\).</span> The target for row \(i\) is <span class="nw">\(t_{i+1}\).</span> The loss reads one entry per row: the probability given to the token that actually came next, <span class="nw">\(P_{i, t_{i+1}}\).</span></p>
-<p>Likelihood:</p>
-\[ \prod_{i=1}^{T} P_{i,\, t_{i+1}} = \Pr(t_2 \mid t_1) \cdot \Pr(t_3 \mid t_1, t_2) \cdot \Pr(t_4 \mid t_1, t_2, t_3) \cdots \]
-<p>Log likelihood:</p>
-\[ \sum_{i=1}^{T} \log P_{i, t_{i+1}} \]
-<p>Training loss, the average negative log likelihood (NLL):</p>
-\[ \mathcal{L} = -\frac{1}{T}\sum_{i=1}^{T} \log P_{i,\, t_{i+1}} \]
-<p>Example, sequence "the cat sat mat" with the \(P\) above: the picked entries are 0.50, 0.85, 0.30.</p>
-\[ \text{NLL} = 0.693 + 0.163 + 1.204 = 2.060 \]
-\[ \mathcal{L} = \frac{2.060}{3} = 0.687 \]
-\[ e^{0.687} = 1.99 \quad \text{(the perplexity)} \]
-<p><strong>Matrix view.</strong> Let \(Y\) be \(T \times V\) with one-hot rows, a 1 in the column of the correct next token:</p>
-\[ \mathcal{L} = -\frac{1}{T}\sum_{i=1}^{T}\sum_{v=1}^{V} Y_{iv} \log P_{iv} \]
-<p>This is multi-class cross entropy with \(V\) classes and \(T\) examples. Its gradient with respect to the logits is</p>
-\[ \frac{\partial \mathcal{L}}{\partial\, \text{logits}} = \frac{1}{T}(P - Y) \]
-<p>The loss never reads the wrong entries directly, but each row sums to 1, so raising the correct entry pushes the others down. For row 3 above:</p>
-\[ \tfrac{1}{3}\big((0.60, 0.05, 0.05, 0.30) - (0, 0, 0, 1)\big) = (0.200, 0.017, 0.017, -0.233) \]
-
-<h3>Training versus inference</h3>
-<figure>
-<svg viewBox="0 0 680 210" role="img" aria-label="Left, training: four tokens hi my name is, each row predicts the next token in one pass. Right, inference: the sequence grows one token at a time, using only the last row.">
-<text class="t" x="20" y="24" style="font-size:15px">Training: one pass, every row is an example</text>
-<rect x="30" y="120" width="64" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="62.0" y="140.0" text-anchor="middle">hi</text>
-<line class="v sk" x1="62" y1="118" x2="62" y2="88" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="30" y="52" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="62.0" y="74.0" text-anchor="middle">→ my</text>
-<rect x="110" y="120" width="64" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="142.0" y="140.0" text-anchor="middle">my</text>
-<line class="v sk" x1="142" y1="118" x2="142" y2="88" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="110" y="52" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="142.0" y="74.0" text-anchor="middle">→ name</text>
-<rect x="190" y="120" width="64" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="222.0" y="140.0" text-anchor="middle">name</text>
-<line class="v sk" x1="222" y1="118" x2="222" y2="88" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="190" y="52" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="222.0" y="74.0" text-anchor="middle">→ is</text>
-<rect x="270" y="120" width="64" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.5"/><text class="t" x="302.0" y="140.0" text-anchor="middle">is</text>
-<line class="v sk" x1="302" y1="118" x2="302" y2="88" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
-<rect x="270" y="52" width="64" height="34" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="302.0" y="74.0" text-anchor="middle">→ mark</text>
-<text class="tm" x="180" y="176" text-anchor="middle">the mask makes row i see only t₁ … tᵢ</text>
-<line class="ax" x1="360" y1="36" x2="360" y2="190"/>
-<text class="t" x="380" y="24" style="font-size:15px">Inference: a loop</text>
-<text class="tm" x="380" y="62">⟨s⟩</text>
-<line class="v sg" x1="500" y1="57" x2="530" y2="57" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="540" y="62">last row → sample</text>
-<text class="tm" x="380" y="96">⟨s⟩ Hi</text>
-<line class="v sg" x1="500" y1="91" x2="530" y2="91" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="540" y="96">last row → sample</text>
-<text class="tm" x="380" y="130">⟨s⟩ Hi my</text>
-<line class="v sg" x1="500" y1="125" x2="530" y2="125" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="540" y="130">last row → sample</text>
-<text class="tm" x="380" y="164">⟨s⟩ Hi my name</text>
-<line class="v sg" x1="500" y1="159" x2="530" y2="159" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
-<text class="tm" x="540" y="164">last row → sample</text>
-<text class="tm" x="510" y="196" text-anchor="middle">only the last row is used each step</text>
-</svg>
-<figcaption>Training uses every row in one parallel pass. Generation is a loop that only uses the last row.</figcaption>
-</figure>
-<p><strong>Training (teacher forcing).</strong> One forward pass on the \(B \times T\) input. All rows are used, each compared with its true next token. The true tokens are always fed in, never the model's own guesses.</p>
-<p><strong>Inference (a loop).</strong></p>
-<ol class="steps">
-<li>Run the model on the current \(T\) tokens: logits of shape <span class="nw">\(B \times T \times V\).</span></li>
-<li>Keep only the last row: <span class="nw">\(B \times V\).</span></li>
-<li>Apply a softmax with temperature \(\tau\) and sample: <span class="nw">\(p = \operatorname{softmax}(\text{logits}_{b,T,:} / \tau)\).</span></li>
-<li>Append the sampled token. Now there are \(T+1\) tokens. Repeat.</li>
-</ol>
-\[ \langle\text{SOS}\rangle \;\to\; \langle\text{SOS}\rangle\ \text{Hi} \;\to\; \langle\text{SOS}\rangle\ \text{Hi My} \;\to\; \dots \]
-<p>The last position's vector is what gives the next token. It already holds information about all the earlier tokens, gathered by attention. Recomputing everything each step is wasteful; the <a href="kv-cache.html">KV cache note</a> covers the fix.</p>
-
-<details class="more">
-<summary>Batches and padding</summary>
-<p>A batch has \(B\) sequences. Each row of the batch is a whole sequence, and each gives \(T\) prefix examples, so one forward pass has \(B \times T\) training examples.</p>
-<div class="tw"><table class="tbl">
-<tr><th>Quantity</th><th>Single sequence</th><th>Batch</th></tr>
-<tr><td>Token ids</td><td>\(T\)</td><td>\(B \times T\)</td></tr>
-<tr><td>\(X\)</td><td>\(T \times d\)</td><td>\(B \times T \times d\)</td></tr>
-<tr><td>\(Q, K, V\) (one head)</td><td>\(T \times d'\)</td><td>\(B \times T \times d'\)</td></tr>
-<tr><td>\(A\) (one head)</td><td>\(T \times T\)</td><td>\(B \times T \times T\)</td></tr>
-<tr><td>Logits, \(P\)</td><td>\(T \times V\)</td><td>\(B \times T \times V\)</td></tr>
-<tr><td>\(W_Q, W_K, W_V, W_O, W_U\)</td><td>unchanged</td><td>unchanged</td></tr>
-</table></div>
-<p>For each sequence <span class="nw">\(b\):</span></p>
-\[ A_b = \operatorname{softmax}_{\text{rows}}\!\Big(\frac{Q_b K_b^\top}{\sqrt{d'}} + M + M_b^{\text{pad}}\Big) \]
-\[ H_b = \sum_{m=1}^{n} A_b^{(m)} \tilde{X}_b W_V^{(m)} W_O^{(m)} \]
-<p>If sequences have different lengths, pad them to length <span class="nw">\(T\).</span> Then two things change.</p>
-<p>1. Attention must not read from pads:</p>
-\[ (M_b^{\text{pad}})_{i,j} = \begin{cases} -\infty & \text{if token } j \text{ of sequence } b \text{ is a pad} \\ 0 & \text{otherwise} \end{cases} \]
-<p>2. The loss must ignore pads. With \(r_{b,i} = 0\) if the target \(t_{b,i+1}\) is a pad and 1 otherwise:</p>
-\[ \mathcal{L} = -\frac{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i} \log P_{b,\, i,\, t_{b,i+1}}}{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i}} \]
-<p>With no padding, all \(r_{b,i} = 1\) and this becomes</p>
-\[ \mathcal{L} = -\frac{1}{BT}\sum_{b=1}^{B}\sum_{i=1}^{T} \log P_{b,\, i,\, t_{b,i+1}} \]
-<p>Padding is typically not needed in large-scale pretraining: the corpus is one long token stream cut into chunks of exactly \(T\) tokens.</p>
-</details>
-<h2 id="bilinear">10. The math view: the bilinear form</h2>
-<p>Section 5 gave the intuition for three matrices. This is the same idea as math: the score \(q_i \cdot k_j\) is a sum of learned matching rules. Optional, but it is the view interpretability work uses.</p>
-<details class="more">
-<summary>Why \(W_Q\) and \(W_K\) exist: from the plain dot product to \(W_{QK}\)</summary>
-<h4>Attempt 1: the plain dot product</h4>
-<p>Score with <span class="nw">\(x_i \cdot x_j\),</span> written along the coordinate directions <span class="nw">\(e_r\):</span></p>
-\[ s_{ij} = x_i \cdot x_j \]
-\[ = \sum_{r=1}^{d} (x_i \cdot e_r)(x_j \cdot e_r) \]
-<p>The dot product measures alignment. Problems:</p>
-<ul class="sum">
-<li><strong>Like attends to like.</strong> The same direction \(e_r\) is used on both sides, so a token can only find tokens similar to itself.</li>
-<li><strong>Symmetric.</strong> <span class="nw">\(s_{ij} = s_{ji}\),</span> so "sat looks at cat" must equal "cat looks at sat".</li>
-<li><strong>Self wins.</strong> \(s_{ii} = \|x_i\|^2\) is usually the largest score.</li>
-<li><strong>Nothing to learn, nothing to ignore.</strong> All \(d\) directions count equally, with fixed weight 1.</li>
-</ul>
-<h4>Attempt 2: a learned weight per direction</h4>
-\[ s_{ij} = \sum_{r=1}^{d} w_r (x_i \cdot e_r)(x_j \cdot e_r) \]
-\[ = x_i D\, x_j^\top, \qquad D = \operatorname{diag}(w_1, \dots, w_d) \]
-<p>Now some directions can be emphasized, ignored (<span class="nw">\(w_r = 0\))</span> or penalized (<span class="nw">\(w_r \lt 0\))</span>. But it is still the same direction on both sides, so still symmetric and still "like attends to like".</p>
-<h4>Attempt 3: a different direction on each side</h4>
-<p>Use two learned directions per rule: \(u_r\) for the destination ("what I am asking") and \(v_r\) for the source ("what answers it").</p>
-\[ s_{ij} = \sum_{r=1}^{d'} \underbrace{(x_i \cdot u_r)}_{\text{destination aligned with } u_r}\;\underbrace{(x_j \cdot v_r)}_{\text{source aligned with } v_r} \]
-<p>Each term is one rule: it is large only when the destination aligns with \(u_r\) and the source aligns with <span class="nw">\(v_r\).</span> Since \(u_r \neq v_r\) is allowed, a verb can look for a noun, and the score is no longer symmetric. Collecting the terms into one matrix gives the bilinear form:</p>
-\[ s_{ij} = x_i \Big(\sum_{r=1}^{d'} u_r^\top v_r\Big) x_j^\top \]
-\[ = x_i W_{QK}\, x_j^\top \]
-<h4>From the rules to \(W_Q\) and \(W_K\)</h4>
-<p>Stack the \(u_r\) as the columns of \(W_Q\) and the \(v_r\) as the columns of <span class="nw">\(W_K\).</span> Then</p>
-\[ q_i = x_i W_Q = (x_i \cdot u_1, \dots, x_i \cdot u_{d'}) \]
-\[ k_j = x_j W_K = (x_j \cdot v_1, \dots, x_j \cdot v_{d'}) \]
-\[ s_{ij} = q_i \cdot k_j = x_i W_Q W_K^\top x_j^\top \]
-\[ W_{QK} = W_Q W_K^\top \]
-<p>So the query is the list of the destination's alignments with the \(d'\) question directions, the key is the list of the source's alignments with the \(d'\) answer directions, and a plain dot product between them adds up the rules. We are back to a plain dot product, but in a learned space where the two sides were projected differently. That is why there are two matrices.</p>
-<p>Entry \(r\) of \(q_i\) says how much the destination wants rule \(r\) to fire; entry \(r\) of \(k_j\) says how much the source has what rule \(r\) is looking for:</p>
-\[ q_i \cdot k_j = \sum_{r=1}^{d'} \underbrace{(x_i \cdot u_r)}_{\text{I ask for } r}\quad \underbrace{(x_j \cdot v_r)}_{\text{you offer } r} \]
-<p>A query never meets a key one entry against a different entry: question \(r\) is only ever answered by answer <span class="nw">\(r\).</span> This is why the dimension of \(q\) and \(k\) must match, and why the head's \(d'\) is also its number of rules.</p>
-<p class="aside"><strong>Remember:</strong> \(W_{QK}\) is a sum of \(d'\) rules over (destination, source) pairs. This is an identity (true for any <span class="nw">\(W_Q, W_K\))</span>, not an assumption. What is only a hope is that each rule is human-readable: the list of rules is not unique (replace <span class="nw">\(W_Q \to W_Q R\),</span> \(W_K \to W_K R^{-\top}\) and \(W_{QK}\) is unchanged), and real features are arbitrary directions, not coordinate axes.</p>
-<div class="tw"><table class="tbl">
-<tr><th></th><th>Plain dot product</th><th>Attention score</th></tr>
-<tr><td>Middle matrix</td><td>\(I\)</td><td>\(W_{QK}\)</td></tr>
-<tr><td>Number of rules</td><td>\(d\) (all directions)</td><td>\(d'\) (a chosen few)</td></tr>
-<tr><td>Destination direction</td><td>\(e_r\)</td><td><span class="nw">\(u_r\),</span> learned</td></tr>
-<tr><td>Source direction</td><td>the same \(e_r\)</td><td><span class="nw">\(v_r\),</span> learned, can differ from \(u_r\)</td></tr>
-<tr><td>Weights</td><td>all equal to 1</td><td>learned, any sign</td></tr>
-<tr><td>Symmetric in \(i, j\)?</td><td>Yes</td><td>No</td></tr>
-</table></div>
-</details>
-
-<h2 id="cost">11. The cost of attention</h2>
-<p><strong>FLOPs per layer.</strong> \(QK^\top\) is <span class="nw">\((T \times d')(d' \times T)\),</span> about \(2T^2 d'\) per head; \(AV\) is another <span class="nw">\(2T^2 d'\).</span> Summed over heads (<span class="nw">\(nd' = d\))</span>: about <span class="nw">\(\mathbf{4T^2 d}\).</span> The causal mask can at best halve it if the kernel skips the masked half. The projections (<span class="nw">\(8Td^2\))</span> and MLP (<span class="nw">\(16Td^2\))</span> are about <span class="nw">\(24Td^2\),</span> linear in <span class="nw">\(T\),</span> so attention only dominates when</p>
-\[ 4T^2 d > 24Td^2 \iff T > 6d \]
-<p>which is about 24k tokens for <span class="nw">\(d = 4096\).</span></p>
-<p><strong>Memory.</strong> The naive implementation materializes \(A\) (<span class="nw">\(T \times T\))</span> per head and layer and stores it for the backward pass: at \(T = 32\)k that is about \(10^9\) entries, 2 GB in bf16, per head per layer. FlashAttention computes attention in SRAM tiles, never writes \(A\) to HBM, keeps only each row's max and sum of exponentials (<span class="nw">\(O(T)\))</span>, and recomputes scores in the backward pass. Memory drops to <span class="nw">\(O(T)\);</span> FLOPs stay <span class="nw">\(O(T^2)\),</span> and it is still faster because attention was IO bound.</p>
-<p><strong>Decode.</strong> With a KV cache each new token costs about \(T d\) for attention (one query against \(T\) keys) and is memory bound, so generating \(T\) tokens is still \(O(T^2)\) in total.</p>
-<p><strong>Options for long context</strong>, lead with the option:</p>
-<ol>
-<li>cheaper attention: FlashAttention (memory, IO), sparse or local attention (sliding window in Mistral, local plus global in Gemma, Longformer, BigBird), linear attention or state-space models (Mamba: linear in <span class="nw">\(T\),</span> weaker exact recall);</li>
-<li>smaller KV cache: GQA/MQA, KV quantization, eviction (sink plus recent window);</li>
-<li>make the model work at length: RoPE scaling (PI, NTK, YaRN), staged long-context training (Llama 3: 8k to 128k in six stages), sharper attention against dilution (log-\(n\) scaling);</li>
-<li>or don't need it: RAG.</li>
-</ol>
-
-<h2 id="llama">12. From GPT-2 to Llama: what changed and why</h2>
-<div class="tw"><table class="tbl">
-<tr><th>Change</th><th>Replaces</th><th>Why</th></tr>
-<tr><td>RMSNorm</td><td>LayerNorm</td><td>drop the mean-centering and <span class="nw">\(\beta\),</span> divide by <span class="nw">\(\sqrt{\text{mean}(x^2)}\),</span> keep <span class="nw">\(\gamma\):</span> cheaper, just as good, since size control is the job</td></tr>
-<tr><td>Pre-norm</td><td>post-norm</td><td><span class="nw">\(x + F(\mathrm{Norm}(x))\):</span> the residual stream is a clean identity path, so gradients reach every layer; post-norm puts a norm on the main path, gradients are badly scaled at init (Xiong et al. 2020), needs warmup, unstable when deep</td></tr>
-<tr><td>SwiGLU</td><td>GELU (ReLU in 2017) MLP</td><td>gated MLP, better quality at equal parameters</td></tr>
-<tr><td>RoPE</td><td>sinusoidal, learned absolute</td><td>scores depend on content and offset, content not distorted, applied to \(q, k\) in every layer (see the <a href="position-encoding.html">position encoding note</a>)</td></tr>
-<tr><td>GQA</td><td>multi-head K/V</td><td>groups of query heads share K/V (Llama 3 8B: 32 query, 8 KV heads), cache 4 times smaller, near-MHA quality</td></tr>
-</table></div>
-<p><strong>RMSNorm, numbers.</strong> <span class="nw">\(x = (2, 4, 4, 6)\):</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> For RMSNorm:</p>
-\[ \text{RMS} = \sqrt{(4 + 16 + 16 + 36)/4} = \sqrt{18} = 4.24 \]
-\[ x / \text{RMS} = (0.47, 0.94, 0.94, 1.41) \]
-<p><strong>SwiGLU.</strong></p>
-\[ \mathrm{Swish}(z) = z\,\sigma(z) \]
-\[ \mathrm{MLP}(x) = W_2\big(\mathrm{Swish}(W_1 x) \odot W_3 x\big) \]
-<div class="tw"><table class="tbl">
-<tr><th>Matrix</th><th>Llama name</th><th>Shape</th><th>Role</th></tr>
-<tr><td>\(W_1\)</td><td><code>gate_proj</code></td><td>\(d \to h\)</td><td>gate: through Swish, how much of each feature passes</td></tr>
-<tr><td>\(W_3\)</td><td><code>up_proj</code></td><td>\(d \to h\)</td><td>content: linear, what each feature carries</td></tr>
-<tr><td>\(W_2\)</td><td><code>down_proj</code></td><td>\(h \to d\)</td><td>back to the stream</td></tr>
-</table></div>
-<p>Example: <span class="nw">\(W_1 x = (2, -1)\),</span> <span class="nw">\(W_3 x = (3, 5)\).</span> Then <span class="nw">\(\mathrm{Swish} = (1.76, -0.27)\),</span> and the product is <span class="nw">\((5.28, -1.34)\).</span></p>
-<p><strong>Why it helps (vs a GELU MLP, the real baseline since GPT-2):</strong></p>
-<ol>
-<li><strong>Gate separated from content.</strong> In a GELU MLP one number, <span class="nw">\(W_1 x\),</span> both decides on/off and is what passes. In SwiGLU, \(\mathrm{Swish}(W_1 x)\) decides how much, \(W_3 x\) decides what.</li>
-<li><strong>Multiplicative interaction:</strong> a product of two projections gives products of input features.</li>
-<li><strong>Empirical</strong> (Shazeer 2020): GLU variants beat ReLU and GELU MLPs at equal parameters.</li>
-</ol>
-<p><strong>Not more parameters:</strong> \(h \approx (8/3)d\) instead of \(4d\) keeps the count (Llama 2 7B: \(3 \times 4096 \times 11{,}008 \approx 135\)M vs \(2 \times 4096 \times 16{,}384 \approx 134\)M). The gain is the gating, not the activation shape: Swish and GELU are nearly the same curve, and GEGLU works about as well. "Dead units" is a ReLU argument only; GELU has no dead units.</p>
-<h2 id="qa">13. Questions</h2>
+<li><a href="#batch">Batches and padding</a></li>
+<li><a href="#llama">GPT-2 versus Llama</a></li>
+<li><a href="#cost">The cost of attention, in brief</a></li>
+</ol></nav>
+<h2 id="qa">Questions</h2>
 <p>Side questions, tricky ones and the "why X and not Y" kind. Click a question to open the answer.</p>
 
 <h3>Attention itself</h3>
@@ -953,7 +154,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <details class="qa"><summary>Why not just score with \(x_i \cdot x_j\)?</summary><div>
-<p>Three short reasons: like attends to like (a verb cannot look for a noun), the score is symmetric (<span class="nw">\(s_{ij} = s_{ji}\))</span>, and a token usually scores itself highest (<span class="nw">\(\|x_i\|^2\))</span>. Separate \(W_Q\) and \(W_K\) project the two sides differently, which fixes all three. The long version is <a href="#bilinear">the bilinear form section</a>.</p>
+<p>Three short reasons: like attends to like (a verb cannot look for a noun), the score is symmetric (<span class="nw">\(s_{ij} = s_{ji}\))</span>, and a token usually scores itself highest (<span class="nw">\(\|x_i\|^2\))</span>. Separate \(W_Q\) and \(W_K\) project the two sides differently, which fixes all three. The long version is <a href="../writing/attention.html#bilinear">the bilinear form section</a> of the post.</p>
 </div></details>
 
 <details class="qa"><summary>Why is the value separate from the key?</summary><div>
@@ -1079,7 +280,72 @@ blockquote.aside{margin:1.2em 0}
 </ol>
 </div></details>
 
-<p>Related notes: <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="kv-cache.html">KV cache</a>, <a href="moe.html">mixture of experts</a>.</p>
+<h2 id="batch">Batches and padding</h2>
+<p>A batch has \(B\) sequences. Each row of the batch is a whole sequence, and each gives \(T\) prefix examples, so one forward pass has \(B \times T\) training examples.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Quantity</th><th>Single sequence</th><th>Batch</th></tr>
+<tr><td>Token ids</td><td>\(T\)</td><td>\(B \times T\)</td></tr>
+<tr><td>\(X\)</td><td>\(T \times d\)</td><td>\(B \times T \times d\)</td></tr>
+<tr><td>\(Q, K, V\) (one head)</td><td>\(T \times d'\)</td><td>\(B \times T \times d'\)</td></tr>
+<tr><td>\(A\) (one head)</td><td>\(T \times T\)</td><td>\(B \times T \times T\)</td></tr>
+<tr><td>Logits, \(P\)</td><td>\(T \times V\)</td><td>\(B \times T \times V\)</td></tr>
+<tr><td>\(W_Q, W_K, W_V, W_O, W_U\)</td><td>unchanged</td><td>unchanged</td></tr>
+</table></div>
+<p>For each sequence <span class="nw">\(b\):</span></p>
+\[ A_b = \operatorname{softmax}_{\text{rows}}\!\Big(\frac{Q_b K_b^\top}{\sqrt{d'}} + M + M_b^{\text{pad}}\Big) \]
+\[ H_b = \sum_{m=1}^{n} A_b^{(m)} \tilde{X}_b W_V^{(m)} W_O^{(m)} \]
+<p>If sequences have different lengths, pad them to length <span class="nw">\(T\).</span> Then two things change.</p>
+<p>1. Attention must not read from pads:</p>
+\[ (M_b^{\text{pad}})_{i,j} = \begin{cases} -\infty & \text{if token } j \text{ of sequence } b \text{ is a pad} \\ 0 & \text{otherwise} \end{cases} \]
+<p>2. The loss must ignore pads. With \(r_{b,i} = 0\) if the target \(t_{b,i+1}\) is a pad and 1 otherwise:</p>
+\[ \mathcal{L} = -\frac{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i} \log P_{b,\, i,\, t_{b,i+1}}}{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i}} \]
+<p>With no padding, all \(r_{b,i} = 1\) and this becomes</p>
+\[ \mathcal{L} = -\frac{1}{BT}\sum_{b=1}^{B}\sum_{i=1}^{T} \log P_{b,\, i,\, t_{b,i+1}} \]
+<p>Padding is typically not needed in large-scale pretraining: the corpus is one long token stream cut into chunks of exactly \(T\) tokens.</p>
+<h2 id="llama">GPT-2 versus Llama</h2>
+<div class="tw"><table class="tbl">
+<tr><th>Change</th><th>Replaces</th><th>Why</th></tr>
+<tr><td>RMSNorm</td><td>LayerNorm</td><td>drop the mean-centering and <span class="nw">\(\beta\),</span> divide by <span class="nw">\(\sqrt{\text{mean}(x^2)}\),</span> keep <span class="nw">\(\gamma\):</span> cheaper, just as good, since size control is the job</td></tr>
+<tr><td>Pre-norm</td><td>post-norm</td><td><span class="nw">\(x + F(\mathrm{Norm}(x))\):</span> the residual stream is a clean identity path, so gradients reach every layer; post-norm puts a norm on the main path, gradients are badly scaled at init (Xiong et al. 2020), needs warmup, unstable when deep</td></tr>
+<tr><td>SwiGLU</td><td>GELU (ReLU in 2017) MLP</td><td>gated MLP, better quality at equal parameters</td></tr>
+<tr><td>RoPE</td><td>sinusoidal, learned absolute</td><td>scores depend on content and offset, content not distorted, applied to \(q, k\) in every layer (see the <a href="position-encoding.html">position encoding note</a>)</td></tr>
+<tr><td>GQA</td><td>multi-head K/V</td><td>groups of query heads share K/V (Llama 3 8B: 32 query, 8 KV heads), cache 4 times smaller, near-MHA quality</td></tr>
+</table></div>
+<p><strong>RMSNorm, numbers.</strong> <span class="nw">\(x = (2, 4, 4, 6)\):</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> For RMSNorm:</p>
+\[ \text{RMS} = \sqrt{(4 + 16 + 16 + 36)/4} = \sqrt{18} = 4.24 \]
+\[ x / \text{RMS} = (0.47, 0.94, 0.94, 1.41) \]
+<p><strong>SwiGLU.</strong></p>
+\[ \mathrm{Swish}(z) = z\,\sigma(z) \]
+\[ \mathrm{MLP}(x) = W_2\big(\mathrm{Swish}(W_1 x) \odot W_3 x\big) \]
+<div class="tw"><table class="tbl">
+<tr><th>Matrix</th><th>Llama name</th><th>Shape</th><th>Role</th></tr>
+<tr><td>\(W_1\)</td><td><code>gate_proj</code></td><td>\(d \to h\)</td><td>gate: through Swish, how much of each feature passes</td></tr>
+<tr><td>\(W_3\)</td><td><code>up_proj</code></td><td>\(d \to h\)</td><td>content: linear, what each feature carries</td></tr>
+<tr><td>\(W_2\)</td><td><code>down_proj</code></td><td>\(h \to d\)</td><td>back to the stream</td></tr>
+</table></div>
+<p>Example: <span class="nw">\(W_1 x = (2, -1)\),</span> <span class="nw">\(W_3 x = (3, 5)\).</span> Then <span class="nw">\(\mathrm{Swish} = (1.76, -0.27)\),</span> and the product is <span class="nw">\((5.28, -1.34)\).</span></p>
+<p><strong>Why it helps (vs a GELU MLP, the real baseline since GPT-2):</strong></p>
+<ol>
+<li><strong>Gate separated from content.</strong> In a GELU MLP one number, <span class="nw">\(W_1 x\),</span> both decides on/off and is what passes. In SwiGLU, \(\mathrm{Swish}(W_1 x)\) decides how much, \(W_3 x\) decides what.</li>
+<li><strong>Multiplicative interaction:</strong> a product of two projections gives products of input features.</li>
+<li><strong>Empirical</strong> (Shazeer 2020): GLU variants beat ReLU and GELU MLPs at equal parameters.</li>
+</ol>
+<p><strong>Not more parameters:</strong> \(h \approx (8/3)d\) instead of \(4d\) keeps the count (Llama 2 7B: \(3 \times 4096 \times 11{,}008 \approx 135\)M vs \(2 \times 4096 \times 16{,}384 \approx 134\)M). The gain is the gating, not the activation shape: Swish and GELU are nearly the same curve, and GEGLU works about as well. "Dead units" is a ReLU argument only; GELU has no dead units.</p>
+<h2 id="cost">The cost of attention, in brief</h2>
+<p><strong>FLOPs per layer.</strong> \(QK^\top\) is <span class="nw">\((T \times d')(d' \times T)\),</span> about \(2T^2 d'\) per head; \(AV\) is another <span class="nw">\(2T^2 d'\).</span> Summed over heads (<span class="nw">\(nd' = d\))</span>: about <span class="nw">\(\mathbf{4T^2 d}\).</span> The causal mask can at best halve it if the kernel skips the masked half. The projections (<span class="nw">\(8Td^2\))</span> and MLP (<span class="nw">\(16Td^2\))</span> are about <span class="nw">\(24Td^2\),</span> linear in <span class="nw">\(T\),</span> so attention only dominates when</p>
+\[ 4T^2 d > 24Td^2 \iff T > 6d \]
+<p>which is about 24k tokens for <span class="nw">\(d = 4096\).</span></p>
+<p><strong>Memory.</strong> The naive implementation materializes \(A\) (<span class="nw">\(T \times T\))</span> per head and layer and stores it for the backward pass: at \(T = 32\)k that is about \(10^9\) entries, 2 GB in bf16, per head per layer. FlashAttention computes attention in SRAM tiles, never writes \(A\) to HBM, keeps only each row's max and sum of exponentials (<span class="nw">\(O(T)\))</span>, and recomputes scores in the backward pass. Memory drops to <span class="nw">\(O(T)\);</span> FLOPs stay <span class="nw">\(O(T^2)\),</span> and it is still faster because attention was IO bound.</p>
+<p><strong>Decode.</strong> With a KV cache each new token costs about \(T d\) for attention (one query against \(T\) keys) and is memory bound, so generating \(T\) tokens is still \(O(T^2)\) in total.</p>
+<p><strong>Options for long context</strong>, lead with the option:</p>
+<ol>
+<li>cheaper attention: FlashAttention (memory, IO), sparse or local attention (sliding window in Mistral, local plus global in Gemma, Longformer, BigBird), linear attention or state-space models (Mamba: linear in <span class="nw">\(T\),</span> weaker exact recall);</li>
+<li>smaller KV cache: GQA/MQA, KV quantization, eviction (sink plus recent window);</li>
+<li>make the model work at length: RoPE scaling (PI, NTK, YaRN), staged long-context training (Llama 3: 8k to 128k in six stages), sharper attention against dilution (log-\(n\) scaling);</li>
+<li>or don't need it: RAG.</li>
+</ol>
+
+<p>Related: the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="kv-cache.html">the KV cache</a> and <a href="moe.html">mixture of experts</a>.</p>
 <nav class="notenav"><a href="../notes.html">← All notes</a><a href="tokenization.html">Tokenization →</a></nav>
 </article>
 </main>

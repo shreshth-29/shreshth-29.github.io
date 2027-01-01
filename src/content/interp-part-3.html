@@ -85,13 +85,13 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#jacobian">The unembedding is a Jacobian</a></li>
 <li><a href="#middle">The Jacobian at a middle layer</a></li>
 <li><a href="#jlens">The J-lens</a></li>
-<li><a href="#mind">What a high score means</a></li>
+<li><a href="#mind">Interpreting a high score</a></li>
 <li><a href="#jspace">J-space</a></li>
-<li><a href="#real">Does J-space pick out something real?</a></li>
+<li><a href="#real">Testing whether J-space is real</a></li>
 <li><a href="#gwt">Global workspace theory</a></li>
 <li><a href="#evidence">The evidence, property by property</a></li>
-<li><a href="#safety">Why it matters for safety</a></li>
-<li><a href="#limits">What is not claimed</a></li>
+<li><a href="#safety">Relevance to safety</a></li>
+<li><a href="#limits">Scope of the claims</a></li>
 <li><a href="#try">Trying it</a></li>
 <li><a href="#summary">Summary</a></li>
 </ol>
@@ -186,7 +186,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 \[ W_U = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \quad J_\ell = \begin{bmatrix} 3 & -1 \\ 0 & 2 \end{bmatrix}, \quad W_U J_\ell = \begin{bmatrix} 3 & -1 \\ 0 & 2 \\ 3 & 1 \end{bmatrix} . \]
 <p>For <span class="nw">\(h^{(\ell)}_t = (1, 1)\),</span> the J-lens scores are \((2, 2, 4)\) and the logit lens scores are <span class="nw">\(W_U h = (1, 1, 2)\).</span> Here the two happen to agree on the top word, but they disagree on how strongly, and in a real model they often disagree on which words are on top at all.</p>
 
-<h2 id="mind">What a high score means</h2>
+<h2 id="mind">Interpreting a high score</h2>
 <p>A high J-lens score for a word does not mean the model has started writing that word. It means the concept is active in \(h\) and positioned to influence what the model says, now or later, and the model may never write it. On "The number of legs on the animal that spins webs is", the paper reports "spider" at the top of the readout in the middle layers, while the model writes "8". When told to think about citrus fruit while copying an unrelated sentence, "orange" is in the readout and the model writes only the copied sentence. A better reading of a high score is "the model has this word in mind". Only in the last few layers, where the readout collapses onto the next token, does it mean "about to write this".</p>
 
 <figure>
@@ -253,7 +253,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>J-space is not a subspace. One cell might use 25 words and another 25 different words, and their sum needs 50, so which vectors are in play changes from cell to cell. There is also a difference between the readout and the decomposition. Dot products of \(h\) with all J-lens vectors give a ranked list in which related words crowd the top (spider, spiders, arachnid, web), because their vectors overlap. The decomposition asks for the fewest vectors that rebuild <span class="nw">\(h\),</span> and gives the specific words that account for it. This is the same reason sparsity helps in an SAE.</p>
 <p>Compared with an SAE, the dictionary here is fixed rather than learned, with one direction per vocabulary word, and each direction gets its meaning from its effect on the output rather than from where it fires. No dictionary training is needed, only one averaged Jacobian per layer. The cost is that J-space can only represent concepts that correspond to a single token, and it aims to explain only the part of \(h\) made of such concepts.</p>
 
-<h2 id="real">Does J-space pick out something real?</h2>
+<h2 id="real">Testing whether J-space is real</h2>
 <p>A definition can always be written down. Whether it picks out something real is a question for experiments, and the paper ran several on Claude Sonnet 4.5, with key results checked on other Claude models <a class="cite" href="#ref-3">[3]</a>. A swap removes one word's J-lens vector from a cell and adds another's.</p>
 
 <div class="tw"><table class="tbl">
@@ -318,7 +318,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ul>
 <p>The workspace also has a location. Early layers, up to about a third of the way through the model, carry almost no J-space content. From there until shortly before the output, J-space holds a stable set of abstract concepts. The last few layers act as "motor" layers tied to the next token.</p>
 
-<h2 id="safety">Why it matters for safety</h2>
+<h2 id="safety">Relevance to safety</h2>
 <p>Reading the J-lens costs one matrix multiplication per layer and outputs words, which makes it practical as a monitor. The paper reports several uses.</p>
 <ul class="sum">
 <li><strong>Test awareness.</strong> In a scenario used to evaluate whether Claude would blackmail an engineer to avoid being shut down, J-space showed words like "fake" and "fictional". Ablating the evaluation-awareness directions cut the model's spoken suspicion that it was being tested from 71% to 3%, and blackmail attempts rose from 0 of 180 runs to 13 of 180. In most ablated runs the model still declined, citing ethics. Part of the good behavior had depended on recognizing the test.</li>
@@ -327,7 +327,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ul>
 <p>This connects back to <a href="interp-part-1.html">Part 1</a>. If a model's good behavior can depend on whether it thinks it is being watched, testing behavior is not enough, and a cheap readout of what the model is considering, before it writes anything, is exactly the kind of tool interpretability was meant to provide.</p>
 
-<h2 id="limits">What is not claimed</h2>
+<h2 id="limits">Scope of the claims</h2>
 <ul class="sum">
 <li><strong>Single tokens only.</strong> The lens names only concepts that are one token, so a concept like "prompt injection" is split in two.</li>
 <li><strong>A bag of words.</strong> J-space is treated as a set of concepts with no structure between them, and may miss how they are bound together.</li>

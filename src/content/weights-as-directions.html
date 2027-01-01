@@ -70,7 +70,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <ol>
 <li><a href="#neuron">One neuron is a direction detector</a></li>
 <li><a href="#layer">A layer is many detectors</a></li>
-<li><a href="#many-layers">What many layers do</a></li>
+<li><a href="#many-layers">Many layers</a></li>
 <li><a href="#rank">Rank</a></li>
 <li><a href="#lora">LoRA</a></li>
 <li><a href="#svd">SVD and dominant directions</a></li>
@@ -274,7 +274,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>You can check that both views agree. The rows of this \(W\) are \((1, -0.5)\) and <span class="nw">\((0.5, 1)\).</span> Their dot products with \(\mathbf{x} = (1.5, 1)\) are \(1.5 - 0.5 = 1\) and <span class="nw">\(0.75 + 1 = 1.75\),</span> the same \(\mathbf{y}\) the columns built.</p>
 
-<h2 id="many-layers">What many layers do</h2>
+<h2 id="many-layers">Many layers</h2>
 <p>Now stack layers. Call the output of layer 1 <span class="nw">\(\mathbf{h}_1\),</span> the output of layer 2 <span class="nw">\(\mathbf{h}_2\),</span> and so on. Each layer has its own matrix of directions \(W_\ell\) and its own biases <span class="nw">\(\mathbf{b}_\ell\):</span></p>
 \[ \mathbf{h}_1 = \varphi(W_1\mathbf{x} + \mathbf{b}_1), \qquad \mathbf{h}_2 = \varphi(W_2\mathbf{h}_1 + \mathbf{b}_2), \qquad \dots \]
 
@@ -387,7 +387,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>The idea that this should work is backed by evidence. LoRA builds on Aghajanyan, Zettlemoyer and Gupta (2020), who showed empirically that fine-tuning large pretrained language models has a very low "intrinsic dimension": a tiny reparameterization works almost as well as tuning every parameter. In their headline example, optimizing only 200 parameters, randomly projected back into the full model, tuned RoBERTa to 90% of full fine-tuning performance on the MRPC task. The LoRA authors took this one step further and hypothesized that the change in the weights during fine-tuning also has a low "intrinsic rank", which is exactly what \(BA\) assumes. In practice, small ranks often work well.</p>
 
-<h3>How LoRA squeezes the gradient</h3>
+<h3>LoRA squeezes the gradient</h3>
 <p>To see what the low-rank constraint does during training, first look at the gradient of an ordinary layer. Take \(\mathbf{y} = W\mathbf{x}\) and a loss \(L\) that depends on the output <span class="nw">\(\mathbf{y}\).</span> Call the gradient of the loss with respect to the output</p>
 \[ \boldsymbol{\delta} = \frac{\partial L}{\partial \mathbf{y}}, \qquad \delta_i = \frac{\partial L}{\partial y_i}. \]
 <p>\(\boldsymbol{\delta}\) has one number per output: \(\delta_i\) says how much the loss changes if output \(y_i\) goes up a little. Backpropagation hands this vector to the layer. What the layer needs is <span class="nw">\(\partial L / \partial W\),</span> one number per weight. The chain rule gives it. Weight \(W_{ij}\) only affects output <span class="nw">\(y_i\),</span> through <span class="nw">\(y_i = \sum_j W_{ij}x_j\),</span> so</p>
@@ -465,7 +465,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>So every matrix does the same three things, term by term: it reads how much the input points along <span class="nw">\(\mathbf{v}_i\),</span> stretches that by <span class="nw">\(\sigma_i\),</span> and writes the result along <span class="nw">\(\mathbf{u}_i\).</span> The rank is how many of these terms there are, and the singular values say how strongly each one acts.</p>
 
-<h2>Where this picture pays off</h2>
+<h2>Payoffs of this picture</h2>
 <p>Here is why I find this worth the effort. Once you see weights as read and write directions, a lot of ideas in deep learning stop being separate tricks.</p>
 
 <h3 id="muon">Muon: make every direction in the update equally strong</h3>

@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/attention.html?raw';
+const description = 'Attention and the decoder-only transformer built up from one question, how a word gets to know its neighbours: the bank example, sideways mixing versus per-token MLPs, query, key and value, softmax and the square-root scaling, the causal mask, heads, layers, the residual stream, training versus inference, and the bilinear form.';
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: 'Attention and the decoder-only transformer',
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ['self-attention explained', 'query key value', 'decoder-only transformer', 'causal mask', 'multi-head attention', 'residual stream', 'scaled dot-product attention'],
+  url: 'https://shreshth-29.github.io/writing/attention.html',
+};
+---
+<Base title="Attention and the decoder-only transformer, built up from the bank example" root="../" ogType="article" published="2027-01-01" description={description} keywords="self-attention explained, query key value intuition, decoder-only transformer, causal mask, multi-head attention, residual stream" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>
