@@ -131,7 +131,7 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>Chinchilla (2022) optimal size</td><td><span class="nw">\(N \propto C^{0.5}\),</span> \(D \propto C^{0.5}\)</td></tr>
 <tr><td>compute-optimal ratio</td><td>about 20 tokens per parameter</td></tr>
 <tr><td>Chinchilla fit</td><td><span class="nw">\(E \approx 1.69\),</span> <span class="nw">\(\alpha \approx 0.34\),</span> \(\beta \approx 0.28\)</td></tr>
-<tr><td>replication fit (Besiroglu 2024)</td><td><span class="nw">\(E \approx 1.82\),</span> <span class="nw">\(\alpha \approx 0.35\),</span> \(\beta \approx 0.37\)</td></tr>
+<tr><td>Epoch AI refit (Besiroglu 2024)</td><td><span class="nw">\(E \approx 1.82\),</span> <span class="nw">\(\alpha \approx 0.35\),</span> \(\beta \approx 0.37\)</td></tr>
 <tr><td>GPT-3</td><td>175B params, 300B tokens, about 1.7 tokens per param</td></tr>
 <tr><td>Gopher vs Chinchilla</td><td>280B on 300B tokens vs 70B on 1.4T tokens, same compute, Chinchilla wins</td></tr>
 <tr><td>Llama 3 8B</td><td>15T tokens, about 1,900 per param (Chinchilla-optimal would be about 200B)</td></tr>
@@ -176,7 +176,7 @@ blockquote.aside{margin:1.2em 0}
 <h2 id="wrong">Easy to get wrong</h2>
 <ul class="sum">
 <li>Chinchilla-optimal is about training compute, not the best model to deploy.</li>
-<li>20 tokens per parameter is a rule of thumb. The original parametric fit actually implies a higher ratio, and the replication fit gives 16 to 19.</li>
+<li>20 tokens per parameter comes from Chinchilla's first two methods. The classic parametric fit implies about 50 to 120, and the Epoch AI refit gives 16 to 19.</li>
 <li>Scaling laws predict loss, not benchmark scores.</li>
 <li>The constants depend on data, tokenizer and architecture. They do not transfer between setups.</li>
 <li>Kaplan excluded embedding parameters. Chinchilla counted all parameters.</li>
