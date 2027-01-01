@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/scaling-laws.html?raw';
+const description = "Scaling laws built up with plots: power laws in compute, the Chinchilla loss L(N,D), isoFLOP curves, 20 tokens per parameter, why Kaplan and Chinchilla disagreed, why modern models are overtrained, data limits and emergent abilities.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Scaling laws",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["scaling laws", "Chinchilla", "Kaplan", "compute-optimal", "isoFLOP", "overtraining", "emergent abilities"],
+  url: 'https://shreshth-29.github.io/writing/scaling-laws.html',
+};
+---
+<Base title="Scaling laws: Kaplan, Chinchilla and overtraining" root="../" ogType="article" published="2027-01-01" description={description} keywords="scaling laws, Chinchilla, Kaplan, compute-optimal, isoFLOP, overtraining, emergent abilities" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

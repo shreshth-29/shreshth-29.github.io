@@ -11,7 +11,12 @@ html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nw{white-space:nowrap}
 </style>
-<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
 
 
 
@@ -74,26 +79,30 @@ li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
 .aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
 ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
-<h1>LoRA</h1>
-<p class="series">Fine-tuning and model adaptation, 3 of 11</p>
-<p>LoRA freezes the pretrained weights and trains a low-rank change to each matrix. These notes start from what rank means, then cover the low-rank update, the hypothesis behind it, how gradients reach the two small matrices, initialization and the alpha over r scale, when low rank is not enough, memory, merging, which layers to adapt, and the other parameter-efficient methods. My post <a href="../writing/weights-as-directions.html">Weights as directions</a> gives the geometric picture behind it.</p>
-<nav class="toc" aria-label="Contents">
-<p>Contents</p>
-<ol>
-<li><a href="#rank">Rank</a></li>
-<li><a href="#idea">A low-rank change, \(\Delta W = BA\)</a></li>
-<li><a href="#hypothesis">The hypothesis</a></li>
-<li><a href="#mechanics">How the small matrices are trained</a></li>
-<li><a href="#init">Initialization and the \(\alpha/r\) scale</a></li>
-<li><a href="#works">Why low rank works, and when it fails</a></li>
-<li><a href="#memory">Memory and compute</a></li>
-<li><a href="#merge">Merging or keeping adapters separate</a></li>
-<li><a href="#peft">Other parameter-efficient methods</a></li>
-</ol>
-</nav>
-<h2 id="rank">Rank</h2>
+<h1>LoRA and QLoRA: notes</h1>
+<p>Interview reference for LoRA, QLoRA and training details. The intuition is built up in <a href="../writing/fine-tuning-part-2.html">Fine-tuning, Part 2</a>. Number formats and NF4 are in the <a href="precision.html">precision and quantization note</a>.</p>
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#lora">LoRA</a></li>
+<li><a href="#qlora">QLoRA</a></li>
+<li><a href="#merging-and-training-in-practice">Merging and training in practice</a></li>
+<li><a href="#wrong">Easy to get wrong</a></li></ol></nav>
+<h2 id="lora">LoRA</h2>
+<details class="qa" id="rank"><summary>What does rank mean, and why does it matter for LoRA?</summary><div>
 <p>Rank counts independent directions, and it has three equivalent views:</p>
 <ol type="1">
 <li>the number of linearly independent columns (or rows),</li>
@@ -136,7 +145,13 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>For the rank-1 matrix, \((1,0) \to (6,3) = 3(2,1)\) and <span class="nw">\((0,1) \to (-2,-1) = -1(2,1)\),</span> so every output lies on the line through <span class="nw">\((2,1)\),</span> and \((1,3) \to (0,0)\) because it is perpendicular to the one direction read, <span class="nw">\((3,-1)\).</span></p>
 <p>Real weight matrices are almost always full rank, since noise makes every \(\sigma_i\) nonzero. What matters is the effective rank, the number of large singular values: \(\sigma = (100, 50, 3, 0.1, \dots)\) effectively uses 2 or 3 directions.</p>
 <p>A high rank lets a layer pass through and treat separately many features. With input <span class="nw">\(x = (\text{noun}, \text{verb}, \text{plural}, \text{past})\),</span> a rank-4 matrix gives each feature its own effect and loses no information. A rank-1 matrix \(W = u v^\top\) with \(v = (1,0,1,0)\) outputs <span class="nw">\(u \times (\text{noun} + \text{plural})\):</span> verb and past are ignored, and “noun only” and “plural only” give the same output. Inputs that differ only in directions the matrix does not read collapse together, so a low-rank matrix is a bottleneck with few channels. Attention heads are low rank by design (\(W_Q W_K^\top\) has rank at most <span class="nw">\(d&#39;\),</span> for example 128 out of 4096), which is one reason for having many heads.</p>
-<h2 id="idea">A low-rank change, \(\Delta W = BA\)</h2>
+</div></details>
+<details class="qa" id="questions-rank"><summary>Rank as independent directions, with numbers</summary><div>
+<p>Rank is the number of independent directions a matrix can write into. In <span class="nw">\(\Delta W = BA\),</span> each row \(a_i\) of \(A\) is an input direction to read and each column \(b_i\) of \(B\) an output direction to write:</p>
+<p>\[\Delta W x = \sum_{i=1}^{r} (a_i \cdot x)\, b_i\]</p>
+<p>Each rank-1 piece is a rule, “if the input aligns with <span class="nw">\(a_i\),</span> add \(b_i\)”, the same read and write structure as \(W_{QK}\) and \(W_{OV}\) in <a href="../writing/attention.html#qkv">attention</a>. In 3D with \(a = (1,0,0)\) and <span class="nw">\(b = (0,1,1)\),</span> \(x = (2,5,7)\) gives \((0,2,2)\) and \(x = (-1,3,0)\) gives <span class="nw">\((0,-1,-1)\),</span> so every output lies along <span class="nw">\(b\).</span> Rank 2 gives a plane and rank 3 any direction. A standard \(n \times n\) matrix is the same formula with \(n\) pieces, best seen through the SVD, <span class="nw">\(Wx = \sum_i \sigma_i (v_i \cdot x)\, u_i\).</span> A full fine-tuning \(\Delta W\) uses all \(n\) pieces, but its singular values decay fast, and the top \(r\) pieces of its SVD are the best rank-\(r\) approximation (Eckart-Young). LoRA learns \(r\) pieces directly. Its bet is that adapting to a task changes behaviour along a few directions, so a few read and write pairs suffice, while absorbing lots of new knowledge needs many.</p>
+</div></details>
+<details class="qa" id="idea"><summary>What exactly does LoRA train?</summary><div>
 <p>LoRA writes the change to a weight matrix as a product of two thin matrices:</p>
 <p>\[\Delta W = BA, \qquad B: d \times r, \quad A: r \times k, \quad r \ll d, k,\]</p>
 <p>which has \(r(d+k)\) numbers instead of <span class="nw">\(dk\).</span> It is a product of two different matrices, not <span class="nw">\(RR^\top\),</span> which would always be symmetric. And it factors the change, not <span class="nw">\(W\).</span> Replacing \(W\) by a low-rank product would destroy the pretrained layer, so LoRA keeps \(W\) whole and frozen:</p>
@@ -165,7 +180,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 <p>The low rank applies to the change only. The frozen \(W\) still reads every direction, so for inputs perpendicular to the \(r\) directions LoRA reads, the layer behaves exactly as before, which is the intuition for why LoRA forgets less.</p>
-<h2 id="hypothesis">The hypothesis</h2>
+</div></details>
+<details class="qa" id="hypothesis"><summary>What is the low intrinsic rank hypothesis?</summary><div>
 <p>The LoRA paper (Hu et al., 2021) builds on intrinsic dimension (Aghajanyan et al., 2020). Write all \(D\) parameters as a vector and only allow <span class="nw">\(\theta = \theta_0 + Pz\),</span> with \(P\) a fixed random \(D \times d\) matrix and \(z \in \mathbb{R}^d\) trained. A few hundred to a few thousand dimensions reach about 90% of full fine-tuning, and bigger models need fewer. LoRA hypothesizes that each matrix’s update also has low “intrinsic rank”, and then tests it.</p>
 <div class="tw2"><table>
 <colgroup>
@@ -194,7 +210,8 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 <p>Neither implies the other. LoRA’s step is the intuition that few degrees of freedom overall means each layer probably needs only a few directions. A learned subspace finds the directions that matter, so it needs far fewer parameters than random-subspace training.</p>
-<h2 id="mechanics">How the small matrices are trained</h2>
+</div></details>
+<details class="qa" id="mechanics"><summary>How are A and B trained without a full-size update?</summary><div>
 <p>An \(n \times n\) update is never computed or applied. The parameters change instead: <span class="nw">\(h = (W + BA)x\),</span> with \(B\) and \(A\) trainable and \(W\) constant. In one step (with <span class="nw">\(\alpha/r = 1\))</span>:</p>
 <ol type="1">
 <li><strong>Forward:</strong> <span class="nw">\(h = Wx + B(Ax)\),</span> on to the loss <span class="nw">\(L\).</span></li>
@@ -214,11 +231,23 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Column \(j\) of \(GA^\top\) is <span class="nw">\(G a_j\),</span> how the full gradient wants the output to change for inputs along <span class="nw">\(a_j\),</span> so \(B\) only hears about the \(r\) input directions \(A\) reads. Row \(j\) of \(B^\top G\) is the part of the desired change along output direction <span class="nw">\(b_j\),</span> so \(A\) only hears about the directions \(B\) writes. After one small step, dropping the product of the two updates,</p>
 <p>\[(B + \Delta B)(A + \Delta A) - BA \approx -\eta\big(G\,A^\top A + BB^\top G\big).\]</p>
 <p>With orthonormal rows of \(A\) and columns of <span class="nw">\(B\),</span> \(A^\top A\) projects onto \(A\)’s input directions and \(BB^\top\) onto \(B\)’s output directions. LoRA’s step is the full gradient projected onto those directions, and anything outside both is thrown away for that step. In the numbers above, \(G = \begin{pmatrix}2 &amp; 1\\-2 &amp; -1\end{pmatrix}\) and full fine-tuning would change both columns, <span class="nw">\(-\eta G = \begin{pmatrix}-0.2 &amp; -0.1\\0.2 &amp; 0.1\end{pmatrix}\),</span> while LoRA changes only the first, because \(A\) does not read the second input coordinate. Over training, \(A\) and \(B\) rotate toward the directions where the gradient is consistently large, so LoRA learns which \(r\) directions matter.</p>
-<h2 id="init">Initialization and the \(\alpha/r\) scale</h2>
+</div></details>
+<details class="qa" id="init"><summary>Why B = 0 and A random? What is α/r for?</summary><div>
 <p>\(B = 0\) and \(A\) random. Training should start exactly at the base model, so \(BA = 0\) and one of the two must be zero. Gradients must also flow, and each matrix’s gradient is multiplied by the other, so if both were zero training would never start. With <span class="nw">\(B = 0\),</span> at step 1 \(A\) gets no gradient but \(B\) does, so \(B\) learns first through random read directions, and then both learn. \(A = 0\) with \(B\) random also works. \(B = 0\) is the convention because reading through random directions is harmless and the write side, which changes outputs, is learned from scratch. LoRA+ later found that \(B\) wants a larger learning rate than <span class="nw">\(A\).</span></p>
 <p>\(BAx = \sum_{j=1}^r b_j(a_j \cdot x)\) is a sum of \(r\) terms, so its size grows with <span class="nw">\(r\),</span> and dividing by \(r\) keeps the adapter’s effect roughly constant across ranks. \(\alpha\) is then a fixed multiplier, commonly \(r\) or \(2r\) (<span class="nw">\(r = 16\),</span> <span class="nw">\(\alpha = 32\))</span>.</p>
 <p>If \(r = 8\) with \(\alpha = 16\) works and you switch to \(r = 64\) keeping \(\alpha = 16\) and the learning rate, the scale drops from 2 to 0.25, so learning is 8 times slower and \(r = 64\) often looks no better than <span class="nw">\(r = 8\).</span> The \(1/r\) does not cancel exactly either. With Adam each entry moves by about \(\eta\) per step, the \(r\) terms point in mostly different directions, so they add like random terms and grow like <span class="nw">\(\sqrt r\),</span> and \(\frac{\alpha}{r}\sqrt r = \frac{\alpha}{\sqrt r}\) shrinks with <span class="nw">\(r\).</span> That is rsLoRA’s argument for scaling by <span class="nw">\(\alpha/\sqrt r\).</span> In a rank sweep, \(\alpha\) should change with <span class="nw">\(r\).</span></p>
-<h2 id="works">Why low rank works, and when it fails</h2>
+</div></details>
+<details class="qa" id="questions-alpha"><summary>The α/r scale, step by step</summary><div>
+<p>It keeps the size of the update independent of <span class="nw">\(r\),</span> so the rank can change without retuning the learning rate.</p>
+<ol type="1">
+<li>\(BAx\) is a sum of \(r\) rank-1 pieces, so more rank means more pieces.</li>
+<li>\(B\) starts at 0, and with Adam each entry moves by about the learning rate per step whatever the gradient size, so each piece has about the same size, say 0.001.</li>
+<li>Without scaling, if the pieces push the same way, \(r = 8\) gives 0.008 and \(r = 64\) gives 0.064, 8 times faster at the same learning rate.</li>
+<li>With <span class="nw">\(\alpha = 16\),</span> \(r = 8\) scales by 2 to give 0.016, and \(r = 64\) scales by 0.25 to give 0.016, the same.</li>
+</ol>
+<p>\(\alpha\) is then a fixed loudness knob, like a learning-rate multiplier (16, 32 or <span class="nw">\(2r\))</span>. If the pieces point in random directions, the sum grows like <span class="nw">\(\sqrt{r}\),</span> so rsLoRA’s \(\alpha/\sqrt{r}\) is better at large <span class="nw">\(r\).</span> More in the <a href="lora.html#init">LoRA notes</a>.</p>
+</div></details>
+<details class="qa" id="works"><summary>Why does low rank work, and when does it fail?</summary><div>
 <ol type="1">
 <li><strong>Intrinsic dimension:</strong> fine-tuning inside a small random subspace barely hurts, and bigger models need fewer dimensions.</li>
 <li><strong>The LoRA paper:</strong> \(r = 1\) to 8 matched \(r = 64\) on their tasks, and the directions learned at small \(r\) were largely contained in those learned at large <span class="nw">\(r\).</span></li>
@@ -253,13 +282,16 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 <p>To check for a given task, sweep \(r\) (8, 16, 64, 256, adjusting <span class="nw">\(\alpha\))</span>. An early plateau means low rank is fine, and steady gains mean it is not.</p>
-<h2 id="memory">Memory and compute</h2>
+</div></details>
+<details class="qa" id="memory"><summary>How much memory and compute does LoRA save?</summary><div>
 <p>Llama 2 7B with \(r = 16\) on all linear layers has about 40M trainable parameters, 0.6%. The frozen bf16 base takes 13.5 GB and the gradients and Adam state for 40M parameters take 0.64 GB, against about 108 GB for full fine-tuning. Activations do not shrink, because gradients still flow backward through every frozen layer, which needs the stored activations. The forward pass still runs the full <span class="nw">\(Wx\),</span> and the backward pass skips the weight-gradient matmul for frozen matrices, so it costs about \(4N\) instead of \(6N\) FLOPs per token. The big saving is memory and storage, not compute.</p>
-<h2 id="merge">Merging or keeping adapters separate</h2>
+</div></details>
+<details class="qa" id="merge"><summary>Merge the adapter or keep it separate?</summary><div>
 <p>Merging computes <span class="nw">\(W_{\text{merged}} = W + \frac{\alpha}{r}BA\),</span> which has the original shape and zero extra latency. With a quantized base, dequantize to bf16 before merging.</p>
 <p>Keeping adapters separate means one base model in memory plus small adapters, about 80 MB each for the example above, chosen per request. Multi-LoRA serving (S-LoRA, vLLM) batches requests for different adapters: the shared \(Wx\) runs once and each request’s \(BAx\) runs separately, so 100 variants cost 8 GB of adapters instead of 100 copies of 14 GB.</p>
 <p>The original paper applied LoRA to \(W_Q\) and \(W_V\) only. Since QLoRA the standard is all linear layers, \(W_Q, W_K, W_V, W_O\) and the MLP’s gate, up and down projections, which works noticeably better for the same parameter budget.</p>
-<h2 id="peft">Other parameter-efficient methods</h2>
+</div></details>
+<details class="qa" id="peft"><summary>LoRA vs other parameter-efficient methods?</summary><div>
 <div class="tw2"><table>
 <colgroup>
 <col style="width: 20%" />
@@ -323,9 +355,204 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 <p>BitFit trains only biases, and VeRA shares random \(A\) and \(B\) matrices and trains only scaling vectors. LoRA or DoRA is the usual choice. IA3 fits when parameters must be tiny or data is few-shot, and prompt tuning when one huge frozen model serves very many tasks.</p>
-<nav class="notenav"><a href="sft.html">← Supervised fine-tuning in practice</a><a href="quantization.html">Quantization, NF4 and QLoRA →</a></nav>
+</div></details>
+<h2 id="qlora">QLoRA</h2>
+<details class="qa" id="quantization-qlora"><summary>How does a QLoRA training step work?</summary><div>
+<p>QLoRA is <a href="lora.html">LoRA</a> with the frozen base model stored in NF4 (Dettmers et al., 2023). A 7B base goes from 13.5 GB in bf16 to about 3.5 GB. The base weights are stored as NF4 indices plus one scale per block of 64, the LoRA matrices are in bf16, and the Adam states for them are in fp32.</p>
+<ol type="1">
+<li><strong>Forward</strong>, layer by layer: dequantize to bf16 (<span class="nw">\(\hat W = \text{absmax} \times \text{table}[\text{index}]\))</span>, compute \(\hat W x + \frac{\alpha}{r}BAx\) in bf16, and discard the dequantized copy.</li>
+<li><strong>Backward:</strong> dequantize again to compute the input gradient <span class="nw">\(\hat W^\top\delta\),</span> which carries the error to earlier layers’ adapters. The base itself gets no gradient.</li>
+<li><strong>Update</strong> only \(A\) and <span class="nw">\(B\).</span></li>
+</ol>
+<p>The base is never updated, but gradients have to pass through the frozen layers to reach the adapters in earlier layers, and that needs <span class="nw">\(\hat W^\top\delta\).</span></p>
+<p><strong>Double quantization.</strong> One fp32 scale per 64 weights costs \(32/64 = 0.5\) bits per weight. Quantizing the scales to 8 bits in groups of 256, each group with one fp32 scale, costs \(\frac{8}{64} + \frac{32}{64 \times 256} \approx 0.127\) bits per weight, saving about 0.37 bits per weight, roughly 3 GB on a 65B model.</p>
+<p><strong>Paged optimizers.</strong> Memory spikes briefly, for example on long sequences, and can run out of memory even when average usage fits. The Adam states live in NVIDIA unified memory and are paged to CPU RAM automatically when the GPU runs short, so spikes become slowdowns instead of crashes.</p>
+<div class="tw2"><table>
+<thead>
+<tr class="header">
+<th>7B</th>
+<th>LoRA (bf16 base)</th>
+<th>QLoRA (NF4 base)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Base weights</td>
+<td>13.5 GB</td>
+<td>about 3.5 GB</td>
+</tr>
+<tr class="even">
+<td>Adapters and optimizer</td>
+<td>about 0.6 GB</td>
+<td>about 0.6 GB</td>
+</tr>
+<tr class="odd">
+<td>Activations</td>
+<td>same</td>
+<td>same</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 65B model fits on one 48 GB GPU, and in the paper quality matched 16-bit fine-tuning. QLoRA is slower than bf16 LoRA, because every forward and backward pass dequantizes, and it has the same FLOPs plus the dequantization. 4 bits is a storage format. It buys speed only where memory is the bottleneck, as in decoding.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>bnb <span class="op">=</span> BitsAndBytesConfig(load_in_4bit<span class="op">=</span><span class="va">True</span>, bnb_4bit_quant_type<span class="op">=</span><span class="st">&quot;nf4&quot;</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>        bnb_4bit_use_double_quant<span class="op">=</span><span class="va">True</span>, bnb_4bit_compute_dtype<span class="op">=</span>torch.bfloat16)</span></code></pre></div>
+<p>This is the configuration I used to fine-tune Gemma-2 9B in my <a href="../projects/preference-modelling.html">preference modelling project</a>, with a LoRA config on all linear layers and <code>paged_adamw_8bit</code>.</p>
+<p>Merging a QLoRA adapter back into the 4-bit base usually hurts quality. The adapter was learned as a small correction to the dequantized weights <span class="nw">\(\hat W\).</span> Merging means re-quantizing \(\hat W + \frac{\alpha}{r}BA\) to NF4, whose levels near 0 are about \(0.08 \times\) absmax apart, while the adapter’s changes are around <span class="nw">\(10^{-3}\),</span> so the correction rounds away, the same lost-update effect as in <a href="precision.html#lost">bf16</a>. The adapter should stay unmerged on the 4-bit base, or be merged into the dequantized weights and served in bf16.</p>
+</div></details>
+<details class="qa" id="quantization-gguf"><summary>What is GGUF and how does it compare to other formats?</summary><div>
+<p>GGUF is llama.cpp’s single-file model format: block-wise quantized weights plus the tokenizer, chat template and metadata, memory-mapped for fast local inference on CPUs and laptops (llama.cpp, Ollama, LM Studio). Q8_0 and Q4_0 use blocks of 32 with a scale. The K-quants, such as Q4_K_M, use super-blocks with quantized scales and mixed bits per tensor, about 4.5 to 5 bits per weight for Q4_K_M. By comparison, safetensors holds plain bf16 tensors, GPTQ and AWQ are calibrated 4-bit formats for GPU serving, and bitsandbytes NF4 is quantized at load time for QLoRA training.</p>
+</div></details>
+<h2 id="merging-and-training-in-practice">Merging and training in practice</h2>
+<details class="qa" id="merging-and-training-why"><summary>Why merge models at all?</summary><div>
+<p>Merging combines skills from separate fine-tunes without retraining or serving several models, gives ensemble-like gains at the cost of one model, and can undo forgetting. The models must be fine-tuned from the same base, same architecture and same starting weights, so they stay in one connected low-loss region where averaging weights makes sense. Averaging two independently pretrained models does not work.</p>
+<p><strong>Weight averaging.</strong> Model soups average several fine-tunes of the same base with different hyperparameters, and the result is often better than the best single one. WiSE-FT interpolates, <span class="nw">\(\theta = (1-\alpha)\theta_0 + \alpha\theta_{\text{ft}}\),</span> trading task skill for general skill.</p>
+<p><strong>Task arithmetic</strong> (Ilharco et al., 2023). A task vector is what fine-tuning changed, <span class="nw">\(\tau = \theta_{\text{ft}} - \theta_0\).</span> Skills are added with <span class="nw">\(\theta = \theta_0 + \lambda\sum_i \tau_i\),</span> with \(\lambda\) about 0.3 to 1 tuned on validation data, and a behaviour can be removed by negating its vector: \(\theta = \theta_0 - \lambda\tau_{\text{toxic}}\) reduces toxicity. The “chat vector” from <a href="fine-tuning.html#cpt-and-evaluation-cpt">continued pretraining</a> is task arithmetic.</p>
+</div></details>
+<details class="qa" id="merging-and-training-ties"><summary>How do TIES and DARE work?</summary><div>
+<p>Task vectors interfere. Many entries are tiny, redundant changes, and on some parameters tasks push in opposite directions, so plain summing or averaging cancels useful changes.</p>
+<p>TIES-merging (Yadav et al., 2023) has three steps.</p>
+<ol type="1">
+<li><strong>Trim:</strong> in each task vector, keep only the largest-magnitude entries (for example the top 20%) and zero the rest.</li>
+<li><strong>Elect a sign:</strong> for each parameter, the sign with the larger total magnitude across tasks wins.</li>
+<li><strong>Disjoint mean:</strong> average only the values that agree with the elected sign.</li>
+</ol>
+<p>With 4 parameters, 3 tasks and the top 50% kept:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>\(p_1\)</th>
+<th>\(p_2\)</th>
+<th>\(p_3\)</th>
+<th>\(p_4\)</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(\tau_1\)</td>
+<td>0.5</td>
+<td>\(-0.1\)</td>
+<td>0.02</td>
+<td>0.3</td>
+<td>trimmed to \((0.5, 0, 0, 0.3)\)</td>
+</tr>
+<tr class="even">
+<td>\(\tau_2\)</td>
+<td>0.4</td>
+<td>0.2</td>
+<td>\(-0.01\)</td>
+<td>\(-0.6\)</td>
+<td>trimmed to \((0.4, 0, 0, -0.6)\)</td>
+</tr>
+<tr class="odd">
+<td>\(\tau_3\)</td>
+<td>\(-0.05\)</td>
+<td>0.3</td>
+<td>0.03</td>
+<td>0.2</td>
+<td>trimmed to \((0, 0.3, 0, 0.2)\)</td>
+</tr>
+<tr class="even">
+<td>elected sign</td>
+<td>\(+\) (0.9)</td>
+<td>\(+\) (0.3)</td>
+<td>none</td>
+<td>\(-\) (<span class="nw">\(-0.1\))</span></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>TIES</td>
+<td><strong>0.45</strong></td>
+<td><strong>0.3</strong></td>
+<td><strong>0</strong></td>
+<td><strong>\(-0.6\)</strong></td>
+<td>agreeing values averaged</td>
+</tr>
+<tr class="even">
+<td>plain average</td>
+<td>0.28</td>
+<td>0.13</td>
+<td>0.01</td>
+<td>\(-0.03\)</td>
+<td>\(p_4\) nearly cancels</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then <span class="nw">\(\theta = \theta_0 + \lambda\,\tau_{\text{TIES}}\).</span></p>
+<p>DARE (Yu et al., 2023) randomly drops a fraction \(p\) of each task vector’s entries, even 90%, and rescales the rest by <span class="nw">\(\frac{1}{1-p}\),</span> which keeps the expected change the same. Fine-tuning deltas are highly redundant, so this barely hurts each task while reducing overlap between tasks, and it is often combined with TIES.</p>
+</div></details>
+<details class="qa" id="merging-and-training-lora"><summary>How do you merge LoRA adapters?</summary><div>
+<p>Each adapter is <span class="nw">\(\Delta W_i = B_i A_i\),</span> and the correct merge is of the products, <span class="nw">\(\Delta W = \sum_i w_i B_iA_i\).</span> Summing the factors is wrong:</p>
+<p>\[(B_1 + B_2)(A_1 + A_2) = B_1A_1 + B_2A_2 + \underbrace{B_1A_2 + B_2A_1}_{\text{cross terms}}\]</p>
+<p>To stay in LoRA form exactly, concatenate: \(B = [B_1\ B_2]\) and \(A = \begin{bmatrix}A_1\\A_2\end{bmatrix}\) give \(BA = B_1A_1 + B_2A_2\) with rank <span class="nw">\(r_1 + r_2\).</span> Every merge should be evaluated on each source task and on general benchmarks, because merges can silently lose a skill.</p>
+</div></details>
+<details class="qa" id="merging-and-training-packing"><summary>How do you pack sequences without attention leaking?</summary><div>
+<p>SFT examples are short, say 300 tokens, but padded to the maximum length, say 4,096, so most compute goes to padding. Packing concatenates several examples into one full-length sequence. With a plain causal mask, though, example 2 can attend to example 1, so the model learns to condition on unrelated text, and positions keep counting from example 1. The fix is a block-diagonal attention mask so each token attends only within its own example (in practice variable-length FlashAttention with sequence boundaries), position ids reset at the start of each example, and a loss mask per example. For pretraining, documents separated by EOS without a block mask is common and mostly harmless. For SFT the clean version matters more.</p>
+</div></details>
+<details class="qa" id="merging-and-training-padding"><summary>Padding side, and the pad equals EOS trap</summary><div>
+<p>Right padding is fine for training, and batched generation needs <a href="tokenization.html#padding">left padding</a> with the attention mask and shifted position ids. Models without a pad token often use pad = EOS. If the collator then masks every position holding the pad id in the labels, it also masks the real EOS at the end of each response, and the model never learns to stop. Labels should be masked by the attention mask or by position, not by token id, or a dedicated pad token should be added.</p>
+</div></details>
+<details class="qa" id="merging-and-training-memory"><summary>Gradient checkpointing and accumulation</summary><div>
+<p>Gradient checkpointing stores activations only at checkpoints, such as each layer’s input, and recomputes the rest during the backward pass. Activation memory drops from every intermediate activation of every layer to one tensor per layer, at the cost of about one extra forward pass, roughly 30% more compute. It is essential for long sequences. With LoRA on a frozen model, input gradients have to be enabled so the recomputation has something to differentiate.</p>
+<p>With gradient accumulation, the effective batch is the micro-batch times the accumulation steps times the GPUs. The loss should be normalized over all tokens in the effective batch, not per micro-batch, or variable-length examples get the wrong weights, which was a real bug in common libraries in 2024.</p>
+</div></details>
+<details class="qa" id="merging-and-training-zero"><summary>ZeRO and FSDP for full fine-tuning</summary><div>
+<p>Plain data parallelism keeps a full copy of everything on every GPU, 16 bytes per parameter or 112 GB for 7B, too much for one 80 GB GPU. ZeRO (DeepSpeed) and FSDP (PyTorch) shard it across \(N\) GPUs.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>Sharded across GPUs</th>
+<th>Per GPU (7B, 8 GPUs)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data parallel</td>
+<td>nothing</td>
+<td>\(16 \times 7 = 112\) GB</td>
+</tr>
+<tr class="even">
+<td>ZeRO-1</td>
+<td>optimizer states (fp32 master, <span class="nw">\(m\),</span> <span class="nw">\(v\):</span> 12 bytes per parameter)</td>
+<td>\((2 + 2 + 12/8) \times 7 \approx 38\) GB</td>
+</tr>
+<tr class="odd">
+<td>ZeRO-2</td>
+<td>plus gradients</td>
+<td>\((2 + 14/8) \times 7 \approx 26\) GB</td>
+</tr>
+<tr class="even">
+<td>ZeRO-3, FSDP full shard</td>
+<td>plus parameters</td>
+<td>\((16/8) \times 7 = 14\) GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are before activations. ZeRO-3 and FSDP gather each layer’s parameters just before it runs and free them after, so communication rises to about 1.5 times plain data parallelism. Offload variants move states to CPU memory, and tensor and pipeline parallelism handle models too big for one GPU.</p>
+</div></details>
+<details class="qa" id="merging-and-training-optim"><summary>8-bit and paged optimizers</summary><div>
+<p>8-bit Adam (Dettmers et al., 2021) stores Adam’s \(m\) and \(v\) in 8 bits with block-wise quantization, each block of about 2,048 values having its own scale so outliers stay local, and dequantizes for the update. States go from 8 to 2 bytes per parameter, 56 GB to 14 GB for 7B, with quality matching 32-bit Adam. The paged versions from QLoRA add unified-memory paging to survive memory spikes.</p>
+</div></details>
+<h2 id="wrong">Easy to get wrong</h2><ul class="sum"><li>LoRA factors the change, not the weight. The frozen W still reads every direction.</li><li>Changing r without changing α changes the effective learning rate.</li><li>LoRA saves memory and storage, not much compute. Activations do not shrink.</li><li>QLoRA is slower than bf16 LoRA. 4 bits is a storage format.</li><li>Merging an adapter into a 4-bit base rounds the correction away.</li><li>Apply LoRA to all linear layers, not only W_Q and W_V.</li></ul>
+<nav class="notenav"><a href="fine-tuning.html">← Fine-tuning</a><a href="distillation.html">Distillation, data and preference tuning →</a></nav>
 </article>
 </main>
+
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>

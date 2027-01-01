@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import article from '../../content/note-precision.html?raw';
-const description = "Notes on numerical precision for training: floating-point formats bit by bit, fp16 vs bf16 vs fp8, lost updates and fp32 master weights, GPU memory, dynamic loss scaling and NaN.";
-const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Numerical precision", "description": "Notes on numerical precision for training: floating-point formats bit by bit, fp16 vs bf16 vs fp8, lost updates and fp32 master weights, GPU memory, dynamic loss scaling and NaN.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/precision.html"};
+const description = "Notes on precision and quantization: float formats bit by bit, fp16 vs bf16 vs fp8, lost updates and fp32 master weights, loss scaling, NaN, absmax and outliers, NF4, GPTQ, AWQ, QLoRA and GGUF.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Precision and quantization", "description": "Notes on precision and quantization: float formats bit by bit, fp16 vs bf16 vs fp8, lost updates and fp32 master weights, loss scaling, NaN, absmax and outliers, NF4, GPTQ, AWQ, QLoRA and GGUF.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2027-01-01", "url": "https://shreshth-29.github.io/notes/precision.html"};
 ---
-<Base title="Numerical precision \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
+<Base title="Precision and quantization \u00b7 Notes" root="../" ogType="article" published="2027-01-01" description={description} jsonld={jsonld}>
 <Fragment set:html={article} />
 </Base>

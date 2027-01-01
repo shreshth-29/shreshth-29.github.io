@@ -79,16 +79,16 @@ li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
 .aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
 ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </style>
+<style>details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}details.more>summary{padding:14px 0;font-weight:600}details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}details.more[open]{padding-bottom:6px}details.qa{border-bottom:1px solid var(--line);padding:2px 0}details.qa>summary{padding:12px 0;font-weight:500}details.qa>div{padding:0 0 10px 22px}</style>
 <main>
 <article>
-<h1>Architectures, in-context learning and chain of thought</h1>
-<p class="series">LLM notes, 12 of 12</p>
+<h1>In-context learning and chain of thought</h1>
 <p>Notes on three connected questions: when an encoder-decoder beats a decoder-only model, how to think about in-context learning, and what chain of thought adds.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
 <li><a href="#encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</a></li>
-<li><a href="#in-context-learning-the-final-mental-model">In-context learning: the final mental model</a></li>
+<li><a href="#in-context-learning-the-final-mental-model">A mental model of in-context learning</a></li>
 <li><a href="#chain-of-thought">Chain of thought</a></li>
 </ol>
 </nav>
@@ -149,10 +149,9 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p><strong>Where decoder-only is weaker:</strong> long input with short output (cost); representations (embeddings, retrieval, classification still use encoders); small models on a fixed input-to-output task. Encoder-decoder survives where there is a clear source and target: translation (NLLB), speech (Whisper), T5 as the text encoder in image models.</p>
 <h3 class="unnumbered" id="decoder-only-models-for-translation">Decoder-only models for translation</h3>
 <p>They work, and lead on high-resource languages (those with a lot of digital text; resource = data, not speakers). Format: \([\text{source}; \langle\text{sep}\rangle; \text{target}]\) with loss on the target. Trained from scratch on the same parallel data at the same size, the two architectures are about equal.</p>
-<div class="qabox">
-<p><strong>Question.</strong> intuitively, why do decoder-only LLMs outperform dedicated translation models?</p>
-<p><strong>Answer.</strong> Data and scale, not the architecture. Translation needs (1) understanding the source, (2) writing the target fluently, (3) the mapping. A dedicated model learns all three from parallel pairs alone. An LLM learns (1) and (2) from monolingual text, thousands of times more plentiful, and needs parallel data only for (3), much of which it picks up from naturally occurring translations and shared multilingual representations. Hence better fluency, disambiguation from world knowledge, idioms, document-level consistency. Decoder-only is the architecture whose pretraining recipe scaled furthest. Encoder-decoders pretrained on monolingual text (mBART, mT5) benefit the same way. For low-resource languages there is little monolingual text either, so curated parallel data (NLLB) wins.</p>
-</div>
+<details class="qa"><summary>intuitively, why do decoder-only LLMs outperform dedicated translation models?</summary><div>
+<p>Data and scale, not the architecture. Translation needs (1) understanding the source, (2) writing the target fluently, (3) the mapping. A dedicated model learns all three from parallel pairs alone. An LLM learns (1) and (2) from monolingual text, thousands of times more plentiful, and needs parallel data only for (3), much of which it picks up from naturally occurring translations and shared multilingual representations. Hence better fluency, disambiguation from world knowledge, idioms, document-level consistency. Decoder-only is the architecture whose pretraining recipe scaled furthest. Encoder-decoders pretrained on monolingual text (mBART, mT5) benefit the same way. For low-resource languages there is little monolingual text either, so curated parallel data (NLLB) wins.</p>
+</div></details>
 <h3 class="unnumbered" id="why-decoder-only-representations-are-worse">Why decoder-only representations are worse</h3>
 <ol>
 <li><p><strong>The causal mask:</strong> <span class="nw">\(h_i = f(x_1, \dots, x_i)\).</span> In “the bank of the river”, the vector for “bank” is computed before “river”. Only the last token has seen everything. An encoder gives <span class="nw">\(h_i = f(x_1, \dots, x_n)\).</span></p></li>
@@ -164,7 +163,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <div class="note">
 <p><strong>In short.</strong> “An encoder-decoder reads the input bidirectionally and the decoder cross-attends to the encoder’s final layer. A decoder-only model puts input and output in one causal sequence. Decoder-only won because next-token prediction trains on every token of raw text, every task becomes text continuation so prompting and in-context learning work, the prefix cache survives across turns, and one stack is simpler to scale. The cost is causal encoding of the input, which matters for embeddings and small models but not for generation at scale.”</p>
 </div>
-<h2 class="unnumbered" id="in-context-learning-the-final-mental-model">In-context learning: the final mental model</h2>
+<h2 class="unnumbered" id="in-context-learning-the-final-mental-model">A mental model of in-context learning</h2>
 <p><strong>Part 1: task recognition (the main idea).</strong></p>
 <ol>
 <li><p>The weights are fixed and hold many skills from pretraining. The model knows France’s capital, language and currency.</p></li>
@@ -185,10 +184,9 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><p><strong>Random</strong> labels in the examples barely hurt accuracy: recognition.</p></li>
 <li><p><strong>Flipped</strong> labels: small models ignore the flip (recognition again); <strong>large models follow it</strong>, so they can also learn a new mapping in context. Made-up labels (“\(\to\) blorp / zim”) are the pure learning case. The weights never change.</p></li>
 </ol>
-<div class="qabox">
-<p><strong>Question.</strong> how can a statistical model “learn” without updating weights?</p>
-<p><strong>Answer.</strong> The weights are one fixed function of the <em>whole</em> context, <span class="nw">\(\text{output} = f(W, \text{context})\).</span> Training improves the output by changing \(W\) (permanent). ICL improves it by changing the context (temporary): adding examples changes the vector at the query position, so the output changes. Nothing is stored. What the weights learned in pretraining is <em>how to read examples and adjust</em>; each prompt just runs that procedure.</p>
-</div>
+<details class="qa"><summary>how can a statistical model “learn” without updating weights?</summary><div>
+<p>The weights are one fixed function of the <em>whole</em> context, <span class="nw">\(\text{output} = f(W, \text{context})\).</span> Training improves the output by changing \(W\) (permanent). ICL improves it by changing the context (temporary): adding examples changes the vector at the query position, so the output changes. Nothing is stored. What the weights learned in pretraining is <em>how to read examples and adjust</em>; each prompt just runs that procedure.</p>
+</div></details>
 <p><strong>Practical:</strong> sensitive to order, choice and format; retrieving similar examples beats random; many-shot approaches fine-tuning; costs tokens on every call. Beats fine-tuning with little data, changing or many tasks, prototyping.</p>
 <p>(The Bayesian reading, prior over tasks times likelihood of each example, averaged prediction, is an interpretation I will not use here.)</p>
 <div class="note">

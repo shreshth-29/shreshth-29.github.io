@@ -1,0 +1,447 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+ol.steps{padding-left:1.3em}
+.nw{white-space:nowrap}
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";color:var(--blue);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+ol.steps li{margin-bottom:.45em}
+</style>
+
+
+
+<style>
+.series{color:var(--muted);font-size:15px;margin:-8px 0 26px}
+blockquote.aside{margin:1.2em 0;padding:12px 18px;border-left:3px solid var(--teal);background:var(--soft);border-radius:8px}
+p.aside{padding:12px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px}
+details.more>summary{display:block!important;position:relative;padding-left:22px!important}
+details.more>summary::before{position:absolute;left:2px}
+h4{font-size:17px;margin:1.4em 0 .4em}
+</style>
+<main>
+<article>
+<h1>Decoding and sampling</h1>
+<p class="series">Transformers, built up</p>
+
+<details class="more">
+<summary>Notation</summary>
+<p>At each step the logits at the last position are <span class="nw">\(z\),</span> a vector with one score per vocabulary token. \(\tau\) is the temperature. In speculative decoding, \(p\) is the big model's distribution and \(q\) is the draft model's.</p>
+</details>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#setup">From logits to a token</a></li>
+<li><a href="#temperature">Temperature</a></li>
+<li><a href="#greedy">Greedy decoding</a></li>
+<li><a href="#beam">Beam search</a></li>
+<li><a href="#sampling">Sampling</a></li>
+<li><a href="#truncation">Cutting the tail: top-k, top-p, min-p</a></li>
+<li><a href="#practice">What models use in practice</a></li>
+<li><a href="#spec">Speculative decoding</a></li>
+</ol>
+</nav>
+
+<h2 id="setup">From logits to a token</h2>
+<p>The model gives a score for every token in the vocabulary at each step. A decoding strategy turns those scores into the next token. Then the token is appended and the model runs again. There are two families.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Family</th><th>Goal</th><th>Methods</th></tr>
+<tr><td>Search (deterministic)</td><td>a high-probability sequence</td><td>greedy, beam search</td></tr>
+<tr><td>Sampling (random)</td><td>a natural-looking sequence</td><td>temperature, top-k, top-p, min-p</td></tr>
+</table></div>
+
+<h2 id="temperature">Temperature</h2>
+<p>Before the softmax, divide every logit by a temperature <span class="nw">\(\tau\).</span></p>
+\[ p_i(\tau) = \frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}} \]
+<p>The ratio of two probabilities depends on the gap between their logits, scaled by <span class="nw">\(1/\tau\).</span></p>
+\[ \frac{p_i}{p_j} = e^{(z_i - z_j)/\tau} \]
+<figure>
+<svg viewBox="0 0 680 200" role="img" aria-label="Three bar charts for logits 2, 1, 0. At temperature 0.5 the probabilities are 0.87, 0.12, 0.02. At 1 they are 0.67, 0.24, 0.09. At 2 they are 0.51, 0.31, 0.19.">
+<text class="t" x="100" y="20" text-anchor="middle">τ = 0.5</text>
+<rect x="40" y="48.7" width="36" height="95.3" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="58.0" y="43.7" text-anchor="middle" style="font-size:11px">0.87</text>
+<text class="tm" x="58.0" y="159" text-anchor="middle" style="font-size:11.5px">A</text>
+<rect x="86" y="131.1" width="36" height="12.9" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="104.0" y="126.1" text-anchor="middle" style="font-size:11px">0.12</text>
+<text class="tm" x="104.0" y="159" text-anchor="middle" style="font-size:11.5px">B</text>
+<rect x="132" y="142.3" width="36" height="1.7" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="150.0" y="137.3" text-anchor="middle" style="font-size:11px">0.02</text>
+<text class="tm" x="150.0" y="159" text-anchor="middle" style="font-size:11.5px">C</text>
+<text class="t" x="315" y="20" text-anchor="middle">τ = 1</text>
+<rect x="255" y="70.8" width="36" height="73.2" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="273.0" y="65.8" text-anchor="middle" style="font-size:11px">0.67</text>
+<text class="tm" x="273.0" y="159" text-anchor="middle" style="font-size:11.5px">A</text>
+<rect x="301" y="117.1" width="36" height="26.9" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="319.0" y="112.1" text-anchor="middle" style="font-size:11px">0.24</text>
+<text class="tm" x="319.0" y="159" text-anchor="middle" style="font-size:11.5px">B</text>
+<rect x="347" y="134.1" width="36" height="9.9" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="365.0" y="129.1" text-anchor="middle" style="font-size:11px">0.09</text>
+<text class="tm" x="365.0" y="159" text-anchor="middle" style="font-size:11.5px">C</text>
+<text class="t" x="530" y="20" text-anchor="middle">τ = 2</text>
+<rect x="470" y="88.3" width="36" height="55.7" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="488.0" y="83.3" text-anchor="middle" style="font-size:11px">0.51</text>
+<text class="tm" x="488.0" y="159" text-anchor="middle" style="font-size:11.5px">A</text>
+<rect x="516" y="110.2" width="36" height="33.8" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="534.0" y="105.2" text-anchor="middle" style="font-size:11px">0.31</text>
+<text class="tm" x="534.0" y="159" text-anchor="middle" style="font-size:11.5px">B</text>
+<rect x="562" y="123.5" width="36" height="20.5" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="580.0" y="118.5" text-anchor="middle" style="font-size:11px">0.19</text>
+<text class="tm" x="580.0" y="159" text-anchor="middle" style="font-size:11.5px">C</text>
+<text class="tm" x="340" y="190" text-anchor="middle">Same logits (2, 1, 0). Low temperature sharpens, high temperature flattens. The ranking never changes.</text>
+</svg>
+<figcaption>Temperature reshapes the distribution without changing the order.</figcaption>
+</figure>
+<p>A temperature below 1 sharpens the distribution and above 1 flattens it. As \(\tau\) goes to 0 it becomes greedy, and as it grows it becomes uniform. Halving the temperature squares every ratio. With logits (3, 1) the probabilities are (0.881, 0.119) at \(\tau = 1\) and (0.982, 0.018) at <span class="nw">\(\tau = 0.5\).</span></p>
+
+<h2 id="greedy">Greedy decoding</h2>
+<p>Greedy always takes the highest-scoring token. It is deterministic and cheap. It has two problems. It commits to the locally best token and never looks back. And once a phrase appears, repeating it becomes likely, so it can fall into loops.</p>
+<figure>
+<svg viewBox="0 0 680 200" role="img" aria-label="A two-step tree. Step one: A 0.5, B 0.4, C 0.1. After A the next tokens are x 0.4, y 0.3, z 0.3; after B they are x 0.9, y 0.05, z 0.05. Greedy takes A then x for a total of 0.20 and misses B then x with 0.36.">
+<circle cx="60" cy="110" r="14" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="60" y="114" text-anchor="middle">start</text>
+<line class="v sg" x1="74" y1="110" x2="186" y2="50" style="stroke-width:1.4"/>
+<text class="tm" x="130" y="74.0" text-anchor="middle">0.5</text>
+<circle cx="200" cy="50" r="14" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="200" y="55" text-anchor="middle">A</text>
+<line class="v sg" x1="74" y1="110" x2="186" y2="110" style="stroke-width:1.4"/>
+<text class="tm" x="130" y="104.0" text-anchor="middle">0.4</text>
+<circle cx="200" cy="110" r="14" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="200" y="115" text-anchor="middle">B</text>
+<line class="v sg" x1="74" y1="110" x2="186" y2="170" style="stroke-width:1.4"/>
+<text class="tm" x="130" y="134.0" text-anchor="middle">0.1</text>
+<circle cx="200" cy="170" r="14" style="fill:var(--bg);stroke:var(--axis);stroke-width:2"/><text class="t" x="200" y="175" text-anchor="middle">C</text>
+<line class="v sg" x1="214" y1="50" x2="330" y2="28" style="stroke-width:1.2"/>
+<text class="tm" x="338" y="32">A x: 0.4</text>
+<text class="tm" x="440" y="32" style="fill:var(--orange)">= 0.20</text>
+<line class="v sg" x1="214" y1="50" x2="330" y2="50" style="stroke-width:1.2"/>
+<text class="tm" x="338" y="54">A y: 0.3</text>
+<text class="tm" x="440" y="54" style="fill:var(--muted)">= 0.15</text>
+<line class="v sg" x1="214" y1="50" x2="330" y2="72" style="stroke-width:1.2"/>
+<text class="tm" x="338" y="76">A z: 0.3</text>
+<text class="tm" x="440" y="76" style="fill:var(--muted)">= 0.15</text>
+<line class="v sg" x1="214" y1="110" x2="330" y2="88" style="stroke-width:1.2"/>
+<text class="tm" x="338" y="92">B x: 0.9</text>
+<text class="tm" x="440" y="92" style="fill:var(--teal)">= 0.36</text>
+<line class="v sg" x1="214" y1="110" x2="330" y2="110" style="stroke-width:1.2"/>
+<text class="tm" x="338" y="114">B y: 0.05</text>
+<text class="tm" x="440" y="114" style="fill:var(--muted)">= 0.02</text>
+<line class="v sg" x1="214" y1="110" x2="330" y2="132" style="stroke-width:1.2"/>
+<text class="tm" x="338" y="136">B z: 0.05</text>
+<text class="tm" x="440" y="136" style="fill:var(--muted)">= 0.02</text>
+<text class="tm" x="510" y="40" style="fill:var(--orange)">greedy: A, then x</text><text class="tm" x="510" y="56" style="fill:var(--orange)">total 0.20</text>
+<text class="tm" x="510" y="108" style="fill:var(--teal)">best sequence: B x</text><text class="tm" x="510" y="124" style="fill:var(--teal)">total 0.36, never explored</text>
+</svg>
+<figcaption>Greedy takes A because 0.5 beats 0.4. It never finds that B followed by x is the better sequence.</figcaption>
+</figure>
+
+<h2 id="beam">Beam search</h2>
+<p>Beam search keeps the \(B\) best partial sequences instead of one. At every step it extends each of them by every token, scores each candidate by the whole sequence's log probability, and keeps the best \(B\) overall. Logs are used so that long products do not underflow.</p>
+\[ \text{score} = \sum_s \log p(t_s \mid t_{\lt s}) \]
+<figure>
+<svg viewBox="0 0 680 188" role="img" aria-label="Beam search with width 2. Step one keeps A and B. Step two extends both by x, y, z, scores the six sequences, and keeps B x with 0.36 and A x with 0.20.">
+<text class="tm" x="20" y="22" style="font-weight:600">step 1: keep the best 2</text>
+<rect x="20" y="34" width="90" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="65.0" y="54.0" text-anchor="middle">A  0.5</text>
+<rect x="20" y="74" width="90" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="65.0" y="94.0" text-anchor="middle">B  0.4</text>
+<rect x="20" y="114" width="90" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="t" x="65.0" y="134.0" text-anchor="middle">C  0.1</text>
+<text class="tm" x="180" y="22" style="font-weight:600">step 2: extend both by every token, score whole sequences</text>
+<rect x="180" y="34" width="130" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="245.0" y="54.0" text-anchor="middle">A x  0.20</text>
+<rect x="180" y="74" width="130" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="t" x="245.0" y="94.0" text-anchor="middle">A y  0.15</text>
+<rect x="180" y="114" width="130" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="t" x="245.0" y="134.0" text-anchor="middle">A z  0.15</text>
+<rect x="350" y="34" width="130" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="415.0" y="54.0" text-anchor="middle">B x  0.36</text>
+<rect x="350" y="74" width="130" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="t" x="415.0" y="94.0" text-anchor="middle">B y  0.02</text>
+<rect x="350" y="114" width="130" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="t" x="415.0" y="134.0" text-anchor="middle">B z  0.02</text>
+<text class="tm" x="530" y="60">keep B x and A x,</text><text class="tm" x="530" y="78">drop the other four</text>
+<text class="tm" x="20" y="176">Only the best 2 survive each step. Width 1 is greedy.</text>
+</svg>
+<figcaption>With width 2 on the same tree, beam search finds B x (0.36).</figcaption>
+</figure>
+<p>The survivors do not have to come from different parents. If both of A's extensions had scored higher than B's, both beams would extend A and B would be dropped. Each beam that emits the end token moves to a finished list.</p>
+<p>Every log probability is at most 0, so each extra token lowers the score and short sequences win. To correct this, finished sequences are compared after dividing by <span class="nw">\(\text{length}^\alpha\),</span> with \(\alpha\) between about 0.6 and 1. A length-2 sequence with log probability −1.0 beats a length-5 sequence with −2.0 on the raw score. After dividing by length, it is −0.50 against −0.40, and the longer one wins.</p>
+<p>Beam search costs about \(B\) times the compute and memory of greedy, since it grows \(B\) sequences with \(B\) KV caches and throws \(B - 1\) away. The latency stays close to greedy, because the beams run as one batch.</p>
+<p>It works well when there is roughly one best output, like translation, speech recognition and summarization. It is not used for chat. The most likely whole text turns out to be bland and repetitive, while human text contains surprising, lower-probability words (Holtzman et al., 2019).</p>
+
+<h2 id="sampling">Sampling</h2>
+<p>Most chat products sample. The model draws the next token at random, in proportion to its probability.</p>
+<figure>
+<svg viewBox="0 0 680 140" role="img" aria-label="Sampling: the probabilities mat 0.5, floor 0.3, sofa 0.2 are laid end to end on the interval 0 to 1. A random number 0.62 falls in the floor segment, so floor is chosen.">
+<rect x="40" y="40" width="300.0" height="40" style="fill:var(--blue);opacity:.75"/><text class="t" x="190.0" y="65" text-anchor="middle">mat 0.5</text>
+<rect x="340.0" y="40" width="180.0" height="40" style="fill:var(--teal);opacity:.75"/><text class="t" x="430.0" y="65" text-anchor="middle">floor 0.3</text>
+<rect x="520.0" y="40" width="120.0" height="40" style="fill:var(--orange);opacity:.75"/><text class="t" x="580.0" y="65" text-anchor="middle">sofa 0.2</text>
+<text class="tm" x="40" y="100" text-anchor="middle">0</text>
+<text class="tm" x="340.0" y="100" text-anchor="middle">0.5</text>
+<text class="tm" x="520.0" y="100" text-anchor="middle">0.8</text>
+<text class="tm" x="640" y="100" text-anchor="middle">1</text>
+<line class="v so" x1="412.0" y1="22" x2="412.0" y2="84" style="stroke-width:2.4"/><text class="tm" x="412.0" y="16" text-anchor="middle" style="fill:var(--orange)">random number 0.62</text>
+<text class="tm" x="340" y="128" text-anchor="middle">A uniform random draw of 0.62 lands in "floor". Greedy would always say "mat".</text>
+</svg>
+<figcaption>How one draw works.</figcaption>
+</figure>
+<p>There are good reasons to sample.</p>
+<ul class="sum">
+<li>Greedy text is bland and can loop. The most likely token at each step does not give the most natural whole text.</li>
+<li>Diversity matters for brainstorming, writing and a "regenerate" button.</li>
+<li>RL needs it. A group of rollouts must contain different answers, otherwise every advantage is zero (see <a href="why-rl-part-2.html#grpo">RL for language models, part 2</a>).</li>
+<li>Best-of-N and majority vote only work if the samples differ.</li>
+</ul>
+
+<h2 id="truncation">Cutting the tail: top-k, top-p, min-p</h2>
+<p>Sampling from the full softmax has a problem. A vocabulary has 50k to 200k tokens. Each junk token has a tiny probability, but together they hold a noticeable share of the mass. So now and then a junk token gets sampled and derails the text. The fix is to cut the tail, renormalize, and then sample.</p>
+<figure>
+<svg viewBox="0 0 680 208" role="img" aria-label="One distribution 0.50, 0.20, 0.15, 0.10, 0.05 cut three ways. Top-k with k 2 keeps two tokens. Top-p with p 0.8 keeps three, since the running total crosses 0.8 at the third. Min-p with threshold 0.05 keeps all five.">
+<text class="t" x="130" y="20" text-anchor="middle" style="font-size:13px">top-k, k = 2</text>
+<rect x="30" y="94.0" width="30" height="60.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="45.0" y="89.0" text-anchor="middle" style="font-size:11px">0.50</text>
+<text class="tm" x="45.0" y="169" text-anchor="middle" style="font-size:11.5px">t1</text>
+<rect x="70" y="130.0" width="30" height="24.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="85.0" y="125.0" text-anchor="middle" style="font-size:11px">0.20</text>
+<text class="tm" x="85.0" y="169" text-anchor="middle" style="font-size:11.5px">t2</text>
+<rect x="110" y="136.0" width="30" height="18.0" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="125.0" y="131.0" text-anchor="middle" style="font-size:11px">0.15</text>
+<text class="tm" x="125.0" y="169" text-anchor="middle" style="font-size:11.5px">t3</text>
+<rect x="150" y="142.0" width="30" height="12.0" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="165.0" y="137.0" text-anchor="middle" style="font-size:11px">0.10</text>
+<text class="tm" x="165.0" y="169" text-anchor="middle" style="font-size:11.5px">t4</text>
+<rect x="190" y="148.0" width="30" height="6.0" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="205.0" y="143.0" text-anchor="middle" style="font-size:11px">0.05</text>
+<text class="tm" x="205.0" y="169" text-anchor="middle" style="font-size:11.5px">t5</text>
+<text class="t" x="350" y="20" text-anchor="middle" style="font-size:13px">top-p, p = 0.8</text>
+<rect x="250" y="94.0" width="30" height="60.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="265.0" y="89.0" text-anchor="middle" style="font-size:11px">0.50</text>
+<text class="tm" x="265.0" y="169" text-anchor="middle" style="font-size:11.5px">t1</text>
+<rect x="290" y="130.0" width="30" height="24.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="305.0" y="125.0" text-anchor="middle" style="font-size:11px">0.20</text>
+<text class="tm" x="305.0" y="169" text-anchor="middle" style="font-size:11.5px">t2</text>
+<rect x="330" y="136.0" width="30" height="18.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="345.0" y="131.0" text-anchor="middle" style="font-size:11px">0.15</text>
+<text class="tm" x="345.0" y="169" text-anchor="middle" style="font-size:11.5px">t3</text>
+<rect x="370" y="142.0" width="30" height="12.0" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="385.0" y="137.0" text-anchor="middle" style="font-size:11px">0.10</text>
+<text class="tm" x="385.0" y="169" text-anchor="middle" style="font-size:11.5px">t4</text>
+<rect x="410" y="148.0" width="30" height="6.0" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="425.0" y="143.0" text-anchor="middle" style="font-size:11px">0.05</text>
+<text class="tm" x="425.0" y="169" text-anchor="middle" style="font-size:11.5px">t5</text>
+<text class="t" x="570" y="20" text-anchor="middle" style="font-size:13px">min-p, 0.1 × 0.5 = 0.05</text>
+<rect x="470" y="94.0" width="30" height="60.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="485.0" y="89.0" text-anchor="middle" style="font-size:11px">0.50</text>
+<text class="tm" x="485.0" y="169" text-anchor="middle" style="font-size:11.5px">t1</text>
+<rect x="510" y="130.0" width="30" height="24.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="525.0" y="125.0" text-anchor="middle" style="font-size:11px">0.20</text>
+<text class="tm" x="525.0" y="169" text-anchor="middle" style="font-size:11.5px">t2</text>
+<rect x="550" y="136.0" width="30" height="18.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="565.0" y="131.0" text-anchor="middle" style="font-size:11px">0.15</text>
+<text class="tm" x="565.0" y="169" text-anchor="middle" style="font-size:11.5px">t3</text>
+<rect x="590" y="142.0" width="30" height="12.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="605.0" y="137.0" text-anchor="middle" style="font-size:11px">0.10</text>
+<text class="tm" x="605.0" y="169" text-anchor="middle" style="font-size:11.5px">t4</text>
+<rect x="630" y="148.0" width="30" height="6.0" rx="3" style="fill:var(--teal);opacity:0.85"/>
+<text class="tm" x="645.0" y="143.0" text-anchor="middle" style="font-size:11px">0.05</text>
+<text class="tm" x="645.0" y="169" text-anchor="middle" style="font-size:11.5px">t5</text>
+<text class="tm" x="340" y="196" text-anchor="middle">Gray tokens are cut. The kept ones are renormalized, then one is sampled.</text>
+</svg>
+<figcaption>One distribution, three ways to cut it.</figcaption>
+</figure>
+<ul class="sum">
+<li><strong>Top-k</strong> keeps the \(k\) most likely tokens. With <span class="nw">\(k = 2\),</span> (0.50, 0.20) are kept and divided by 0.70, giving (0.714, 0.286).</li>
+<li><strong>Top-p</strong> (nucleus sampling) keeps the smallest set of top tokens whose total reaches <span class="nw">\(p\),</span> including the token that crosses <span class="nw">\(p\).</span> With \(p = 0.8\) the running totals are 0.50, 0.70, 0.85, so three tokens are kept and divided by 0.85, giving (0.588, 0.235, 0.176).</li>
+<li><strong>Min-p</strong> keeps every token with at least a fixed fraction of the top token's probability. With a fraction of 0.1 and a top token of 0.5, the cutoff is 0.05.</li>
+</ul>
+<p>The problem with top-k is that \(k\) is fixed and ignores the shape of the distribution. Top-p and min-p adapt to how confident the model is.</p>
+<figure>
+<svg viewBox="0 0 680 190" role="img" aria-label="Two distributions. A confident one with one token at 0.92, where top-p keeps a single token. A flat one with many tokens near 0.1, where top-p keeps about nine.">
+<text class="t" x="160" y="20" text-anchor="middle" style="font-size:13px">confident step</text>
+<rect x="40" y="42.8" width="30" height="101.2" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="55.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="78" y="140.7" width="30" height="3.3" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="93.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="116" y="141.8" width="30" height="2.2" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="131.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="154" y="142.3" width="30" height="1.6" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="169.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="192" y="142.9" width="30" height="1.1" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="207.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="230" y="143.4" width="30" height="0.6" rx="3" style="fill:var(--gray);opacity:0.35"/>
+<text class="tm" x="245.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<text class="t" x="500" y="20" text-anchor="middle" style="font-size:13px">unsure step</text>
+<rect x="380" y="131.9" width="30" height="12.1" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="395.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="418" y="133.0" width="30" height="11.0" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="433.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="456" y="133.0" width="30" height="11.0" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="471.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="494" y="133.0" width="30" height="11.0" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="509.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="532" y="133.0" width="30" height="11.0" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="547.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<rect x="570" y="133.0" width="30" height="11.0" rx="3" style="fill:var(--blue);opacity:0.85"/>
+<text class="tm" x="585.0" y="159" text-anchor="middle" style="font-size:11.5px"></text>
+<text class="tm" x="160" y="176" text-anchor="middle">top-p 0.9 keeps 1 token</text>
+<text class="tm" x="500" y="176" text-anchor="middle">top-p 0.9 keeps about 9</text>
+</svg>
+<figcaption>Top-p adapts the kept set to the model's confidence. This is why it usually beats top-k.</figcaption>
+</figure>
+<p>On top of these there are penalties against loops. A repetition penalty weakens the logits of tokens already in the context. Frequency and presence penalties subtract an amount based on how often a token has appeared.</p>
+\[ z_t \leftarrow z_t - \alpha\,\text{count}(t) - \beta\,\mathbb{1}[\text{count}(t) > 0] \]
+<p>The usual order in Hugging Face is penalties, then temperature, then top-k, then top-p, then softmax, then the draw.</p>
+
+<h2 id="practice">What models use in practice</h2>
+<div class="tw"><table class="tbl">
+<tr><th>Setting</th><th>Typical choice</th></tr>
+<tr><td>Chat</td><td>temperature 0.7 to 1.0 with top-p 0.9 to 0.95</td></tr>
+<tr><td>Open-source serving</td><td>min-p 0.05 to 0.1, which holds up well at high temperature</td></tr>
+<tr><td>Reasoning models</td><td>sampling too, since greedy repeats itself on long chains of thought. DeepSeek suggests temperature 0.6 and top-p 0.95 for R1.</td></tr>
+<tr><td>One right answer, extraction, evals</td><td>greedy (temperature 0), which is also reproducible</td></tr>
+<tr><td>JSON and function calls</td><td>constrained decoding. Tokens that would break the format get probability 0 before sampling.</td></tr>
+<tr><td>Translation, speech</td><td>beam search, width 4 or 5</td></tr>
+</table></div>
+<p>Greedy and sampling cost the same, since the draw is negligible. Top-p adds a sort over the vocabulary. Beam search costs about \(B\) times more.</p>
+
+<h2 id="spec">Speculative decoding</h2>
+<p>Generating one token is slow for a reason that has little to do with arithmetic. Every step reads all of the model's weights from GPU memory, but does very little math with each one. The <a href="../notes/compute-and-memory.html">compute and memory note</a> works through this. The consequence is that one forward pass over 5 tokens costs about the same as a pass over 1 token. For a 7B model it is roughly 7.2 ms against 7.05 ms.</p>
+<p>Normal generation cannot use this, because token 2 depends on token 1. But checking is different from generating. <strong>Generating is serial, checking is parallel.</strong></p>
+<figure>
+<svg viewBox="0 0 680 262" role="img" aria-label="Speculative decoding. A draft model guesses sat, on, a. The target checks all three positions in one pass: it agrees with sat and on and disagrees with a, predicting the. So the output is sat on the, three tokens from one target pass.">
+<text class="t" x="20" y="22">1. draft model guesses 3 tokens, one at a time (cheap)</text>
+<rect x="40" y="34" width="66" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="73.0" y="54.0" text-anchor="middle">The</text>
+<rect x="120" y="34" width="66" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="153.0" y="54.0" text-anchor="middle">cat</text>
+<rect x="200" y="34" width="66" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="233.0" y="54.0" text-anchor="middle">sat</text>
+<rect x="280" y="34" width="66" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="313.0" y="54.0" text-anchor="middle">on</text>
+<rect x="360" y="34" width="66" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="393.0" y="54.0" text-anchor="middle">a</text>
+<text class="t" x="20" y="100">2. target model checks all of them in one pass</text>
+<text class="tm" x="40" y="126">after "cat" the target predicts</text><text class="t" x="230" y="126">sat</text>
+<text class="tm" x="330" y="126">draft said "sat"</text><text class="t" x="450" y="126" style="fill:var(--teal)">✓ keep</text>
+<text class="tm" x="40" y="154">after "sat" the target predicts</text><text class="t" x="230" y="154">on</text>
+<text class="tm" x="330" y="154">draft said "on"</text><text class="t" x="450" y="154" style="fill:var(--teal)">✓ keep</text>
+<text class="tm" x="40" y="182">after "on" the target predicts</text><text class="t" x="230" y="182">the</text>
+<text class="tm" x="330" y="182">draft said "a"</text><text class="t" x="450" y="182" style="fill:var(--orange)">✗ use the target's word</text>
+<text class="tm" x="40" y="210">after "a" the target predicts</text><text class="t" x="230" y="210">(bonus)</text>
+<text class="tm" x="330" y="210" style="fill:var(--muted)">only used if every guess matched</text>
+<text class="t" x="20" y="250">3. output "sat on the": 3 tokens for one pass of the big model</text>
+</svg>
+<figcaption>The greedy version of speculative decoding.</figcaption>
+</figure>
+<p>A small draft model with the same tokenizer guesses a few tokens, one at a time. It is cheap, about 0.7 ms per token for a 0.7B model. The big model then checks all the guesses in a single pass. This works because the guesses are already written down, so the input is known in advance. One pass gives one row of logits per position, exactly like training, and the causal mask makes each row see only its own prefix.</p>
+<p>We keep every guess up to the first mismatch, and at the mismatch we use the big model's own token. Everything after a mismatch is thrown away, since it was computed assuming a wrong token. If every guess matches, the last row gives one more token for free. In the example above we get 3 tokens for one pass of the big model. That takes about \(3 \times 0.7 + 7.2 \approx 9.3\) ms instead of 21 ms. Every kept token is one the big model agreed with or chose itself, so the output is exactly what the big model would have produced on its own.</p>
+<h3>The sampling version</h3>
+<p>With sampling, we want tokens that are distributed exactly as if the big model had sampled them. Accepting every guess would give the draft's distribution, which is wrong. The rule is to accept a guessed token \(x\) with probability</p>
+\[ \min\!\Big(1,\ \frac{p(x)}{q(x)}\Big) \]
+<p>and, if it is rejected, to sample a replacement from what is left over.</p>
+\[ r(x) = \frac{\max\big(0,\ p(x) - q(x)\big)}{\sum_{x'} \max\big(0,\ p(x') - q(x')\big)} \]
+<figure>
+<svg viewBox="0 0 680 250" role="img" aria-label="Target distribution p is 0.6, 0.3, 0.1 and draft distribution q is 0.3, 0.6, 0.1 for tokens a, b, c. Token a is under-proposed and always accepted, b is over-proposed and accepted half the time, c matches and is always accepted.">
+<rect x="60" y="90.0" width="40" height="90.0" rx="3" class="fb" style="opacity:.8"/><text class="tm" x="80.0" y="84.0" text-anchor="middle">p 0.6</text>
+<rect x="106" y="135.0" width="40" height="45.0" rx="3" class="fo" style="opacity:.8"/><text class="tm" x="126.0" y="129.0" text-anchor="middle">q 0.3</text>
+<text class="t" x="103" y="198" text-anchor="middle">a</text>
+<text class="tm" x="103" y="216" text-anchor="middle">under-proposed</text><text class="tm" x="103" y="232" text-anchor="middle">accept, then top up</text>
+<rect x="260" y="135.0" width="40" height="45.0" rx="3" class="fb" style="opacity:.8"/><text class="tm" x="280.0" y="129.0" text-anchor="middle">p 0.3</text>
+<rect x="306" y="90.0" width="40" height="90.0" rx="3" class="fo" style="opacity:.8"/><text class="tm" x="326.0" y="84.0" text-anchor="middle">q 0.6</text>
+<text class="t" x="303" y="198" text-anchor="middle">b</text>
+<text class="tm" x="303" y="216" text-anchor="middle">over-proposed</text><text class="tm" x="303" y="232" text-anchor="middle">accept half the time</text>
+<rect x="460" y="165.0" width="40" height="15.0" rx="3" class="fb" style="opacity:.8"/><text class="tm" x="480.0" y="159.0" text-anchor="middle">p 0.1</text>
+<rect x="506" y="165.0" width="40" height="15.0" rx="3" class="fo" style="opacity:.8"/><text class="tm" x="526.0" y="159.0" text-anchor="middle">q 0.1</text>
+<text class="t" x="503" y="198" text-anchor="middle">c</text>
+<text class="tm" x="503" y="216" text-anchor="middle">proposed just right</text><text class="tm" x="503" y="232" text-anchor="middle">always accept</text>
+<text class="tm" x="20" y="16"><tspan style="fill:var(--blue)">blue: target p</tspan>   <tspan style="fill:var(--orange)">orange: draft q</tspan></text>
+</svg>
+<figcaption>The draft proposes some tokens too often and some too rarely.</figcaption>
+</figure>
+<p>The intuition is to trim what the draft over-proposes and top up what it under-proposes. In the figure, the draft proposes b 60% of the time, but the big model only wants it 30% of the time, so b is accepted half the time. That gives b exactly 0.3. The other half, the replacement comes from the leftover distribution, which only has room for a. Token a was already accepted every time it was proposed (0.3), and now gets another 0.3 from the replacements. The totals are 0.6, 0.3 and 0.1, exactly the big model's distribution.</p>
+<details class="more">
+<summary>The proof, and the expected speedup</summary>
+<p>The probability of outputting \(x\) is the chance it is proposed and accepted, plus the chance of a rejection followed by \(x\) being resampled.</p>
+\[ P(x) = q(x)\min\!\Big(1, \frac{p(x)}{q(x)}\Big) + P(\text{reject})\, r(x) \]
+\[ = \min(p(x), q(x)) + \max(0,\ p(x) - q(x)) \]
+\[ = p(x) \]
+<p>The second line uses <span class="nw">\(P(\text{reject}) = \sum_y \max(0, p(y) - q(y))\),</span> which cancels the normalizer of <span class="nw">\(r\).</span></p>
+<p>If each guess is accepted with probability \(\alpha\) and the draft guesses \(\gamma\) tokens, the expected number of tokens per pass of the big model is</p>
+\[ \frac{1 - \alpha^{\gamma+1}}{1 - \alpha} \]
+<p>With \(\alpha = 0.8\) and \(\gamma = 4\) that is <span class="nw">\((1 - 0.328)/0.2 = 3.36\).</span> The draft's own cost eats into this, so real speedups are about 2 to 3 times. The gain is largest at small batch sizes. At large batches decoding stops being memory bound and the gain shrinks.</p>
+</details>
+<p>The speedup depends on how often the big model agrees with the draft, which is high on predictable text and low on hard reasoning, and on how cheap the draft is. Variants replace the separate draft model. Medusa adds extra prediction heads to the big model, EAGLE uses a light head that reads the big model's hidden states, and prompt lookup copies n-grams from the prompt, which works well for code edits.</p>
+
+<h2 id="next">Further reading</h2>
+<ul class="sum">
+<li>The <a href="../notes/decoding.html">decoding note</a>: beam search details, sampler code, and interview questions.</li>
+<li>Previous: <a href="long-context.html">Long context</a>. Next: <a href="scaling-laws.html">Scaling laws</a>.</li>
+<li><a href="https://arxiv.org/abs/1904.09751">Holtzman et al., "The Curious Case of Neural Text Degeneration," 2019</a> (top-p).</li>
+<li><a href="https://arxiv.org/abs/2211.17192">Leviathan, Kalman and Matias, "Fast Inference from Transformers via Speculative Decoding," 2023.</a></li>
+<li><a href="https://arxiv.org/abs/2302.01318">Chen et al., "Accelerating Large Language Model Decoding with Speculative Sampling," 2023.</a></li>
+</ul>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/position-encoding.html?raw';
+const description = "Position encoding built up: why attention is blind to order, binary codes, one sin/cos pair and its distance formula, many frequencies for many scales, deriving w_j = 1/10000^(2j/d), the flaws of additive encodings, RoPE and why the score depends only on the gap, why pairs, and NoPE.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Position encoding",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["positional encoding explained", "sinusoidal positional encoding", "RoPE rotary embedding", "why 10000", "relative position", "NoPE"],
+  url: 'https://shreshth-29.github.io/writing/position-encoding.html',
+};
+---
+<Base title="Position encoding explained: sinusoidal from scratch, the 10000, and RoPE" root="../" ogType="article" published="2027-01-01" description={description} keywords="positional encoding explained, sinusoidal positional encoding, RoPE rotary embedding, why 10000, relative position, NoPE" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

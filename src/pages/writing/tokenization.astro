@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/tokenization.html?raw';
+const description = "Tokenization built up: why text must become ids, words vs subwords vs characters, bytes and UTF-8, pre-tokenization, BPE training and encoding worked by hand, embeddings, the vocabulary size trade-off, fertility across languages, failure modes, and WordPiece, Unigram and SentencePiece.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Tokenization",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["tokenization explained", "byte pair encoding", "BPE by hand", "byte-level BPE", "token fertility", "WordPiece", "Unigram", "SentencePiece", "vocabulary size"],
+  url: 'https://shreshth-29.github.io/writing/tokenization.html',
+};
+---
+<Base title="Tokenization explained: BPE by hand, bytes and UTF-8, fertility and failure modes" root="../" ogType="article" published="2027-01-01" description={description} keywords="tokenization explained, byte pair encoding, BPE by hand, byte-level BPE, token fertility, WordPiece, Unigram, SentencePiece, vocabulary size" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

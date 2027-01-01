@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/decoding.html?raw';
+const description = "Decoding built up: temperature, greedy decoding and its blind spots, beam search and length normalization, how sampling draws a token, cutting the tail with top-k, top-p and min-p, what models use in practice, and speculative decoding with its acceptance rule and proof.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Decoding and sampling",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["decoding strategies LLM", "temperature sampling", "top-p nucleus sampling", "top-k", "min-p", "beam search", "speculative decoding"],
+  url: 'https://shreshth-29.github.io/writing/decoding.html',
+};
+---
+<Base title="Decoding and sampling explained: temperature, beam search, top-p and speculative decoding" root="../" ogType="article" published="2027-01-01" description={description} keywords="decoding strategies LLM, temperature sampling, top-p nucleus sampling, top-k, min-p, beam search, speculative decoding" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

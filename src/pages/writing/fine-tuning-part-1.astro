@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/fine-tuning-part-1.html?raw';
+const description = "When to prompt, retrieve or fine-tune, knowledge vs behaviour, the SFT loss and loss masking, chat templates, data quality, overfitting, catastrophic forgetting, replay and KL penalties, and why fine-tuning erodes safety.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Fine-tuning, Part 1: prompting, RAG and SFT",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["fine-tuning", "SFT", "RAG", "prompting", "loss masking", "catastrophic forgetting", "LIMA"],
+  url: 'https://shreshth-29.github.io/writing/fine-tuning-part-1.html',
+};
+---
+<Base title="Fine-tuning Part 1: prompting vs RAG vs SFT" root="../" ogType="article" published="2027-01-01" description={description} keywords="fine-tuning, SFT, RAG, prompting, loss masking, catastrophic forgetting, LIMA" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

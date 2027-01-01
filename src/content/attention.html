@@ -216,7 +216,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h2 id="pipeline">The pipeline</h2>
 <p>Before opening the box, here is the path a sentence takes from text to a prediction.</p>
 <ol class="steps">
-<li><strong>Split the text into tokens.</strong> A token is the basic unit the model reads. For now, think of it as a word. In practice it is often a piece of a word ("unbelievable" might be "un", "believ", "able"), and the <a href="../notes/tokenization.html">tokenization note</a> has the details. A sentence becomes a list of token ids, <span class="nw">\(t_1, t_2, \dots, t_T\).</span></li>
+<li><strong>Split the text into tokens.</strong> A token is the basic unit the model reads. For now, think of it as a word. In practice it is often a piece of a word ("unbelievable" might be "un", "believ", "able"), and the <a href="tokenization.html">tokenization post</a> has the details. A sentence becomes a list of token ids, <span class="nw">\(t_1, t_2, \dots, t_T\).</span></li>
 <li><strong>Turn each token into a vector.</strong> As usual in neural networks, the model works with vectors, not symbols. It keeps a learned table \(E\) with one row per token in the vocabulary, and token \(t_i\) becomes the row <span class="nw">\(E[t_i]\),</span> a vector of \(d\) numbers. Training moves these vectors so that tokens used in similar ways end up near each other.</li>
 <li><strong>Add position.</strong> The next step treats the vectors as a set: nothing in it knows which came first. But order matters, "dog bites man" and "man bites dog" contain the same words. So each position \(i\) gets its own vector <span class="nw">\(P[i]\),</span> added to the token's vector: <span class="nw">\(h_i = E[t_i] + P[i]\).</span> The original transformer used fixed sine and cosine waves of different frequencies for <span class="nw">\(P\),</span> so every position gets a distinct pattern. Modern models rotate vectors instead (RoPE); the <a href="../notes/position-encoding.html">position encoding note</a> goes through both.</li>
 <li><strong>Apply the model.</strong> A learned function takes all \(T\) vectors and returns \(T\) new vectors of the same size. This is the box.</li>
@@ -982,7 +982,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <li>Append the sampled token. Now there are \(T+1\) tokens. Repeat.</li>
 </ol>
 \[ \langle\text{SOS}\rangle \;\to\; \langle\text{SOS}\rangle\ \text{Hi} \;\to\; \langle\text{SOS}\rangle\ \text{Hi My} \;\to\; \dots \]
-<p>The last position's vector is what gives the next token. It already holds information about all the earlier tokens, gathered by attention. Recomputing everything each step is wasteful; the <a href="../notes/kv-cache.html">KV cache note</a> covers the fix.</p>
+<p>The last position's vector is what gives the next token. It already holds information about all the earlier tokens, gathered by attention. Recomputing everything each step is wasteful; the <a href="../notes/compute-and-memory.html#kv">compute and memory note</a> covers the fix, the KV cache.</p>
 
 
 <h2 id="bilinear">The bilinear form</h2>
@@ -1035,6 +1035,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">
+<li>Previous in the series: <a href="tokenization.html">Tokenization</a>. Next: <a href="position-encoding.html">Position encoding</a>.</li>
 <li>The <a href="../notes/attention.html">attention note</a>: Q&amp;A (why √d′, why LayerNorm and not BatchNorm, parameter counts), batching and padding, and the GPT-2 to Llama changes.</li>
 <li><a href="https://arxiv.org/abs/1409.0473">Bahdanau, Cho and Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate," 2014.</a></li>
 <li><a href="https://arxiv.org/abs/1706.03762">Vaswani et al., "Attention Is All You Need," 2017.</a></li>

@@ -1,40 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Notes · Shreshth Mehrotra" description="Notes by Shreshth Mehrotra on how language models work (attention, tokenization, position encoding, KV cache, scaling, precision) and on fine-tuning (SFT, LoRA, QLoRA, distillation, DPO, merging).">
+<Base title="Notes · Shreshth Mehrotra" description="Notes by Shreshth Mehrotra on how language models work (attention, tokenization, position encoding, compute and memory, precision) and on fine-tuning (SFT, LoRA, QLoRA, distillation, DPO, merging).">
 <main class="page">
 <h1>Notes</h1>
-<p class="lede">Notes on concepts I keep coming back to, with worked examples.</p>
-<h2 style="margin:2em 0 .3em;font-size:22px">LLM notes</h2>
-<p class="lede" style="font-size:16px;margin-bottom:14px">How a language model works, from attention and tokenization to the KV cache, context length, scaling laws, numerical precision and encoder models. Each page has a PDF version.</p>
+<p class="lede">Reference notes for interviews: questions with click-to-open answers, formulas, numbers and common mistakes. Each goes with a post in Writing that builds the idea step by step.</p>
+<h2 style="margin:2em 0 .3em;font-size:22px">Language models</h2>
 <ul class="list">
-<li><a class="item" href="notes/attention.html"><b>Attention and the decoder</b><span>Questions with click-to-open answers (why √d′, LayerNorm vs BatchNorm, heads, shapes), batching and padding, and the GPT-2 to Llama changes. Goes with the attention post.</span></a></li>
-<li><a class="item" href="notes/tokenization.html"><b>Tokenization</b><span>Pre-tokenization, bytes and UTF-8, BPE by hand, embeddings, masks, WordPiece, Unigram, special tokens, attention sinks, padding.</span></a></li>
-<li><a class="item" href="notes/position-encoding.html"><b>Position encoding</b><span>Position encoding derived from requirements: binary encoding, sin and cos pairs, the 10000 base, RoPE and NoPE.</span></a></li>
-<li><a class="item" href="notes/decoding.html"><b>Decoding and sampling</b><span>Temperature, greedy and beam search, top-k, top-p, min-p, a sampler in code, memory-bound decoding on an H100, speculative decoding.</span></a></li>
-<li><a class="item" href="notes/kv-cache.html"><b>The KV cache</b><span>What generating one token costs, why the naive loop wastes work, cache size, the bottleneck, MQA and GQA.</span></a></li>
-<li><a class="item" href="notes/context-length.html"><b>Context length</b><span>What limits context, RoPE past the training length, interpolation, NTK and YaRN, lost in the middle, FlashAttention, QK-norm.</span></a></li>
-<li><a class="item" href="notes/moe.html"><b>Mixture of experts</b><span>Routing by hand, total vs active parameters, the compute and memory trade-off, and load balancing.</span></a></li>
-<li><a class="item" href="notes/block.html"><b>Inside the block: MLPs, normalization and the modern decoder</b><span>MLP neurons as read and write directions, why norms work, softmax stability, pre-norm, RMSNorm, SwiGLU.</span></a></li>
-<li><a class="item" href="notes/scale.html"><b>Parameters, FLOPs, memory and scaling laws</b><span>Parameter counts checked against real models, 6ND, a GPU-hour estimate, 16 bytes per parameter, Chinchilla.</span></a></li>
-<li><a class="item" href="notes/precision.html"><b>Numerical precision</b><span>Floats bit by bit, fp16 vs bf16, lost updates and fp32 master weights, loss scaling, and where NaN comes from.</span></a></li>
+<li><a class="item" href="notes/attention.html"><b>Attention and the decoder</b><span>Scaling by √d′, questions on heads, shapes and norms, batching and padding, GPT-2 vs Llama.</span></a></li>
+<li><a class="item" href="notes/tokenization.html"><b>Tokenization</b><span>BPE, what real models use, special tokens and chat templates, attention sinks, masks and left padding, SFT loss masking.</span></a></li>
+<li><a class="item" href="notes/position-encoding.html"><b>Position encoding</b><span>Sinusoidal encodings and the 10000 base, RoPE and why the score depends only on the gap, NoPE.</span></a></li>
+<li><a class="item" href="notes/long-context.html"><b>Long context</b><span>What limits context, RoPE past the training length, interpolation, NTK and YaRN, dilution, lost in the middle, QK-norm.</span></a></li>
+<li><a class="item" href="notes/decoding.html"><b>Decoding and sampling</b><span>Temperature, top-k and top-p, beam search, a sampler in code, and the speculative decoding acceptance rule.</span></a></li>
+<li><a class="item" href="notes/compute-and-memory.html"><b>Compute and memory</b><span>Memory hierarchy, the roofline, parameter and FLOP counts, why decoding is memory bound, the KV cache, GQA, FlashAttention, multi-GPU.</span></a></li>
+<li><a class="item" href="notes/scaling-laws.html"><b>Scaling laws</b><span>Formulas and numbers, Kaplan vs Chinchilla, the optimal split, isoFLOP curves, overtraining, repeated data, emergence.</span></a></li>
+<li><a class="item" href="notes/precision.html"><b>Precision and quantization</b><span>Floats bit by bit, fp16 vs bf16, master weights, loss scaling, NaN, absmax and outliers, NF4, GPTQ, AWQ, GGUF.</span></a></li>
+<li><a class="item" href="notes/block.html"><b>Inside the block</b><span>MLP neurons as read and write directions, why norms work, softmax stability, pre-norm and the modern decoder.</span></a></li>
+<li><a class="item" href="notes/moe.html"><b>Mixture of experts</b><span>Routing by hand, total vs active parameters, the compute and memory trade-off, load balancing.</span></a></li>
 <li><a class="item" href="notes/encoders.html"><b>Encoders, BERT and T5</b><span>Encoder-only and encoder-decoder models, why decoder-only won, BERT pretraining and fine-tuning, T5 and BART.</span></a></li>
-<li><a class="item" href="notes/icl-cot.html"><b>Architectures, in-context learning and chain of thought</b><span>Encoder-decoder vs decoder-only, a mental model of in-context learning, and chain of thought.</span></a></li>
+<li><a class="item" href="notes/icl-cot.html"><b>In-context learning and chain of thought</b><span>A mental model of in-context learning, and chain of thought.</span></a></li>
 </ul>
 <h2 style="margin:2em 0 .3em;font-size:22px">Fine-tuning and model adaptation</h2>
-<p class="lede" style="font-size:16px;margin-bottom:14px">How to adapt a pretrained model: when to fine-tune, SFT, LoRA and QLoRA, distillation, data, preference tuning and merging.</p>
 <ul class="list">
-<li><a class="item" href="notes/when-to-fine-tune.html"><b>Fine-tuning, RAG or prompting</b><span>Knowledge vs behaviour, why fine-tuning is a poor way to add facts, and a decision ladder with examples.</span></a></li>
-<li><a class="item" href="notes/sft.html"><b>Supervised fine-tuning in practice</b><span>Loss masking, chat templates, data quality, overfitting, forgetting, replay, a KL penalty, and safety erosion.</span></a></li>
-<li><a class="item" href="notes/lora.html"><b>LoRA</b><span>Rank, the low-rank update, gradients projected onto A and B, initialization, alpha over r, when LoRA falls short.</span></a></li>
-<li><a class="item" href="notes/quantization.html"><b>Quantization, NF4 and QLoRA</b><span>Absmax and outliers, why NF4 uses normal quantiles, QLoRA, double quantization and GGUF.</span></a></li>
-<li><a class="item" href="notes/cpt-and-evaluation.html"><b>Continued pretraining and evaluating a fine-tune</b><span>Continued pretraining vs instruction tuning, adding tokens, and how to evaluate a fine-tuned model.</span></a></li>
-<li><a class="item" href="notes/distillation.html"><b>Distillation and synthetic data</b><span>Logit, sequence-level and reasoning-trace distillation, on-policy distillation, and synthetic data risks.</span></a></li>
-<li><a class="item" href="notes/data-and-judges.html"><b>Data quality, noisy preferences, contamination and judges</b><span>SFT data quality, noisy preference labels and label smoothing, contamination, judges and monitors.</span></a></li>
-<li><a class="item" href="notes/preference-tuning.html"><b>Preference tuning in practice</b><span>A DPO recipe and its variants, reward vs preference models, evaluating RLHF, Constitutional AI.</span></a></li>
-<li><a class="item" href="notes/merging-and-training.html"><b>Model merging and training in practice</b><span>Task arithmetic, TIES and DARE, merging LoRA adapters, packing, padding, ZeRO and 8-bit Adam.</span></a></li>
-<li><a class="item" href="notes/adapting-a-model.html"><b>Adapting a model to a task, five cases</b><span>Five cases: a domain assistant, a guardrail classifier, tool calling, a persona, a low-resource language.</span></a></li>
-<li><a class="item" href="notes/questions.html"><b>Questions I asked about fine-tuning</b><span>Questions I asked while working through fine-tuning, and common problems with their causes.</span></a></li>
+<li><a class="item" href="notes/fine-tuning.html"><b>Fine-tuning</b><span>Prompting vs RAG vs fine-tuning, SFT loss and masking, data, overfitting, forgetting, safety, continued pretraining, evaluation, five worked cases.</span></a></li>
+<li><a class="item" href="notes/lora.html"><b>LoRA and QLoRA</b><span>Rank, the low-rank update, training A and B, α/r, when low rank fails, merging, other PEFT methods, QLoRA, model merging, packing, ZeRO.</span></a></li>
+<li><a class="item" href="notes/distillation.html"><b>Distillation, data and preference tuning</b><span>Logit and sequence distillation, synthetic data, data quality, noisy preferences, contamination, judges, DPO in practice.</span></a></li>
 </ul>
 </main>
 </Base>

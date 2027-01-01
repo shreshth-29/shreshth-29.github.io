@@ -1,0 +1,211 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<main>
+<article>
+<h1>Long context: notes</h1>
+<p>Interview notes to go with the post <a href="../writing/long-context.html">Long context</a>. Click a question to open the answer.</p>
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#limits">Limits</a></li>
+<li><a href="#rope">RoPE and extension</a></li>
+<li><a href="#use">Using long context</a></li>
+<li><a href="#sparse">Sparse attention and QK-norm</a></li>
+<li><a href="#short">Short answers</a></li>
+</ol></nav>
+
+<h2 id="limits">Limits</h2>
+<details class="qa"><summary>Is there a limit on how far back attention can look?</summary><div>
+<p>Not in the formula. No weight depends on the sequence length and the softmax runs over any number of keys. The limit comes from training. Sequences are chunks of \(T_{\text{train}}\) tokens, so longer distances were never seen and the model never learned what to do with them.</p>
+</div></details>
+<details class="qa"><summary>What actually limits context length?</summary><div>
+<p>Three things. Position encoding (learned positions have no row past the table, and RoPE's slow pairs hit unseen angles). Compute (attention is quadratic, so 4k to 32k is 64 times the attention FLOPs). Memory (the KV cache grows linearly, about 0.5 MB per token for Llama 2 7B, so 16 GB at 32k for one sequence).</p>
+</div></details>
+<details class="qa"><summary>What breaks past the training length? Is it only position encoding?</summary><div>
+<p>No. The arithmetic works at any length, but what was learned does not. Four things, roughly in order of severity.</p>
+<ol>
+<li><strong>Position goes out of distribution.</strong> This is the sudden collapse. RoPE's slow pairs hit unseen angles and corrupt the content matches they carry.</li>
+<li><strong>Attention dilutes.</strong> More keys share the softmax, so the right key gets less weight.</li>
+<li><strong>Long-range use was never learned.</strong> Retrieval heads were never trained at that range.</li>
+<li><strong>Cost.</strong> Quadratic compute and a growing KV cache. This is a wall, not a break.</li>
+</ol>
+</div></details>
+<details class="qa"><summary>If the model has no memory of past scores, why does an out-of-distribution score matter?</summary><div>
+<p>Because the weights were only trained to give useful scores on inputs like the training data. The slowest RoPE pair barely turns in training, so the model uses it as a content channel. For related tokens with contribution 10, the contribution is 4.2 at a gap of 9,900 and −10 at 27,200. So the match reverses. The relevant key is suppressed and an irrelevant one boosted, and the error compounds over every later layer.</p>
+</div></details>
+
+<h2 id="rope">RoPE and extension</h2>
+<details class="qa"><summary>Which RoPE pairs break past the training length, and why only those?</summary><div>
+<p>The slow ones. A pair whose wavelength (<span class="nw">\(2\pi/w_j\))</span> is shorter than \(T_{\text{train}}\) went round its full circle in training, so every angle is familiar. A pair with a longer wavelength only saw part of its circle. With \(d' = 128\) and 4k training, the slowest pair turned at most 0.47 rad, and a gap of 9,900 puts it at 1.14 rad. The slow pairs are exactly the ones that encode long-range position.</p>
+</div></details>
+<details class="qa"><summary>What is position interpolation and what does it cost?</summary><div>
+<p>Divide every position by the extension factor (\(m \to m/4\) to go from 4k to 16k), so all angles are back in range, then fine-tune for about 1,000 steps. The cost is that neighbours are 0.25 apart instead of 1. The fast pairs lose local resolution, and they were never the problem.</p>
+</div></details>
+<details class="qa"><summary>NTK-aware scaling vs YaRN?</summary><div>
+<p>Both leave the fast pairs alone and stretch only the slow ones. NTK-aware raises the RoPE base:</p>
+\[ b' = b \cdot s^{\,d/(d-2)} \]
+<p>That leaves the fastest pair unchanged and fully interpolates the slowest, scaling by index in between. YaRN decides per pair by how many full turns the pair completed in training. Pairs with many turns are untouched, pairs with none are fully interpolated, and there is a ramp in between. YaRN also adds an attention temperature against dilution.</p>
+</div></details>
+<details class="qa"><summary>What is YaRN's temperature for?</summary><div>
+<p>Dilution. One relevant key with score 5 has weight about 0.035 among 4,096 keys and about 0.009 among 16,384. Multiplying scores by about 1.30 (for a factor of 4) brings it back to about 0.038. The rule is</p>
+\[ \sqrt{1/t} = 0.1 \ln(s) + 1 \]
+<p>It is empirical, and free at run time.</p>
+</div></details>
+<details class="qa"><summary>What is ALiBi?</summary><div>
+<p>No rotation at all. Each head adds a penalty proportional to the distance, <span class="nw">\(-\text{slope} \times |n - m|\),</span> to each score. It extends naturally to any length (Press et al., 2021).</p>
+</div></details>
+<details class="qa"><summary>How do real models extend context?</summary><div>
+<p>Pretrain at 4k to 8k. Then run a long-context phase. Rescale RoPE (PI, NTK or YaRN), continue training on genuinely long documents, and use FlashAttention, GQA and paged KV caches to pay for it. Llama 3 went from 8k to 128k in six stages.</p>
+</div></details>
+
+<h2 id="use">Using long context</h2>
+<details class="qa"><summary>What is attention dilution?</summary><div>
+<p>One relevant key with score 5 among \(N\) irrelevant keys with score 0 gets weight <span class="nw">\(148/(148 + N)\).</span> That is 0.07 at 2,000 keys and 0.005 at 32,000. Scores calibrated for a short context get weaker with more keys. Fixes are log-n scaling of the scores and training on long data.</p>
+</div></details>
+<details class="qa"><summary>What is "lost in the middle" and why does it happen?</summary><div>
+<p>Models use information at the start or end of a long context better than in the middle (Liu et al., 2023). In multi-document QA with the answer in one of 20 documents, accuracy is U-shaped in its position. In the middle, GPT-3.5-Turbo did no better than with no documents at all. The start wins because every later token can attend to early ones and training data puts important things first. The end wins because it is near the question and local heads favour recent tokens. The middle has neither, and the most dilution.</p>
+</div></details>
+<details class="qa"><summary>How do you mitigate lost in the middle?</summary><div>
+<p>Put the best document first and the second best last. Repeat the question before and after the context. Retrieve fewer, better-reranked documents, since more context is not free. Fine-tune with the needed information at random positions.</p>
+</div></details>
+<details class="qa"><summary>In a chat, is the whole history the context for the next question?</summary><div>
+<p>Yes. The model is stateless. Every turn, the app sends the whole conversation (system prompt, tool definitions, all earlier turns, tool results, the new message) as one sequence in the chat template. So turn 50 re-reads turns 1 to 49. Prompt caching keeps the KV cache of the unchanged prefix, so only new tokens are processed. Near the window limit the app truncates or summarizes old messages, and long chats degrade through dilution and lost in the middle.</p>
+</div></details>
+<details class="qa"><summary>Is "search past chats" in a chat app part of the model?</summary><div>
+<p>No, it is an app feature. The app gives the model a search tool. The model decides to call it and writes a query. The app searches stored chats and puts the snippets into the context. The weights do not change. This is the parametric (in the weights) vs non-parametric (brought into the context) split, the same as fine-tuning vs RAG.</p>
+</div></details>
+<details class="qa"><summary>Why does local attention work if long context matters?</summary><div>
+<p>Most predictions are local. Most attention weight lands on nearby tokens, and perplexity gains flatten after about 1,000 tokens of context. But some tasks need real long range, like a function defined 3,000 lines earlier, a clause in a long contract, or instructions at the start of a long agent run. That is why models mix local and global layers.</p>
+</div></details>
+
+<h2 id="sparse">Sparse attention and QK-norm</h2>
+<details class="qa"><summary>How can distant tokens communicate with a sliding window?</summary><div>
+<p>Through depth. Layer 2 reads layer 1's outputs within the window, and those already read their own window, so the reach grows by \(w\) per layer. After \(L\) layers it is \(L \cdot w\) (Mistral 7B: \(32 \times 4096 \approx 131\)k). Far information arrives weaker, scaled by a product of attention weights along the path.</p>
+</div></details>
+<details class="qa"><summary>Does adding a sparse mask save compute?</summary><div>
+<p>No. Computing all \(T^2\) scores and masking most of them does all the work. The savings need kernels that never compute the disallowed pairs. A sliding window does shrink the KV cache to a rolling buffer of \(w\) entries.</p>
+</div></details>
+<details class="qa"><summary>Why do most LLMs still use full attention?</summary><div>
+<p>FlashAttention removed much of the memory problem exactly. GPUs prefer large regular operations. And full attention is better quality, since a precise lookup far back needs a direct path. Sparse ideas survive as sliding windows and local/global layer mixes (Mistral, Gemma 2 and 3).</p>
+</div></details>
+<details class="qa"><summary>Sparse attention vs linear attention?</summary><div>
+<p>Sparse computes exact scores for a subset of pairs. Linear or low-rank attention (Performer, Linformer) approximates all pairs.</p>
+</div></details>
+<details class="qa"><summary>What is QK-norm and why is the learnable scale needed?</summary><div>
+<p>Nothing limits the lengths of \(q\) and <span class="nw">\(k\),</span> so scores can grow until the softmax is one-hot and stops learning (attention logit growth). QK-norm normalizes \(q\) and \(k\) first, so the score is a learnable scale \(g\) times a cosine similarity:</p>
+\[ s_{ij} = g \cdot \hat q_i^\top \hat k_j = g \cos\phi_{ij} \]
+<p>The scale is needed because cosine alone is between −1 and 1. With 1,000 tokens the best possible weight would be <span class="nw">\(e^{1}/(e^{1} + 999 e^{-1}) \approx 0.007\),</span> so the head could never focus. With \(g = 10\) it can reach almost 1. Used in large ViTs, Stable Diffusion 3, Chameleon and Gemma 3. It does not fix residual stream growth.</p>
+</div></details>
+
+<h2 id="short">Short answers</h2>
+<details class="qa"><summary>Show the one-paragraph answers</summary><div>
+<ul class="sum">
+<li><strong>Context limits.</strong> Attention has no length limit, since no weight depends on length. The practical limits are position encoding, quadratic compute and linear KV cache memory. With RoPE, past the training length the slow pairs reach angles they never saw, while the fast pairs have already cycled through every angle. Position interpolation rescales positions and blurs local position. NTK-aware scaling and YaRN stretch only the slow frequencies.</li>
+<li><strong>What breaks past the training length.</strong> The arithmetic works, but what was learned does not. Positions go out of distribution, the softmax dilutes, long dependencies were never learned, and cost grows. So extension means rescaling RoPE, then training on long data.</li>
+<li><strong>Sparse attention.</strong> Each token attends to a fixed subset of others, usually a local window plus a few global or random links. Cost drops from quadratic to roughly linear, and stacked layers still carry information across the sequence.</li>
+</ul>
+</div></details>
+
+<p>Related: the post <a href="../writing/long-context.html">Long context</a>, the <a href="position-encoding.html">position encoding note</a>, the <a href="compute-and-memory.html">compute and memory note</a>.</p>
+<nav class="notenav"><a href="position-encoding.html">← Position encoding</a><a href="decoding.html">Decoding →</a></nav>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

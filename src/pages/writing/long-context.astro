@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/long-context.html?raw';
+const description = "Long context built up: no length limit in the attention formula, the real limits, why RoPE's slow pairs break past the training length and reverse learned matches, position interpolation, NTK-aware scaling and YaRN, attention dilution, lost in the middle, sparse and sliding-window attention, and how models extend context.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Long context",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["long context LLM", "context length extension", "RoPE extrapolation", "position interpolation", "YaRN", "NTK-aware scaling", "lost in the middle", "sliding window attention", "attention dilution"],
+  url: 'https://shreshth-29.github.io/writing/long-context.html',
+};
+---
+<Base title="Long context explained: why RoPE breaks past the training length, YaRN, dilution and lost in the middle" root="../" ogType="article" published="2027-01-01" description={description} keywords="long context LLM, context length extension, RoPE extrapolation, position interpolation, YaRN, NTK-aware scaling, lost in the middle, sliding window attention, attention dilution" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

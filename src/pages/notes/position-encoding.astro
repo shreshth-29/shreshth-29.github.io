@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import article from '../../content/note-position-encoding.html?raw';
-const description = "Notes deriving position encoding from first principles: requirements, binary encoding, why sin and cos pairs, why geometric frequencies and the 10000 base, the flaws of sinusoidal encoding, RoPE worked through, and NoPE.";
+const description = "Interview notes on position encoding: sinusoidal encodings and the 10000 base, why additive encodings extrapolate poorly, RoPE and why the score depends only on the gap, NoPE.";
 const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Position encoding", "description": "Notes deriving position encoding from first principles: requirements, binary encoding, why sin and cos pairs, why geometric frequencies and the 10000 base, the flaws of sinusoidal encoding, RoPE worked through, and NoPE.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/position-encoding.html"};
 ---
 <Base title="Position encoding \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>

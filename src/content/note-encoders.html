@@ -79,26 +79,26 @@ li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
 .aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
 ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </style>
+<style>details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}details.more>summary{padding:14px 0;font-weight:600}details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}details.more[open]{padding-bottom:6px}details.qa{border-bottom:1px solid var(--line);padding:2px 0}details.qa>summary{padding:12px 0;font-weight:500}details.qa>div{padding:0 0 10px 22px}</style>
 <main>
 <article>
 <h1>Encoders, BERT and T5</h1>
-<p class="series">LLM notes, 11 of 12</p>
 <p>Notes on the transformers that are not decoder-only: the encoder and the encoder-decoder, why decoder-only models took over, BERT and how it is pretrained and fine-tuned, and T5 and BART.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
 <ol>
-<li><a href="#three-architectures-one-difference-who-can-attend-to-whom">Three architectures, one difference: who can attend to whom</a></li>
+<li><a href="#three-architectures-one-difference-who-can-attend-to-whom">Three architectures, one difference</a></li>
 <li><a href="#the-2017-encoder-decoder-attention-is-all-you-need">The 2017 encoder-decoder (“Attention Is All You Need”)</a></li>
 <li><a href="#inference-and-training">Inference and training</a></li>
 <li><a href="#encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</a></li>
 <li><a href="#encoder-only-bert">Encoder-only: BERT</a></li>
-<li><a href="#bert-training-masked-language-modelling">BERT training: masked language modelling</a></li>
-<li><a href="#bert-training-next-sentence-prediction">BERT training: next sentence prediction</a></li>
-<li><a href="#berts-uses-one-pretrained-encoder-a-small-head-per-task">BERT’s uses: one pretrained encoder, a small head per task</a></li>
-<li><a href="#t5-and-bart-pretrained-encoder-decoders">T5 and BART: pretrained encoder-decoders</a></li>
+<li><a href="#bert-training-masked-language-modelling">Masked language modelling</a></li>
+<li><a href="#bert-training-next-sentence-prediction">Next sentence prediction</a></li>
+<li><a href="#berts-uses-one-pretrained-encoder-a-small-head-per-task">One pretrained encoder, a small head per task</a></li>
+<li><a href="#t5-and-bart-pretrained-encoder-decoders">T5 and BART</a></li>
 </ol>
 </nav>
-<h2 id="three-architectures-one-difference-who-can-attend-to-whom">Three architectures, one difference: who can attend to whom</h2>
+<h2 id="three-architectures-one-difference-who-can-attend-to-whom">Three architectures, one difference</h2>
 <p>All three are built from the same transformer blocks.</p>
 <div class="center">
 <div class="tw2"><table>
@@ -296,7 +296,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </div>
 <p>\(h^{(L)}_0\) is the <code>[CLS]</code> summary, \(h^{(L)}_1, \dots, h^{(L)}_4\) the words’ contextual representations, \(h^{(L)}_5\) is <code>[SEP]</code>. <code>[SEP]</code> marks the end of a segment; two segments are used for pairs, <code>[CLS] question [SEP] passage [SEP]</code>.</p>
 <p><strong>Why not next-token prediction?</strong> Bidirectional attention with no causal mask means leakage: every position can see the token it is supposed to predict, so the model would just copy it, with zero loss and nothing learned. Next-token prediction needs a causal mask hiding the future.</p>
-<h2 id="bert-training-masked-language-modelling">BERT training: masked language modelling</h2>
+<h2 id="bert-training-masked-language-modelling">Masked language modelling</h2>
 <p><strong>Idea.</strong> Hide some tokens and predict them from both sides: <code>[CLS] the [MASK] by the river was [MASK] [SEP]</code> \(\to\) “bank”, “steep”. The hidden tokens aren’t in the input, so there is nothing to copy; “by the river” (to the right) helps predict “bank”.</p>
 <p><strong>Step 1: the input.</strong> A sentence of \(n\) words \(w_1, \dots, w_n\) is wrapped in special tokens, \(T = n + 2\) positions: \[x = \big(x_0, x_1, \dots, x_{T-1}\big) = \big(\texttt{[CLS]},\ w_1,\ \dots,\ w_n,\ \texttt{[SEP]}\big).\] Running example, “the bank by the river was steep” (<span class="nw">\(n = 7\),</span> <span class="nw">\(T = 9\))</span>:</p>
 <div class="center">
@@ -398,7 +398,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The other six positions give no loss. Two things to notice: the same corrupted context is shared by all three predictions (position 2 predicts “bank” while seeing “piano”, not “river”, at position 5), and at position 7 the answer is visible, but since the model doesn’t know position 7 was chosen it can’t switch to copying only there; it has to keep good representations of every token.</p>
 <p><strong>Why 80/10/10 and not always <code>[MASK]</code>.</strong> <code>[MASK]</code> never appears when BERT is used later (fine-tuning, embeddings). If every chosen token became <code>[MASK]</code>, the model would learn “only build a good representation where there’s a <code>[MASK]</code>”. 10% random means the model can’t trust that a visible token is correct, so it must represent <em>every</em> token from its context; 10% unchanged keeps the representations of real tokens aligned with what the model will see later.</p>
 <p><strong>The cost.</strong> Only about 15% of positions give a learning signal per pass (in the example, 3 of 7 words; typically 1 for a sentence this short), whereas a decoder gets a next-token loss at every position. MLM learns less per token of data: one reason decoder-only pretraining scales better.</p>
-<h2 id="bert-training-next-sentence-prediction">BERT training: next sentence prediction</h2>
+<h2 id="bert-training-next-sentence-prediction">Next sentence prediction</h2>
 <p><strong>Goal.</strong> MLM teaches relationships between tokens <em>within</em> a text, but many target tasks take two texts and ask how they relate: question answering (question, passage), natural language inference (premise, hypothesis), paraphrase detection. NSP was meant to give a pretraining signal about pairs of segments.</p>
 <p><strong>Data.</strong> From a corpus of documents, take a segment A (one or more sentences). 50% of the time B is the segment that actually follows A in the same document (label IsNext); 50% of the time B is a random segment from another document (NotNext). The labels come for free from document order. Example: A = “the bank by the river was steep”; IsNext B = “it was hard to climb”; NotNext B = “stock prices rose sharply today”.</p>
 <p><strong>Input.</strong> <code>[CLS]</code> A <code>[SEP]</code> B <code>[SEP]</code>, with segment embeddings marking which tokens belong to A and B. For A = “the bank was steep”, B = “it was hard”:</p>
@@ -452,7 +452,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p><strong>Loss.</strong> \[\mathcal{L}_{\text{NSP}} = -\log p_\theta\big(\text{correct label} \mid \tilde x\big), \qquad \mathcal{L} = \mathcal{L}_{\text{MLM}} + \mathcal{L}_{\text{NSP}} .\] The same forward pass serves both: MLM reads the chosen positions, NSP reads position 0. NSP is the only loss read from position 0, which is what pushes \(h^{(L)}_0\) toward being a summary of the pair.</p>
 <p><strong>Why it was dropped.</strong> It is too easy, for the wrong reason: a NotNext segment comes from a different document, so it is usually about a different topic (“river bank” vs “stock prices”); the model can score well by detecting a topic mismatch without learning whether B actually follows A. Packing two segments into one input also made training segments shorter. RoBERTa (2019) removed NSP, trained on full-length contiguous text, and did better downstream. ALBERT replaced it with <strong>sentence order prediction</strong>: two consecutive segments from the same document, either in order or swapped; same topic either way, so the model must learn order and coherence.</p>
 <p><strong>In short:</strong> “BERT is an encoder-only transformer with bidirectional attention, so it can’t do next-token prediction: every position would see its own target. Instead it uses masked language modelling: choose 15% of positions, replace 80% of those with a mask token, 10% with a random token and leave 10% unchanged, run the whole corrupted sequence through the encoder, and apply cross-entropy at the chosen positions against the original tokens, so each prediction conditions on context from both sides. Only those positions give signal, which makes it less data-efficient than next-token prediction. The original BERT added next-sentence prediction, a binary classifier on the <code>[CLS]</code> output for whether segment B follows segment A, which is what trained <code>[CLS]</code>; it was dropped because random B segments are usually off-topic, so it reduces to topic detection.”</p>
-<h2 id="berts-uses-one-pretrained-encoder-a-small-head-per-task">BERT’s uses: one pretrained encoder, a small head per task</h2>
+<h2 id="berts-uses-one-pretrained-encoder-a-small-head-per-task">One pretrained encoder, a small head per task</h2>
 <p>The recipe is always the same: take pretrained BERT, add a small head on its outputs, and fine-tune <em>all</em> the weights on a few thousand labelled examples. In 2018 this beat task-specific models on almost everything (GLUE, SQuAD).</p>
 <p><strong>1. Sequence classification</strong> (sentiment, spam, NLI). Read the <code>[CLS]</code> output: \[c = \tanh\big(W_p\, h^{(L)}_0 + b_p\big), \qquad p_\theta(y \mid x) = \text{softmax}\big(c\, W_c\big), \qquad \mathcal{L} = -\log p_\theta(y_{\text{true}} \mid x).\] Single sentence: <code>[CLS] the movie was great [SEP]</code> \(\to\) positive. Pair tasks use two segments: <code>[CLS] premise [SEP] hypothesis [SEP]</code> \(\to\) entailment, neutral or contradiction.</p>
 <p><strong>2. Token classification</strong> (named entities, part of speech). A label for every token, read from each position: \[p_\theta(\text{tag}_i \mid x) = \text{softmax}\big(h^{(L)}_i\, W_{\text{tag}}\big).\] “Sundar Pichai visited Paris” \(\to\) PER PER O LOC. When a word is split into subwords, the label usually goes on the first one.</p>
@@ -495,7 +495,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>A cross-encoder can’t be stage 1: with millions of documents it would need millions of forward passes per query, and nothing can be precomputed. That is exactly the setup of my two-stage reranker. (For document embeddings, a bidirectional encoder’s vectors summarize the whole document from both directions, whereas a causal decoder’s last-token vector is shaped for predicting the next token.)</p>
 <p><strong>Variants, just names to know.</strong> RoBERTa (no NSP, more data, longer training); ALBERT (shared weights, sentence-order prediction); DistilBERT (distilled, smaller and faster); ELECTRA (replaced-token detection: a small generator swaps some tokens and the encoder classifies every token as original or replaced, so every token gives signal); DeBERTa (disentangled position attention); ModernBERT (2024: RoPE, 8k context, modern architecture).</p>
 <p><strong>In short:</strong> “BERT is pretrained once and then fine-tuned end to end with a small head per task: a classifier on the pooled <code>[CLS]</code> vector for sentence and pair classification, a per-token classifier for NER, start and end vectors over the passage tokens for extractive QA. For retrieval it’s fine-tuned contrastively into a bi-encoder, embedding queries and documents separately so documents can be precomputed and searched with a vector index, while a cross-encoder reads query and document together for more accurate scores, so it’s used to rerank the top candidates: the standard two-stage retrieve-then-rerank setup.”</p>
-<h2 id="t5-and-bart-pretrained-encoder-decoders">T5 and BART: pretrained encoder-decoders</h2>
+<h2 id="t5-and-bart-pretrained-encoder-decoders">T5 and BART</h2>
 <p>Both are encoder-decoders, pretrained by corrupting text and learning to fix it.</p>
 <p><strong>T5 (Google, 2019), “Text-to-Text Transfer Transformer”.</strong> Every task is text in, text out, with a prefix naming the task:</p>
 <div class="center">
@@ -629,7 +629,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </table></div>
 </div>
 <p><strong>In short:</strong> “T5 and BART are pretrained encoder-decoders trained by corrupting text and decoding a fix. T5 casts every task as text-to-text with a task prefix and pretrains with span corruption: contiguous spans are replaced by numbered sentinel tokens, and the decoder generates only the missing spans, so unlike BERT it must infer span lengths and predicts multi-token phrases autoregressively rather than each masked token independently. BART is a denoising autoencoder: infilling and sentence shuffling on the input, and the decoder regenerates the whole original, which makes it strong at summarization. Flan-T5 is T5 after large-scale instruction tuning.”</p>
-<nav class="notenav"><a href="precision.html">← Numerical precision</a><a href="icl-cot.html">Architectures, in-context learning and chain of thought →</a></nav>
+<nav class="notenav"><a href="moe.html">← Mixture of experts</a><a href="icl-cot.html">In-context learning and chain of thought →</a></nav>
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

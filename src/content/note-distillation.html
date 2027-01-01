@@ -11,7 +11,12 @@ html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .nw{white-space:nowrap}
 </style>
-<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
 
 
 
@@ -74,33 +79,43 @@ li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
 .aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
 ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
 <main>
 <article>
-<h1>Distillation and synthetic data</h1>
-<p class="series">Fine-tuning and model adaptation, 6 of 11</p>
-<p>Distillation trains a small student model to imitate a large teacher. These notes cover logit distillation, sequence-level distillation (what the word usually means for LLMs), distilling reasoning traces as in DeepSeek-R1, refinements such as reverse KL and on-policy distillation, and how synthetic data is generated, filtered, and where it goes wrong.</p>
-<nav class="toc" aria-label="Contents">
-<p>Contents</p>
-<ol>
-<li><a href="#logit">Logit distillation</a></li>
-<li><a href="#sequence">Sequence-level distillation</a></li>
-<li><a href="#traces">Reasoning-trace distillation</a></li>
-<li><a href="#refinements">Refinements</a></li>
-<li><a href="#synthetic">Synthetic data</a></li>
-</ol>
-</nav>
-<h2 id="logit">Logit distillation</h2>
+<h1>Distillation, data and preference tuning: notes</h1>
+<p>Interview reference for distillation, synthetic data, data quality, judges and preference tuning in practice. Distillation is introduced in <a href="../writing/fine-tuning-part-2.html#distill">Fine-tuning, Part 2</a>, and DPO and RLHF in the <a href="../writing/why-rl-part-2.html">RL series</a>.</p>
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#distillation">Distillation</a></li>
+<li><a href="#data-and-judges">Data and judges</a></li>
+<li><a href="#preference-tuning-in-practice">Preference tuning in practice</a></li>
+<li><a href="#wrong">Easy to get wrong</a></li></ol></nav>
+<h2 id="distillation">Distillation</h2>
+<details class="qa" id="logit"><summary>What is logit distillation?</summary><div>
 <p>Hinton et al. (2015) match the teacher’s full output distribution instead of only the correct label. Soft labels carry more information. For a cat image the hard label is (cat 1, dog 0, car 0), and the teacher might say (cat 0.80, dog 0.18, car 0.02), which also says “looks a bit like a dog, nothing like a car”. A temperature, \(p = \text{softmax}(z/\tau)\) with \(\tau\) around 2 to 4, softens both distributions so the small probabilities matter.</p>
 <p>\[L = \alpha\,\text{CE}(y, p_S) + (1-\alpha)\,\tau^2\,\text{KL}\big(p_T^{(\tau)} \,\|\, p_S^{(\tau)}\big)\]</p>
 <p>This is forward KL with the teacher as the target, the same as cross entropy against the teacher’s soft labels, and the \(\tau^2\) keeps the gradient size comparable across temperatures. For an LLM it applies at every position over the vocabulary, <span class="nw">\(\sum_t \text{KL}(p_T(\cdot|\text{ctx}_t) \,\|\, p_S(\cdot|\text{ctx}_t))\),</span> which needs the teacher’s logits and the same tokenizer. It is used to compress your own models, as in DistilBERT and the small Gemma models.</p>
-<h2 id="sequence">Sequence-level distillation</h2>
+</div></details>
+<details class="qa" id="sequence"><summary>What is sequence-level distillation, and why is it still distillation?</summary><div>
 <p>For LLMs, “distillation” usually means two stages.</p>
 <ol type="1">
 <li><strong>The teacher makes the data.</strong> From a pool of prompts <span class="nw">\(x_i\),</span> the teacher generates responses <span class="nw">\(y_i \sim p_T(\cdot \mid x_i)\),</span> often several each, which are filtered for correctness, passing tests, judge scores and duplicates.</li>
 <li><strong>The student does ordinary SFT</strong> on them, with the chat template, prompt tokens masked, and the loss \[L = -\frac{1}{|y|}\sum_t \log p_S(y_t \mid x, y_{&lt;t}), \qquad y \sim p_T(\cdot \mid x).\]</li>
 </ol>
 <p>The only difference from normal SFT is where \(y\) comes from. It is distillation because, averaged over teacher samples, the loss is <span class="nw">\(\mathbb{E}_{y \sim p_T}[-\log p_S(y \mid x)]\),</span> the cross entropy from teacher to student over whole sequences, so it minimizes the sequence-level forward <span class="nw">\(\text{KL}(p_T \| p_S)\),</span> estimated from samples (Kim and Rush, 2016). It needs no logits and works through an API and across tokenizers. Alpaca (52k instructions answered by an OpenAI model and used to fine-tune LLaMA 7B), Vicuna and R1’s distilled models are examples.</p>
-<h2 id="traces">Reasoning-trace distillation</h2>
+</div></details>
+<details class="qa" id="traces"><summary>How does reasoning-trace distillation work?</summary><div>
 <p>A reasoning trace is the teacher’s full output, chain of thought included. For the prompt “What is the sum of the first 10 odd numbers?”, R1 might write:</p>
 <pre><code>&lt;think&gt; The odd numbers are 1, 3, ..., 19. The sum of the first n odd
 numbers is n squared; check n = 3: 1 + 3 + 5 = 9. So n = 10 gives 100. &lt;/think&gt;
@@ -181,12 +196,14 @@ The answer is 100.</code></pre>
 </tr>
 </tbody>
 </table></div>
-<h2 id="refinements">Refinements</h2>
+</div></details>
+<details class="qa" id="refinements"><summary>Reverse KL and on-policy distillation?</summary><div>
 <ul>
 <li><strong>Reverse KL</strong> (MiniLLM). Forward KL makes a small student spread its mass over everything the teacher might say, giving blurry text. Mode-seeking reverse KL lets it commit to what it can do well.</li>
 <li><strong>On-policy distillation</strong> (GKD). The student generates and the teacher scores those tokens, which avoids exposure bias, where the student never learns to recover from its own mistakes. This is the on-policy idea from <a href="../writing/why-rl.html#mistakes">RL for language models</a>.</li>
 </ul>
-<h2 id="synthetic">Synthetic data</h2>
+</div></details>
+<details class="qa" id="synthetic"><summary>How do you make synthetic data, and what are the risks?</summary><div>
 <p>Data is generated with Self-Instruct and Alpaca-style prompting (a strong model writes instructions and answers from seeds), rejection sampling (sample many, keep those passing a check), and persona or seed prompting for diversity. Filtering does most of the work: verifiers for math and code, a reward model or LLM judge, deduplication, decontamination against evals, and length and format checks.</p>
 <ul>
 <li>Teacher errors propagate and are learned confidently.</li>
@@ -194,9 +211,363 @@ The answer is 100.</code></pre>
 <li>The imitation gap (Gudibande et al., 2023): students of ChatGPT copied its style but not its capability, fooling human raters but not benchmarks. Style transfers easily and knowledge and reasoning much less, the same lesson as LIMA.</li>
 <li>Licensing: many providers forbid training competing models on their outputs.</li>
 </ul>
-<nav class="notenav"><a href="cpt-and-evaluation.html">← Continued pretraining and evaluating a fine-tune</a><a href="data-and-judges.html">Data quality, noisy preferences, contamination and judges →</a></nav>
+</div></details>
+<h2 id="data-and-judges">Data and judges</h2>
+<details class="qa" id="data-and-judges-quality"><summary>What makes SFT data high quality?</summary><div>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Meaning</th>
+<th>Without it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Correctness</td>
+<td>factually and technically right</td>
+<td>errors learned confidently</td>
+</tr>
+<tr class="even">
+<td>Instruction adherence</td>
+<td>exactly what was asked (format, length, constraints)</td>
+<td>constraints ignored</td>
+</tr>
+<tr class="odd">
+<td>Helpfulness and depth</td>
+<td>actually solves it, at expert level where needed</td>
+<td>shallow, generic answers</td>
+</tr>
+<tr class="even">
+<td>Consistency</td>
+<td>the same style and policy across annotators</td>
+<td>contradictory behaviour</td>
+</tr>
+<tr class="odd">
+<td>Diversity</td>
+<td>tasks, domains, difficulty, phrasing, length</td>
+<td>narrow skills, overfitting</td>
+</tr>
+<tr class="even">
+<td>Safety</td>
+<td>good refusals, no over-refusal</td>
+<td>unsafe or preachy</td>
+</tr>
+<tr class="odd">
+<td>Cleanliness</td>
+<td>deduplicated, decontaminated, no leaked model output</td>
+<td>inflated evals, copied quirks</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small excellent set teaches format and style, but quantity still matters for coverage. Synthetic data is cheap and scales where models are already good. Human experts are needed where models are weak (expert reasoning, hard code, low-resource languages, nuanced judgement) and for the hardest examples and rubrics, so in practice models draft and experts verify and edit.</p>
+<p>An annotation pipeline runs from guidelines with worked edge cases (ambiguity is the biggest source of inconsistency), to qualified annotators, production, layered QA (review, gold questions, multi-annotator consensus, audits, automated checks), a feedback loop, cleaning (MinHash deduplication, decontamination, PII removal, filtering model-written text) and mixture design. It is measured by gold accuracy, inter-annotator agreement and rejection rate, and in the end downstream: train on it, ablate sources and compare evals. The usual failures are annotators quietly using LLMs, ambiguous guidelines, drift, rewarding a proxy such as length, and a homogeneous style.</p>
+</div></details>
+<details class="qa" id="data-and-judges-preferences"><summary>How do you handle noisy preference labels?</summary><div>
+<p>Preferences come as pairs (the most reliable), pairs with a strength (Llama 2 used 4 levels, usable as a margin), rankings (\(\binom{K}{2}\) pairs from \(K\) responses), ratings (noisier) and per-aspect labels. Pairs should compare samples from the current model, collected iteratively, under guidelines with priority rules (helpful against harmless), with experts for hard domains, since non-experts reward confident-sounding answers.</p>
+<p>Annotators agree only about 60 to 75% of the time (InstructGPT reported about 73%). The sources are genuine disagreement, near-ties, errors and systematic biases (length, confident formatting, sycophancy, position, the expertise gap). Random noise costs accuracy. Systematic noise is learned as the goal and later exploited by RL. With a flip rate <span class="nw">\(\varepsilon\),</span> held-out reward model accuracy cannot exceed about <span class="nw">\(1 - \varepsilon\),</span> so inter-annotator agreement is roughly the ceiling. Plain Bradley-Terry training also keeps widening the gap even on coin-flip pairs, and DPO is hit more directly, since there is no reward model in between. My <a href="../projects/preference-modelling.html">preference modelling project</a> ran into all of this with Chatbot Arena votes.</p>
+<h3 id="label-smoothing">Label smoothing</h3>
+<ol type="1">
+<li>The model predicts <span class="nw">\(P(\text{the labelled winner really is better}) = \sigma(\Delta)\),</span> with <span class="nw">\(\Delta = r_w - r_l\).</span></li>
+<li>Plain training treats the label as certain, with target 1, which is binary cross entropy with a hard label, <span class="nw">\(\mathcal{L}_{\text{plain}} = -\log\sigma(\Delta)\).</span> It keeps decreasing forever: \(\Delta = 0, 1, 2.2, 3, 5\) gives 0.693, 0.313, 0.105, 0.049 and 0.007.</li>
+<li>If each label is wrong with probability <span class="nw">\(\varepsilon\),</span> the honest target is “\(y_w\) is better with probability \(1-\varepsilon\)”. Cross entropy against that soft label, using <span class="nw">\(1 - \sigma(\Delta) = \sigma(-\Delta)\),</span> is \[\mathcal{L}_{\text{smooth}} = -(1-\varepsilon)\log\sigma(\Delta) - \varepsilon\log\sigma(-\Delta).\]</li>
+<li>Now there is a best gap. With <span class="nw">\(\varepsilon = 0.1\):</span></li>
+</ol>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>\(\Delta\)</th>
+<th>0</th>
+<th>1</th>
+<th><strong>2.2</strong></th>
+<th>3</th>
+<th>5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>\(0.9 \times [-\log\sigma(\Delta)]\)</td>
+<td>0.624</td>
+<td>0.282</td>
+<td>0.095</td>
+<td>0.044</td>
+<td>0.006</td>
+</tr>
+<tr class="even">
+<td>\(0.1 \times [-\log\sigma(-\Delta)]\)</td>
+<td>0.069</td>
+<td>0.131</td>
+<td>0.231</td>
+<td>0.305</td>
+<td>0.501</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td>0.693</td>
+<td>0.413</td>
+<td><strong>0.325</strong></td>
+<td>0.349</td>
+<td>0.507</td>
+</tr>
+</tbody>
+</table></div>
+<ol start="5" type="1">
+<li>The plain gradient, <span class="nw">\(\frac{d\mathcal{L}}{d\Delta} = -(1 - \sigma(\Delta))\),</span> is never zero. The smoothed gradient, <span class="nw">\(\frac{d\mathcal{L}}{d\Delta} = \sigma(\Delta) - (1 - \varepsilon)\),</span> is zero at \[\sigma(\Delta^*) = 1 - \varepsilon \;\Rightarrow\; \Delta^* = \log\frac{1-\varepsilon}{\varepsilon},\] which is \(\log 9 \approx 2.2\) for \(\varepsilon = 0.1\) and \(\log 3 \approx 1.1\) for <span class="nw">\(\varepsilon = 0.25\).</span> Beyond it, training pulls the gap back: “90% sure” is allowed and “99.99% sure” is not.</li>
+</ol>
+<p>Flipped pairs then do bounded damage, the reward model is calibrated to the reliability of the labels, and there are fewer extreme scores for RL to chase. Per-pair soft labels from votes (3 of 4 chose A, so the target is 0.75) are a variant, and conservative DPO applies the same loss to DPO’s implicit reward gap. Other fixes for noise are priority rules in guidelines, several annotators per pair, an “about the same” option with ties dropped or down-weighted, gold pairs and annotator weighting (Dawid-Skene), randomized order, length control, expert raters and margin losses.</p>
+<p>A reward model at 68% held-out accuracy may be near its ceiling if annotators agree about 70% of the time. Accuracy should be high on “much better” pairs and near 50% on near-ties, a length-only baseline shows how much else the model learned (if length alone gets 63%, not much), and the real test is whether best-of-N or RL with it improves human-judged quality.</p>
+</div></details>
+<details class="qa" id="data-and-judges-contamination"><summary>How do you detect contamination?</summary><div>
+<p>Contamination is eval data, or near copies such as paraphrases, translations and renamed variables, appearing in training data, through web pretraining, fine-tuning data written from benchmarks, or synthetic data from a teacher that saw them. Scores then measure memorization. GSM1k, 1,000 fresh problems written to match GSM8K, showed drops of up to about 10 points for some models. Tuning against an eval many times also leaks it into decisions.</p>
+<p>It is detected with n-gram overlap (which misses paraphrases), embedding similarity, membership tests (high likelihood, or verbatim completion from a prefix), canary strings, and comparing old items with freshly written or post-cutoff ones (LiveCodeBench, new AIME years). It is prevented by decontaminating training data against every reported eval, private held-out sets, refreshed benchmarks, separate dev and test sets, and rules for annotators.</p>
+<p>If a model scores 85% on a public coding benchmark and 60% on a private set written last month, contamination is one explanation, a harder or shifted private set another, and overfitting through repeated tuning a third. Running other models on both sets separates them: if all drop similarly, the private set is harder, and if this model drops more, it is contamination. Perturbing public problems (renaming, rephrasing, changing constants) and checking for verbatim completion also help, as does checking that the harness, template and decoding match.</p>
+</div></details>
+<details class="qa" id="data-and-judges-judges"><summary>How do you train judges and monitors?</summary><div>
+<p>Judges score or compare outputs, for evals, AI-feedback rewards and data filtering. Monitors flag problems: unsafe content, policy violations, agent misbehaviour, reward hacking.</p>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Prompted strong LLM</th>
+<th>Fine-tuned smaller judge or monitor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cost and latency at volume</td>
+<td>high</td>
+<td>low, can run on every request or agent step</td>
+</tr>
+<tr class="even">
+<td>Setup</td>
+<td>minutes</td>
+<td>labelled data and training</td>
+</tr>
+<tr class="odd">
+<td>Consistency</td>
+<td>varies with prompt and sampling</td>
+<td>stable</td>
+</tr>
+<tr class="even">
+<td>Calibration</td>
+<td>poor, scores cluster</td>
+<td>can be calibrated</td>
+</tr>
+<tr class="odd">
+<td>Changed criteria</td>
+<td>edit the prompt</td>
+<td>new data, retrain</td>
+</tr>
+</tbody>
+</table></div>
+<p>The usual path is to start with a prompted judge, validate it, and distill it into a small model once the criteria are stable and the volume is high. Validation compares it with expert labels against the human-human ceiling, uses precision and recall for monitors with the threshold set by the cost of misses (usually favouring recall), checks biases (swapped order, varied length, self-preference), tests robustness to adversarial inputs and injection, and watches for drift. A detection monitor should not be used to train the policy, because the policy learns to evade it: models trained against chain-of-thought monitors learned to hide their intent. Goodhart’s law applies to any judge used as a reward.</p>
+<p>For a monitor that catches a coding agent editing tests to make them pass, a student trained on a prompted judge’s labels is capped by the teacher. Ways past the cap are humans correcting labels where the teacher is unsure, constructing positives by injecting known tampering (deleting asserts, adding <code>pytest.skip</code>, special-casing test inputs, calling <code>sys.exit(0)</code>) so the labels are correct by construction, and rules for the deterministic part (the diff touches <code>tests/</code> or CI config, the assertion count drops). Rules make a cheap first filter, a fine-tuned classifier handles subtle cases on every step, and a strong LLM or a human reviews flags. This is close to what my <a href="../projects/silentrl.html">silentrl</a> tool does for reward functions.</p>
+</div></details>
+<details class="qa" id="data-and-judges-small"><summary>A small fine-tuned model or a large prompted one?</summary><div>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Large prompted</th>
+<th>Small fine-tuned</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Upfront effort</td>
+<td>low</td>
+<td>data, training, eval</td>
+</tr>
+<tr class="even">
+<td>Per-request cost</td>
+<td>high</td>
+<td>often 10 to 50 times cheaper</td>
+</tr>
+<tr class="odd">
+<td>Latency</td>
+<td>higher</td>
+<td>lower, can run on-device</td>
+</tr>
+<tr class="even">
+<td>Narrow, well-defined task</td>
+<td>good</td>
+<td>often equal or better, more consistent</td>
+</tr>
+<tr class="odd">
+<td>Broad, open-ended task</td>
+<td>better</td>
+<td>weaker outside its task</td>
+</tr>
+<tr class="even">
+<td>Changing requirements</td>
+<td>edit the prompt</td>
+<td>new data, retrain</td>
+</tr>
+<tr class="odd">
+<td>Versioning</td>
+<td>the provider may change behaviour</td>
+<td>you control it</td>
+</tr>
+</tbody>
+</table></div>
+<p>A small fine-tuned model wins with high volume, a narrow stable task, latency, cost or privacy limits, and enough labelled data, often distilled from the big model and checked by humans. A large prompted model wins with low volume, broad or changing tasks, a need for strong general reasoning, or no data. A common lifecycle is to prototype with the big model, use it to build eval and training data, fine-tune a small model, and route hard or low-confidence cases back to the big one.</p>
+</div></details>
+<h2 id="preference-tuning-in-practice">Preference tuning in practice</h2>
+<details class="qa" id="preference-tuning-where"><summary>Where does preference tuning sit in the pipeline?</summary><div>
+<p>The usual order is pretraining → SFT → preference tuning (DPO or RLHF) → often RL with verifiable rewards. SFT teaches what a good answer looks like by imitation. Preference tuning teaches which of two answers is better. The <a href="fine-tuning.html#questions-negative">questions page</a> works through why SFT has no real negative signal.</p>
+</div></details>
+<details class="qa" id="preference-tuning-dpo"><summary>What is a practical DPO recipe?</summary><div>
+<p>On pairs \((x, y_w, y_l)\) with a frozen reference, usually the SFT model:</p>
+<p>\[\mathcal{L}_{\text{DPO}} = -\log\sigma\Big(\beta\log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta\log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\Big)\]</p>
+<p>This is the Bradley-Terry loss with the policy’s implicit reward <span class="nw">\(\beta\log\frac{\pi_\theta}{\pi_{\text{ref}}}\):</span> no reward model, no sampling, and two models in memory. I derive it in <a href="../writing/why-rl-part-2.html#dpo">DPO, dropping sampling</a>.</p>
+<ul>
+<li><strong>Data:</strong> ideally on-policy pairs, with 2 or more responses per prompt sampled from the SFT model and labelled by humans or by a judge verified against humans. Off-policy pairs from other models work less well. Typical sizes are thousands to tens of thousands of pairs.</li>
+<li><strong>Hyperparameters:</strong> \(\beta\) about 0.1 (smaller drifts further from the reference). The learning rate is very small for full fine-tuning, \(5\times10^{-7}\) to <span class="nw">\(5\times10^{-6}\),</span> and about \(5\times10^{-6}\) to \(5\times10^{-5}\) with LoRA, for 1 to 3 epochs.</li>
+<li><strong>Memory:</strong> with LoRA, the reference is the base with the adapter switched off, so there is no second copy.</li>
+<li><strong>Monitoring:</strong> the implicit reward margin and accuracy, the log probabilities of the chosen and rejected responses (both falling is likelihood displacement), and response length, since DPO inherits the data’s length bias.</li>
+<li><strong>Iterating:</strong> online or iterative DPO, with new pairs from the current model each round, closes much of the gap to RL.</li>
+</ul>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Change</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>IPO</td>
+<td>squared loss toward a fixed margin</td>
+<td>stops the gap growing forever on deterministic or noisy preferences</td>
+</tr>
+<tr class="even">
+<td>cDPO, rDPO</td>
+<td>label smoothing or a noise-robust loss</td>
+<td><a href="distillation.html#data-and-judges-preferences">noisy labels</a></td>
+</tr>
+<tr class="odd">
+<td>KTO</td>
+<td>unpaired good and bad labels, a prospect-theory loss</td>
+<td>thumbs up and down are far easier to collect than pairs</td>
+</tr>
+<tr class="even">
+<td>SimPO</td>
+<td>no reference, length-normalized average log probability plus a margin</td>
+<td>cheaper, counters length bias</td>
+</tr>
+<tr class="odd">
+<td>ORPO</td>
+<td>SFT loss plus an odds-ratio preference term, one stage, no reference</td>
+<td>merges SFT and preference tuning</td>
+</tr>
+<tr class="even">
+<td>Online or iterative DPO</td>
+<td>fresh on-policy pairs each round</td>
+<td>DPO’s offline weakness</td>
+</tr>
+</tbody>
+</table></div>
+<p>DPO is simpler, cheaper, more stable and offline. PPO and other online RL learn from the model’s own new mistakes and win on harder tasks such as code and reasoning. A common modern recipe (Tülu 3) is SFT → DPO → RLVR.</p>
+</div></details>
+<details class="qa" id="preference-tuning-rm"><summary>Reward model or preference model?</summary><div>
+<div class="tw2"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Reward model (scalar, Bradley-Terry)</th>
+<th>Pairwise preference model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td><span class="nw">\((x, y)\),</span> one response</td>
+<td><span class="nw">\((x, y_A, y_B)\),</span> both responses together</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>a score <span class="nw">\(r(x, y)\),</span> with \(P(A \succ B) = \sigma(r_A - r_B)\)</td>
+<td>\(P(A \succ B)\) directly</td>
+</tr>
+<tr class="odd">
+<td>Assumes</td>
+<td>preferences come from one underlying score, so they are transitive</td>
+<td>nothing, so it can represent A ≻ B ≻ C ≻ A</td>
+</tr>
+<tr class="even">
+<td>Accuracy</td>
+<td>good</td>
+<td>often higher, since it compares details directly</td>
+</tr>
+<tr class="odd">
+<td>Cost in RL</td>
+<td>one forward pass per response</td>
+<td>needs comparisons, against a reference response or in a tournament</td>
+</tr>
+<tr class="even">
+<td>Absolute score</td>
+<td>yes</td>
+<td>no, only relative</td>
+</tr>
+</tbody>
+</table></div>
+<p>Anthropic’s papers call their scalar reward model a “preference model”, so it is worth checking which is meant. Generative reward models, where an LLM writes a critique and then a verdict or score, can use reasoning and rubrics. Process reward models score each step of a solution and outcome reward models score only the result.</p>
+</div></details>
+<details class="qa" id="preference-tuning-evaluating"><summary>How do you evaluate an RLHF-tuned model?</summary><div>
+<ul>
+<li><strong>The reward model’s score is not the evaluation.</strong> It is being optimized, so it rises even when quality falls.</li>
+<li><strong>Win rate against the SFT model</strong> on held-out prompts, by humans or an LLM judge with bias controls (both orders, length control), with error bars.</li>
+<li><strong>Side effects:</strong> response length, KL from the reference, refusal and over-refusal rates, sycophancy (agreeing with wrong claims from the user), general benchmarks (the alignment tax: InstructGPT mixed pretraining gradients back in to reduce it), safety evals and calibration.</li>
+<li><strong>Online:</strong> A/B tests and user feedback.</li>
+</ul>
+</div></details>
+<details class="qa" id="preference-tuning-cai"><summary>What are Constitutional AI and RLAIF?</summary><div>
+<p>Constitutional AI (Bai et al., 2022) replaces human harmlessness labels with AI feedback guided by a written list of principles, in two stages.</p>
+<ol type="1">
+<li><strong>Supervised.</strong> The model answers harmful prompts, critiques its own answer against a sampled principle (“identify ways this response is harmful”) and revises it, possibly several times, and the model is fine-tuned on the revised answers.</li>
+<li><strong>RL from AI feedback.</strong> The model compares pairs of responses according to a principle, producing AI preference labels. A preference model is trained on them, mixed with human helpfulness labels, and the policy is trained with RL against it.</li>
+</ol>
+<p>The result was harmless but less evasive, explaining objections instead of refusing flatly, with far fewer human labels. More generally, Lee et al. (2023) found that AI labels from a strong LLM gave RL results comparable to human labels on tasks like summarization. The labeller’s biases are inherited and can be amplified, and principles can be vague or conflict, so AI labels need checking against human labels on a sample.</p>
+</div></details>
+<h2 id="wrong">Easy to get wrong</h2><ul class="sum"><li>Sequence-level distillation is plain SFT on teacher text. It needs no logits.</li><li>Logit distillation needs the same tokenizer.</li><li>Students copy style far more easily than capability.</li><li>Filter synthetic data. Most of the quality comes from the filter.</li><li>A judge needs its own eval against human labels before you trust it.</li></ul>
+<nav class="notenav"><a href="lora.html">← LoRA and QLoRA</a><a href="block.html">Inside the block →</a></nav>
 </article>
 </main>
+
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script>

@@ -1,9 +1,0 @@
----
-import Base from '../../layouts/Base.astro';
-import article from '../../content/note-merging-and-training.html?raw';
-const description = "Notes on model merging (model soups, task arithmetic, TIES-merging worked through, DARE, merging LoRA adapters) and fine-tuning engineering: sequence packing with block-diagonal masks, padding side, the pad = EOS trap, gradient checkpointing, accumulation, ZeRO stages and 8-bit Adam.";
-const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Model merging and training in practice", "description": "Notes on model merging (model soups, task arithmetic, TIES-merging worked through, DARE, merging LoRA adapters) and fine-tuning engineering: sequence packing with block-diagonal masks, padding side, the pad = EOS trap, gradient checkpointing, accumulation, ZeRO stages and 8-bit Adam.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/merging-and-training.html"};
----
-<Base title="Model merging and training in practice \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
-<Fragment set:html={article} />
-</Base>

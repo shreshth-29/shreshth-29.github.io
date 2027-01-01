@@ -1,0 +1,346 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+ol.steps{padding-left:1.3em}
+.nw{white-space:nowrap}
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";color:var(--blue);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+ol.steps li{margin-bottom:.45em}
+</style>
+
+
+
+<style>
+.series{color:var(--muted);font-size:15px;margin:-8px 0 26px}
+blockquote.aside{margin:1.2em 0;padding:12px 18px;border-left:3px solid var(--teal);background:var(--soft);border-radius:8px}
+p.aside{padding:12px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px}
+details.more>summary{display:block!important;position:relative;padding-left:22px!important}
+details.more>summary::before{position:absolute;left:2px}
+h4{font-size:17px;margin:1.4em 0 .4em}
+</style>
+<main>
+<article>
+<h1>Fine-tuning, Part 1: prompting, RAG and SFT</h1>
+<p class="series">Transformers, built up</p>
+
+<details class="more">
+<summary>Notation</summary>
+<p>\(x\) is the prompt and \(y\) the response, with tokens <span class="nw">\(y_1, \dots, y_T\).</span> \(\text{ctx}_t\) is everything before position <span class="nw">\(t\).</span> \(p_\theta\) is the model being tuned and \(p_{\text{ref}}\) a frozen copy of the model before tuning. \(R\) is the set of response positions.</p>
+</details>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#three">Three ways to change a model</a></li>
+<li><a href="#knowledge">Knowledge and behaviour</a></li>
+<li><a href="#ladder">Which one to use</a></li>
+<li><a href="#sft">Supervised fine-tuning</a></li>
+<li><a href="#masking">Loss masking</a></li>
+<li><a href="#templates">Chat templates</a></li>
+<li><a href="#data">The data</a></li>
+<li><a href="#hparams">Hyperparameters</a></li>
+<li><a href="#overfit">Overfitting</a></li>
+<li><a href="#forget">Forgetting</a></li>
+<li><a href="#limits">What SFT cannot do</a></li>
+<li><a href="#safety">Fine-tuning and safety</a></li>
+</ol>
+</nav>
+
+<h2 id="three">Three ways to change a model</h2>
+<p>A pretrained model can predict text, but it does not yet do the specific thing you want. There are three ways to make it do that.</p>
+<figure>
+<svg viewBox="0 0 680 246" role="img" aria-label="Prompt and retrieved documents flow into the model as input. Fine-tuning instead points at the model box itself, changing its weights.">
+<rect x="20" y="70" width="150" height="56" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/><text class="t" x="95.0" y="94.0" text-anchor="middle">prompt</text><text class="tm" x="95.0" y="112.0" text-anchor="middle">instructions, examples</text>
+<rect x="20" y="150" width="150" height="56" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/><text class="t" x="95.0" y="174.0" text-anchor="middle">retrieved documents</text><text class="tm" x="95.0" y="192.0" text-anchor="middle">from a search step</text>
+<rect x="260" y="90" width="160" height="96" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:2"/><text class="t" x="340.0" y="134.0" text-anchor="middle">model</text><text class="tm" x="340.0" y="152.0" text-anchor="middle">weights θ</text>
+<rect x="510" y="110" width="150" height="56" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:2"/><text class="t" x="585.0" y="143.0" text-anchor="middle">answer</text>
+<line class="v sb" x1="170" y1="98" x2="258" y2="120" marker-end="url(#ah-blue)" style="stroke-width:1.8"/>
+<line class="v st" x1="170" y1="178" x2="258" y2="156" marker-end="url(#ah-teal)" style="stroke-width:1.8"/>
+<line class="v sk" x1="420" y1="138" x2="508" y2="138" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="260" y="10" width="160" height="46" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="t" x="340.0" y="29.0" text-anchor="middle">fine-tuning</text><text class="tm" x="340.0" y="47.0" text-anchor="middle">changes the weights</text>
+<line class="v so" x1="340" y1="56" x2="340" y2="88" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<text class="tm" x="20" y="232" style="fill:var(--blue)">prompting and RAG change what the model sees</text>
+<text class="tm" x="520" y="40" style="fill:var(--orange)">fine-tuning changes</text><text class="tm" x="520" y="56" style="fill:var(--orange)">what the model is</text>
+</svg>
+<figcaption>Two of the routes change the input. One changes the model itself.</figcaption>
+</figure>
+<div class="tw"><table class="tbl">
+<tr><th>Method</th><th>What changes</th><th>When</th></tr>
+<tr><td>Prompting</td><td>the input, with instructions, examples and a format</td><td>every request, no training</td></tr>
+<tr><td>RAG</td><td>the input, plus documents pulled from a knowledge store</td><td>every request, with a search step first</td></tr>
+<tr><td>Fine-tuning</td><td>the weights</td><td>once, ahead of time, from training data</td></tr>
+</table></div>
+<p>Prompting and RAG change what the model sees. Fine-tuning changes what the model is.</p>
+
+<h2 id="knowledge">Knowledge and behaviour</h2>
+<p>The clearest way to choose is to ask what is missing. Is it knowledge, or is it behaviour?</p>
+<p><strong>Knowledge</strong> means facts. A product catalogue, internal policies, this quarter's numbers, a patient's records. RAG is the right tool for these. The knowledge can be huge, can change daily (you update the index, not the model), can be private to each user, and the answer can cite where it came from.</p>
+<p>Fine-tuning is a poor way to add facts, and it is worth seeing why.</p>
+<ul class="sum">
+<li>Knowledge comes from pretraining, where a fact appears many times in many phrasings. A fine-tuning set states it once, in one question-and-answer format.</li>
+<li>One phrasing gets memorized as a string. Train on "Q: Who is the CEO of Acme? A: Jane Doe". The same question works. "Acme's chief executive is..." often fails. "Jane Doe runs which company?" usually fails. This is the reversal curse (Berglund et al., 2023).</li>
+<li>It can teach hallucination. Gekhman et al. (2024) found that training on facts the model did not already know increases hallucination. The model learns to answer confidently beyond what it knows.</li>
+<li>Facts go stale, there are no citations, and there is no clean way to delete one.</li>
+</ul>
+<p><strong>Behaviour</strong> means how the model responds. Always valid JSON in a fixed schema, a style or tone, a domain's way of reasoning, a narrow skill such as classifying contract clauses. Prompting handles behaviour that fits in a few instructions and examples. Fine-tuning handles behaviour that prompting cannot make reliable, or that would need a huge prompt every time.</p>
+<p class="aside"><strong>Rule of thumb.</strong> RAG for what the model should know. Fine-tuning for how it should act. Prompting first for both.</p>
+
+<h2 id="ladder">Which one to use</h2>
+<figure>
+<svg viewBox="0 0 680 240" role="img" aria-label="A ladder of three steps. Step 1 prompt, step 2 add RAG for knowledge gaps, step 3 fine-tune for behaviour gaps or cost.">
+<rect x="20" y="170" width="640" height="56" rx="8" style="fill:var(--bg);stroke:var(--blue);stroke-width:2"/>
+<text class="t" x="34" y="193" style="fill:var(--blue)">1. prompt</text><text class="tm" x="140" y="193">clear instructions, a few examples, a strong model</text><text class="tm" x="140" y="212" style="font-size:11px">gives a baseline and an eval set</text>
+<rect x="60" y="100" width="600" height="56" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:2"/>
+<text class="t" x="74" y="123" style="fill:var(--teal)">2. add RAG</text><text class="tm" x="180" y="123">if failures come from missing or outdated knowledge</text><text class="tm" x="180" y="142" style="font-size:11px">knowledge lives in an index</text>
+<rect x="100" y="30" width="560" height="56" rx="8" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/>
+<text class="t" x="114" y="53" style="fill:var(--orange)">3. fine-tune</text><text class="tm" x="220" y="53">if failures come from behaviour, or for cost and latency</text><text class="tm" x="220" y="72" style="font-size:11px">behaviour lives in the weights</text>
+</svg>
+<figcaption>Climb only as far as the failures require.</figcaption>
+</figure>
+<p>Start with prompting. It is cheap and fast to change, and it gives you a baseline and an eval set, which you need anyway. Add RAG if the failures come from missing or outdated knowledge. Fine-tune if they come from behaviour that prompting cannot fix.</p>
+<p>In industry, the real reason to fine-tune is often cost. A 70B model with a 3,000-token prompt, called 10 million times, is expensive. A 7B model fine-tuned to do the same task with a short prompt can be 10 to 50 times cheaper and faster, and often more consistent. The big prompted model then becomes the teacher that writes the training data, which is distillation (<a href="fine-tuning-part-2.html#distill">Part 2</a>).</p>
+<div class="tw"><table class="tbl">
+<tr><th></th><th>Prompting</th><th>RAG</th><th>Fine-tuning</th></tr>
+<tr><td>Data needed</td><td>a few examples</td><td>a document collection</td><td>hundreds to thousands of labelled examples</td></tr>
+<tr><td>Cost per request</td><td>grows with prompt length</td><td>retrieval plus a longer prompt</td><td>lowest, especially with a smaller model</td></tr>
+<tr><td>Fresh knowledge</td><td>no</td><td>yes</td><td>no, retrain</td></tr>
+<tr><td>Citations</td><td>no</td><td>yes</td><td>no</td></tr>
+<tr><td>Reliable format</td><td>moderate</td><td>moderate</td><td>high</td></tr>
+<tr><td>Main failure</td><td>brittle to wording</td><td>wrong document retrieved</td><td>overfitting, forgetting, made-up facts</td></tr>
+</table></div>
+<p>They also combine. A model can be fine-tuned to use retrieved context well, quoting it and ignoring irrelevant chunks, while the facts still come from RAG.</p>
+<details class="more">
+<summary>Example: a hospital chart assistant</summary>
+<p>A hospital wants a model that answers clinicians' questions about each patient's chart, in a short fixed format, with citations to the chart.</p>
+<p>RAG is required here, not optional. The facts are per patient, private and changing. You cannot fine-tune on each chart, and fine-tuning on patient data risks memorizing details and leaking them to another clinician.</p>
+<p>If the format or citations are unreliable, fine-tune the behaviour and not the facts. Train on "question plus retrieved chunks, then a short cited answer", using de-identified or synthetic charts. At deployment the real chart still comes through RAG. Then evaluate faithfulness. Is every claim in the cited chunk, and does it say "not in the chart" instead of guessing?</p>
+</details>
+
+<h2 id="sft">Supervised fine-tuning</h2>
+<p>Supervised fine-tuning (SFT) is the same next-token training as pretraining, on curated pairs of prompt and response. The one difference is that only the response tokens count.</p>
+\[ L_{\text{SFT}} = -\frac{1}{|R|} \sum_{t \in R} \log p_\theta(y_t \mid \text{ctx}_t) \]
+<p>\(\text{ctx}_t\) is the context at position <span class="nw">\(t\),</span> the prompt plus the response so far. \(p_\theta(\cdot \mid \text{ctx}_t)\) is the model's next-token distribution there.</p>
+<p>A tiny example. The prompt is "What is 2+2?" and the response is "4" followed by an end-of-turn token. Say the model gives the correct tokens probabilities 0.9 and 0.95.</p>
+\[ L = -\tfrac{1}{2}(\ln 0.9 + \ln 0.95) = \tfrac{1}{2}(0.105 + 0.051) = 0.078 \]
+<p>The prompt is in the input, so the model conditions on it. It adds nothing to the loss.</p>
+
+<h2 id="masking">Loss masking</h2>
+<p>In practice every non-response token gets the label −100, which PyTorch's cross-entropy ignores.</p>
+<figure>
+<svg viewBox="0 0 680 206" role="img" aria-label="Eight tokens of a chat turn. The six prompt and role tokens get label minus 100 and are ignored. The answer 4 and the end-of-turn token are trained.">
+<rect x="20" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="55.0" y="62.0" text-anchor="middle">&lt;user&gt;</text>
+<rect x="20" y="110" width="70" height="34" rx="10" style="fill:var(--grid);stroke:var(--grid);stroke-width:1.6"/><text class="tm" x="55.0" y="132.0" text-anchor="middle">−100</text>
+<line class="v sg" x1="55" y1="76" x2="55" y2="106" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="100" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="135.0" y="62.0" text-anchor="middle">What</text>
+<rect x="100" y="110" width="70" height="34" rx="10" style="fill:var(--grid);stroke:var(--grid);stroke-width:1.6"/><text class="tm" x="135.0" y="132.0" text-anchor="middle">−100</text>
+<line class="v sg" x1="135" y1="76" x2="135" y2="106" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="180" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="215.0" y="62.0" text-anchor="middle">is</text>
+<rect x="180" y="110" width="70" height="34" rx="10" style="fill:var(--grid);stroke:var(--grid);stroke-width:1.6"/><text class="tm" x="215.0" y="132.0" text-anchor="middle">−100</text>
+<line class="v sg" x1="215" y1="76" x2="215" y2="106" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="260" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="295.0" y="62.0" text-anchor="middle">2+2</text>
+<rect x="260" y="110" width="70" height="34" rx="10" style="fill:var(--grid);stroke:var(--grid);stroke-width:1.6"/><text class="tm" x="295.0" y="132.0" text-anchor="middle">−100</text>
+<line class="v sg" x1="295" y1="76" x2="295" y2="106" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="340" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="375.0" y="62.0" text-anchor="middle">?</text>
+<rect x="340" y="110" width="70" height="34" rx="10" style="fill:var(--grid);stroke:var(--grid);stroke-width:1.6"/><text class="tm" x="375.0" y="132.0" text-anchor="middle">−100</text>
+<line class="v sg" x1="375" y1="76" x2="375" y2="106" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="420" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="455.0" y="62.0" text-anchor="middle">&lt;asst&gt;</text>
+<rect x="420" y="110" width="70" height="34" rx="10" style="fill:var(--grid);stroke:var(--grid);stroke-width:1.6"/><text class="tm" x="455.0" y="132.0" text-anchor="middle">−100</text>
+<line class="v sg" x1="455" y1="76" x2="455" y2="106" marker-end="url(#ah-gray)" style="stroke-width:1.8"/>
+<rect x="500" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="tm" x="535.0" y="62.0" text-anchor="middle">4</text>
+<rect x="500" y="110" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="tm" x="535.0" y="132.0" text-anchor="middle">4</text>
+<line class="v so" x1="535" y1="76" x2="535" y2="106" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<rect x="580" y="40" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="tm" x="615.0" y="62.0" text-anchor="middle">&lt;eot&gt;</text>
+<rect x="580" y="110" width="70" height="34" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="tm" x="615.0" y="132.0" text-anchor="middle">&lt;eot&gt;</text>
+<line class="v so" x1="615" y1="76" x2="615" y2="106" marker-end="url(#ah-orange)" style="stroke-width:1.8"/>
+<text class="tm" x="20" y="28">input tokens, the model sees all of them</text>
+<text class="tm" x="20" y="168">labels. −100 is ignored by cross_entropy, so only the answer and end-of-turn are trained</text>
+<text class="tm" x="660" y="192" text-anchor="end" style="fill:var(--orange)">training &lt;eot&gt; teaches it to stop</text>
+</svg>
+<figcaption>The model reads every token. Only the answer is graded.</figcaption>
+</figure>
+<p>There are two reasons to mask. We want the model to learn to answer, not to predict what users type. And prompts are often long and repetitive (system prompts, retrieved documents), so without masking they would dominate the gradient. In a multi-turn chat, every user and system turn is masked and every assistant turn is trained.</p>
+<p>The end-of-turn token must be in the loss. That is how the model learns to stop. Leave it out and the model rambles to the maximum length, or starts writing the next user turn itself.</p>
+
+<h2 id="templates">Chat templates</h2>
+<p>A chat model sees one string of tokens, with special tokens marking who is speaking. Llama 3 looks roughly like this.</p>
+<pre style="overflow-x:auto;font-size:13px"><code>&lt;|start_header_id|&gt;system&lt;|end_header_id|&gt; You are a helpful assistant.&lt;|eot_id|&gt;
+&lt;|start_header_id|&gt;user&lt;|end_header_id|&gt; What is 2+2?&lt;|eot_id|&gt;
+&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt; 4&lt;|eot_id|&gt;</code></pre>
+<p>The template at inference must match the template in training exactly. Different special tokens, a missing system turn or extra whitespace give text unlike anything the model was tuned on, and quality drops sharply. Using <code>tokenizer.apply_chat_template</code> for both avoids this very common bug. The <a href="tokenization.html">tokenization post</a> covers special tokens in more detail.</p>
+
+<h2 id="data">The data</h2>
+<p>Quality beats quantity. LIMA (2023) made a 65B base model into a good assistant with about 1,000 carefully written examples. The model already knows most things from pretraining. SFT mostly teaches it the format and style of a good answer. This is called the superficial alignment hypothesis.</p>
+<ul class="sum">
+<li>Correct and well written, because the model copies mistakes faithfully.</li>
+<li>Diverse in task types and phrasings.</li>
+<li>Deduplicated, and checked against eval sets so the evals stay clean.</li>
+<li>Covering edge cases such as refusals, "I don't know", ambiguity and multi-turn.</li>
+<li>With the right length distribution. If every response is long, the model becomes verbose.</li>
+</ul>
+
+<h2 id="hparams">Hyperparameters</h2>
+<div class="tw"><table class="tbl">
+<tr><th></th><th>Typical</th><th>Why</th></tr>
+<tr><td>Learning rate, full fine-tune</td><td>\(10^{-5}\) to \(2 \times 10^{-5}\)</td><td>10 to 30 times below pretraining. Adjust the model, do not overwrite it.</td></tr>
+<tr><td>Learning rate, LoRA</td><td>\(10^{-4}\) to \(2 \times 10^{-4}\)</td><td>few parameters, freshly initialized</td></tr>
+<tr><td>Epochs</td><td>1 to 3</td><td>more mostly memorizes</td></tr>
+<tr><td>Schedule</td><td>about 3% warmup, then cosine or linear decay</td><td></td></tr>
+<tr><td>Sequence length</td><td>covers the longest examples</td><td>truncation can cut off the answer or the end-of-turn token</td></tr>
+</table></div>
+
+<h2 id="overfit">Overfitting</h2>
+<p>With a small dataset, say 2,000 examples, the model can memorize it.</p>
+<figure>
+<svg viewBox="0 0 680 250" role="img" aria-label="Training loss falls toward zero while validation loss reaches a minimum near epoch 2 and then rises. A dashed line marks the best checkpoint.">
+<line class="ax" x1="70" y1="200" x2="510" y2="200"/><line class="ax" x1="70" y1="20" x2="70" y2="200"/>
+<polyline class="v sb" points="70.0,35.3 72.2,39.7 74.4,44.0 76.6,48.1 78.8,52.2 81.0,56.1 83.2,59.9 85.4,63.7 87.6,67.3 89.8,70.8 92.0,74.2 94.2,77.6 96.4,80.8 98.6,84.0 100.8,87.1 103.0,90.1 105.2,93.0 107.4,95.8 109.6,98.5 111.8,101.2 114.0,103.8 116.2,106.4 118.4,108.8 120.6,111.2 122.8,113.6 125.0,115.8 127.2,118.1 129.4,120.2 131.6,122.3 133.8,124.3 136.0,126.3 138.2,128.2 140.4,130.1 142.6,131.9 144.8,133.7 147.0,135.4 149.2,137.1 151.4,138.7 153.6,140.3 155.8,141.9 158.0,143.4 160.2,144.8 162.4,146.3 164.6,147.6 166.8,149.0 169.0,150.3 171.2,151.6 173.4,152.8 175.6,154.0 177.8,155.2 180.0,156.3 182.2,157.5 184.4,158.5 186.6,159.6 188.8,160.6 191.0,161.6 193.2,162.6 195.4,163.5 197.6,164.4 199.8,165.3 202.0,166.2 204.2,167.0 206.4,167.9 208.6,168.7 210.8,169.4 213.0,170.2 215.2,170.9 217.4,171.6 219.6,172.3 221.8,173.0 224.0,173.7 226.2,174.3 228.4,174.9 230.6,175.5 232.8,176.1 235.0,176.7 237.2,177.3 239.4,177.8 241.6,178.3 243.8,178.8 246.0,179.3 248.2,179.8 250.4,180.3 252.6,180.8 254.8,181.2 257.0,181.7 259.2,182.1 261.4,182.5 263.6,182.9 265.8,183.3 268.0,183.7 270.2,184.0 272.4,184.4 274.6,184.7 276.8,185.1 279.0,185.4 281.2,185.7 283.4,186.1 285.6,186.4 287.8,186.7 290.0,186.9 292.2,187.2 294.4,187.5 296.6,187.8 298.8,188.0 301.0,188.3 303.2,188.5 305.4,188.8 307.6,189.0 309.8,189.2 312.0,189.4 314.2,189.6 316.4,189.9 318.6,190.1 320.8,190.3 323.0,190.4 325.2,190.6 327.4,190.8 329.6,191.0 331.8,191.2 334.0,191.3 336.2,191.5 338.4,191.6 340.6,191.8 342.8,191.9 345.0,192.1 347.2,192.2 349.4,192.4 351.6,192.5 353.8,192.6 356.0,192.8 358.2,192.9 360.4,193.0 362.6,193.1 364.8,193.2 367.0,193.3 369.2,193.5 371.4,193.6 373.6,193.7 375.8,193.8 378.0,193.9 380.2,193.9 382.4,194.0 384.6,194.1 386.8,194.2 389.0,194.3 391.2,194.4 393.4,194.5 395.6,194.5 397.8,194.6 400.0,194.7 402.2,194.8 404.4,194.8 406.6,194.9 408.8,195.0 411.0,195.0 413.2,195.1 415.4,195.1 417.6,195.2 419.8,195.3 422.0,195.3 424.2,195.4 426.4,195.4 428.6,195.5 430.8,195.5 433.0,195.6 435.2,195.6 437.4,195.7 439.6,195.7 441.8,195.7 444.0,195.8 446.2,195.8 448.4,195.9 450.6,195.9 452.8,195.9 455.0,196.0 457.2,196.0 459.4,196.1 461.6,196.1 463.8,196.1 466.0,196.2 468.2,196.2 470.4,196.2 472.6,196.2 474.8,196.3 477.0,196.3 479.2,196.3 481.4,196.4 483.6,196.4 485.8,196.4 488.0,196.4 490.2,196.5 492.4,196.5 494.6,196.5 496.8,196.5 499.0,196.5 501.2,196.6 503.4,196.6 505.6,196.6 507.8,196.6 510.0,196.6"/>
+<polyline class="v so" points="70.0,-11.5 72.2,-5.1 74.4,1.0 76.6,6.8 78.8,12.5 81.0,17.9 83.2,23.1 85.4,28.1 87.6,32.9 89.8,37.5 92.0,41.9 94.2,46.2 96.4,50.3 98.6,54.2 100.8,58.0 103.0,61.6 105.2,65.1 107.4,68.4 109.6,71.6 111.8,74.7 114.0,77.7 116.2,80.6 118.4,83.3 120.6,85.9 122.8,88.5 125.0,90.9 127.2,93.2 129.4,95.5 131.6,97.6 133.8,99.7 136.0,101.7 138.2,103.6 140.4,105.5 142.6,107.2 144.8,108.9 147.0,110.6 149.2,112.1 151.4,113.6 153.6,115.1 155.8,116.5 158.0,117.8 160.2,119.1 162.4,120.3 164.6,121.5 166.8,122.6 169.0,123.7 171.2,124.8 173.4,125.8 175.6,126.7 177.8,127.7 180.0,128.6 182.2,129.4 184.4,130.3 186.6,131.1 188.8,131.8 191.0,132.5 193.2,133.3 195.4,133.9 197.6,134.6 199.8,135.2 202.0,135.8 204.2,136.4 206.4,136.9 208.6,137.5 210.8,138.0 213.0,138.4 215.2,138.8 217.4,139.2 219.6,139.5 221.8,139.8 224.0,140.0 226.2,140.2 228.4,140.4 230.6,140.6 232.8,140.8 235.0,140.9 237.2,141.0 239.4,141.1 241.6,141.1 243.8,141.1 246.0,141.2 248.2,141.2 250.4,141.1 252.6,141.1 254.8,141.1 257.0,141.0 259.2,140.9 261.4,140.8 263.6,140.7 265.8,140.6 268.0,140.4 270.2,140.3 272.4,140.1 274.6,139.9 276.8,139.7 279.0,139.5 281.2,139.3 283.4,139.1 285.6,138.8 287.8,138.6 290.0,138.3 292.2,138.0 294.4,137.8 296.6,137.5 298.8,137.2 301.0,136.9 303.2,136.5 305.4,136.2 307.6,135.9 309.8,135.5 312.0,135.2 314.2,134.8 316.4,134.5 318.6,134.1 320.8,133.7 323.0,133.3 325.2,132.9 327.4,132.5 329.6,132.1 331.8,131.7 334.0,131.3 336.2,130.8 338.4,130.4 340.6,130.0 342.8,129.5 345.0,129.1 347.2,128.6 349.4,128.1 351.6,127.7 353.8,127.2 356.0,126.7 358.2,126.2 360.4,125.7 362.6,125.2 364.8,124.7 367.0,124.2 369.2,123.7 371.4,123.2 373.6,122.7 375.8,122.1 378.0,121.6 380.2,121.1 382.4,120.5 384.6,120.0 386.8,119.4 389.0,118.9 391.2,118.3 393.4,117.8 395.6,117.2 397.8,116.6 400.0,116.1 402.2,115.5 404.4,114.9 406.6,114.3 408.8,113.7 411.0,113.1 413.2,112.5 415.4,111.9 417.6,111.3 419.8,110.7 422.0,110.1 424.2,109.5 426.4,108.8 428.6,108.2 430.8,107.6 433.0,106.9 435.2,106.3 437.4,105.7 439.6,105.0 441.8,104.4 444.0,103.7 446.2,103.1 448.4,102.4 450.6,101.8 452.8,101.1 455.0,100.4 457.2,99.8 459.4,99.1 461.6,98.4 463.8,97.7 466.0,97.0 468.2,96.4 470.4,95.7 472.6,95.0 474.8,94.3 477.0,93.6 479.2,92.9 481.4,92.2 483.6,91.5 485.8,90.8 488.0,90.0 490.2,89.3 492.4,88.6 494.6,87.9 496.8,87.2 499.0,86.4 501.2,85.7 503.4,85.0 505.6,84.2 507.8,83.5 510.0,82.7"/>
+<line class="d sg" x1="246.0" y1="20" x2="246.0" y2="200"/><text class="tm" x="252.0" y="34">stop here</text>
+<text class="tm" x="422.0" y="187.3" style="fill:var(--blue)">training loss</text><text class="tm" x="422.0" y="102.1" style="fill:var(--orange)">validation loss</text>
+<text class="tm" x="70.0" y="218" text-anchor="middle">0</text>
+<text class="tm" x="158.0" y="218" text-anchor="middle">1</text>
+<text class="tm" x="246.0" y="218" text-anchor="middle">2</text>
+<text class="tm" x="334.0" y="218" text-anchor="middle">3</text>
+<text class="tm" x="422.0" y="218" text-anchor="middle">4</text>
+<text class="tm" x="510.0" y="218" text-anchor="middle">5</text>
+<text class="tm" x="290.0" y="236" text-anchor="middle">epochs</text>
+<text class="tm" x="524" y="80">training loss keeps</text><text class="tm" x="524" y="96">falling toward 0.</text><text class="tm" x="524" y="120">validation turns up,</text><text class="tm" x="524" y="136">it is memorizing</text>
+</svg>
+<figcaption>Keep checkpoints and choose by validation loss, not training loss.</figcaption>
+</figure>
+<p>The signs are training loss going toward 0 while validation loss rises, training answers copied word for word for prompts that are merely similar, and less variety in outputs. The fixes are early stopping, fewer epochs, a lower learning rate, more or more varied data, and LoRA, which has less capacity to memorize.</p>
+
+<h2 id="forget">Forgetting</h2>
+<p>The model gets better at the task and worse at everything else, such as general reasoning, code, other languages and safety behaviour. This is catastrophic forgetting. Every gradient comes from the narrow task, so the weights drift toward what it needs, and nothing protects the other skills that live in the same weights.</p>
+<p>A typical case. A model is tuned on 5,000 support conversations for 4 epochs. Now "What's the capital of France?" gets answered in support-ticket format. The model still knows Paris. What it lost is the behaviour of answering general questions normally, because every example taught it to respond like a ticket.</p>
+<p>The fixes, roughly in order of how often they are used.</p>
+<ul class="sum">
+<li><strong>Replay.</strong> Mix general examples into the same batches with the same loss, usually 5 to 30% of the data. For SFT of an instruct model this is general instruction data, not pretraining text, because the lost ability is answering general requests. A good source is the model's own answers to varied prompts.</li>
+<li><strong>LoRA.</strong> It changes only a few directions, so it learns less and forgets less (Biderman et al., 2024). <a href="fine-tuning-part-2.html">Part 2</a> explains why.</li>
+<li><strong>A lower learning rate and fewer steps.</strong> Less drift.</li>
+<li><strong>A KL penalty</strong> that keeps the next-token distribution close to the original model.</li>
+<li><strong>Weight averaging.</strong> Interpolate between the base and tuned weights.</li>
+<li><strong>Measure it.</strong> Run general benchmarks before and after, not just the task eval.</li>
+</ul>
+<details class="more">
+<summary>The KL penalty, and which direction to use</summary>
+<p>Keep a frozen copy of the original model and penalize drift in the next-token distribution.</p>
+\[ L = L_{\text{SFT}} + \beta \cdot \frac{1}{|T|} \sum_{t} \text{KL}\big(p_{\text{ref}}(\cdot \mid \text{ctx}_t) \,\|\, p_\theta(\cdot \mid \text{ctx}_t)\big) \]
+<p>KL is not symmetric, so the direction matters. Take a vocabulary of 3 with \(p_{\text{ref}} = (0.7, 0.2, 0.1)\) and <span class="nw">\(p_\theta = (0.5, 0.4, 0.1)\).</span></p>
+\[ \text{KL}(p_{\text{ref}} \| p_\theta) = 0.7 \ln\tfrac{0.7}{0.5} + 0.2 \ln\tfrac{0.2}{0.4} = 0.235 - 0.139 = 0.097 \]
+\[ \text{KL}(p_\theta \| p_{\text{ref}}) = 0.5 \ln\tfrac{0.5}{0.7} + 0.4 \ln\tfrac{0.4}{0.2} = -0.168 + 0.277 = 0.109 \]
+<div class="tw"><table class="tbl">
+<tr><th></th><th>Forward, \(\text{KL}(p_{\text{ref}} \| p_\theta)\)</th><th>Reverse, \(\text{KL}(p_\theta \| p_{\text{ref}})\)</th></tr>
+<tr><td>Weighted by</td><td>the old model's probabilities</td><td>the new model's probabilities</td></tr>
+<tr><td>Penalizes</td><td>too little mass where the old model had mass</td><td>mass where the old model had little</td></tr>
+<tr><td>Behaviour</td><td>mass-covering, keep every old behaviour</td><td>mode-seeking, stay inside the old likely set</td></tr>
+<tr><td>Same as</td><td>distillation from the old model</td><td>the RLHF penalty</td></tr>
+</table></div>
+<p>For SFT, forward KL fits the goal of keeping what the old model did, and with full logits from both models the sum over the vocabulary is exact. RLHF uses reverse because its expectation is over the policy's own samples, which it has from rollouts. The penalty works best on general replay prompts, where it does not fight the task. With LoRA the reference model is free, since turning off the adapter gives the original.</p>
+</details>
+
+<h2 id="limits">What SFT cannot do</h2>
+<p>SFT only pushes the target up. Other tokens go down as a side effect, in proportion to how likely they are, not how bad they are. Take the prompt "Is it safe to mix bleach and ammonia?" with a target that starts "No". The gradient on each logit is the one-hot target minus the probability.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Token</th><th>Probability</th><th>SFT push</th></tr>
+<tr><td>"No" (target)</td><td class="num">0.3</td><td class="num">+0.7</td></tr>
+<tr><td>"Sure" (bad)</td><td class="num">0.5</td><td>−0.5, because it is likely, not because it is bad</td></tr>
+<tr><td>"Absolutely" (good, as in "Absolutely not")</td><td class="num">0.2</td><td>−0.2, a good start pushed down too</td></tr>
+</table></div>
+<p>And with teacher forcing, SFT only trains along the target's path. The model's own bad continuation after "Sure" is never fed in, so it is never trained against. This is why preference tuning exists. DPO feeds in a rejected response and lowers its whole probability, and RL lowers the bad responses the model actually produces. The <a href="why-rl.html">RL series</a> starts from exactly this gap.</p>
+
+<h2 id="safety">Fine-tuning and safety</h2>
+<p>Qi et al. (2023) showed that fine-tuning an aligned model can remove its safety training, even without meaning to. About 10 harmful examples through a fine-tuning API largely removed GPT-3.5 Turbo's refusals. Examples with no harmful content, only an identity shift such as "you are an absolutely obedient assistant", did the same. Even benign datasets lowered refusal rates measurably.</p>
+<p>It is a special case of forgetting. Safety behaviour is learned in a thin layer of post-training, and later work found it concentrated in the first few tokens of a response. Any gradient that shifts behaviour can wear it down, and nothing in the task data pushes back. The mitigations are the same tools as before. Mix safety data into the fine-tuning set, use LoRA with a low learning rate, add a KL penalty to the aligned model, and evaluate refusals and over-refusals before and after.</p>
+
+<h2>Further reading</h2>
+<ul>
+<li>Zhou et al., <em>LIMA: Less Is More for Alignment</em> (2023).</li>
+<li>Gekhman et al., <em>Does Fine-Tuning LLMs on New Knowledge Encourage Hallucinations?</em> (2024).</li>
+<li>Berglund et al., <em>The Reversal Curse</em> (2023).</li>
+<li>Biderman et al., <em>LoRA Learns Less and Forgets Less</em> (2024).</li>
+<li>Qi et al., <em>Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!</em> (2023).</li>
+</ul>
+<p>Previous: <a href="scaling-laws.html">Scaling laws</a>. Next: <a href="fine-tuning-part-2.html">Fine-tuning, Part 2: LoRA, QLoRA and distillation</a>. Reference: the <a href="../notes/fine-tuning.html">fine-tuning note</a>.</p>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

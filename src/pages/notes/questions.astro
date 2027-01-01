@@ -1,9 +1,0 @@
----
-import Base from '../../layouts/Base.astro';
-import article from '../../content/note-questions.html?raw';
-const description = "Questions and answers on fine-tuning: why SFT is a poor way to add facts, why SFT never pushes bad answers down, DPO vs SFT, rank as independent directions, the alpha/r scale, the memory of fine-tuning methods, and common failures such as a model that never stops or DPO likelihood displacement.";
-const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Questions I asked about fine-tuning", "description": "Questions and answers on fine-tuning: why SFT is a poor way to add facts, why SFT never pushes bad answers down, DPO vs SFT, rank as independent directions, the alpha/r scale, the memory of fine-tuning methods, and common failures such as a model that never stops or DPO likelihood displacement.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/questions.html"};
----
-<Base title="Questions I asked about fine-tuning \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>
-<Fragment set:html={article} />
-</Base>

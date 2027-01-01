@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/fine-tuning-part-2.html?raw';
+const description = "LoRA built from intuition: rank as independent directions, low intrinsic dimension, the update BA, gradients projected onto the adapter's directions, initialization and alpha over r, when low rank fails, QLoRA with NF4, other adapters, and distillation.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Fine-tuning, Part 2: LoRA, QLoRA and distillation",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["LoRA", "low rank adaptation", "intrinsic dimension", "QLoRA", "NF4", "PEFT", "distillation"],
+  url: 'https://shreshth-29.github.io/writing/fine-tuning-part-2.html',
+};
+---
+<Base title="Fine-tuning Part 2: LoRA intuition, QLoRA and distillation" root="../" ogType="article" published="2027-01-01" description={description} keywords="LoRA, low rank adaptation, intrinsic dimension, QLoRA, NF4, PEFT, distillation" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

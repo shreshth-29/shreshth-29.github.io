@@ -79,10 +79,10 @@ li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
 .aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
 ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </style>
+<style>details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}details.more>summary{padding:14px 0;font-weight:600}details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}details.more[open]{padding-bottom:6px}details.qa{border-bottom:1px solid var(--line);padding:2px 0}details.qa>summary{padding:12px 0;font-weight:500}details.qa>div{padding:0 0 10px 22px}</style>
 <main>
 <article>
-<h1>Inside the block: MLPs, normalization and the modern decoder</h1>
-<p class="series">LLM notes, 8 of 12</p>
+<h1>Inside the block</h1>
 <p>Notes on the parts of a transformer block other than attention: what the MLP computes and why it is needed after attention, why normalization helps, softmax numerical stability, and what changed from GPT-2 to Llama-style models.</p>
 <nav class="toc" aria-label="Contents">
 <p>Contents</p>
@@ -90,14 +90,14 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#the-mlp-also-works-with-directions">The MLP also works with directions</a></li>
 <li><a href="#why-an-mlp-is-needed-after-attention">Why an MLP is needed after attention</a></li>
 <li><a href="#why-normalization-helps-layernorm">Why normalization helps (LayerNorm)</a></li>
-<li><a href="#why-norms-work-a-deeper-look">Why norms work: a deeper look</a></li>
+<li><a href="#why-norms-work-a-deeper-look">Why norms work, a deeper look</a></li>
 <li><a href="#softmax-numerical-stability">Softmax numerical stability</a></li>
-<li><a href="#modern-architecture-what-changed-since-gpt-2">Modern architecture: what changed since GPT-2</a></li>
+<li><a href="#modern-architecture-what-changed-since-gpt-2">The modern decoder since GPT-2</a></li>
 <li><a href="#pre-norm-vs-post-norm">Pre-norm vs post-norm</a></li>
 <li><a href="#rmsnorm">RMSNorm</a></li>
 <li><a href="#swiglu">SwiGLU</a></li>
 <li><a href="#smaller-changes">Smaller changes</a></li>
-<li><a href="#interview-version-whole-section">Interview version, whole section</a></li>
+<li><a href="#interview-version-whole-section">Interview summary</a></li>
 </ol>
 </nav>
 <h2 id="the-mlp-also-works-with-directions">The MLP also works with directions</h2>
@@ -250,7 +250,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p><strong>Analogy:</strong> an automatic volume knob in front of every block. Whatever the loudness coming in, the block hears it at a normal level.</p>
 <p><strong>Why per token and not per batch (BatchNorm)?</strong> BatchNorm averages each feature over the batch. That breaks for language models: sequences have different lengths and padding, statistics change with batch size, generation runs at batch 1, and averaging over other positions could leak future tokens. LayerNorm only looks at the token itself.</p>
 <p><strong>In short:</strong> “LayerNorm normalizes each token’s vector to zero mean and unit variance across features, then applies a learned scale and shift. It keeps every sublayer’s input at a fixed scale even though the residual stream grows with depth, which keeps attention scores and gradients well behaved and allows higher learning rates. It’s per token rather than per batch, so it doesn’t depend on batch size, padding or future positions.”</p>
-<h2 id="why-norms-work-a-deeper-look">Why norms work: a deeper look</h2>
+<h2 id="why-norms-work-a-deeper-look">Why norms work, a deeper look</h2>
 <p>Three ideas beyond “keeps the scale fixed”.</p>
 <h5 class="unnumbered" id="scale-invariance-and-the-effective-learning-rate">1. Scale invariance and the effective learning rate</h5>
 <p>RMSNorm ignores the overall scale of its input (ignoring <span class="nw">\(\epsilon\))</span>: \[\text{RMSNorm}(\alpha x) = \text{RMSNorm}(x) \quad \text{for any } \alpha &gt; 0 .\] <strong>Consequence for the gradient.</strong> If the output of a weight matrix \(W\) feeds straight into a norm, then the loss satisfies <span class="nw">\(L(\alpha W) = L(W)\).</span> Differentiate with respect to \(\alpha\) at <span class="nw">\(\alpha = 1\):</span> \[\frac{d}{d\alpha} L(\alpha W)\Big|_{\alpha = 1} = \nabla L \cdot W = 0 .\] The gradient is <strong>perpendicular to \(W\)</strong>: it can only rotate <span class="nw">\(W\),</span> not change its length.</p>
@@ -285,7 +285,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><p><strong>Online softmax.</strong> FlashAttention computes the softmax block by block with a running max and rescales earlier partial sums when the max changes. Same trick, applied incrementally (details deferred).</p></li>
 </ul>
 <p><strong>In short:</strong> “Softmax is invariant to adding a constant to all logits, so we subtract the max before exponentiating. That keeps every exponent at most zero, so nothing overflows, and the denominator is at least 1. For the loss we use log-sum-exp with the same shift, which is why cross-entropy takes logits directly. Related: the \(1/\sqrt{d&#39;}\) scaling keeps attention scores at unit variance so the softmax doesn’t saturate, and fully masked rows are a classic source of NaNs.”</p>
-<h2 class="unnumbered" id="modern-architecture-what-changed-since-gpt-2">Modern architecture: what changed since GPT-2</h2>
+<h2 class="unnumbered" id="modern-architecture-what-changed-since-gpt-2">The modern decoder since GPT-2</h2>
 <p>The core is the same as in my decoder notes: embed, then \(L\) blocks of attention + MLP on a residual stream, then unembed. What changed are the parts inside the block.</p>
 <div class="center">
 <div class="tw2"><table>
@@ -377,9 +377,9 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><p><strong>Longer context.</strong> Enabled by RoPE plus context extension (next topic).</p></li>
 <li><p><strong>QK-norm</strong> (OLMo 2, Qwen3, Gemma 3): normalize \(q\) and \(k\) before the dot product so attention scores cannot blow up. Same stability motive as the \(1/\sqrt{d&#39;}\) scaling. Medium priority.</p></li>
 </ul>
-<h2 class="unnumbered" id="interview-version-whole-section">Interview version, whole section</h2>
+<h2 class="unnumbered" id="interview-version-whole-section">Interview summary</h2>
 <p>“A modern decoder like Llama keeps GPT-2’s structure, a pre-norm residual stack of attention and MLP, but swaps the parts: RMSNorm instead of LayerNorm, RoPE instead of learned positions, SwiGLU with about \(\tfrac{8}{3}d\) hidden units instead of a GELU MLP with <span class="nw">\(4d\),</span> grouped-query attention to shrink the KV cache, no biases, untied embeddings, and a larger vocabulary and context. Most of these are stability or efficiency changes found empirically, not changes to what the model fundamentally computes.”</p>
-<nav class="notenav"><a href="moe.html">← Mixture of experts</a><a href="scale.html">Parameters, FLOPs, memory and scaling laws →</a></nav>
+<nav class="notenav"><a href="distillation.html">← Distillation, data and preference tuning</a><a href="moe.html">Mixture of experts →</a></nav>
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

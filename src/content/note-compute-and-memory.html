@@ -1,0 +1,600 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<main>
+<article>
+<h1>Compute and memory of transformers</h1>
+<p>A systems-level note. It explains where the time and memory go when a transformer trains and, especially, when it generates text. This is what motivates the KV cache, GQA, FlashAttention, quantization and speculative decoding. The build-up comes first, then questions with click-to-open answers.</p>
+
+<details class="more">
+<summary>Notation</summary>
+<p>\(N\) parameters, \(D\) training tokens, \(L\) layers, \(n\) heads, \(n_{kv}\) key/value heads, head dimension <span class="nw">\(d'\),</span> width <span class="nw">\(d = nd'\),</span> sequence length <span class="nw">\(T\),</span> batch <span class="nw">\(B\),</span> \(b\) bytes per number.</p>
+</details>
+
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#hardware">Where things live</a></li>
+<li><a href="#intensity">Arithmetic intensity and the roofline</a></li>
+<li><a href="#counting">Counting parameters and FLOPs</a></li>
+<li><a href="#attncost">The cost of attention</a></li>
+<li><a href="#trainmem">Memory for training and inference</a></li>
+<li><a href="#decode">Why decoding is memory bound</a></li>
+<li><a href="#kv">The KV cache</a></li>
+<li><a href="#gqa">Shrinking the cache: MQA and GQA</a></li>
+<li><a href="#fixes">What speeds up decoding</a></li>
+<li><a href="#flash">FlashAttention</a></li>
+<li><a href="#multigpu">More than one GPU</a></li>
+<li><a href="#qa">Questions</a></li>
+</ol></nav>
+
+<h2 id="hardware">Where things live</h2>
+<p>A GPU has two kinds of memory that matter here. HBM is the big one, the "VRAM", where the weights live permanently. It sits next to the chip but off the compute die. The arithmetic happens in the streaming multiprocessors (SMs), whose tensor cores only work on numbers in registers and in small, fast on-chip memory (SRAM).</p>
+<figure>
+<svg viewBox="0 0 680 220" role="img" aria-label="GPU memory levels on an H100, from the top: registers, SRAM inside each streaming multiprocessor at 228 KB each, a 50 MB L2 cache, and 80 GB of HBM at 3.35 terabytes per second. Computation happens at the top; the weights live in HBM at the bottom.">
+<rect x="280.0" y="20" width="120" height="38" rx="8" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/>
+<text class="t" x="340" y="44" text-anchor="middle" style="font-size:13px">registers</text>
+<text class="tm" x="412.0" y="37">tiny, fastest</text><text class="tm" x="412.0" y="52" style="font-size:11px">where tensor cores read</text>
+<rect x="240.0" y="66" width="200" height="38" rx="8" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/>
+<text class="t" x="340" y="90" text-anchor="middle" style="font-size:13px">SRAM (shared memory)</text>
+<text class="tm" x="452.0" y="83">228 KB each, very fast</text><text class="tm" x="452.0" y="98" style="font-size:11px">inside each of the 132 SMs</text>
+<rect x="200.0" y="112" width="280" height="38" rx="8" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.8"/>
+<text class="t" x="340" y="136" text-anchor="middle" style="font-size:13px">L2 cache</text>
+<text class="tm" x="492.0" y="129">about 50 MB, fast</text><text class="tm" x="492.0" y="144" style="font-size:11px">on the chip</text>
+<rect x="150.0" y="158" width="380" height="38" rx="8" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.8"/>
+<text class="t" x="340" y="182" text-anchor="middle" style="font-size:13px">HBM (the VRAM)</text>
+<text class="tm" x="542.0" y="175">80 GB, 3.35 TB/s</text><text class="tm" x="542.0" y="190" style="font-size:11px">off the compute die</text>
+<text class="tm" x="20" y="56">compute happens</text><text class="tm" x="20" y="72">at the top</text>
+<text class="tm" x="20" y="186">weights live</text><text class="tm" x="20" y="202">at the bottom</text>
+<line class="v sg" x1="60" y1="176" x2="60" y2="84" marker-end="url(#ah-gray)" style="stroke-width:1.4"/>
+</svg>
+<figcaption>Memory levels on an H100. A 7B model in bf16 is 14 GB, so it cannot sit on the chip. Every time a weight is used, a copy has to travel up from HBM.</figcaption>
+</figure>
+<p>So loading a model onto the GPU happens once, but moving weights from HBM to the cores happens on every forward pass. Think of a library. The book is brought to the library once, but the desk holds only a few pages, so every use means fetching the pages again.</p>
+
+<h2 id="intensity">Arithmetic intensity and the roofline</h2>
+<p>Whether memory or arithmetic is the bottleneck depends on how much work is done per byte fetched.</p>
+\[ \text{intensity} = \frac{\text{FLOPs done}}{\text{bytes read}} \]
+<p>An A100 does 312 TFLOP/s in bf16 and reads about 2 TB/s from HBM. Dividing the two gives the balance point.</p>
+\[ \frac{312 \times 10^{12}}{2 \times 10^{12}} \approx 156 \text{ FLOPs per byte} \]
+<p>Below 156 the cores finish faster than memory can feed them, so the speed is set by memory bandwidth. This is called memory bound. Above 156 the cores are the limit, which is called compute bound. On an H100 the balance point is about 300.</p>
+<figure>
+<svg viewBox="0 0 680 240" role="img" aria-label="Roofline for an A100. Achievable speed rises linearly with arithmetic intensity until about 156 FLOPs per byte, then flattens at the 312 TFLOP/s peak. Decoding at batch 1 sits far down the slope at intensity 1; prefill and training sit on the flat part.">
+<line class="ax" x1="80" y1="190" x2="540" y2="190"/><line class="ax" x1="80" y1="20" x2="80" y2="190"/>
+<polyline class="v sb" points="80.0,172.9 85.8,170.1 91.5,167.3 97.2,164.4 103.0,161.6 108.8,158.8 114.5,155.9 120.2,153.1 126.0,150.3 131.8,147.4 137.5,144.6 143.2,141.8 149.0,138.9 154.8,136.1 160.5,133.3 166.2,130.4 172.0,127.6 177.8,124.8 183.5,121.9 189.2,119.1 195.0,116.3 200.8,113.4 206.5,110.6 212.2,107.8 218.0,104.9 223.8,102.1 229.5,99.3 235.2,96.4 241.0,93.6 246.8,90.8 252.5,87.9 258.2,85.1 264.0,82.3 269.8,79.4 275.5,76.6 281.2,73.8 287.0,70.9 292.8,68.1 298.5,65.3 304.2,62.4 310.0,59.6 315.8,56.8 321.5,53.9 327.2,51.1 333.0,48.7 338.8,48.7 344.5,48.7 350.2,48.7 356.0,48.7 361.8,48.7 367.5,48.7 373.2,48.7 379.0,48.7 384.8,48.7 390.5,48.7 396.2,48.7 402.0,48.7 407.8,48.7 413.5,48.7 419.2,48.7 425.0,48.7 430.8,48.7 436.5,48.7 442.2,48.7 448.0,48.7 453.8,48.7 459.5,48.7 465.2,48.7 471.0,48.7 476.8,48.7 482.5,48.7 488.2,48.7 494.0,48.7 499.8,48.7 505.5,48.7 511.2,48.7 517.0,48.7 522.8,48.7 528.5,48.7 534.2,48.7 540.0,48.7"/>
+<line class="d sg" x1="332.2" y1="20" x2="332.2" y2="190"/><text class="tm" x="338.2" y="182">ridge ≈ 156</text>
+<circle cx="80.0" cy="172.9" r="5" class="fo"/><text class="tm" x="90.0" y="190.9" style="fill:var(--orange)">decode, batch 1</text>
+<circle cx="287.7" cy="70.6" r="5" class="fo"/><text class="tm" x="297.7" y="88.6" style="fill:var(--orange)">decode, batch 64</text>
+<circle cx="460.8" cy="48.7" r="5" class="ft"/><text class="tm" x="467.8" y="40.7" style="fill:var(--teal)">prefill, training</text>
+<text class="tm" x="80.0" y="208" text-anchor="middle">1</text>
+<text class="tm" x="195.0" y="208" text-anchor="middle">10</text>
+<text class="tm" x="310.0" y="208" text-anchor="middle">100</text>
+<text class="tm" x="425.0" y="208" text-anchor="middle">1,000</text>
+<text class="tm" x="540.0" y="208" text-anchor="middle">10,000</text>
+<text class="tm" x="72" y="194.0" text-anchor="end">1</text>
+<text class="tm" x="72" y="137.33333333333334" text-anchor="end">10</text>
+<text class="tm" x="72" y="80.66666666666667" text-anchor="end">100</text>
+<text class="tm" x="72" y="52.66457300562158" text-anchor="end">312</text>
+<text class="tm" x="310.0" y="228" text-anchor="middle">arithmetic intensity (FLOPs per byte read, log scale)</text>
+<text class="tm" x="30" y="105.0" text-anchor="middle" transform="rotate(-90 30 105.0)">TFLOP/s achieved</text>
+<text class="tm" x="560" y="60">A100, bf16</text><text class="tm" x="560" y="78">peak 312 TFLOP/s</text><text class="tm" x="560" y="96">memory 2 TB/s</text>
+</svg>
+<figcaption>The roofline. Where an operation sits depends on how many times each fetched number is reused.</figcaption>
+</figure>
+<p>A conveyor belt is a good picture. The belt (memory) delivers parts and the worker (compute) processes them. If each part needs little work, the worker waits for the belt. If each part needs a lot of work, the worker is the limit.</p>
+
+<h2 id="counting">Counting parameters and FLOPs</h2>
+<p>Per layer of a GPT-style model with an MLP of width <span class="nw">\(4d\):</span></p>
+<div class="tw"><table class="tbl">
+<tr><th>Part</th><th>Matrices</th><th>Parameters</th></tr>
+<tr><td>Attention</td><td><span class="nw">\(W_Q, W_K, W_V, W_O\),</span> each \(d \times d\) over all heads</td><td>\(4d^2\)</td></tr>
+<tr><td>MLP</td><td>\(d \times 4d\) and \(4d \times d\)</td><td>\(8d^2\)</td></tr>
+<tr><td>Layer total</td><td></td><td>\(12d^2\)</td></tr>
+</table></div>
+\[ N \approx 12\,L\,d^2 + Vd \]
+<p>Add another \(Vd\) if the unembedding is not tied to the embedding. This checks out on real models. GPT-3 (<span class="nw">\(L = 96\),</span> <span class="nw">\(d = 12{,}288\))</span> gives \(12 \times 96 \times 12{,}288^2 = 173.9\)B, against the reported 175B.</p>
+<details class="more">
+<summary>More checks: GPT-2 small and Llama 2 7B</summary>
+<p>GPT-2 small (<span class="nw">\(L = 12\),</span> <span class="nw">\(d = 768\),</span> <span class="nw">\(V = 50{,}257\),</span> tied): the layers give \(12 \times 12 \times 768^2 = 84.9\)M, the embeddings 38.6M and the positions 0.8M, for 124M in total.</p>
+<p>Llama 2 7B uses a SwiGLU MLP with three \(d \times 11{,}008\) matrices. Attention is \(4 \times 4096^2 = 67.1\)M per layer and the MLP is \(3 \times 4096 \times 11{,}008 = 135.3\)M, so a layer is 202.4M. Times 32 layers is 6.48B, plus untied embeddings of \(2 \times 32{,}000 \times 4096 = 0.26\)B, for 6.74B.</p>
+</details>
+<p>Now the FLOPs. Multiplying a \(1 \times a\) vector by an \(a \times b\) matrix costs \(2ab\) FLOPs, one multiply and one add per weight. So each parameter costs 2 FLOPs per token in the forward pass.</p>
+<ul class="sum">
+<li>Forward pass: about \(2N\) FLOPs per token.</li>
+<li>Backward pass: about twice the forward, since it computes gradients with respect to both the activations and the weights.</li>
+<li>Training: about \(6N\) per token, so \(C \approx 6ND\) in total.</li>
+<li>Generation: about \(2N\) per token.</li>
+</ul>
+<details class="more">
+<summary>Worked example: the GPU-hours to train Llama 2 7B</summary>
+\[ C = 6 \times 6.7 \times 10^9 \times 2 \times 10^{12} = 8.0 \times 10^{22} \text{ FLOPs} \]
+<p>An A100 peaks at 312 TFLOP/s. At 40% utilization (MFU) that is about \(1.25 \times 10^{14}\) FLOP/s.</p>
+\[ \frac{8.0 \times 10^{22}}{1.25 \times 10^{14}} = 6.4 \times 10^8 \text{ GPU-seconds} \approx 178{,}000 \text{ GPU-hours} \]
+<p>Meta reported 184,000 GPU-hours. The back-of-envelope works.</p>
+</details>
+
+<h2 id="attncost">The cost of attention</h2>
+<p>The \(2N\) rule counts the weight matrices. Attention scores are extra, because they multiply activations by activations. Count both, per token, per layer.</p>
+<p><strong>The matrix multiplies.</strong> Each of \(W_Q, W_K, W_V, W_O\) is <span class="nw">\(d \times d\),</span> so it costs \(2d^2\) per token, and together they cost <span class="nw">\(8d^2\).</span> The MLP has \(8d^2\) parameters, so it costs <span class="nw">\(16d^2\).</span></p>
+\[ 8d^2 + 16d^2 = 24d^2 \]
+<p><strong>The scores.</strong> A new token's query is dotted with \(T\) keys, each of length \(d\) summed over heads. That is <span class="nw">\(2Td\).</span> The weighted sum of \(T\) values costs another <span class="nw">\(2Td\).</span></p>
+\[ 2Td + 2Td = 4Td \]
+<p>The matrix multiplies cost the same at any length. The scores grow with the context. Attention dominates only when</p>
+\[ 4Td > 24d^2 \iff T > 6d \]
+<figure>
+<svg viewBox="0 0 680 240" role="img" aria-label="FLOPs per token per layer against context length for d 4096. The matrix multiplies cost a constant 24 d squared, about 400 million. Attention scores cost 4 T d, growing linearly, and overtake the matrix multiplies at T equals 6 d, 24,576 tokens.">
+<line class="ax" x1="80" y1="190" x2="520" y2="190"/><line class="ax" x1="80" y1="20" x2="80" y2="190"/>
+<line class="v sb" x1="80.0" y1="104.4" x2="520.0" y2="104.4"/>
+<line class="v so" x1="80.0" y1="190.0" x2="520.0" y2="50.7"/>
+<circle cx="350.3" cy="104.4" r="5" class="fk"/><text class="tm" x="358.3" y="122.4">crossover at T = 6d = 24,576</text>
+<text class="tm" x="91.0" y="96.4" style="fill:var(--blue)">matrix multiplies, 24d² (constant)</text>
+<text class="tm" x="443.0" y="65.1" text-anchor="end" style="fill:var(--orange)">attention scores, 4Td</text>
+<text class="tm" x="80.0" y="208" text-anchor="middle">0</text>
+<text class="tm" x="190.0" y="208" text-anchor="middle">10,000</text>
+<text class="tm" x="300.0" y="208" text-anchor="middle">20,000</text>
+<text class="tm" x="410.0" y="208" text-anchor="middle">30,000</text>
+<text class="tm" x="520.0" y="208" text-anchor="middle">40,000</text>
+<text class="tm" x="300.0" y="228" text-anchor="middle">context length T (d = 4096)</text>
+<text class="tm" x="30" y="105.0" text-anchor="middle" transform="rotate(-90 30 105.0)">FLOPs per token per layer</text>
+</svg>
+<figcaption>For \(d = 4096\) the crossover is at 24,576 tokens. At normal context lengths the weights dominate the compute.</figcaption>
+</figure>
+<p>For a full sequence in training, multiply by <span class="nw">\(T\).</span> The scores become \(4T^2d\) per layer, the famous quadratic term. But the bigger practical problem with long context is memory. The naive implementation builds a \(T \times T\) score matrix per head, and generation keeps a cache that grows with <span class="nw">\(T\).</span> FlashAttention addresses the first and GQA the second.</p>
+
+<h2 id="trainmem">Memory for training and inference</h2>
+<p>For inference, the weights take 2 bytes per parameter in bf16. A 7B model is 14 GB and a 70B model is 140 GB, which needs two 80 GB GPUs. On top of that comes the KV cache.</p>
+<figure>
+<svg viewBox="0 0 680 178" role="img" aria-label="Training memory per parameter: 2 bytes of bf16 weights, 2 of bf16 gradients, 4 of fp32 master weights and 4 each for the two Adam moments, 16 bytes in total.">
+<rect x="30" y="40" width="61" height="44" rx="5" style="fill:var(--blue);opacity:.75"/><text class="t" x="60.5" y="67" text-anchor="middle">2</text>
+<text class="tm" x="62.0" y="102" text-anchor="middle" style="font-size:11px">bf16</text>
+<text class="tm" x="62.0" y="115" text-anchor="middle" style="font-size:11px">weights</text>
+<rect x="94" y="40" width="61" height="44" rx="5" style="fill:var(--teal);opacity:.75"/><text class="t" x="124.5" y="67" text-anchor="middle">2</text>
+<text class="tm" x="126.0" y="102" text-anchor="middle" style="font-size:11px">bf16</text>
+<text class="tm" x="126.0" y="115" text-anchor="middle" style="font-size:11px">gradients</text>
+<rect x="158" y="40" width="125" height="44" rx="5" style="fill:var(--purple);opacity:.75"/><text class="t" x="220.5" y="67" text-anchor="middle">4</text>
+<text class="tm" x="222.0" y="102" text-anchor="middle" style="font-size:11px">fp32 master weights</text>
+<rect x="286" y="40" width="125" height="44" rx="5" style="fill:var(--orange);opacity:.75"/><text class="t" x="348.5" y="67" text-anchor="middle">4</text>
+<text class="tm" x="350.0" y="102" text-anchor="middle" style="font-size:11px">Adam m (fp32)</text>
+<rect x="414" y="40" width="125" height="44" rx="5" style="fill:var(--orange);opacity:.75"/><text class="t" x="476.5" y="67" text-anchor="middle">4</text>
+<text class="tm" x="478.0" y="102" text-anchor="middle" style="font-size:11px">Adam v (fp32)</text>
+<text class="t" x="554" y="60">= 16 bytes</text><text class="tm" x="554" y="78">per parameter</text>
+<text class="tm" x="30" y="26" style="font-weight:600">training with Adam in mixed precision, before activations</text>
+<text class="tm" x="30" y="146">A 7B model needs about 112 GB for this alone, more than one 80 GB GPU.</text><text class="tm" x="30" y="164">Inference needs only the 2 bytes of bf16 weights (14 GB), plus the KV cache.</text>
+</svg>
+<figcaption>Training needs far more than the weights.</figcaption>
+</figure>
+<p>This is why ZeRO and FSDP shard these states across GPUs, and why LoRA (no optimizer state for frozen weights) and QLoRA (4-bit frozen weights) make fine-tuning fit on one GPU. Activations come on top, growing with batch × \(T\) × \(d\) × <span class="nw">\(L\).</span> Activation checkpointing reduces them by recomputing in the backward pass.</p>
+
+<h2 id="decode">Why decoding is memory bound</h2>
+<p>Generation has two phases. Prefill runs the whole prompt in one pass. Decode then produces one token per step.</p>
+<figure>
+<svg viewBox="0 0 680 232" role="img" aria-label="Prefill processes the five prompt tokens in one pass, so each weight is used five times and the pass is compute bound. Decode then feeds one new token per step while the keys and values of earlier tokens come from the cache, so each weight is used once per step and decoding is memory bound.">
+<text class="t" x="20" y="24">prefill: the whole prompt in one pass</text>
+<rect x="20" y="36" width="56" height="28" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="48.0" y="55.0" text-anchor="middle">&lt;bos&gt;</text>
+<rect x="84" y="36" width="56" height="28" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="112.0" y="55.0" text-anchor="middle">Hi</text>
+<rect x="148" y="36" width="56" height="28" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="176.0" y="55.0" text-anchor="middle">my</text>
+<rect x="212" y="36" width="56" height="28" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="240.0" y="55.0" text-anchor="middle">name</text>
+<rect x="276" y="36" width="56" height="28" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="tm" x="304.0" y="55.0" text-anchor="middle">is</text>
+<text class="tm" x="360" y="50">each weight is used for 5 tokens</text><text class="tm" x="360" y="66" style="fill:var(--teal)">compute bound</text>
+<text class="t" x="20" y="108">decode: one new token per step, the rest comes from the KV cache</text>
+<rect x="20" y="120" width="310" height="26" rx="5" style="fill:var(--grid)"/><text class="tm" x="30" y="137">cached K, V for 5 tokens</text>
+<rect x="336" y="120" width="56" height="26" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="364.0" y="138.0" text-anchor="middle">Mark</text>
+<rect x="20" y="154" width="374" height="26" rx="5" style="fill:var(--grid)"/><text class="tm" x="30" y="171">cached K, V for 6 tokens</text>
+<rect x="400" y="154" width="56" height="26" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="428.0" y="172.0" text-anchor="middle">and</text>
+<rect x="20" y="188" width="438" height="26" rx="5" style="fill:var(--grid)"/><text class="tm" x="30" y="205">cached K, V for 7 tokens</text>
+<rect x="464" y="188" width="56" height="26" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="492.0" y="206.0" text-anchor="middle">I</text>
+<text class="tm" x="540" y="140">each weight is used</text><text class="tm" x="540" y="156">for 1 token</text><text class="tm" x="540" y="174" style="fill:var(--orange)">memory bound</text>
+</svg>
+<figcaption>The same weights, very different amounts of work per read.</figcaption>
+</figure>
+<p>Look at one decode step for one sequence. Take one linear layer, <span class="nw">\(y = xW\).</span> A single weight \(W_{21}\) is used once, in <span class="nw">\(x_2 W_{21}\),</span> which is one multiply and one add into <span class="nw">\(y_1\).</span> That is 2 FLOPs. In bf16 that weight is 2 bytes. So the intensity is 1 FLOP per byte, against the 156 the GPU needs to be busy.</p>
+<p>For a 7B model on an A100, one token means reading 14 GB of weights and doing 14 GFLOPs of math.</p>
+\[ \text{read: } \frac{14 \times 10^9 \text{ bytes}}{2 \times 10^{12} \text{ bytes/s}} = 7 \text{ ms} \]
+\[ \text{math: } \frac{14 \times 10^9 \text{ FLOPs}}{312 \times 10^{12} \text{ FLOP/s}} \approx 0.045 \text{ ms} \]
+<p>Reading takes about 150 times longer than the math. The cores are idle about 99% of the time, and a single user gets at most about 140 tokens per second.</p>
+<p>The bottleneck needs two things at once. The weights must be re-read every token, because the on-chip memory is far too small to keep them. And each weight read is used for very little math, because with a KV cache there is only one new token per step to multiply it with.</p>
+<details class="more">
+<summary>Slowly: one query, row by row</summary>
+<p>Tokens \(t_1, t_2, t_3\) have been generated, and their keys and values are cached. Now compute \(q_3 = W_Q x_3\) with a \(4 \times 4\) matrix.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Time</th><th>Arrives from HBM</th><th>Chip computes</th><th>Then</th></tr>
+<tr><td>0</td><td>row 1 of \(W_Q\)</td><td>row 1 · <span class="nw">\(x_3\),</span> entry 1 of \(q_3\)</td><td>throw row 1 away</td></tr>
+<tr><td>1</td><td>row 2</td><td>row 2 · <span class="nw">\(x_3\),</span> entry 2</td><td>throw away</td></tr>
+<tr><td>2</td><td>row 3</td><td>row 3 · <span class="nw">\(x_3\),</span> entry 3</td><td>throw away</td></tr>
+<tr><td>3</td><td>row 4</td><td>row 4 · <span class="nw">\(x_3\),</span> entry 4</td><td>throw away</td></tr>
+</table></div>
+<p>Each number of \(W_Q\) that arrives is multiplied once, by one number of <span class="nw">\(x_3\),</span> and then thrown away. Fetching a row is slow, like waiting for a delivery truck, and multiplying four numbers is almost instant, so the chip mostly waits. There is only one new vector because the work for \(t_1\) and \(t_2\) was done earlier and saved.</p>
+<p>Compare prefill. The prompt \(t_1, t_2, t_3\) is processed together, so row 1 is multiplied with <span class="nw">\(x_1\),</span> \(x_2\) and <span class="nw">\(x_3\):</span> three uses per delivery. Batching 8 users gives 8 uses per delivery. It is like a chef who chops in one second but whose ingredients arrive by truck in one minute. Decode is one truck, one ingredient, one dish.</p>
+<p>The real weights do not need to fit on the chip at once. A \(4096 \times 4096\) layer in bf16 is 32 MB. It is split into \(128 \times 128\) tiles of 32 KB, and each SM loops over its tiles: load one into SRAM, multiply by the matching slice of <span class="nw">\(x\),</span> add into running sums, discard, load the next. All 32 MB still pass through, but only a few hundred KB are on the chip at any moment.</p>
+</details>
+<h3>Batching</h3>
+<p>A decoding batch is \(B\) separate conversations, each needing its next token. Stack their newest tokens as the rows of \(X\) (<span class="nw">\(B \times d\))</span> and compute <span class="nw">\(Y = XW\).</span> Each weight is read once and used for all \(B\) rows, so the intensity becomes <span class="nw">\(B\).</span></p>
+<div class="tw"><table class="tbl">
+<tr><th>Phase</th><th>Uses per weight read</th><th>Bound by</th></tr>
+<tr><td>decode, batch 1</td><td class="num">1</td><td>memory</td></tr>
+<tr><td>decode, batch \(B\)</td><td class="num">\(B\)</td><td>memory until \(B \approx 156\)</td></tr>
+<tr><td>prefill or training, \(T\) tokens</td><td class="num">\(T\)</td><td>compute</td></tr>
+</table></div>
+<p>This separates latency from throughput. Say one step takes 1 second because of memory. With a batch of 8 we get 8 tokens in that second, so throughput is 8 tokens per second. But each user still waits 1 second per token. Batching multiplies the work per read. It does not make a read faster.</p>
+<details class="more">
+<summary>What happens with very large batches</summary>
+<p>Two limits, and at long context the second usually arrives first.</p>
+<p><strong>Compute catches up.</strong> Keep the 1-second weight read and say batch 1 needs 1/300 s of math.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Batch</th><th>Math time</th><th>Memory time</th><th>Step time</th><th>Throughput</th></tr>
+<tr><td class="num">1</td><td class="num">1/300 s</td><td class="num">1 s</td><td class="num">1 s</td><td class="num">1 token/s</td></tr>
+<tr><td class="num">8</td><td class="num">8/300 s</td><td class="num">1 s</td><td class="num">1 s</td><td class="num">8 tokens/s</td></tr>
+<tr><td class="num">300</td><td class="num">1 s</td><td class="num">1 s</td><td class="num">1 s</td><td class="num">300 tokens/s</td></tr>
+<tr><td class="num">600</td><td class="num">2 s</td><td class="num">1 s</td><td class="num"><strong>2 s</strong></td><td class="num">300 tokens/s</td></tr>
+</table></div>
+<p>Below about 300 the math hides inside the read. Past it the step slows down and throughput stops growing. Nothing is broken; the tensor cores are fully busy.</p>
+<p><strong>The KV cache fills memory.</strong> Each sequence has its own cache, read every step. For Llama 2 7B at 4k context that is 2 GB per sequence, so \(80 - 14 = 66\) GB leaves room for about 32 sequences, far below batch 300. The step time also grows with the batch, because every sequence's cache has to be read.</p>
+</details>
+
+<h2 id="kv">The KV cache</h2>
+<p>Take the prompt "&lt;bos&gt; Hi my name is". One forward pass gives logits, and we sample "Mark". Now we want the token after "Mark". Only the last position's logits are used, and at every layer the attention output at that position is</p>
+\[ \text{out}_{\text{Mark}} = \operatorname{softmax}\!\Big(\frac{q_{\text{Mark}}\, K^\top}{\sqrt{d'}}\Big)\, V \]
+<p>It needs Mark's query, and the keys and values of every token so far. It does not need the old queries.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Vector</th><th>Who uses it</th></tr>
+<tr><td>Mark's \(q\)</td><td>Mark, to score every earlier token</td></tr>
+<tr><td>old tokens' \(k\)</td><td>compared with Mark's <span class="nw">\(q\),</span> so needed</td></tr>
+<tr><td>old tokens' \(v\)</td><td>read back by those scores, so needed</td></tr>
+<tr><td>old tokens' \(q\)</td><td>nobody</td></tr>
+</table></div>
+<p>And the old keys and values never change. Because of the causal mask, a token's vectors at every layer depend only on the tokens before it, so appending a new token at the end cannot affect them. So the naive method, re-running the whole text every step, recomputes the same keys and values over and over. With a 5-token prompt and 100 generated tokens, the naive way processes about \((5 + 104) \times 100 / 2 = 5{,}450\) token-passes. Caching needs <span class="nw">\(5 + 100 = 105\).</span></p>
+<p>The fix is to store every token's \(k\) and \(v\) at every layer once they are computed. Prefill the prompt once and store its keys and values. Then feed one token at a time, compute its <span class="nw">\(q, k, v\),</span> append \(k\) and \(v\) to the cache, and attend over the whole cache. Each query is computed once, used once and discarded. Each key and value is computed once and kept. With RoPE the cached keys are already rotated, since a key's rotation depends only on its own position.</p>
+<h3>How big it is</h3>
+<p>Build it up. One token, one head, one layer stores \(k\) and <span class="nw">\(v\),</span> which is \(2d'\) numbers. Over \(n_{kv}\) heads it is <span class="nw">\(2 n_{kv} d'\).</span> Over \(L\) layers it is <span class="nw">\(2 L n_{kv} d'\).</span> Then multiply by the bytes per number, the number of tokens and the batch.</p>
+\[ \text{KV cache} = 2 \cdot L \cdot n_{kv} \cdot d' \cdot b \cdot T \cdot B \]
+<p>For Llama 2 7B (<span class="nw">\(L = 32\),</span> <span class="nw">\(n_{kv} = 32\),</span> <span class="nw">\(d' = 128\),</span> fp16):</p>
+\[ 2 \times 32 \times 32 \times 128 \times 2 = 524{,}288 \text{ bytes} \approx 0.5 \text{ MB per token} \]
+<div class="tw"><table class="tbl">
+<tr><th>Setting</th><th>KV cache</th></tr>
+<tr><td>1 sequence, 4,096 tokens</td><td>2 GB</td></tr>
+<tr><td>16 sequences, 4,096 tokens</td><td><strong>32 GB</strong></td></tr>
+<tr><td>the weights, for comparison</td><td>14 GB</td></tr>
+</table></div>
+<p>At realistic batch and context, the cache is bigger than the model. It costs space (on an 80 GB GPU, about 33 sequences fit at 4k, about 4 at 32k) and it costs time. A batch of 16 at 4k reads 14 GB of weights plus 32 GB of cache every step.</p>
+<p>Batching does not help the cache part. Weights are shared by the whole batch, but each sequence's cache is read only for its own query. Per head and layer, the scores and the weighted sum cost \(4Td'\) FLOPs, and reading \(K\) and \(V\) costs \(2 \times Td' \times 2 = 4Td'\) bytes. So the intensity is about 1, whatever the batch size. The attention part of decoding is always memory bound, and its cost grows with context.</p>
+<p class="aside"><strong>The KV cache solves a compute problem, not a memory one.</strong> Without it, the prefix is recomputed every step. With it, each step is one token of arithmetic. But each step still reads all the weights and the whole cache. So the cache trades compute for memory traffic, and that is what leaves decoding memory bound.</p>
+
+<h2 id="gqa">Shrinking the cache: MQA and GQA</h2>
+<p>The factor \(n_{kv}\) in the formula is there because every head has its own keys and values. The idea is to use fewer key/value heads than query heads.</p>
+<figure>
+<svg viewBox="0 0 680 198" role="img" aria-label="Three panels with four query heads each. In MHA every query head has its own key-value head. In GQA pairs of query heads share one. In MQA all four share a single key-value head.">
+<text class="t" x="115" y="20" text-anchor="middle">MHA</text>
+<rect x="20" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="40" y="49" text-anchor="middle">q1</text>
+<rect x="68" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="88" y="49" text-anchor="middle">q2</text>
+<rect x="116" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="136" y="49" text-anchor="middle">q3</text>
+<rect x="164" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="184" y="49" text-anchor="middle">q4</text>
+<rect x="18.0" y="110" width="44" height="26" rx="5" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="40.0" y="127" text-anchor="middle">k,v</text>
+<line class="v sg" x1="40" y1="60" x2="40.0" y2="108" style="stroke-width:1.2"/>
+<rect x="66.0" y="110" width="44" height="26" rx="5" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="88.0" y="127" text-anchor="middle">k,v</text>
+<line class="v sg" x1="88" y1="60" x2="88.0" y2="108" style="stroke-width:1.2"/>
+<rect x="114.0" y="110" width="44" height="26" rx="5" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="136.0" y="127" text-anchor="middle">k,v</text>
+<line class="v sg" x1="136" y1="60" x2="136.0" y2="108" style="stroke-width:1.2"/>
+<rect x="162.0" y="110" width="44" height="26" rx="5" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="184.0" y="127" text-anchor="middle">k,v</text>
+<line class="v sg" x1="184" y1="60" x2="184.0" y2="108" style="stroke-width:1.2"/>
+<text class="tm" x="115" y="158" text-anchor="middle">4 K/V heads</text>
+<text class="t" x="340" y="20" text-anchor="middle">GQA</text>
+<rect x="245" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="265" y="49" text-anchor="middle">q1</text>
+<rect x="293" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="313" y="49" text-anchor="middle">q2</text>
+<rect x="341" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="361" y="49" text-anchor="middle">q3</text>
+<rect x="389" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="409" y="49" text-anchor="middle">q4</text>
+<rect x="267.0" y="110" width="44" height="26" rx="5" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="289.0" y="127" text-anchor="middle">k,v</text>
+<line class="v sg" x1="265" y1="60" x2="289.0" y2="108" style="stroke-width:1.2"/>
+<line class="v sg" x1="313" y1="60" x2="289.0" y2="108" style="stroke-width:1.2"/>
+<rect x="363.0" y="110" width="44" height="26" rx="5" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="385.0" y="127" text-anchor="middle">k,v</text>
+<line class="v sg" x1="361" y1="60" x2="385.0" y2="108" style="stroke-width:1.2"/>
+<line class="v sg" x1="409" y1="60" x2="385.0" y2="108" style="stroke-width:1.2"/>
+<text class="tm" x="340" y="158" text-anchor="middle">2 K/V heads, cache 2× smaller</text>
+<text class="t" x="565" y="20" text-anchor="middle">MQA</text>
+<rect x="470" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="490" y="49" text-anchor="middle">q1</text>
+<rect x="518" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="538" y="49" text-anchor="middle">q2</text>
+<rect x="566" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="586" y="49" text-anchor="middle">q3</text>
+<rect x="614" y="32" width="40" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="634" y="49" text-anchor="middle">q4</text>
+<rect x="540.0" y="110" width="44" height="26" rx="5" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="tm" x="562.0" y="127" text-anchor="middle">k,v</text>
+<line class="v sg" x1="490" y1="60" x2="562.0" y2="108" style="stroke-width:1.2"/>
+<line class="v sg" x1="538" y1="60" x2="562.0" y2="108" style="stroke-width:1.2"/>
+<line class="v sg" x1="586" y1="60" x2="562.0" y2="108" style="stroke-width:1.2"/>
+<line class="v sg" x1="634" y1="60" x2="562.0" y2="108" style="stroke-width:1.2"/>
+<text class="tm" x="565" y="158" text-anchor="middle">1 K/V head, cache 4× smaller</text>
+<text class="tm" x="340" y="186" text-anchor="middle">Every head keeps its own query, so heads still look for different things. They read from shared keys and values.</text>
+</svg>
+<figcaption>A layer with 4 heads. Llama 3 8B uses 32 query heads in 8 groups of 4, so its cache is 4 times smaller than with standard attention.</figcaption>
+</figure>
+<div class="tw"><table class="tbl">
+<tr><th></th><th>K/V heads</th><th>Per token</th><th>16 sequences × 4,096 tokens</th></tr>
+<tr><td>MHA</td><td class="num">32</td><td class="num">0.5 MB</td><td class="num">32 GB</td></tr>
+<tr><td>GQA (groups of 4)</td><td class="num">8</td><td class="num">0.125 MB</td><td class="num">8 GB</td></tr>
+<tr><td>MQA</td><td class="num">1</td><td class="num">0.016 MB</td><td class="num">1 GB</td></tr>
+</table></div>
+<p>Each head keeps its own query, so the heads still attend differently over the same keys. One head might put weights (0.7, 0.2, 0.1) on three tokens and another (0.1, 0.1, 0.8). A smaller cache means less to read per step and more conversations in memory. It also raises intensity. With groups of \(g\) heads, each cached key is fetched once and used by \(g\) queries. MQA saves the most but loses some quality and can be less stable to train. GQA keeps nearly all of standard attention's quality with most of the savings, which is why it is the default.</p>
+<p>The cache can also be stored in int8 or int4. That raises capacity and cuts latency at long context, because every step reads the cache.</p>
+<div class="tw"><table class="tbl">
+<tr><th>KV precision (7B, 1 user, 32k)</th><th>KV</th><th>Weights</th><th>Read per step</th><th>Time per token (H100)</th></tr>
+<tr><td>bf16</td><td class="num">16 GB</td><td class="num">14 GB</td><td class="num">30 GB</td><td class="num">about 9 ms</td></tr>
+<tr><td>int8</td><td class="num">8 GB</td><td class="num">14 GB</td><td class="num">22 GB</td><td class="num">about 6.6 ms</td></tr>
+<tr><td>int4</td><td class="num">4 GB</td><td class="num">14 GB</td><td class="num">18 GB</td><td class="num">about 5.4 ms</td></tr>
+</table></div>
+
+<h2 id="fixes">What speeds up decoding</h2>
+<p>Putting it together, the time per token at small batch is the bytes read divided by the bandwidth.</p>
+\[ \text{time per token} \approx \frac{\text{bytes of weights} + \text{bytes of KV cache}}{\text{memory bandwidth}} \]
+<p>For a 7B model in bf16 on an H100 that is \(14 \text{ GB} / 3.35 \text{ TB/s} \approx 4.2\) ms, or at most about 240 tokens per second for one user. Every fix either reads fewer bytes or does more work per byte read.</p>
+<figure>
+<svg viewBox="0 0 680 220" role="img" aria-label="Fixes for memory-bound decoding in two columns. Read less: weight quantization, GQA and MQA, KV cache quantization. Do more per read: batching, speculative decoding, bigger prefill chunks.">
+<text class="t" x="170" y="22" text-anchor="middle">read less</text><text class="t" x="510" y="22" text-anchor="middle">do more per read</text>
+<rect x="40" y="36" width="260" height="42" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="170.0" y="53.0" text-anchor="middle">weight quantization</text><text class="tm" x="170.0" y="71.0" text-anchor="middle">fewer bytes per weight</text>
+<rect x="40" y="88" width="260" height="42" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="170.0" y="105.0" text-anchor="middle">GQA, MQA</text><text class="tm" x="170.0" y="123.0" text-anchor="middle">fewer cached keys and values</text>
+<rect x="40" y="140" width="260" height="42" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="170.0" y="157.0" text-anchor="middle">KV cache quantization</text><text class="tm" x="170.0" y="175.0" text-anchor="middle">fewer bytes per cached number</text>
+<rect x="380" y="36" width="260" height="42" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="510.0" y="53.0" text-anchor="middle">batching</text><text class="tm" x="510.0" y="71.0" text-anchor="middle">one weight read, many sequences</text>
+<rect x="380" y="88" width="260" height="42" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="510.0" y="105.0" text-anchor="middle">speculative decoding</text><text class="tm" x="510.0" y="123.0" text-anchor="middle">one weight read, several tokens</text>
+<rect x="380" y="140" width="260" height="42" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="510.0" y="157.0" text-anchor="middle">bigger prefill chunks</text><text class="tm" x="510.0" y="175.0" text-anchor="middle">many prompt tokens per read</text>
+<text class="tm" x="340" y="208" text-anchor="middle">time per token ≈ (bytes of weights + bytes of KV cache) / memory bandwidth</text>
+</svg>
+<figcaption>The hardware fixes how fast bytes move. Software decides how many bytes there are and how much each one is used for.</figcaption>
+</figure>
+<p>Serving systems add two more pieces. Continuous batching swaps a new request into the batch as soon as another finishes, so slots do not sit idle. PagedAttention stores the cache in fixed-size blocks, like virtual memory, so memory is not wasted on fragmentation. Prefix caching reuses the cache of a shared prefix, such as a long system prompt or the earlier turns of a chat.</p>
+
+<h2 id="flash">FlashAttention</h2>
+<p>Standard attention for one head builds two \(N \times N\) matrices.</p>
+\[ S = QK^\top / \sqrt{d} \]
+\[ P = \operatorname{softmax}(S) \]
+\[ O = PV \]
+<p>The inputs and output are <span class="nw">\(N \times d\),</span> but the intermediates are <span class="nw">\(N \times N\).</span> At \(N = 4096\) in 16-bit floats that is 33.5 MB per head per sequence. With 32 heads and batch 8 it is about 8.6 GB for one matrix in one layer, and \(P\) is kept for the backward pass. Worse, the softmax, the mask, dropout and the scaling each take a separate trip of \(N^2\) numbers through HBM. Those are elementwise operations, so they are memory bound. <strong>Attention was limited by memory access, not by FLOPs.</strong></p>
+<p>FlashAttention computes exactly the same result without ever writing an \(N \times N\) matrix to HBM.</p>
+<figure>
+<svg viewBox="0 0 680 226" role="img" aria-label="FlashAttention. Q, K, V and O live in HBM. Tiles of Q, K and V are loaded into SRAM, where the scores for that tile are computed, masked and exponentiated, and a running max, sum and output are updated. Only O and one number per row are written back.">
+<rect x="20" y="30" width="200" height="160" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.8"/><text class="t" x="120" y="22" text-anchor="middle">HBM (slow, large)</text>
+<rect x="40" y="60" width="36" height="110" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="t" x="58.0" y="120.0" text-anchor="middle">Q</text>
+<rect x="84" y="60" width="36" height="110" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.5"/><text class="t" x="102.0" y="120.0" text-anchor="middle">K</text>
+<rect x="128" y="60" width="36" height="110" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.5"/><text class="t" x="146.0" y="120.0" text-anchor="middle">V</text>
+<rect x="172" y="60" width="36" height="110" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.5"/><text class="t" x="190.0" y="120.0" text-anchor="middle">O</text>
+<rect x="430" y="30" width="230" height="160" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.8"/><text class="t" x="545" y="22" text-anchor="middle">SRAM (fast, small)</text>
+<rect x="445" y="50" width="60" height="30" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="tm" x="475.0" y="70.0" text-anchor="middle">Q block</text>
+<rect x="515" y="50" width="60" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.4"/><text class="tm" x="545.0" y="70.0" text-anchor="middle">K block</text>
+<rect x="585" y="50" width="60" height="30" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.4"/><text class="tm" x="615.0" y="70.0" text-anchor="middle">V block</text>
+<rect x="445" y="96" width="200" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.4"/><text class="tm" x="545.0" y="116.0" text-anchor="middle">scores for this tile, mask, exp</text>
+<rect x="445" y="140" width="200" height="34" rx="10" style="fill:var(--bg);stroke:var(--ink);stroke-width:1.4"/><text class="tm" x="545.0" y="162.0" text-anchor="middle">running max m, sum ℓ, output õ</text>
+<line class="v sg" x1="222" y1="80" x2="440" y2="65" marker-end="url(#ah-gray)" style="stroke-width:1.6"/>
+<text class="tm" x="330" y="62" text-anchor="middle">load tiles</text>
+<line class="v sg" x1="440" y1="160" x2="222" y2="150" marker-end="url(#ah-gray)" style="stroke-width:1.6"/>
+<text class="tm" x="330" y="172" text-anchor="middle">write O and one number per row</text>
+<text class="tm" x="340" y="214" text-anchor="middle">The N × N score matrix is built one tile at a time inside SRAM and thrown away. It never goes to HBM.</text>
+</svg>
+<figcaption>The win is fusion. A tile of scores is created, masked, exponentiated and multiplied by \(V\) while it is in SRAM, then discarded.</figcaption>
+</figure>
+<p>The key trick is computing the softmax in pieces. For one query, the output is a ratio of two sums.</p>
+\[ o = \frac{\sum_j e^{s_j} v_j}{\sum_j e^{s_j}} \]
+<p>Both sums can be built up block by block, and the division happens once at the end. To avoid overflow, each exponent subtracts a running maximum, and when the maximum changes, the old sums are rescaled by <span class="nw">\(e^{m^{\text{old}} - m^{\text{new}}}\).</span></p>
+<details class="more">
+<summary>The update rule and a worked example</summary>
+<p>For each new block \(\mathcal{B}\) of keys:</p>
+\[ m^{\text{new}} = \max\big(m^{\text{old}},\ \max_{j \in \mathcal{B}} s_j\big) \]
+\[ \ell^{\text{new}} = e^{m^{\text{old}} - m^{\text{new}}}\, \ell^{\text{old}} + \sum_{j \in \mathcal{B}} e^{s_j - m^{\text{new}}} \]
+\[ \tilde o^{\text{new}} = e^{m^{\text{old}} - m^{\text{new}}}\, \tilde o^{\text{old}} + \sum_{j \in \mathcal{B}} e^{s_j - m^{\text{new}}} v_j \]
+<p>At the end, <span class="nw">\(o = \tilde o / \ell\).</span></p>
+<p>Take scores \(s = (0, \ln 2, \ln 3, \ln 4)\) and values <span class="nw">\(v = (10, 20, 30, 40)\).</span> The standard way gives <span class="nw">\(e^s = (1, 2, 3, 4)\),</span> weights (0.1, 0.2, 0.3, 0.4) and <span class="nw">\(o = 30\).</span></p>
+<ol class="steps">
+<li><strong>Block 1</strong> (<span class="nw">\(0, \ln 2\))</span>. <span class="nw">\(m = \ln 2\),</span> <span class="nw">\(e^{s - m} = (0.5, 1)\),</span> <span class="nw">\(\ell = 1.5\),</span> <span class="nw">\(\tilde o = 0.5 \times 10 + 1 \times 20 = 25\).</span></li>
+<li><strong>Block 2</strong> (<span class="nw">\(\ln 3, \ln 4\))</span>. The new max is <span class="nw">\(\ln 4\),</span> so the old sums are scaled by <span class="nw">\(e^{\ln 2 - \ln 4} = 0.5\),</span> giving \(\ell = 0.75\) and <span class="nw">\(\tilde o = 12.5\).</span> The new terms are <span class="nw">\(e^{s - m} = (0.75, 1)\),</span> so \(\ell = 0.75 + 1.75 = 2.5\) and <span class="nw">\(\tilde o = 12.5 + 22.5 + 40 = 75\).</span></li>
+<li><strong>Finish.</strong> <span class="nw">\(o = 75 / 2.5 = 30\).</span> Exact, without ever holding all four scores.</li>
+</ol>
+<p>The forward pass writes only \(O\) and one number per row, <span class="nw">\(L = m + \log \ell\).</span> The backward pass rebuilds any block of \(P\) from <span class="nw">\(Q\),</span> \(K\) and \(L\) as <span class="nw">\(P_{ij} = \exp(S_{ij} - L_i)\),</span> uses it and discards it. This is extra arithmetic for less memory, and still faster, because memory access was the bottleneck.</p>
+</details>
+<div class="tw"><table class="tbl">
+<tr><th></th><th>Standard</th><th>FlashAttention</th></tr>
+<tr><td>Result</td><td>exact</td><td>exact, identical</td></tr>
+<tr><td>FLOPs</td><td>\(O(N^2 d)\)</td><td><span class="nw">\(O(N^2 d)\),</span> slightly more with recomputation</td></tr>
+<tr><td>Extra memory</td><td>\(O(N^2)\)</td><td>\(O(N)\)</td></tr>
+<tr><td>HBM traffic</td><td>several passes of \(N^2\) numbers</td><td>\(Q, K, V\) in and \(O\) out</td></tr>
+</table></div>
+<p>Time is still quadratic. FlashAttention shrinks the constant and removes the quadratic memory. FlashAttention-2 divides by \(\ell\) only once at the end and parallelizes over the sequence too, for about twice the speed of the first version. It is PyTorch's default attention on supported GPUs.</p>
+
+<h2 id="multigpu">More than one GPU</h2>
+<p>There are two different reasons to use more GPUs. One is speed, when the model fits but you want more data per second. The other is fit, when weights, gradients and optimizer state do not fit on one GPU.</p>
+<figure>
+<svg viewBox="0 0 680 242" role="img" aria-label="Data parallel training on three GPUs. Each holds a full model copy and processes its own slice of the batch, computes its own gradient, and an all-reduce averages the gradients so all copies apply the same update.">
+<rect x="40" y="30" width="170" height="40" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="125.0" y="55.0" text-anchor="middle">GPU 0: full model copy</text>
+<rect x="40" y="90" width="170" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.3"/><text class="tm" x="125.0" y="112.0" text-anchor="middle">batch slice 1 of 3</text>
+<line class="v sg" x1="125" y1="124" x2="125" y2="150" marker-end="url(#ah-gray)" style="stroke-width:1.3"/>
+<rect x="40" y="152" width="170" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.3"/><text class="tm" x="125.0" y="172.0" text-anchor="middle">its own gradient</text>
+<rect x="250" y="30" width="170" height="40" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="335.0" y="55.0" text-anchor="middle">GPU 1: full model copy</text>
+<rect x="250" y="90" width="170" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.3"/><text class="tm" x="335.0" y="112.0" text-anchor="middle">batch slice 2 of 3</text>
+<line class="v sg" x1="335" y1="124" x2="335" y2="150" marker-end="url(#ah-gray)" style="stroke-width:1.3"/>
+<rect x="250" y="152" width="170" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.3"/><text class="tm" x="335.0" y="172.0" text-anchor="middle">its own gradient</text>
+<rect x="460" y="30" width="170" height="40" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.5"/><text class="tm" x="545.0" y="55.0" text-anchor="middle">GPU 2: full model copy</text>
+<rect x="460" y="90" width="170" height="34" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.3"/><text class="tm" x="545.0" y="112.0" text-anchor="middle">batch slice 3 of 3</text>
+<line class="v sg" x1="545" y1="124" x2="545" y2="150" marker-end="url(#ah-gray)" style="stroke-width:1.3"/>
+<rect x="460" y="152" width="170" height="30" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.3"/><text class="tm" x="545.0" y="172.0" text-anchor="middle">its own gradient</text>
+<rect x="40" y="200" width="590" height="30" rx="8" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.8"/><text class="tm" x="335" y="219" text-anchor="middle">all-reduce: average the gradients, every GPU applies the same update</text>
+<line class="v so" x1="125" y1="184" x2="125" y2="198" marker-end="url(#ah-orange)" style="stroke-width:1.3"/>
+<line class="v so" x1="335" y1="184" x2="335" y2="198" marker-end="url(#ah-orange)" style="stroke-width:1.3"/>
+<line class="v so" x1="545" y1="184" x2="545" y2="198" marker-end="url(#ah-orange)" style="stroke-width:1.3"/>
+</svg>
+<figcaption>Data parallelism. The averaged gradient is exactly the gradient of one GPU with the whole batch, because the derivative of a sum is the sum of the derivatives.</figcaption>
+</figure>
+<div class="tw"><table class="tbl">
+<tr><th>Strategy</th><th>What is split</th><th>How it works</th></tr>
+<tr><td>DDP</td><td>the batch</td><td>a full model copy per GPU, gradients averaged by all-reduce. Saves no memory.</td></tr>
+<tr><td>FSDP / ZeRO</td><td>where weights, gradients and optimizer state are stored</td><td>each GPU stores \(1/N\) of everything. Before a layer runs, the GPUs all-gather its shards, use it, and drop it. Memory per GPU falls by about <span class="nw">\(N\),</span> at the cost of more communication.</td></tr>
+<tr><td>Tensor parallel</td><td>inside each layer</td><td>each matrix is split across GPUs, which sync within every layer. Needs fast links, so used inside one machine.</td></tr>
+<tr><td>Pipeline parallel</td><td>the layers</td><td>early layers on one GPU, later layers on the next. Little communication, but GPUs idle unless micro-batches are staggered through.</td></tr>
+</table></div>
+<p>Large runs combine all of them. A second GPU is not always faster, though. Each step adds communication, and if the steps are tiny the communication can cost more than the compute it saves.</p>
+<details class="more">
+<summary>Worked example: a second GPU that makes training slower</summary>
+<p>32,000 examples with a per-GPU batch of 32 is 1,000 steps per epoch on 1 GPU and 500 on 2. Each step is only 15 ms of math (a small model), and syncing gradients over PCIe takes 25 ms.</p>
+<ul class="sum">
+<li>1 GPU: \(1{,}000 \times 15\) ms = 15 s per epoch.</li>
+<li>2 GPUs: \(500 \times (15 + 25)\) ms = 20 s per epoch, 33% slower, with the GPUs idle 62.5% of the time.</li>
+</ul>
+<p>The fixes are a bigger per-GPU batch, so each step has enough compute to be worth a sync, or syncing every \(k\) steps. The second one makes the effective batch \(k\) times larger with \(k\) times fewer updates, so it is a different training run, not a free speedup.</p>
+</details>
+<p>Before adding GPUs, the usual single-GPU tricks are mixed precision (bf16), gradient accumulation (several small batches, one update), activation checkpointing (about 30% more compute for far less activation memory), and LoRA or QLoRA.</p>
+
+<h2 id="qa">Questions</h2>
+<details class="qa"><summary>Why do GPUs suit deep learning?</summary><div>
+<p>Networks are mostly large matrix multiplications. In \(C = AB\) every output entry depends only on one row of \(A\) and one column of <span class="nw">\(B\),</span> so all entries can be computed at once. GPUs spend their silicon on thousands of simple multiply-add cores fed by high-bandwidth memory, while CPUs spend it on control logic and caches for fast sequential work.</p>
+</div></details>
+<details class="qa"><summary>Is the transformer's advantage over RNN plus attention only hardware alignment?</summary><div>
+<p>Mostly parallelism. An RNN step needs the previous step, and the nonlinearity stops you unrolling it into one matrix product, so a 1,000-token sequence is 1,000 sequential steps with most cores idle. A transformer processes all positions of a sequence together in training. Attention in every layer, multi-head, also helps. An LSTM with multi-head attention and modern tricks (RNMT+, 2018) matched the transformer on translation, but nobody has trained one at LLM scale, because sequential training is impractical. Linear recurrences (Mamba) can be parallelized with a scan because they drop the nonlinearity in the recurrence.</p>
+</div></details>
+<details class="qa"><summary>Why is decoding memory bound?</summary><div>
+<p>Two things together. The weights are re-read from HBM every token, because the on-chip memory is far too small to keep them. And each weight read does very little math, because with a KV cache there is one new token per sequence per step, so about 1 FLOP per byte against the 156 an A100 needs. For a 7B model that is 7 ms of reading against 0.045 ms of math.</p>
+</div></details>
+<details class="qa"><summary>Does the KV cache solve the memory-bandwidth problem?</summary><div>
+<p>No, it is the other way round. The cache solves a compute problem, turning quadratic recomputation into one token per step. In doing so it makes decoding memory bound, since each step is little arithmetic but a full read of the weights and the cache. The bandwidth problem is attacked by reading less (GQA, MQA, quantized weights and cache) or doing more per read (batching, speculative decoding).</p>
+</div></details>
+<details class="qa"><summary>Why isn't the query cached?</summary><div>
+<p>It never changes either, but it is never needed again. A token's query is used only for its own attention output, computed when it was the newest token. Later tokens read earlier keys and values, never earlier queries.</p>
+</div></details>
+<details class="qa"><summary>Is the KV cache used in training?</summary><div>
+<p>Not in pretraining or SFT. Teacher forcing runs the whole sequence in one parallel pass, so there is nothing to reuse across steps (\(K\) and \(V\) are stored, but as activations for the backward pass). The exception is RL post-training. Generating rollouts is inference inside training, uses a KV cache, and is often the slowest part, which is why RL pipelines use inference engines like vLLM.</p>
+</div></details>
+<details class="qa"><summary>KV cache size for Llama 2 7B at 4k context, batch 16?</summary><div>
+<p>\(2 \times 32 \text{ layers} \times 32 \text{ heads} \times 128 \times 2 \text{ bytes} \approx 0.5\) MB per token. Times 4,096 tokens is 2 GB per sequence, and times 16 is 32 GB, more than the 14 GB of weights. With GQA (8 K/V heads) it would be 8 GB.</p>
+</div></details>
+<details class="qa"><summary>Latency vs throughput when batching?</summary><div>
+<p>If a step takes 1 second because of memory, a batch of 8 gives 8 tokens in that second, so throughput is 8 tokens per second, while each user still waits 1 second per token. Batching multiplies the work per read; it does not make a read faster. Past the ridge point the step becomes compute bound and latency rises.</p>
+</div></details>
+<details class="qa"><summary>Does KV quantization help latency or only throughput?</summary><div>
+<p>Both. Every step reads the cache, so fewer bytes make the step faster even for one user, especially at long context. For one 7B user at 32k on an H100, the time per token drops from about 9 ms (bf16 cache) to about 5.4 ms (int4). At short context the cache is small next to the weights, so the gain is mostly capacity.</p>
+</div></details>
+<details class="qa"><summary>Three different "memory" problems</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Name</th><th>What is wrong</th><th>Fix</th></tr>
+<tr><td>memory-bandwidth bound</td><td>memory cannot feed the cores fast enough</td><td>bigger batch, quantized weights or cache</td></tr>
+<tr><td>under-used GPU</td><td>batch too small to occupy the cores</td><td>bigger batch</td></tr>
+<tr><td>out of memory</td><td>weights, activations and optimizer state do not fit</td><td>bf16, checkpointing, accumulation, LoRA, then FSDP</td></tr>
+</table></div>
+</div></details>
+<details class="qa"><summary>nvidia-smi says 100%. Is the GPU fully used?</summary><div>
+<p>Not necessarily. GPU-Util is the share of time at least one kernel was running. A GPU can show 100% while most cores wait on memory. The honest measure is MFU, the useful model FLOPs per second divided by the peak. Well-optimized LLM training is around 35 to 55%.</p>
+</div></details>
+<details class="qa"><summary>What happens when you double the batch size?</summary><div>
+<p>It depends on two thresholds. Below the size that saturates the GPU, it is nearly free: step time stays flat and throughput doubles. Between that and the critical batch size, cleaner gradients mean about half as many steps, with a retuned learning rate, so wall-clock time drops on more GPUs. Past the critical batch size, extra compute no longer saves steps. Rules of thumb for the learning rate are linear scaling for SGD and square-root scaling for Adam, both with warmup.</p>
+</div></details>
+<details class="qa"><summary>Does DDP give more memory per GPU?</summary><div>
+<p>No. Each GPU still holds the whole model and its optimizer state. DDP gives a larger global batch. For memory, use bf16, checkpointing, accumulation or LoRA, then FSDP or ZeRO.</p>
+</div></details>
+<details class="qa"><summary>Is FlashAttention an approximation? Is it linear time?</summary><div>
+<p>Neither. It computes exact attention, all pairs, and the FLOPs stay quadratic. It makes memory linear and runs several times faster, because attention was bottlenecked by memory traffic. Sparse attention is different: it computes fewer pairs and changes the result.</p>
+</div></details>
+<details class="qa"><summary>Is the FlashAttention win that small tiles are fast to compute?</summary><div>
+<p>No. The tiles must be small to fit in SRAM. The win is fusion. A tile of scores is created, masked, exponentiated and multiplied by \(V\) while in SRAM, then thrown away, so no \(N^2\)-sized data goes through HBM. It actually re-reads \(K\) and \(V\) once per query block, which is still a large net saving. At <span class="nw">\(N = 4096\),</span> <span class="nw">\(d = 64\),</span> standard attention moves about 100M numbers through HBM and FlashAttention about 17M.</p>
+</div></details>
+<details class="qa"><summary>When does attention dominate the FLOPs?</summary><div>
+<p>When the context is longer than about <span class="nw">\(6d\).</span> Per token per layer, the matrix multiplies cost \(24d^2\) and the scores cost <span class="nw">\(4Td\).</span> For \(d = 4096\) the crossover is at about 24,600 tokens.</p>
+</div></details>
+<details class="qa"><summary>How many FLOPs to train an \(N\)-parameter model on \(D\) tokens?</summary><div>
+<p>About <span class="nw">\(6ND\).</span> Two per parameter per token for the forward pass and four for the backward pass.</p>
+</div></details>
+<details class="qa"><summary>How much memory does full fine-tuning of a 7B model need?</summary><div>
+<p>About 16 bytes per parameter with Adam in mixed precision, before activations: 2 for bf16 weights, 2 for gradients, 4 for fp32 master weights and 4 each for the two Adam moments. That is 112 GB for 7B, more than one 80 GB GPU.</p>
+</div></details>
+
+<p>Related: the posts on <a href="../writing/attention.html">attention</a>, <a href="../writing/long-context.html">long context</a> and <a href="../writing/decoding.html">decoding</a>, and the <a href="precision.html">precision note</a>.</p>
+<nav class="notenav"><a href="decoding.html">← Decoding</a><a href="scaling-laws.html">Scaling laws →</a></nav>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

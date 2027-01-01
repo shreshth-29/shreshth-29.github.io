@@ -122,7 +122,7 @@ blockquote.aside{margin:1.2em 0}
 <li><a href="#qa">Questions</a></li>
 <li><a href="#batch">Batches and padding</a></li>
 <li><a href="#llama">GPT-2 versus Llama</a></li>
-<li><a href="#cost">The cost of attention, in brief</a></li>
+<li><a href="#cost">The cost of attention</a></li>
 </ol></nav>
 <h2 id="sqrt">Scaling by √d′</h2>
 <p>If the entries of \(q\) and \(k\) are independent with mean 0 and variance 1, then each product \(q_r k_r\) has variance 1, and the sum of \(d'\) of them has variance <span class="nw">\(d'\).</span> The mean stays 0, so what grows is the <em>spread</em>: scores land around <span class="nw">\(\pm\sqrt{d'}\),</span> about \(\pm 8\) for <span class="nw">\(d' = 64\).</span></p>
@@ -362,21 +362,9 @@ blockquote.aside{margin:1.2em 0}
 <li><strong>Empirical</strong> (Shazeer 2020): GLU variants beat ReLU and GELU MLPs at equal parameters.</li>
 </ol>
 <p><strong>Not more parameters:</strong> \(h \approx (8/3)d\) instead of \(4d\) keeps the count (Llama 2 7B: \(3 \times 4096 \times 11{,}008 \approx 135\)M vs \(2 \times 4096 \times 16{,}384 \approx 134\)M). The gain is the gating, not the activation shape: Swish and GELU are nearly the same curve, and GEGLU works about as well. "Dead units" is a ReLU argument only; GELU has no dead units.</p>
-<h2 id="cost">The cost of attention, in brief</h2>
-<p><strong>FLOPs per layer.</strong> \(QK^\top\) is <span class="nw">\((T \times d')(d' \times T)\),</span> about \(2T^2 d'\) per head; \(AV\) is another <span class="nw">\(2T^2 d'\).</span> Summed over heads (<span class="nw">\(nd' = d\))</span>: about <span class="nw">\(\mathbf{4T^2 d}\).</span> The causal mask can at best halve it if the kernel skips the masked half. The projections (<span class="nw">\(8Td^2\))</span> and MLP (<span class="nw">\(16Td^2\))</span> are about <span class="nw">\(24Td^2\),</span> linear in <span class="nw">\(T\),</span> so attention only dominates when</p>
-\[ 4T^2 d > 24Td^2 \iff T > 6d \]
-<p>which is about 24k tokens for <span class="nw">\(d = 4096\).</span></p>
-<p><strong>Memory.</strong> The naive implementation materializes \(A\) (<span class="nw">\(T \times T\))</span> per head and layer and stores it for the backward pass: at \(T = 32\)k that is about \(10^9\) entries, 2 GB in bf16, per head per layer. FlashAttention computes attention in SRAM tiles, never writes \(A\) to HBM, keeps only each row's max and sum of exponentials (<span class="nw">\(O(T)\))</span>, and recomputes scores in the backward pass. Memory drops to <span class="nw">\(O(T)\);</span> FLOPs stay <span class="nw">\(O(T^2)\),</span> and it is still faster because attention was IO bound.</p>
-<p><strong>Decode.</strong> With a KV cache each new token costs about \(T d\) for attention (one query against \(T\) keys) and is memory bound, so generating \(T\) tokens is still \(O(T^2)\) in total.</p>
-<p><strong>Options for long context</strong>, lead with the option:</p>
-<ol>
-<li>cheaper attention: FlashAttention (memory, IO), sparse or local attention (sliding window in Mistral, local plus global in Gemma, Longformer, BigBird), linear attention or state-space models (Mamba: linear in <span class="nw">\(T\),</span> weaker exact recall);</li>
-<li>smaller KV cache: GQA/MQA, KV quantization, eviction (sink plus recent window);</li>
-<li>make the model work at length: RoPE scaling (PI, NTK, YaRN), staged long-context training (Llama 3: 8k to 128k in six stages), sharper attention against dilution (log-\(n\) scaling);</li>
-<li>or don't need it: RAG.</li>
-</ol>
-
-<p>Related: the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="kv-cache.html">the KV cache</a> and <a href="moe.html">mixture of experts</a>.</p>
+<h2 id="cost">The cost of attention</h2>
+<p>FLOPs, memory, the KV cache and FlashAttention are worked through in the <a href="compute-and-memory.html#attncost">compute and memory note</a>.</p>
+<p>Related: the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="compute-and-memory.html">compute and memory</a> and <a href="moe.html">mixture of experts</a>.</p>
 <nav class="notenav"><a href="../notes.html">← All notes</a><a href="tokenization.html">Tokenization →</a></nav>
 </article>
 </main>

@@ -1,0 +1,629 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+ol.steps{padding-left:1.3em}
+.nw{white-space:nowrap}
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";color:var(--blue);transition:transform .15s}
+details.more[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+ol.steps li{margin-bottom:.45em}
+</style>
+
+
+
+<style>
+.series{color:var(--muted);font-size:15px;margin:-8px 0 26px}
+blockquote.aside{margin:1.2em 0;padding:12px 18px;border-left:3px solid var(--teal);background:var(--soft);border-radius:8px}
+p.aside{padding:12px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px}
+details.more>summary{display:block!important;position:relative;padding-left:22px!important}
+details.more>summary::before{position:absolute;left:2px}
+h4{font-size:17px;margin:1.4em 0 .4em}
+</style>
+<main>
+<article>
+<h1>Tokenization</h1>
+<p class="series">Transformers, built up</p>
+
+<nav class="toc" aria-label="Contents">
+<ol>
+<li><a href="#problem">Text has to become numbers</a></li>
+<li><a href="#unit">Choosing the unit</a></li>
+<li><a href="#bytes">Text as bytes</a></li>
+<li><a href="#pipeline">The pipeline</a></li>
+<li><a href="#pretok">Pre-tokenization</a></li>
+<li><a href="#bpe">Byte pair encoding by hand</a></li>
+<li><a href="#encode">Encoding new text</a></li>
+<li><a href="#embed">From ids to vectors</a></li>
+<li><a href="#vocab">The vocabulary size trade-off</a></li>
+<li><a href="#fertility">Fertility and languages</a></li>
+<li><a href="#failures">Failure modes</a></li>
+<li><a href="#others">WordPiece, Unigram and SentencePiece</a></li>
+</ol>
+</nav>
+
+<h2 id="problem">Text has to become numbers</h2>
+<p>A language model works with vectors. The first layer of every model is an embedding table: a matrix with one row per entry of a fixed vocabulary, and the input picks rows by their index. So before anything else, arbitrary text (any language, code, emoji, typos) has to be turned into a sequence of integers from a fixed, finite set. That step is <strong>tokenization</strong>, and the integers are <strong>token ids</strong>.</p>
+<p>The design question is granularity: how big should one token be?</p>
+
+<h2 id="unit">Choosing the unit</h2>
+<figure>
+<svg viewBox="0 0 680 240" role="img" aria-label="unhappiness split three ways: as one word token, as three subword tokens un, happi, ness, and as eleven character tokens.">
+<text class="t" x="14" y="40" style="font-weight:600">words</text>
+<rect x="110" y="20" width="113" height="30" rx="6" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/>
+<text class="t" x="166.5" y="40.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">unhappiness</text>
+<text class="tm" x="110" y="70">1 token, but the vocabulary must list every word, and a new word is unknown</text>
+<text class="t" x="14" y="116" style="font-weight:600">subwords</text>
+<rect x="110" y="96" width="32" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/>
+<text class="t" x="126.0" y="116.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">un</text>
+<rect x="145" y="96" width="59" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/>
+<text class="t" x="174.5" y="116.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">happi</text>
+<rect x="207" y="96" width="50" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/>
+<text class="t" x="232.0" y="116.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ness</text>
+<text class="tm" x="110" y="146">3 tokens, all reusable in other words</text>
+<text class="t" x="14" y="192" style="font-weight:600">characters</text>
+<rect x="110" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="121.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">u</text>
+<rect x="136" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="147.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">n</text>
+<rect x="162" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="173.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">h</text>
+<rect x="188" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="199.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">a</text>
+<rect x="214" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="225.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">p</text>
+<rect x="240" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="251.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">p</text>
+<rect x="266" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="277.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">i</text>
+<rect x="292" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="303.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">n</text>
+<rect x="318" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="329.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">e</text>
+<rect x="344" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="355.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<rect x="370" y="172" width="23" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/>
+<text class="t" x="381.5" y="192.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="110" y="222">11 tokens, tiny vocabulary, each token means little</text>
+</svg>
+<figcaption>The same word at three granularities.</figcaption>
+</figure>
+<div class="tw"><table class="tbl">
+<tr><th></th><th>Words (coarse)</th><th>Subwords</th><th>Characters (fine)</th></tr>
+<tr><td>Vocabulary</td><td>huge, still misses new words</td><td>a chosen size, 32k to 200k</td><td>tiny</td></tr>
+<tr><td>Unseen words</td><td>fail (UNK)</td><td>split into known pieces</td><td>always fine</td></tr>
+<tr><td>Tokens per text</td><td>fewest</td><td>a few more</td><td>about 4 times more</td></tr>
+<tr><td>Meaning per token</td><td>high</td><td>medium to high</td><td>very low</td></tr>
+</table></div>
+<p>Words give short sequences, but the vocabulary is open-ended: every name, typo and new word is a problem, and rare words appear too seldom to learn good vectors for. Characters cover everything, but sequences get about four times longer. That is expensive: attention grows with the square of the length, every token costs a full forward pass, the context window holds four times less text, and early layers have to spend capacity assembling letters into words.</p>
+<p><strong>Subwords</strong> are the middle ground. Common words are a single token, rare words split into known, reusable pieces ("unhappiness" into un, happi, ness), and nothing is ever unknown. Every modern LLM uses subwords, almost always learned with <strong>byte pair encoding (BPE)</strong> starting from bytes.</p>
+
+<h2 id="bytes">Text as bytes</h2>
+<p>Computers store text as bytes, numbers from 0 to 255. Three layers sit between a character and its bytes:</p>
+<ul class="sum">
+<li><strong>ASCII</strong> (1963): 128 characters, English only, one byte each. "h" is 104, "u" is 117, "g" is 103, so "hug" is stored as 104, 117, 103.</li>
+<li><strong>Unicode</strong>: the catalogue. A number (code point) for every character in every script, about 150,000 of them.</li>
+<li><strong>UTF-8</strong> (1992): how code points are written as bytes, 1 to 4 bytes per character. ASCII characters keep their single byte, so any ASCII file is valid UTF-8.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 680 210" role="img" aria-label="Characters and their UTF-8 bytes: b is one byte, 98; é is two bytes; Hindi ka is three bytes; an emoji is four bytes.">
+<text class="tm" x="20" y="20" style="font-weight:600">character</text><text class="tm" x="220" y="20" style="font-weight:600">Unicode code point</text><text class="tm" x="380" y="20" style="font-weight:600">UTF-8 bytes</text>
+<text class="t" x="20" y="60">b</text><text class="tm" x="220" y="60">U+0062</text>
+<rect x="380" y="42" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="403" y="60" text-anchor="middle" style="font-size:12.5px">98</text>
+<text class="tm" x="436" y="60">1 byte</text>
+<text class="t" x="20" y="100">é</text><text class="tm" x="220" y="100">U+00E9</text>
+<rect x="380" y="82" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="403" y="100" text-anchor="middle" style="font-size:12.5px">195</text>
+<rect x="430" y="82" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="453" y="100" text-anchor="middle" style="font-size:12.5px">169</text>
+<text class="tm" x="486" y="100">2 bytes</text>
+<text class="t" x="20" y="140">क (Hindi "ka")</text><text class="tm" x="220" y="140">U+0915</text>
+<rect x="380" y="122" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="403" y="140" text-anchor="middle" style="font-size:12.5px">224</text>
+<rect x="430" y="122" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="453" y="140" text-anchor="middle" style="font-size:12.5px">164</text>
+<rect x="480" y="122" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="503" y="140" text-anchor="middle" style="font-size:12.5px">149</text>
+<text class="tm" x="536" y="140">3 bytes</text>
+<text class="t" x="20" y="180">😀</text><text class="tm" x="220" y="180">U+1F600</text>
+<rect x="380" y="162" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="403" y="180" text-anchor="middle" style="font-size:12.5px">240</text>
+<rect x="430" y="162" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="453" y="180" text-anchor="middle" style="font-size:12.5px">159</text>
+<rect x="480" y="162" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="503" y="180" text-anchor="middle" style="font-size:12.5px">152</text>
+<rect x="530" y="162" width="46" height="26" rx="5" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.4"/><text class="t" x="553" y="180" text-anchor="middle" style="font-size:12.5px">128</text>
+<text class="tm" x="586" y="180">4 bytes</text>
+</svg>
+<figcaption>English letters are one byte; other scripts take two to four.</figcaption>
+</figure>
+<p>This is why modern tokenizers start from bytes. Any text is a sequence of values from 0 to 255, so 256 base tokens cover everything, with no unknown token, instead of 150,000 Unicode characters. The cost is already visible in the figure: a Hindi character starts as three base tokens where an English letter starts as one. That asymmetry comes back in the <a href="#fertility">fertility section</a>.</p>
+
+<h2 id="pipeline">The pipeline</h2>
+<figure>
+<svg viewBox="0 0 680 150" role="img" aria-label="Pipeline: raw text, normalize, pre-tokenize into chunks, BPE per chunk, ids, add special tokens, embedding lookup. All but the last step belong to the tokenizer.">
+<rect x="8" y="40" width="88" height="56" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="52.0" y="64.0" text-anchor="middle">raw text</text><text class="tm" x="52.0" y="82.0" text-anchor="middle">any string</text>
+<line class="v sk" x1="97" y1="68" x2="103" y2="68" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="104" y="40" width="88" height="56" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="148.0" y="64.0" text-anchor="middle">normalize</text><text class="tm" x="148.0" y="82.0" text-anchor="middle">Unicode</text>
+<line class="v sk" x1="193" y1="68" x2="199" y2="68" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="200" y="40" width="88" height="56" rx="10" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="244.0" y="64.0" text-anchor="middle">pre-tokenize</text><text class="tm" x="244.0" y="82.0" text-anchor="middle">regex</text>
+<line class="v sk" x1="289" y1="68" x2="295" y2="68" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="296" y="40" width="88" height="56" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="340.0" y="64.0" text-anchor="middle">BPE</text><text class="tm" x="340.0" y="82.0" text-anchor="middle">merges</text>
+<line class="v sk" x1="385" y1="68" x2="391" y2="68" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="392" y="40" width="88" height="56" rx="10" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="436.0" y="64.0" text-anchor="middle">ids</text><text class="tm" x="436.0" y="82.0" text-anchor="middle">vocab</text>
+<line class="v sk" x1="481" y1="68" x2="487" y2="68" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="488" y="40" width="88" height="56" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="t" x="532.0" y="64.0" text-anchor="middle">specials</text><text class="tm" x="532.0" y="82.0" text-anchor="middle">BOS, roles</text>
+<line class="v sk" x1="577" y1="68" x2="583" y2="68" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="584" y="40" width="88" height="56" rx="10" style="fill:var(--bg);stroke:var(--orange);stroke-width:1.6"/><text class="t" x="628.0" y="64.0" text-anchor="middle">embed</text><text class="tm" x="628.0" y="82.0" text-anchor="middle">row of E</text>
+<line class="ax" x1="8" y1="118" x2="570" y2="118"/><text class="tm" x="290" y="138" text-anchor="middle">the tokenizer (fixed before training, learned only by counting)</text>
+<line class="ax" x1="584" y1="118" x2="670" y2="118"/><text class="tm" x="627" y="138" text-anchor="middle">the model</text>
+</svg>
+<figcaption>Everything up to the ids is the tokenizer, built once by counting and then frozen. The embedding table belongs to the model and is learned in pretraining.</figcaption>
+</figure>
+<ol class="steps">
+<li><strong>Normalize.</strong> Unicode cleanup so the same visible text gives the same bytes ("é" stored as one code point or as "e" plus a combining accent become one form). Modern LLMs keep case and accents.</li>
+<li><strong>Pre-tokenize.</strong> A regex cuts the text into word-sized chunks.</li>
+<li><strong>BPE per chunk.</strong> Learned merges turn each chunk into tokens.</li>
+<li><strong>Ids.</strong> Each token string is looked up in the vocabulary.</li>
+<li><strong>Special tokens.</strong> Markers like beginning-of-sequence or the chat template's role headers are added.</li>
+<li><strong>Embedding.</strong> Each id selects a row of the model's table <span class="nw">\(E\).</span></li>
+</ol>
+
+<h2 id="pretok">Pre-tokenization</h2>
+<p>Before BPE sees anything, a regex cuts the raw text into chunks: words with their leading space, numbers, punctuation and contraction endings. BPE can only build tokens <em>inside</em> a chunk, never across two.</p>
+<figure>
+<svg viewBox="0 0 680 136" role="img" aria-label="I'm 25 years old! is cut into chunks: I, apostrophe m, space 25, space years, space old, exclamation mark.">
+<text class="t" x="20" y="28" style="font-family:ui-monospace,Menlo,monospace">I'm 25 years old!</text>
+<line class="v sk" x1="200" y1="22" x2="240" y2="22" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="250" y="8" width="31" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="265.5" y="28" text-anchor="middle" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">I</text>
+<text class="tm" x="265.5" y="58" text-anchor="middle" style="font-size:11.5px">letters</text>
+<rect x="287" y="8" width="40" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="307.0" y="28" text-anchor="middle" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">'m</text>
+<text class="tm" x="307.0" y="74" text-anchor="middle" style="font-size:11.5px">contraction</text>
+<rect x="333" y="8" width="49" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="357.5" y="28" text-anchor="middle" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">␣25</text>
+<text class="tm" x="357.5" y="58" text-anchor="middle" style="font-size:11.5px">space + digits</text>
+<rect x="388" y="8" width="76" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="426.0" y="28" text-anchor="middle" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">␣years</text>
+<text class="tm" x="426.0" y="74" text-anchor="middle" style="font-size:11.5px">space + letters</text>
+<rect x="470" y="8" width="58" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="499.0" y="28" text-anchor="middle" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">␣old</text>
+<text class="tm" x="499.0" y="58" text-anchor="middle" style="font-size:11.5px">space + letters</text>
+<rect x="534" y="8" width="31" height="30" rx="6" style="fill:var(--bg);stroke:var(--teal);stroke-width:1.6"/><text class="t" x="549.5" y="28" text-anchor="middle" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">!</text>
+<text class="tm" x="549.5" y="74" text-anchor="middle" style="font-size:11.5px">punctuation</text>
+<text class="tm" x="20" y="104">␣ marks the space. Each space joins the word after it.</text>
+<text class="tm" x="20" y="124">BPE then works inside each chunk and never merges across two chunks.</text>
+</svg>
+<figcaption>Pre-tokenization of one sentence with the GPT-2 rules.</figcaption>
+</figure>
+<p>The GPT-2 regex:</p>
+<pre><code>'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+</code></pre>
+<p>The options are tried left to right at each point and the first match wins: contraction endings, then "optional space plus letters", "optional space plus digits", "optional space plus other symbols", then leftover whitespace. These are design choices written by hand, not learned:</p>
+<ul class="sum">
+<li><strong>Each space joins the word after it.</strong> A mid-sentence word always looks the same ("␣there"). Side effect: "there" at the start of a text and "␣there" are different tokens. Nothing is lost, since joining the chunks gives back the exact text.</li>
+<li><strong>Contraction endings are split off</strong>, so 'm, 's, 're are learned once and work after any word.</li>
+<li><strong>Punctuation is its own chunk</strong>, so "dog" is not learned again as "dog.", "dog!" and "dog,".</li>
+</ul>
+<p>Without this step, BPE would learn "dog." and "dog," as separate tokens, plus cross-word junk like "e␣t" from frequent word endings followed by a space.</p>
+
+<h2 id="bpe">Byte pair encoding by hand</h2>
+<p>BPE builds the vocabulary bottom-up. Start with the base symbols, count every <em>adjacent</em> pair inside the chunks, merge the most frequent pair into a new token, rewrite the corpus, and repeat until the vocabulary reaches its target size.</p>
+<p>Take a tiny corpus whose chunks are hug, hugs, bug, bugs, each seen once. The base tokens are h, u, g, s, b. Three rules: only adjacent pairs count (a token must be a contiguous piece of text, so "h g" in "hug" is not a pair), only pairs inside a chunk count ("s b" between hugs and bug is not a pair), and order matters ("u g" is not "g u").</p>
+<div class="tw"><table class="tbl">
+<tr><th>Pair (round 1)</th><th>Appears in</th><th>Count</th></tr>
+<tr><td>h u</td><td>hug, hugs</td><td class="num">2</td></tr>
+<tr><td>u g</td><td>all four</td><td class="num"><strong>4</strong></td></tr>
+<tr><td>g s</td><td>hugs, bugs</td><td class="num">2</td></tr>
+<tr><td>b u</td><td>bug, bugs</td><td class="num">2</td></tr>
+</table></div>
+<figure>
+<svg viewBox="0 0 680 270" role="img" aria-label="BPE training on hug, hugs, bug, bugs. Round by round the most frequent adjacent pair is merged: u+g, then h+ug, then b+ug, then hug+s and bug+s, until each chunk is one token.">
+<text class="t" x="14" y="36" style="font-weight:600">start</text>
+<rect x="150" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="161.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">h</text>
+<rect x="175" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="186.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">u</text>
+<rect x="200" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="211.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">g</text>
+<rect x="241" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="252.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">h</text>
+<rect x="266" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="277.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">u</text>
+<rect x="291" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="302.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">g</text>
+<rect x="316" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="327.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<rect x="357" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="368.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">b</text>
+<rect x="382" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="393.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">u</text>
+<rect x="407" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="418.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">g</text>
+<rect x="448" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="459.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">b</text>
+<rect x="473" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="484.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">u</text>
+<rect x="498" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="509.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">g</text>
+<rect x="523" y="16" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/>
+<text class="t" x="534.5" y="35.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="556" y="35">—</text>
+<text class="t" x="14" y="82" style="font-weight:600">merge 1: u+g</text>
+<rect x="150" y="62" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="161.5" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">h</text>
+<rect x="175" y="62" width="32" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="191.0" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ug</text>
+<rect x="225" y="62" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="236.5" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">h</text>
+<rect x="250" y="62" width="32" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="266.0" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ug</text>
+<rect x="284" y="62" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="295.5" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<rect x="325" y="62" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="336.5" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">b</text>
+<rect x="350" y="62" width="32" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="366.0" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ug</text>
+<rect x="400" y="62" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="411.5" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">b</text>
+<rect x="425" y="62" width="32" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="441.0" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ug</text>
+<rect x="459" y="62" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="470.5" y="81.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="556" y="81">4 times</text>
+<text class="t" x="14" y="128" style="font-weight:600">merge 2: h+ug</text>
+<rect x="150" y="108" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="170.5" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hug</text>
+<rect x="209" y="108" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="229.5" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hug</text>
+<rect x="252" y="108" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="263.5" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<rect x="293" y="108" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="304.5" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">b</text>
+<rect x="318" y="108" width="32" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="334.0" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ug</text>
+<rect x="368" y="108" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="379.5" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">b</text>
+<rect x="393" y="108" width="32" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="409.0" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ug</text>
+<rect x="427" y="108" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="438.5" y="127.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="556" y="127">tie: first seen</text>
+<text class="t" x="14" y="174" style="font-weight:600">merge 3: b+ug</text>
+<rect x="150" y="154" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="170.5" y="173.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hug</text>
+<rect x="209" y="154" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="229.5" y="173.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hug</text>
+<rect x="252" y="154" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="263.5" y="173.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<rect x="293" y="154" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="313.5" y="173.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">bug</text>
+<rect x="352" y="154" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="372.5" y="173.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">bug</text>
+<rect x="395" y="154" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="406.5" y="173.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="556" y="173">2 times</text>
+<text class="t" x="14" y="220" style="font-weight:600">merges 4, 5</text>
+<rect x="150" y="200" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="170.5" y="219.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hug</text>
+<rect x="209" y="200" width="50" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="234.0" y="219.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hugs</text>
+<rect x="277" y="200" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="297.5" y="219.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">bug</text>
+<rect x="336" y="200" width="50" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="361.0" y="219.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">bugs</text>
+<text class="tm" x="556" y="219">+ s each</text>
+<text class="tm" x="14" y="258">Tokens per chunk: 3, 4, 3, 4 at the start, 1 each at the end.</text>
+</svg>
+<figcaption>Five merges, round by round. After each merge the vocabulary grows by one token (old tokens stay, other words may still need them) and the corpus is rewritten with the new token.</figcaption>
+</figure>
+<p>Ties are broken by a fixed rule, such as the pair seen first. Real corpora count each distinct chunk with its frequency (hug 10 times, pug 5, pun 12), and pair counts are weighted by those frequencies. GPT-2 stopped after 50,000 merges.</p>
+<p>When training ends, the rewritten corpus is thrown away; it was scratch work. The tokenizer keeps two things:</p>
+<ol>
+<li>the <strong>ordered merge list</strong>: (u, g), (h, ug), (b, ug), (hug, s), (bug, s);</li>
+<li>the <strong>vocabulary</strong>, token string to id: the 256 bytes first, then each merge in the order learned, then special tokens.</li>
+</ol>
+<p>An id is only a row number.</p>
+<h3>Why BPE works</h3>
+<ul class="sum">
+<li><strong>It is compression.</strong> BPE was invented as a compression algorithm (Gage, 1994). Frequent strings get their own token, so the vocabulary is spent where text repeats.</li>
+<li><strong>Rare words split into reusable pieces</strong>, and those pieces are seen often, so they are learned well.</li>
+<li><strong>Shorter sequences</strong>: less compute per text and more text per context window.</li>
+<li><strong>No linguistics needed.</strong> Only counting, so it works on any language, code or emoji.</li>
+<li><strong>One knob.</strong> The vocabulary size moves between the character and word extremes.</li>
+</ul>
+<p>Its flaws: frequency is not meaning ("strawberry" may become str, aw, berry), merges are greedy (the best pair at each step, no global optimum), and the tokenizer's training data decides which languages get efficient tokens.</p>
+
+<h2 id="encode">Encoding new text</h2>
+<p>Suppose the vocabulary contains h, ug, hug and hugs. How is "hugs" split? Not by choosing from the vocabulary, but by <strong>replaying the merges in learned order</strong>: split the chunk into bytes, repeatedly apply the adjacent pair with the earliest merge in the list, and stop when no pair in the chunk is in the list.</p>
+<figure>
+<svg viewBox="0 0 680 210" role="img" aria-label="Encoding hugs: start from h u g s, apply merge 1 to get h ug s, merge 2 to get hug s, merge 4 to get hugs.">
+<rect x="30" y="14" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="41.5" y="33.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">h</text>
+<rect x="56" y="14" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="67.5" y="33.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">u</text>
+<rect x="82" y="14" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="93.5" y="33.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">g</text>
+<rect x="108" y="14" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="119.5" y="33.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="260" y="33">merge #1 (u g) applies</text>
+<line class="v sg" x1="50" y1="44" x2="50" y2="56" marker-end="url(#ah-gray)" style="stroke-width:1.2"/>
+<rect x="30" y="58" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="41.5" y="77.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">h</text>
+<rect x="56" y="58" width="32" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="72.0" y="77.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">ug</text>
+<rect x="91" y="58" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="102.5" y="77.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="260" y="77">merge #2 (h ug) applies</text>
+<line class="v sg" x1="50" y1="88" x2="50" y2="100" marker-end="url(#ah-gray)" style="stroke-width:1.2"/>
+<rect x="30" y="102" width="41" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="50.5" y="121.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hug</text>
+<rect x="74" y="102" width="23" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="85.5" y="121.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">s</text>
+<text class="tm" x="260" y="121">merge #4 (hug s) applies</text>
+<line class="v sg" x1="50" y1="132" x2="50" y2="144" marker-end="url(#ah-gray)" style="stroke-width:1.2"/>
+<rect x="30" y="146" width="50" height="28" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="55.0" y="165.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">hugs</text>
+<text class="tm" x="260" y="165">no pair left in the list: done</text>
+<text class="tm" x="30" y="198">Always apply the pair with the earliest merge in the learned list, wherever it sits in the chunk.</text>
+</svg>
+<figcaption>Encoding one chunk. The merge list has tens of thousands of entries; only a few apply to any given chunk.</figcaption>
+</figure>
+<p>Other chunks: hug becomes [hug], ugh becomes [ug, h], shug becomes [s, hug], gush becomes [g, u, s, h]. The same chunk always gives the same tokens, so real tokenizers cache common chunks.</p>
+<details class="more">
+<summary>Greedy longest match is not BPE encoding</summary>
+<p>If we kept only BPE's final vocabulary and tokenized by "take the longest vocabulary entry from the left", would we get the same tokens? No. Characters a, b, c, d; merges in order (1) b+c, (2) bc+d, (3) a+b. Vocabulary: a, b, c, d, bc, bcd, ab.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Method on "abcd"</th><th>Steps</th><th>Result</th></tr>
+<tr><td>BPE</td><td>a b c d, then a bc d, then a bcd (merge 3 no longer applies)</td><td>a | bcd</td></tr>
+<tr><td>greedy longest match</td><td>longest prefix "ab", then "c", then "d"</td><td>ab | c | d</td></tr>
+</table></div>
+<p>BPE works by <em>priority</em> (earliest merge first, wherever it sits); greedy works by <em>position</em> (leftmost first, longest wins). The merge order is information the vocabulary alone does not keep, which is why you must always use the exact tokenizer a model was trained with.</p>
+</details>
+
+<h2 id="embed">From ids to vectors</h2>
+<p>The embedding table \(E\) belongs to the model. The tokenizer only fixes its number of rows: \(E\) is \(V \times d\) (GPT-2: 50,257 by 768; Llama 3 8B: 128,256 by 4096).</p>
+<figure>
+<svg viewBox="0 0 680 172" role="img" aria-label="A one-hot vector with a 1 in position 2, times the embedding table E, picks out row 2 of E.">
+<text class="t" x="20" y="30">token id 2</text>
+<text class="tm" x="20" y="52">as one-hot:</text>
+<rect x="110" y="36" width="28" height="26" rx="4" style="fill:var(--bg);stroke:var(--axis)"/><text class="t" x="124" y="54" text-anchor="middle">0</text>
+<rect x="140" y="36" width="28" height="26" rx="4" style="fill:var(--bg);stroke:var(--axis)"/><text class="t" x="154" y="54" text-anchor="middle">0</text>
+<rect x="170" y="36" width="28" height="26" rx="4" style="fill:var(--orange);stroke:var(--axis)"/><text class="t" x="184" y="54" text-anchor="middle">1</text>
+<rect x="200" y="36" width="28" height="26" rx="4" style="fill:var(--bg);stroke:var(--axis)"/><text class="t" x="214" y="54" text-anchor="middle">0</text>
+<rect x="230" y="36" width="28" height="26" rx="4" style="fill:var(--bg);stroke:var(--axis)"/><text class="t" x="244" y="54" text-anchor="middle">0</text>
+<text class="t" x="286" y="55">×</text>
+<rect x="310" y="16" width="190" height="22" rx="4" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="tm" x="405" y="31" text-anchor="middle">row 0 of E  (d numbers)</text>
+<rect x="310" y="42" width="190" height="22" rx="4" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="tm" x="405" y="57" text-anchor="middle">row 1 of E  (d numbers)</text>
+<rect x="310" y="68" width="190" height="22" rx="4" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="tm" x="405" y="83" text-anchor="middle">row 2 of E  (d numbers)</text>
+<rect x="310" y="94" width="190" height="22" rx="4" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="tm" x="405" y="109" text-anchor="middle">row 3 of E  (d numbers)</text>
+<rect x="310" y="120" width="190" height="22" rx="4" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.2"/><text class="tm" x="405" y="135" text-anchor="middle">row 4 of E  (d numbers)</text>
+<text class="t" x="518" y="55">=</text>
+<rect x="540" y="42" width="130" height="22" rx="4" style="fill:var(--bg);stroke:var(--orange);stroke-width:2"/><text class="tm" x="605" y="57" text-anchor="middle">row 2: the vector</text>
+<text class="tm" x="340" y="160" text-anchor="middle">E has V rows (one per token) and d columns. In code the lookup is just indexing row 2.</text>
+</svg>
+<figcaption>The lookup is a one-hot vector times <span class="nw">\(E\),</span> which is just picking a row.</figcaption>
+</figure>
+<ul class="sum">
+<li><strong>It starts random.</strong> The rows for "hug" and "hugs" begin unrelated and become similar during pretraining because the two appear in similar contexts. BPE never tells the model they are related.</li>
+<li><strong>Only rows that appear get gradients.</strong> A token that is rare in the training data keeps a nearly random row. That is where glitch tokens come from.</li>
+<li>This row is the \(E[t_i]\) in \(h_i = E[t_i] + P[i]\) from the <a href="attention.html#pipeline">attention post</a>.</li>
+</ul>
+<p>At the other end, the <strong>unembedding</strong> \(W_U\) (<span class="nw">\(d \times V\))</span> turns the final hidden state into one score per token. It is a \(V\)-way linear classifier: each column is a template for one token, and the score is how well the hidden state lines up with it. With \(h = (2, 1)\) and templates cat <span class="nw">\((1, 0)\),</span> dog <span class="nw">\((1, 1)\),</span> the <span class="nw">\((-1, 0)\),</span> the scores are 2, 3, −2 and the softmax gives about (0.27, 0.73, 0.005), so "dog" wins.</p>
+<details class="more">
+<summary>Two vectors per token: why embedding and unembedding are usually separate</summary>
+<p>Tying means using the same vector for a token on both sides (<span class="nw">\(W_U = E^\top\))</span>, as GPT-2 did. Most large models keep them separate because they do different jobs.</p>
+<ol>
+<li><strong>Different meanings.</strong> The input vector for "York" should say "a city, comes after New". The output vector for "York" must line up with hidden states of contexts that <em>predict</em> York, ones that just saw "New". Different spaces.</li>
+<li><strong>Tying forces a symmetric shortcut.</strong> The residual stream has a direct path from embedding to unembedding, giving a score \(e_i \cdot u_j\) for token \(j\) after token <span class="nw">\(i\).</span> Tied, that is <span class="nw">\(e_i \cdot e_j = e_j \cdot e_i\),</span> so "York after New" scores the same as "New after York", and \(e_i \cdot e_i\) is large, a bias toward repeating the current token. Layers can fix both, but spend capacity on it.</li>
+<li><strong>Very different gradients.</strong> An input row is updated only when its token appears. An output row is updated at every position, because the softmax pushes down every wrong token. Tied, rare tokens' vectors are shaped mostly by "don't predict me" signals.</li>
+</ol>
+<div class="tw"><table class="tbl">
+<tr><th>Model</th><th>\(V \times d\)</th><th>Share of the model</th><th>Choice</th></tr>
+<tr><td>Llama 3.2 1B</td><td>128k × 2048 ≈ 263M</td><td>about 21%</td><td>tied</td></tr>
+<tr><td>Llama 3 8B</td><td>128k × 4096 ≈ 525M per copy</td><td>about 6.5% per copy</td><td>untied</td></tr>
+<tr><td>70B scale</td><td>128k × 8192 ≈ 1.05B per copy</td><td>about 1.5%</td><td>untied</td></tr>
+</table></div>
+<p>Small models tie to save parameters; large models untie for flexibility.</p>
+</details>
+
+<h2 id="vocab">The vocabulary size trade-off</h2>
+<div class="tw"><table class="tbl">
+<tr><th>Bigger vocabulary</th><th>Smaller vocabulary</th></tr>
+<tr><td>fewer tokens per text: more text fits in the context window</td><td>longer sequences</td></tr>
+<tr><td>less compute per text and fewer decode steps</td><td>more steps</td></tr>
+<tr><td>larger \(E\) and \(W_U\) (\(V \times d\) each)</td><td>smaller tables</td></tr>
+<tr><td>larger softmax at every position</td><td>cheaper output layer</td></tr>
+<tr><td>rare tokens seen less, undertrained rows</td><td>every token well trained</td></tr>
+</table></div>
+<p>GPT-2 used 50k, Llama 2 32k, Llama 3 128k, GPT-4o about 200k. Llama 3's tokenizer uses up to about 15% fewer tokens than Llama 2's for the same English text, and much fewer for other languages. Its embedding table is about 525M parameters: a real share of 8B, small for 70B. So big vocabularies pay off more for big models.</p>
+<details class="more">
+<summary>Worked example: doubling the vocabulary from 64k to 128k (<span class="nw">\(d = 4096\),</span> untied)</summary>
+<ol>
+<li><strong>Parameters.</strong> Each of \(E\) and \(W_U\) grows by \(64{,}000 \times 4096 \approx 262\)M, about 524M in total: about 6.5% of an 8B model, about half of a 1B model.</li>
+<li><strong>Tokens per document drop, but modestly.</strong> The extra 64k tokens are the least frequent merges (the common ones were already in the first 64k), so each saves tokens only on rare occurrences.</li>
+<li><strong>Compute per document is mixed.</strong> Fewer tokens saves on everything per token. But the output layer grows: about \(2 \times 4096 \times 64\text{k} \approx 0.5\) GFLOPs per token becomes about 1 GFLOP, against about 16 GFLOPs per token for an 8B model. The training logits tensor (batch × length × <span class="nw">\(V\))</span> doubles. Net: about a wash for big models, possibly a cost for small ones.</li>
+<li><strong>Rare words</strong> get shorter but undertrained tokens. It pays off only with enough data.</li>
+</ol>
+</details>
+
+<h2 id="fertility">Fertility and languages</h2>
+<p><strong>Fertility</strong> is the average number of tokens per word. On GPT-style tokenizers it is about 1.3 for English and 3 to 10 for many other languages. The chain behind that:</p>
+<ol class="steps">
+<li><strong>Merges are learned from frequency.</strong> If the tokenizer's corpus is mostly English, the frequent pairs are English pairs: "the", "ing", "tion" and whole common words become single tokens.</li>
+<li><strong>Other scripts get few merges.</strong> A pair of Devanagari characters is rare in that corpus, so it rarely wins a merge before the fixed vocabulary runs out.</li>
+<li><strong>Byte-level BPE makes it worse.</strong> An English letter is 1 byte but a Devanagari character is 3, so unmerged Hindi falls back to up to 3 tokens per character.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 680 198" role="img" aria-label="hello is 5 bytes and usually one token. namaste in Devanagari is 6 characters and 18 bytes, and can take up to 18 tokens when few Hindi merges were learned.">
+<text class="tm" x="20" y="22" style="font-weight:600">word</text><text class="tm" x="170" y="22" style="font-weight:600">UTF-8 bytes</text>
+<text class="t" x="20" y="58" style="font-size:16px">hello</text><text class="tm" x="20" y="78">English, 5 letters</text>
+<rect x="170" y="42" width="22" height="22" rx="3" style="fill:var(--blue);opacity:.75"/>
+<rect x="196" y="42" width="22" height="22" rx="3" style="fill:var(--blue);opacity:.75"/>
+<rect x="222" y="42" width="22" height="22" rx="3" style="fill:var(--blue);opacity:.75"/>
+<rect x="248" y="42" width="22" height="22" rx="3" style="fill:var(--blue);opacity:.75"/>
+<rect x="274" y="42" width="22" height="22" rx="3" style="fill:var(--blue);opacity:.75"/>
+<text class="tm" x="170" y="84">usually 1 token: "hello" is a learned merge</text>
+<text class="t" x="20" y="128" style="font-size:16px">नमस्ते</text><text class="tm" x="20" y="148">Hindi, 6 characters</text>
+<rect x="170" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="196" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="222" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="248" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="274" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="300" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="326" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="352" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="378" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="404" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="430" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="456" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="482" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="508" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="534" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="560" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="586" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<rect x="612" y="112" width="22" height="22" rx="3" style="fill:var(--orange);opacity:.75"/>
+<text class="tm" x="170" y="154">few merges learned for Devanagari: up to 18 tokens in the worst case</text>
+<text class="tm" x="20" y="186">Same greeting, very different token counts. Real tokenizers have some Hindi merges, but the gap stays large.</text>
+</svg>
+<figcaption>Petrov et al. (2023) measured up to about 15 times more tokens for the same content across languages.</figcaption>
+</figure>
+<p>High fertility costs money (APIs charge per token), context (a 128k window holds several times less Hindi), speed (one decode step per token) and quality (meaning assembled from many fragments). Fixes: train the tokenizer on a balanced multilingual corpus, use a larger vocabulary (Gemma uses 256k partly for multilingual coverage), or extend an existing tokenizer with new tokens and continued pretraining. The tokenizer is only half of it, though: a balanced tokenizer can still sit on English-heavy pretraining data, and the two problems compound. Unequal cost and quality across languages is also a fairness issue.</p>
+
+<h2 id="failures">Failure modes</h2>
+<p>One framing covers most of them: <strong>the model sees ids, not characters</strong>, so anything that needs character-level detail is harder.</p>
+<figure>
+<svg viewBox="0 0 680 88" role="img" aria-label="strawberry becomes tokens str, aw, berry, then three ids. The model never sees the letters.">
+<text class="t" x="20" y="34" style="font-family:ui-monospace,Menlo,monospace">strawberry</text>
+<line class="v sk" x1="130" y1="28" x2="170" y2="28" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="180" y="12" width="41" height="30" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="200.5" y="32.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">str</text>
+<rect x="225" y="12" width="32" height="30" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="241.0" y="32.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">aw</text>
+<rect x="261" y="12" width="59" height="30" rx="6" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/>
+<text class="t" x="290.5" y="32.0" text-anchor="middle" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px">berry</text>
+<line class="v sk" x1="332" y1="28" x2="368" y2="28" marker-end="url(#ah-ink)" style="stroke-width:1.8"/>
+<rect x="378" y="12" width="66" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="411" y="32" text-anchor="middle">496</text>
+<rect x="450" y="12" width="66" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="483" y="32" text-anchor="middle">675</text>
+<rect x="522" y="12" width="66" height="30" rx="6" style="fill:var(--bg);stroke:var(--blue);stroke-width:1.6"/><text class="t" x="555" y="32" text-anchor="middle">15717</text>
+<text class="tm" x="20" y="74">The model receives three ids (made-up numbers). The letters are not in its input.</text>
+</svg>
+<figcaption>Why "how many r's are in strawberry" was hard for early chat models.</figcaption>
+</figure>
+<ol>
+<li><strong>Spelling and counting letters.</strong> The letters are not in the input.</li>
+<li><strong>Arithmetic.</strong> Without rules, BPE merges frequent numbers ("2024", "1999") into single tokens while rare numbers split oddly, so the same digits look different in different numbers. Fixes: split every digit (Llama 1 and 2) or use chunks of at most three digits (GPT-4, Llama 3). Chunks run left to right, so 12345 becomes [123, 45], which does not line up with place value; Singh and Strouse (2024) found right-to-left chunking ([12, 345]) improved arithmetic.</li>
+<li><strong>Leading spaces.</strong> "␣Hello" and "Hello" are different ids. A prompt that ends in a space forces an unusual split, because the next word would normally carry that space.</li>
+<li><strong>Glitch tokens.</strong> "SolidGoldMagikarp" was common in the tokenizer's data but almost absent from the model's training data, so its embedding row was barely trained, and prompting with it produced bizarre output.</li>
+<li><strong>Code whitespace.</strong> GPT-2 spent one token per space, so indented code wasted tokens. GPT-4's tokenizer merges runs of whitespace.</li>
+</ol>
+
+<h2 id="others">WordPiece, Unigram and SentencePiece</h2>
+<div class="tw"><table class="tbl">
+<tr><th></th><th>BPE</th><th>WordPiece</th><th>Unigram</th></tr>
+<tr><td>Direction</td><td>starts small, merges</td><td>starts small, merges</td><td>starts large, prunes</td></tr>
+<tr><td>Decision rule</td><td>most frequent pair</td><td>pair count over the product of the parts' counts</td><td>drop the piece whose removal costs the least likelihood</td></tr>
+<tr><td>Stored</td><td>ordered merge list</td><td>final vocabulary only</td><td>vocabulary with probabilities</td></tr>
+<tr><td>Encoding</td><td>replay merges</td><td>greedy longest match</td><td>most probable split (Viterbi)</td></tr>
+<tr><td>Unknown character</td><td>never (byte-level)</td><td>whole word becomes [UNK]</td><td>byte fallback in SentencePiece</td></tr>
+<tr><td>Used by</td><td>GPT, Llama, Gemma, Qwen</td><td>BERT</td><td>T5, ALBERT</td></tr>
+</table></div>
+<p><strong>SentencePiece</strong> is a library, not an algorithm: it runs BPE or Unigram on raw text, with the space as an ordinary symbol ("▁Hello"), so it works for languages without spaces and decodes losslessly.</p>
+<details class="more">
+<summary>WordPiece in detail: the scoring rule as a likelihood ratio</summary>
+<p>WordPiece marks every non-initial piece with "##" (hug becomes h, ##u, ##g) and merges the pair with the highest</p>
+\[ \text{score}(a, b) = \frac{\text{count}(ab)}{\text{count}(a)\,\text{count}(b)} \]
+<p>The top is how often the pieces sit together (all BPE uses). The bottom is large when the pieces are common on their own. So the score asks: when I see these pieces, are they usually together?</p>
+<p>On the corpus hug ×10, pug ×5, pun ×12, bun ×4, hugs ×5, every pair containing ##u scores about 0.028, because ##u appears 36 times and sits in the denominator. The pair (##g, ##s) scores \(5/(20 \times 5) = 0.05\) and wins, since ##s never appears without ##g. BPE would have merged (##u, ##g), the most frequent pair.</p>
+<p>Under a model where each piece has probability count over total, the score is exactly how much more likely one occurrence of the pair becomes when the two pieces are treated as one:</p>
+\[ \frac{P(ab)}{P(a)\,P(b)} = N \cdot \frac{\text{count}(ab)}{\text{count}(a)\,\text{count}(b)} \]
+<p>\(N\) is the same for every pair, so ranking by the ratio is ranking by the score. Its log is pointwise mutual information: how many times more often than chance the pieces appear together. To encode a new word, WordPiece takes the longest vocabulary piece from the left, repeatedly; if some part matches nothing, the whole word becomes [UNK].</p>
+</details>
+<details class="more">
+<summary>Unigram in detail: start large and prune</summary>
+<p>Every piece has a probability, pieces are independent, and a split's probability is the product of its pieces' probabilities. With candidate pieces and counts out of 210 (hug 15, hu 15, ug 20, h 15, u 36, g 20, …), the splits of "hug" score:</p>
+\[ \text{h, u, g: } \tfrac{15}{210}\cdot\tfrac{36}{210}\cdot\tfrac{20}{210} = 0.0012 \]
+\[ \text{hu, g: } 0.0068 \]
+\[ \text{h, ug: } 0.0068 \]
+\[ \text{hug: } \tfrac{15}{210} = 0.071 \]
+<p>Every extra piece multiplies in a number below 1, so splits with fewer pieces tend to win. For long words the best split is found with Viterbi. The loss is the negative log-likelihood of the corpus under the best splits. Then each piece is valued by how much the loss rises without it: deleting "hug" makes the word hug about 10.5 times less likely (loss up by <span class="nw">\(10 \times \ln 10.5 = 23.5\))</span>, while deleting "pu" costs nothing, since pug can still be p, ug. Remove the 10 to 20% of pieces you would miss least, re-estimate, and repeat until the target size. Because every split has a probability, Unigram can also <em>sample</em> splits during training (subword regularization).</p>
+</details>
+<p>BPE won for LLMs because byte-level BPE never has an unknown token, it decodes back to the exact text (spaces, case, indentation), which a model that writes needs, and merging the most frequent pair is the most direct way to compress. There is no strong evidence that it gives better quality at the same vocabulary size. Tokenizer-free byte models (the Byte Latent Transformer, 2024) are an active research direction but not yet used in frontier models.</p>
+
+<h2 id="next">Further reading</h2>
+<ul class="sum">
+<li>The <a href="../notes/tokenization.html">tokenization note</a>: special tokens and chat templates, attention sinks, left padding, loss masking in SFT, extending a tokenizer, and interview questions.</li>
+<li>Next in the series: <a href="attention.html">Attention and the decoder-only transformer</a>.</li>
+<li><a href="https://arxiv.org/abs/1508.07909">Sennrich, Haddow and Birch, "Neural Machine Translation of Rare Words with Subword Units," 2016</a> (BPE for NLP).</li>
+<li><a href="https://arxiv.org/abs/2305.15425">Petrov et al., "Language Model Tokenizers Introduce Unfairness Between Languages," 2023.</a></li>
+<li><a href="https://arxiv.org/abs/2402.14903">Singh and Strouse, "Tokenization counts: the impact of tokenization on arithmetic in frontier LLMs," 2024.</a></li>
+<li><a href="https://arxiv.org/abs/1808.06226">Kudo and Richardson, "SentencePiece," 2018.</a></li>
+</ul>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+
