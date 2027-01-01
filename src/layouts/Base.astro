@@ -7,6 +7,11 @@ const ld = jsonld ?? { '@context': 'https://schema.org', ...person };
 const links = [
   ['Writing', 'writing.html'], ['Projects', 'projects.html'], ['Notes', 'notes.html'], ['Papers', 'papers.html'], ['About', 'about.html'],
 ];
+
+const pageUrl = 'https://shreshth-29.github.io' + Astro.url.pathname;
+const issueTitle = 'Feedback on ' + title.split(' · ')[0];
+const issueBody = `Page: ${pageUrl}\n\nWhere did you get lost, or what looks wrong? Quote the sentence or name the section.\n\n\nWhat would have helped?\n`;
+const feedbackHref = 'https://github.com/shreshth-29/shreshth-29.github.io/issues/new?labels=feedback&title=' + encodeURIComponent(issueTitle) + '&body=' + encodeURIComponent(issueBody);
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -53,6 +58,9 @@ header .links a:hover,header .links a[aria-current]{color:var(--ink)}
 .list .tag{display:inline-block;margin-top:6px;font-size:13px;color:var(--muted)}
 footer.site{max-width:760px;margin:0 auto;padding:0 22px 40px;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.feedback{max-width:720px;margin:10px auto 60px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;font-size:15px;line-height:1.55;color:var(--muted)}
+.feedback p{margin:0}.feedback strong{color:var(--ink)}
+@media (max-width:760px){.feedback{margin:10px 16px 48px}}
 </style>
 </head>
 <body>
@@ -65,5 +73,10 @@ footer.site{max-width:760px;margin:0 auto;padding:0 22px 40px;font-size:13px;col
 </header>
 )}
 <slot />
+{ogType === 'article' && (
+<aside class="feedback" aria-label="Feedback">
+<p><strong>Got lost somewhere, or spotted a mistake?</strong> Tell me where. It helps me make these pages clearer. <a href={feedbackHref} target="_blank" rel="noopener">Leave a note on GitHub</a>, or <a href="mailto:sm6167@columbia.edu?subject=Feedback">email me</a>.</p>
+</aside>
+)}
 </body>
 </html>

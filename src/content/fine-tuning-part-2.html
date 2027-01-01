@@ -264,7 +264,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ \frac{\partial L}{\partial B} = G A^\top, \qquad \frac{\partial L}{\partial A} = B^\top G \]
 <p>and the change to the layer after one small step is</p>
 \[ \Delta B \, A + B \, \Delta A = -\eta \big( G A^\top A + B B^\top G \big) \]
-<p>\(A^\top A\) projects onto the input directions \(A\) reads, and \(BB^\top\) onto the output directions \(B\) writes. So <strong>a LoRA step is the full gradient projected onto the directions the adapter reads and writes</strong>. Anything outside both is thrown away this step. Over training, \(A\) and \(B\) rotate toward the directions where the gradient is consistently large. LoRA learns which \(r\) directions matter.</p>
+<p>\(A^\top A\) projects onto the input directions \(A\) reads, and \(BB^\top\) onto the output directions \(B\) writes. So a LoRA step is a sum of two pieces. The first is what the full gradient wants for inputs along \(A\)'s directions, and it can be written in any output direction. The second is the part of the full gradient that lands on \(B\)'s output directions, for any input. Only the part outside both is thrown away this step, meaning changes from inputs \(A\) does not read to outputs \(B\) does not write. At the start <span class="nw">\(B = 0\),</span> so only the first piece is there. Over training, \(A\) and \(B\) rotate toward the directions where the gradient is consistently large. LoRA learns which \(r\) directions matter.</p>
 <details class="more">
 <summary>Worked step with 2 × 2 numbers</summary>
 <p>Take <span class="nw">\(r = 1\),</span> <span class="nw">\(A = (1, 0)\),</span> <span class="nw">\(B = (0, 0)^\top\),</span> <span class="nw">\(x = (2, 1)\),</span> \(\delta = (1, -1)\) and <span class="nw">\(\eta = 0.1\).</span></p>

@@ -108,7 +108,7 @@ blockquote.aside{margin:1.2em 0}
 <main>
 <article>
 <h1>Fine-tuning: notes</h1>
-<p>Interview reference for fine-tuning. The ideas are built up in <a href="../writing/fine-tuning-part-1.html">Fine-tuning, Part 1</a> and <a href="../writing/fine-tuning-part-2.html">Part 2</a>. This page is questions with click-to-open answers, worked cases and common problems.</p>
+<p>Reference notes for fine-tuning. The ideas are built up in <a href="../writing/fine-tuning-part-1.html">Fine-tuning, Part 1</a> and <a href="../writing/fine-tuning-part-2.html">Part 2</a>. This page is questions with click-to-open answers, worked cases and common problems.</p>
 <nav class="toc" aria-label="Contents"><ol>
 <li><a href="#choosing-an-approach">Choosing an approach</a></li>
 <li><a href="#sft">SFT</a></li>
@@ -719,7 +719,7 @@ blockquote.aside{margin:1.2em 0}
 <tr class="odd">
 <td>How</td>
 <td>replace the LM head with a linear head on the last token’s hidden state, a softmax over classes or one scalar</td>
-<td>the model outputs label tokens (“unsafe. S3”), optionally with a rationale, and the policy can be written in the prompt (as in Llama Guard)</td>
+<td>the model outputs label tokens (“unsafe, S3”), optionally with a rationale, and the policy can be written in the prompt (as in Llama Guard)</td>
 </tr>
 <tr class="even">
 <td>Speed</td>

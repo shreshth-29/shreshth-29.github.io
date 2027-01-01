@@ -220,7 +220,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <h2 id="jspace">J-space</h2>
 <p>There are over 100,000 J-lens vectors at each layer, in a space of a few thousand dimensions, so they span the whole space and every \(h\) lies in their span. A definition based on the span would say nothing. Instead, the paper defines J-space as the set of points that can be built from only a few J-lens vectors with positive weights,</p>
 \[ \text{J-space} = \Big\{ \sum_{i=1}^{k} c_i\, v_{w_i} \;:\; c_i \ge 0, \;\; k \le 25 \Big\}, \qquad h = \underbrace{\sum_{i} c_i\, v_{w_i}}_{\text{J-space component}} + \text{remainder}, \]
-<p>where \(v_{w_i}\) is the J-lens vector for word <span class="nw">\(w_i\).</span> These are the same two restrictions an SAE puts on its code. Sparse and non-negative. The J-space component of a cell is found by sparse fitting, choosing the J-lens vector that explains the most of <span class="nw">\(h\),</span> then the next, refitting the weights each time. The output is a short list of words with weights, such as</p>
+<p>where \(v_{w_i}\) is the J-lens vector for word <span class="nw">\(w_i\).</span> These are the same two restrictions an SAE puts on its code, that it is sparse and non-negative. The J-space component of a cell is found by sparse fitting, choosing the J-lens vector that explains the most of <span class="nw">\(h\),</span> then the next, refitting the weights each time. The output is a short list of words with weights, such as</p>
 \[ h \;\approx\; 4.1\, v_{\text{spider}} + 2.0\, v_{\text{legs}} + 1.2\, v_{\text{web}} + 0.9\, v_{\text{eight}} + \text{remainder} \]
 <p>(illustrative weights), read as "at this cell the model has spider, legs, web and eight in mind, spider most strongly". The limit of about 25 was measured rather than chosen. The number of meaningfully active J-lens vectors is near zero in early layers and levels off at about 25 through the middle of the model. The J-space component never accounts for more than about a tenth of the variance of <span class="nw">\(h\).</span></p>
 
@@ -352,14 +352,14 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="references">References</h2>
 <ol class="refs">
-<li id="ref-1"><a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens">nostalgebraist, "interpreting GPT. The logit lens," LessWrong, 2020.</a></li>
+<li id="ref-1"><a href="https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens">nostalgebraist, "interpreting GPT: the logit lens," LessWrong, 2020.</a></li>
 <li id="ref-2"><a href="https://arxiv.org/abs/2303.08112">Belrose et al., "Eliciting Latent Predictions from Transformers with the Tuned Lens," 2023.</a></li>
 <li id="ref-3"><a href="https://transformer-circuits.pub/2026/workspace/index.html">Anthropic, "Verbalizable Representations Form a Global Workspace in Language Models," Transformer Circuits Thread, July 2026.</a></li>
 <li id="ref-4"><a href="https://www.anthropic.com/research/global-workspace">Anthropic, "A global workspace in language models," July 2026.</a></li>
 <li id="ref-5">Weiskrantz, Warrington, Sanders and Marshall, "Visual capacity in the hemianopic field following a restricted occipital ablation," Brain, 1974.</li>
 <li id="ref-6"><a href="https://doi.org/10.1017/S0140525X00038188">Block, "On a confusion about a function of consciousness," Behavioral and Brain Sciences, 1995.</a></li>
 <li id="ref-7">Baars, "A Cognitive Theory of Consciousness," Cambridge University Press, 1988.</li>
-<li id="ref-8"><a href="https://doi.org/10.1016/S0010-0277(00)00123-2">Dehaene and Naccache, "Towards a cognitive neuroscience of consciousness. Basic evidence and a workspace framework," Cognition, 2001.</a></li>
+<li id="ref-8"><a href="https://doi.org/10.1016/S0010-0277(00)00123-2">Dehaene and Naccache, "Towards a cognitive neuroscience of consciousness: Basic evidence and a workspace framework," Cognition, 2001.</a></li>
 <li id="ref-9"><a href="https://www.neuronpedia.org/jlens">Neuronpedia, J-lens readouts for open models.</a></li>
 </ol>
 </article>

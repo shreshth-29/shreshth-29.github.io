@@ -218,7 +218,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <ol class="steps">
 <li><strong>Split the text into tokens.</strong> A token is the basic unit the model reads. For now, think of it as a word. In practice it is often a piece of a word ("unbelievable" might be "un", "believ", "able"), and the <a href="tokenization.html">tokenization post</a>, next in the series, has the details. A sentence becomes a list of token ids, <span class="nw">\(t_1, t_2, \dots, t_T\).</span></li>
 <li><strong>Turn each token into a vector.</strong> As usual in neural networks, the model works with vectors, not symbols. It keeps a learned table \(E\) with one row per token in the vocabulary, and token \(t_i\) becomes the row <span class="nw">\(E[t_i]\),</span> a vector of \(d\) numbers. Training moves these vectors so that tokens used in similar ways end up near each other.</li>
-<li><strong>Add position.</strong> The next step treats the vectors as a set. Nothing in it knows which came first. But order matters, "dog bites man" and "man bites dog" contain the same words. So each position \(i\) gets its own vector <span class="nw">\(P[i]\),</span> added to the token's vector. <span class="nw">\(h_i = E[t_i] + P[i]\).</span> The original transformer used fixed sine and cosine waves of different frequencies for <span class="nw">\(P\),</span> so every position gets a distinct pattern. Modern models rotate vectors instead (RoPE). The <a href="position-encoding.html">position encoding post</a> builds both up, and the next post in the series covers tokenization.</li>
+<li><strong>Add position.</strong> The next step treats the vectors as a set. Nothing in it knows which came first. But order matters, "dog bites man" and "man bites dog" contain the same words. So each position \(i\) gets its own vector <span class="nw">\(P[i]\),</span> added to the token's vector. <span class="nw">\(h_i = E[t_i] + P[i]\).</span> The original transformer used fixed sine and cosine waves of different frequencies for <span class="nw">\(P\),</span> so every position gets a distinct pattern. Modern models rotate vectors instead (RoPE). The <a href="position-encoding.html">position encoding post</a> builds up both.</li>
 <li><strong>Apply the model.</strong> A learned function takes all \(T\) vectors and returns \(T\) new vectors of the same size. This is the box.</li>
 <li><strong>Unembed.</strong> The output vector at the last position is multiplied by a matrix \(W_U\) (<span class="nw">\(d \times V\))</span>, giving one score per vocabulary word, and a softmax turns the scores into probabilities. Picking the next token from these probabilities, and then repeating, is covered in the <a href="decoding.html">decoding post</a>.</li>
 </ol>
@@ -445,9 +445,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h3>A translator by hand</h3>
 <blockquote class="aside"><em>"My language model tells me the next word should be an adjective. Find me an adjective in the input."</em></blockquote>
-<p>If you were programming a translator by hand, you would.</p>
+<p>If you were programming a translator by hand, you would do three things.</p>
 <ol>
-<li><strong>Find</strong> the input word that is most likely an adjective (the scores and softmax. The attention function),</li>
+<li><strong>Find</strong> the input word that is most likely an adjective (the scores and softmax, which is the attention function),</li>
 <li><strong>look up</strong> that word (the weighted average of values),</li>
 <li><strong>translate</strong> it, e.g. with a dictionary (the output projection, and later the MLP).</li>
 </ol>
@@ -896,9 +896,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Row \(i\) is the distribution over the next token, token <span class="nw">\(i+1\),</span> given tokens 1 to <span class="nw">\(i\).</span> It is not about token \(i\) itself, which is the input and already known. Example with vocabulary (the, cat, sat, mat) and input "the cat sat".</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>The</th><th>cat</th><th>sat</th><th>mat</th></tr>
-<tr><td>row 1 (seen. The)</td><td class="num">0.05</td><td class="num">0.50</td><td class="num">0.05</td><td class="num">0.40</td></tr>
-<tr><td>row 2 (seen. The cat)</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0.85</td><td class="num">0.05</td></tr>
-<tr><td>row 3 (seen. The cat sat)</td><td class="num">0.60</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0.30</td></tr>
+<tr><td>row 1 (seen, the)</td><td class="num">0.05</td><td class="num">0.50</td><td class="num">0.05</td><td class="num">0.40</td></tr>
+<tr><td>row 2 (seen, the cat)</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0.85</td><td class="num">0.05</td></tr>
+<tr><td>row 3 (seen, the cat sat)</td><td class="num">0.60</td><td class="num">0.05</td><td class="num">0.05</td><td class="num">0.30</td></tr>
 </table></div>
 
 <h3>One sentence, many training examples</h3>

@@ -32,6 +32,9 @@ const pinnedWriting = [
 ---
 <Base title="Shreshth Mehrotra · ML research and writing" description="Shreshth Mehrotra, MS CS (Machine Learning) at Columbia. Visual, intuitive explanations of deep learning: LoRA, SVD, optimizers like Muon, transformers, world models and alignment." nav={false}>
 <style>
+.hero p.cred{font-size:16px;line-height:1.6;max-width:640px;margin-top:10px}
+.hero p.cred a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+
 .home{position:relative;min-height:100vh;overflow:hidden;background-color:light-dark(#F5F6F8,#111317);background-image:radial-gradient(light-dark(#D9DCE3,#262A31) 1px,transparent 1px);background-size:22px 22px}
 .field{position:absolute;top:-40px;right:-120px;pointer-events:none;opacity:.55}
 .wrap{position:relative;max-width:760px;margin:0 auto;padding:96px 24px 56px;display:flex;flex-direction:column;gap:64px}
@@ -63,6 +66,7 @@ const pinnedWriting = [
 <section class="hero">
 <h1>Hi, I'm Shreshth.</h1>
 <p>MS CS at Columbia. I work on how models learn and change, and I write about making deep learning less mysterious.</p>
+<p class="cred">Researcher at Columbia's <a href="https://www.creativemachineslab.com/">Creative Machines Lab</a> with Prof. Hod Lipson. Before that, two years as a data scientist at Mastercard's AI Garage, working on LLM fairness, RAG and graph models. First-author paper at <a href="papers.html">ACM ICAIF 2025</a> and two patents filed.</p>
 <div class="btns">
 {links.map(l => <a href={l.href}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={l.icon} />{l.label}</a>)}
 </div>

@@ -108,7 +108,7 @@ blockquote.aside{margin:1.2em 0}
 <main>
 <article>
 <h1>Attention and the decoder: notes</h1>
-<p>Reference and interview notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here. Notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
+<p>Reference notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here. Notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
 <details class="more">
 <summary>Notation and shapes (open if a symbol is unclear)</summary>
 <div class="tw"><table class="tbl">
@@ -353,7 +353,7 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>Pre-norm</td><td>post-norm</td><td><span class="nw">\(x + F(\mathrm{Norm}(x))\).</span> The residual stream is a clean identity path, so gradients reach every layer. Post-norm puts a norm on the main path, gradients are badly scaled at init (Xiong et al. 2020), needs warmup, unstable when deep</td></tr>
 <tr><td>SwiGLU</td><td>GELU (ReLU in 2017) MLP</td><td>gated MLP, better quality at equal parameters</td></tr>
 <tr><td>RoPE</td><td>sinusoidal, learned absolute</td><td>scores depend on content and offset, content not distorted, applied to \(q, k\) in every layer (see the <a href="position-encoding.html">position encoding note</a>)</td></tr>
-<tr><td>GQA</td><td>multi-head K/V</td><td>groups of query heads share K/V (Llama 3 8B. 32 query, 8 KV heads), cache 4 times smaller, near-MHA quality</td></tr>
+<tr><td>GQA</td><td>multi-head K/V</td><td>groups of query heads share K/V (Llama 3 8B, 32 query, 8 KV heads), cache 4 times smaller, near-MHA quality</td></tr>
 </table></div>
 <p><strong>RMSNorm, numbers.</strong> <span class="nw">\(x = (2, 4, 4, 6)\).</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> For RMSNorm.</p>
 \[ \text{RMS} = \sqrt{(4 + 16 + 16 + 36)/4} = \sqrt{18} = 4.24 \]

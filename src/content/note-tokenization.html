@@ -108,7 +108,7 @@ blockquote.aside{margin:1.2em 0}
 <main>
 <article>
 <h1>Tokenization: notes</h1>
-<p>Interview notes to go with the post <a href="../writing/tokenization.html">Tokenization</a>. Click a question to open the answer.</p>
+<p>Reference notes to go with the post <a href="../writing/tokenization.html">Tokenization</a>. Click a question to open the answer.</p>
 <nav class="toc" aria-label="Contents"><ol>
 <li><a href="#basics">Basics</a></li>
 <li><a href="#models">What real models use</a></li>
@@ -146,13 +146,13 @@ blockquote.aside{margin:1.2em 0}
 <p>Training counts pairs only inside chunks (in "Hi there", the pair (i, space) is never counted, because "i" and the space are in different chunks). Encoding applies merges inside each chunk and puts the results side by side. No token can straddle two chunks, which is why BPE cannot produce a token spanning "dog" and ".".</p>
 </div></details>
 <details class="qa"><summary>Is the GPT-2 regex still used?</summary><div>
-<p>Mostly yes. GPT-4 (cl100k), GPT-4o (o200k), Llama 3, Qwen and DeepSeek use byte-level BPE with a regex pre-tokenizer. Differences are mainly in digit splitting (GPT-4 and Llama 3. Chunks of at most 3 digits) and handling of non-English scripts. Llama 1 and 2 and Gemma use SentencePiece. No regex, the space becomes "▁", and digits are split one by one. SuperBPE (2025) deliberately allows cross-word tokens like "␣of␣the".</p>
+<p>Mostly yes. GPT-4 (cl100k), GPT-4o (o200k), Llama 3, Qwen and DeepSeek use byte-level BPE with a regex pre-tokenizer. Differences are mainly in digit splitting (GPT-4 and Llama 3, chunks of at most 3 digits) and handling of non-English scripts. Llama 1 and 2 and Gemma use SentencePiece. No regex, the space becomes "▁", and digits are split one by one. SuperBPE (2025) deliberately allows cross-word tokens like "␣of␣the".</p>
 </div></details>
 <details class="qa"><summary>Why does GPT-4 split numbers into chunks of at most 3 digits?</summary><div>
 <p>It keeps number splits consistent and stops BPE from merging arbitrary frequent numbers ("2024", "1999") into single tokens while rare numbers split oddly. It also bounds number tokens to 1,110 strings (all 1, 2 and 3 digit strings). Splitting every digit is more consistent but makes number-heavy text longer. Chunks run left to right, so 12345 becomes [123, 45], which does not align with place value. Singh and Strouse (2024) found right-to-left chunking improved arithmetic.</p>
 </div></details>
 <details class="qa"><summary>Does greedy longest match on BPE's vocabulary give BPE's tokens?</summary><div>
-<p>No. BPE merges by learned priority, greedy matches by position from the left, so they can split differently (on "abcd" with merges bc, bcd, ab. BPE gives a | bcd, greedy gives ab | c | d). The model then sees sequences it never saw in training. WordPiece is fine with longest match because its vocabulary was built for it.</p>
+<p>No. BPE merges by learned priority, greedy matches by position from the left, so they can split differently (on "abcd" with merges bc, bcd, ab, BPE gives a | bcd, greedy gives ab | c | d). The model then sees sequences it never saw in training. WordPiece is fine with longest match because its vocabulary was built for it.</p>
 </div></details>
 <details class="qa"><summary>Can you think of the unembedding matrix as a scoring matrix?</summary><div>
 <p>Yes. A \(V\)-way linear classifier. Each column is a template for one token, the logit is how well \(h\) lines up with it, the softmax turns scores into probabilities. Only differences between logits matter, a template's length acts like a prior, and it is the same operation as attention scoring with \(h\) as the query and the vocabulary as fixed keys. Applying \(W_U\) to an intermediate layer is the logit lens.</p>
@@ -175,7 +175,7 @@ blockquote.aside{margin:1.2em 0}
 <details class="qa"><summary>A blog says Gemma uses SentencePiece Unigram. Is that right?</summary><div>
 <p>No. Google's own SentencePiece benchmark lists "Unigram. T5" and "BPE (Gemma 3)". The mix-up comes from SentencePiece defaulting to Unigram and T5 (also Google) using it.</p>
 </div></details>
-<details class="qa"><summary>Three distinctions interviewers test</summary><div>
+<details class="qa"><summary>Three distinctions worth knowing</summary><div>
 <ol>
 <li>SentencePiece is a library, not an algorithm. It runs BPE or Unigram on raw text (space kept as "▁"), with byte fallback.</li>
 <li>WordPiece and Unigram are mostly older models (BERT. T5, ALBERT). Decoder LLMs settled on BPE.</li>
@@ -327,13 +327,13 @@ loss = model(input_ids, attention_mask=attention_mask, labels=labels).loss</code
 <li>Add new tokens (continue BPE merges on the new text, or add frequent words).</li>
 <li>Add rows to the embedding and the unembedding.</li>
 <li>Initialize each new row from the average of the embeddings of the pieces it used to split into.</li>
-<li>Make those rows trainable (LoRA does not by default. Modules_to_save).</li>
+<li>Make those rows trainable (LoRA does not by default, modules_to_save).</li>
 <li>Continued pretraining on enough domain or language text.</li>
 </ol>
 <p>Or accept it (most medical and legal fine-tunes keep the tokenizer), or pick a base whose tokenizer covers the language.</p>
 </div></details>
 <details class="qa"><summary>Name common tokenizer bugs.</summary><div>
-<p>Character blindness (strawberry), inconsistent number splits, multilingual fertility, code whitespace (byte-level BPE does not normalize whitespace away. GPT-2 spent one token per space), trailing spaces at the end of a prompt (fix. Token healing, back up one token and constrain the next to start with the removed text), glitch tokens with untrained embeddings, and special-token or template mismatches.</p>
+<p>Character blindness (strawberry), inconsistent number splits, multilingual fertility, code whitespace (byte-level BPE does not normalize whitespace away. GPT-2 spent one token per space), trailing spaces at the end of a prompt (fix, token healing, back up one token and constrain the next to start with the removed text), glitch tokens with untrained embeddings, and special-token or template mismatches.</p>
 </div></details>
 <details class="qa"><summary>Why did going from 32k to 128k tokens help Llama 3, and what did it cost?</summary><div>
 <p>The gain is compression. Up to about 15% fewer tokens for English and much more for other languages. That means more text per context, less compute per text (every token costs about \(2N\) FLOPs, not only attention) and fewer decode steps. Costs. Bigger embedding and softmax, and more rare tokens with undertrained rows.</p>

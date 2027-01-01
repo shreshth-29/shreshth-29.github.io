@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import article from '../../content/note-long-context.html?raw';
-const description = "Interview notes on long context: what limits context length, why RoPE breaks past the training length, position interpolation, NTK-aware scaling and YaRN, attention dilution, lost in the middle, sliding windows, QK-norm.";
-const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Long context: notes", "description": "Interview notes on long context: what limits context length, why RoPE breaks past the training length, position interpolation, NTK-aware scaling and YaRN, attention dilution, lost in the middle, sliding windows, QK-norm.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2027-01-01", "url": "https://shreshth-29.github.io/notes/long-context.html"};
+const description = "Reference notes on long context: what limits context length, why RoPE breaks past the training length, position interpolation, NTK-aware scaling and YaRN, attention dilution, lost in the middle, sliding windows, QK-norm.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Long context: notes", "description": "Reference notes on long context: what limits context length, why RoPE breaks past the training length, position interpolation, NTK-aware scaling and YaRN, attention dilution, lost in the middle, sliding windows, QK-norm.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2027-01-01", "url": "https://shreshth-29.github.io/notes/long-context.html"};
 ---
 <Base title="Long context: notes \u00b7 Notes" root="../" ogType="article" published="2027-01-01" description={description} jsonld={jsonld}>
 <Fragment set:html={article} />

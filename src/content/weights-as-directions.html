@@ -114,7 +114,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 
 <p>Written out, the neuron computes</p>
 \[ z = w_1x_1 + w_2x_2 + \dots + w_nx_n + b, \qquad y = \varphi(z). \]
-<p>The most common choice for \(\varphi\) is ReLU, <span class="nw">\(\varphi(z) = \max(0, z)\).</span> Now look at the sum. Put the inputs into a vector \(\mathbf{x} = (x_1, \dots, x_n)\) and the weights into a vector <span class="nw">\(\mathbf{w} = (w_1, \dots, w_n)\).</span> The sum is exactly their dot product, which can be written as.</p>
+<p>The most common choice for \(\varphi\) is ReLU, <span class="nw">\(\varphi(z) = \max(0, z)\).</span> Now look at the sum. Put the inputs into a vector \(\mathbf{x} = (x_1, \dots, x_n)\) and the weights into a vector <span class="nw">\(\mathbf{w} = (w_1, \dots, w_n)\).</span> The sum is exactly their dot product, which can be written in three equivalent ways.</p>
 \[ w_1x_1 + w_2x_2 + \dots + w_nx_n \;=\; \mathbf{w}\cdot\mathbf{x} \;=\; \|\mathbf{w}\|\,\|\mathbf{x}\|\cos\theta, \qquad\text{so}\qquad z = \mathbf{w}\cdot\mathbf{x} + b. \]
 <p>Here \(\theta\) is the angle between \(\mathbf{w}\) and <span class="nw">\(\mathbf{x}\).</span> So the dot product asks one question. <em>How much does the input point along \(\mathbf{w}\)?</em> It is large when the two point the same way, zero when they are perpendicular, and negative when they point in opposite directions. It also grows with the length of the input, so a long input that is only partly aligned can still score high.</p>
 <p>A small example makes this concrete. Take \(\mathbf{w} = (1, 1)\) and <span class="nw">\(b = 0\),</span> and try three inputs.</p>
@@ -322,7 +322,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>Now the opposite extreme.</p>
 \[ W = \begin{bmatrix} 1 & 2 \\ 2 & 4 \\ -1 & -2 \end{bmatrix}. \]
 <p>It has three rows, but \(\mathbf{w}_2 = 2\mathbf{w}_1\) and <span class="nw">\(\mathbf{w}_3 = -\mathbf{w}_1\).</span> Every row is a multiple of <span class="nw">\((1,2)\),</span> so this layer asks one question, three times, at different volumes. Any input perpendicular to <span class="nw">\((1,2)\),</span> like <span class="nw">\((2,-1)\),</span> gets zero from all three. The columns tell the same story from the other side. \(\mathbf{c}_2 = (2,4,-2)\) is exactly twice <span class="nw">\(\mathbf{c}_1 = (1,2,-1)\),</span> so every output lands on one line. The rank is 1.</p>
-<p>And something in between.</p>
+<p>Here is a case in between.</p>
 \[ W = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}. \]
 <p>Here <span class="nw">\(\mathbf{w}_3 = \mathbf{w}_1 + \mathbf{w}_2\),</span> so its answer before the nonlinearity is just the sum of the first two answers. <span class="nw">\(\mathbf{w}_3\cdot\mathbf{x} = \mathbf{w}_1\cdot\mathbf{x} + \mathbf{w}_2\cdot\mathbf{x}\).</span> Whatever \(\mathbf{w}_3\) does is already being done by \(\mathbf{w}_1\) and <span class="nw">\(\mathbf{w}_2\).</span> It adds nothing new. Only two directions are independent, so the rank is 2.</p>
 
@@ -400,7 +400,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>(\(B\) is an ordinary layer whose input is <span class="nw">\(A\mathbf{x}\),</span> so its gradient is <span class="nw">\(\boldsymbol{\delta}(A\mathbf{x})^{\top} = G A^{\top}\).</span> The gradient that reaches \(A\)'s output is <span class="nw">\(B^{\top}\boldsymbol{\delta}\),</span> so its gradient is <span class="nw">\(B^{\top}\boldsymbol{\delta}\,\mathbf{x}^{\top} = B^{\top}G\).)</span> After one small gradient step with learning rate <span class="nw">\(\eta\),</span> the effective weight \(W + BA\) changes by</p>
 \[ \Delta(BA) \;\approx\; (\Delta B)\,A + B\,(\Delta A) \;=\; -\eta\,\big(\, G\,A^{\top}A \;+\; B\,B^{\top}G \,\big). \]
 <p>Look at the two terms in the direction picture. In <span class="nw">\(G A^{\top}A\),</span> the gradient is multiplied on the read side by <span class="nw">\(A^{\top}A\),</span> which keeps only the part of \(G\) that reads along the rows of <span class="nw">\(A\).</span> (If the rows of \(A\) are orthonormal, \(A^{\top}A\) is exactly the projection onto them.) In <span class="nw">\(BB^{\top}G\),</span> the gradient is multiplied on the write side by <span class="nw">\(BB^{\top}\),</span> which keeps only the part that writes along the columns of <span class="nw">\(B\).</span> At the start of training <span class="nw">\(B = 0\),</span> so only the first term is there.</p>
-<p>In plain words. The full gradient \(G\) says how every direction of the layer should change. LoRA lets through only the part of it that lives in its \(r\) read directions and \(r\) write directions, and throws the rest away. The gradient is squeezed into rank <span class="nw">\(r\).</span></p>
+<p>In plain words. The full gradient \(G\) says how every direction of the layer should change. LoRA's step is the sum of two pieces. The first keeps what \(G\) wants for inputs along the \(r\) rows of \(A\), and it can write that change in any output direction. The second keeps the part of \(G\) that lands on the \(r\) columns of \(B\), for any input. Only the part outside both is dropped this step, meaning changes that take inputs \(A\) does not read to outputs \(B\) does not write. So at <span class="nw">\(B = 0\),</span> the very first step can already write in any direction \(G\) asks for, but only for inputs along the rows of <span class="nw">\(A\).</span></p>
 
 <h2 id="svd">SVD, every matrix reads, scales and writes</h2>
 <p>Rank tells you how many independent directions a matrix has. It does not tell you which directions they are, or how strongly the matrix uses each one. The singular value decomposition answers both. Any matrix can be written as</p>
@@ -599,7 +599,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <li><strong>Layer.</strong> It stacks \(m\) such directions as the rows of <span class="nw">\(W\).</span> The rows are the input directions the layer reads, and the columns are the output directions its result is built from.</li>
 <li><strong>Many layers.</strong> Each layer reads directions from the previous layer's output and writes a new vector. The nonlinearities decide which directions are active for a given input, and training learns the directions themselves.</li>
 <li><strong>Rank.</strong> The number of linearly independent directions a matrix has. It is both the number of independent directions the layer can read and the number it can write.</li>
-<li><strong>LoRA.</strong> It constrains the fine-tuning update to rank <span class="nw">\(r\),</span> so the update reads only \(r\) input directions and writes only \(r\) output directions, and the gradient is projected onto those directions.</li>
+<li><strong>LoRA.</strong> It constrains the fine-tuning update to rank <span class="nw">\(r\),</span> so the update reads only \(r\) input directions and writes only \(r\) output directions, and each step keeps only the parts of the gradient that involve those directions.</li>
 <li><strong>SVD.</strong> It writes any matrix as <span class="nw">\(\sum_i \sigma_i \mathbf{u}_i\mathbf{v}_i^{\top}\).</span> Read along orthogonal input directions <span class="nw">\(\mathbf{v}_i\),</span> scale by <span class="nw">\(\sigma_i\),</span> write along orthogonal output directions <span class="nw">\(\mathbf{u}_i\).</span> Often a few directions with large \(\sigma_i\) dominate.</li>
 <li><strong>Muon.</strong> It keeps the singular directions of the gradient update and sets all their strengths to 1, so weak directions are not drowned out by dominant ones. Adam normalizes individual entries, so it cannot do this.</li>
 <li><strong>Transformer.</strong> Every block reads directions from the residual stream and adds directions back. Each MLP neuron is one read direction paired with one write direction, and attention moves information between the streams of different tokens.</li>
@@ -609,7 +609,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p style="font-size:15px;line-height:1.6">
 Hu et al., "LoRA. Low-Rank Adaptation of Large Language Models," 2021.<br>
 Aghajanyan, Zettlemoyer and Gupta, "Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning," 2020.<br>
-Jordan et al., "Muon. An optimizer for hidden layers in neural networks," blog post, 2024.<br>
+Jordan et al., "Muon: An optimizer for hidden layers in neural networks," blog post, 2024.<br>
 Elhage et al., "A Mathematical Framework for Transformer Circuits," Transformer Circuits Thread, 2021.<br>
 Eckart and Young, "The approximation of one matrix by another of lower rank," Psychometrika, 1936.
 </p>

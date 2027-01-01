@@ -108,7 +108,7 @@ blockquote.aside{margin:1.2em 0}
 <main>
 <article>
 <h1>Distillation, data and preference tuning: notes</h1>
-<p>Interview reference for distillation, synthetic data, data quality, judges and preference tuning in practice. Distillation is introduced in <a href="../writing/fine-tuning-part-2.html#distill">Fine-tuning, Part 2</a>, and DPO and RLHF in the <a href="../writing/why-rl-part-2.html">RL series</a>.</p>
+<p>Reference notes for distillation, synthetic data, data quality, judges and preference tuning in practice. Distillation is introduced in <a href="../writing/fine-tuning-part-2.html#distill">Fine-tuning, Part 2</a>, and DPO and RLHF in the <a href="../writing/why-rl-part-2.html">RL series</a>.</p>
 <nav class="toc" aria-label="Contents"><ol>
 <li><a href="#distillation">Distillation</a></li>
 <li><a href="#data-and-judges">Data and judges</a></li>
@@ -564,7 +564,7 @@ The answer is 100.</code></pre>
 <ul>
 <li><strong>The reward model’s score is not the evaluation.</strong> It is being optimized, so it rises even when quality falls.</li>
 <li><strong>Win rate against the SFT model</strong> on held-out prompts, by humans or an LLM judge with bias controls (both orders, length control), with error bars.</li>
-<li><strong>Side effects.</strong> Response length, KL from the reference, refusal and over-refusal rates, sycophancy (agreeing with wrong claims from the user), general benchmarks (the alignment tax. InstructGPT mixed pretraining gradients back in to reduce it), safety evals and calibration.</li>
+<li><strong>Side effects.</strong> Response length, KL from the reference, refusal and over-refusal rates, sycophancy (agreeing with wrong claims from the user), general benchmarks (the alignment tax, InstructGPT mixed pretraining gradients back in to reduce it), safety evals and calibration.</li>
 <li><strong>Online.</strong> A/B tests and user feedback.</li>
 </ul>
 </div></details>

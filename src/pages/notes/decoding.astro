@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import article from '../../content/note-decoding.html?raw';
-const description = "Interview notes on decoding: temperature, top-k and top-p, beam search details, sampler code, and speculative decoding with its acceptance rule.";
+const description = "Reference notes on decoding: temperature, top-k and top-p, beam search details, sampler code, and speculative decoding with its acceptance rule.";
 const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Decoding and sampling", "description": "Notes on decoding from language models: temperature, greedy and beam search, top-k, top-p and min-p sampling, a PyTorch sampler, why decoding is memory-bandwidth bound with an H100 walkthrough, and speculative decoding.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2026-12-31", "url": "https://shreshth-29.github.io/notes/decoding.html"};
 ---
 <Base title="Decoding and sampling \u00b7 Notes" root="../" ogType="article" published="2026-12-31" description={description} jsonld={jsonld}>

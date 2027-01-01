@@ -269,7 +269,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Today the during-training stage is wired into my own small GRPO loop, which is what produced the results below. Any other trainer can use it by writing its rollouts in the same format. Plug-ins for the common trainers are next on the list. The commands themselves are in the repository.</p>
 
 <h2 id="results">Results</h2>
-<p>I tested the tool on about 20 real training runs, 120 steps each, on three small models, Qwen2.5-0.5B, Qwen2.5-1.5B and SmolLM2-1.7B. Two of them show most clearly why the tool is useful.</p>
+<p>I tested the tool on about 20 real training runs, 120 steps each, on three small models, Qwen2.5-0.5B, Qwen2.5-1.5B and SmolLM2-1.7B. Two cases show most clearly why the tool is useful.</p>
 
 <h3>A setup bug it named before training, which later destroyed the run</h3>
 <p>Models ship with generation defaults such as a top-p cutoff and a repetition penalty. If answers are sampled with those defaults while the loss assumes plain sampling, the gradient is computed for the wrong distribution. Nothing crashes. I planted this bug and ran it three times on GSM8K math problems, next to two clean runs.</p>

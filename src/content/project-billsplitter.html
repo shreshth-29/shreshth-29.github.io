@@ -78,7 +78,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <article>
 <h1>BillSplitter: fair bill splits from a photo</h1>
 
-<p>When my friends and I eat out, an equal split is almost never fair. BillSplitter takes a photo of the bill, reads it, and lets the table tick who had what. Taxes and charges follow the items they apply to, and the shares add up to the amount paid. I also used it as a reason to fine-tune a vision language model and then distil it into a smaller one. The student reads a bill in about 7 seconds instead of 20, and gets 95% of bills in unseen formats fully right.</p>
+<p>When my friends and I eat out, an equal split is almost never fair. BillSplitter takes a photo of the bill, reads it, and lets the table tick who had what. Taxes and charges follow the items they apply to, and the shares add up to the amount paid. I also used it as a reason to fine-tune a vision language model and then distil it into a smaller one. The student reads a bill in about 7 seconds instead of 20, gets 95% of bills in unseen formats fully right, and is what the live app now uses.</p>
 
 <p><a href="https://shreshth-29--billsplitter-web.us-east.modal.run/">Try the app</a>. It runs in a phone browser, with nothing to install.</p>
 
@@ -365,11 +365,11 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><strong>Confirmed but wrong.</strong> Zero on the scene bills and on my real bills. On the blurrier synthetic bills, 2 of 40 were confirmed but wrong. Those are the cases to look at next, since a confident wrong split is the failure that matters most.</li>
 <li><strong>Exact lines.</strong> The student copies slightly fewer lines perfectly (96.4% against 99.4% on unseen formats), but the parser and checker absorb most of that. On my real bills it copied only 81.7% of lines exactly and still got all four splits right.</li>
 </ul>
-<p>Half the language layers were enough to keep almost all of the fine-tuned model's reading on this one narrow task.</p>
+<p>Half the language layers were enough to keep almost all of the fine-tuned model's reading on this one narrow task. The hosted app now reads bills with the student.</p>
 
 <h2 id="next">Next steps</h2>
 <ul class="sum">
-<li>Put the student into the hosted app and measure the read time a user sees.</li>
+<li>Measure the read time a user sees in the hosted app, including bills that span several photos.</li>
 <li>Look at the two synthetic bills the student confirmed wrongly, and tighten the checks so they would have been flagged.</li>
 <li>Collect more real bills. Four is a smoke test, not a benchmark.</li>
 <li>Try a harder cut, with fewer layers, or trimming the vocabulary, since a bill uses a tiny part of 248,320 tokens and the embeddings are now the largest part of the model.</li>

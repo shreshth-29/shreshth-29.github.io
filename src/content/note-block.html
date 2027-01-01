@@ -97,7 +97,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#rmsnorm">RMSNorm</a></li>
 <li><a href="#swiglu">SwiGLU</a></li>
 <li><a href="#smaller-changes">Smaller changes</a></li>
-<li><a href="#interview-version-whole-section">Interview summary</a></li>
+<li><a href="#interview-version-whole-section">Summary</a></li>
 </ol>
 </nav>
 <h2 id="the-mlp-also-works-with-directions">The MLP also works with directions</h2>
@@ -230,7 +230,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Each layer gathers context, then processes it. The next layer gathers again using the processed results.</p>
 <h5 class="unnumbered" id="does-it-have-to-come-after-attention">Does it have to come after attention?</h5>
 <p>Not strictly. Within a layer, attention then MLP means the MLP processes what attention just brought in. But since layers repeat, the stack simply alternates the two. PaLM and GPT-J compute attention and the MLP in parallel from the same input and add both to the stream, and they work about as well. What matters is having both, not the exact order.</p>
-<h5 class="unnumbered" id="interview-version">Interview version</h5>
+<h5 class="unnumbered" id="interview-version">Summary</h5>
 <p>“Attention decides where to read, but what it carries is a linear mix of existing token vectors, so it can’t compute nonlinear features of a token or bring in knowledge that isn’t in the context. The MLP adds per-token nonlinear computation and stores knowledge in its weights. Attention moves information, the MLP processes it, and attention-only stacks collapse in rank without MLPs and residuals.”</p>
 <h2 id="why-normalization-helps-layernorm">Why normalization helps (LayerNorm)</h2>
 <p><strong>What it does.</strong> For <em>one token’s</em> vector <span class="nw">\(x \in \mathbb{R}^d\),</span> compute the mean and variance across its \(d\) features, then rescale. \[\text{LN}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta, \qquad \mu = \frac{1}{d}\sum_i x_i,\quad \sigma^2 = \frac{1}{d}\sum_i (x_i - \mu)^2 .\] \(\gamma, \beta\) are learned per-feature scale and shift, \(\epsilon \approx 10^{-5}\) avoids dividing by zero.</p>
@@ -377,7 +377,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><p><strong>Longer context.</strong> Enabled by RoPE plus context extension (next topic).</p></li>
 <li><p><strong>QK-norm</strong> (OLMo 2, Qwen3, Gemma 3). Normalize \(q\) and \(k\) before the dot product so attention scores cannot blow up. Same stability motive as the \(1/\sqrt{d&#39;}\) scaling. Medium priority.</p></li>
 </ul>
-<h2 class="unnumbered" id="interview-version-whole-section">Interview summary</h2>
+<h2 class="unnumbered" id="interview-version-whole-section">Summary</h2>
 <p>“A modern decoder like Llama keeps GPT-2’s structure, a pre-norm residual stack of attention and MLP, but swaps the parts. RMSNorm instead of LayerNorm, RoPE instead of learned positions, SwiGLU with about \(\tfrac{8}{3}d\) hidden units instead of a GELU MLP with <span class="nw">\(4d\),</span> grouped-query attention to shrink the KV cache, no biases, untied embeddings, and a larger vocabulary and context. Most of these are stability or efficiency changes found empirically, not changes to what the model fundamentally computes.”</p>
 <nav class="notenav"><a href="distillation.html">← Distillation, data and preference tuning</a><a href="moe.html">Mixture of experts →</a></nav>
 </article>
