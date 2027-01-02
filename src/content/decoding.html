@@ -114,7 +114,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="setup">Turning logits into a token</h2>
-<p>The model gives a score for every token in the vocabulary at each step. A decoding strategy turns those scores into the next token. Then the token is appended and the model runs again. There are two families.</p>
+<p>The model gives a score for every token in the vocabulary at each step. A decoding strategy turns those scores into the next token. Then the token is appended and the model runs again. There are two families:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Family</th><th>Goal</th><th>Methods</th></tr>
 <tr><td>Search (deterministic)</td><td>a high-probability sequence</td><td>greedy, beam search</td></tr>
@@ -122,9 +122,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </table></div>
 
 <h2 id="temperature">Temperature</h2>
-<p>Before the softmax, divide every logit by a temperature <span class="nw">\(\tau\).</span></p>
+<p>Before the softmax, divide every logit by a temperature <span class="nw">\(\tau\):</span></p>
 \[ p_i(\tau) = \frac{e^{z_i/\tau}}{\sum_j e^{z_j/\tau}} \]
-<p>The ratio of two probabilities depends on the gap between their logits, scaled by <span class="nw">\(1/\tau\).</span></p>
+<p>The ratio of two probabilities depends on the gap between their logits, scaled by <span class="nw">\(1/\tau\):</span></p>
 \[ \frac{p_i}{p_j} = e^{(z_i - z_j)/\tau} \]
 <figure>
 <svg viewBox="0 0 680 200" role="img" aria-label="Three bar charts for logits 2, 1, 0. At temperature 0.5 the probabilities are 0.87, 0.12, 0.02. At 1 they are 0.67, 0.24, 0.09. At 2 they are 0.51, 0.31, 0.19.">
@@ -203,7 +203,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 
 <h2 id="beam">Beam search</h2>
-<p>Beam search keeps the \(B\) best partial sequences instead of one. At every step it extends each of them by every token, scores each candidate by the whole sequence's log probability, and keeps the best \(B\) overall. Logs are used so that long products do not underflow.</p>
+<p>Beam search keeps the \(B\) best partial sequences instead of one. At every step it extends each of them by every token, scores each candidate by the whole sequence's log probability, and keeps the best \(B\) overall. Logs are used so that long products do not underflow:</p>
 \[ \text{score} = \sum_s \log p(t_s \mid t_{\lt s}) \]
 <figure>
 <svg viewBox="0 0 680 188" role="img" aria-label="Beam search with width 2. Step one keeps A and B. Step two extends both by x, y, z, scores the six sequences, and keeps B x with 0.36 and A x with 0.20.">
@@ -244,7 +244,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>How one draw works.</figcaption>
 </figure>
-<p>There are good reasons to sample.</p>
+<p>There are good reasons to sample:</p>
 <ul class="sum">
 <li>Greedy text is bland and can loop. The most likely token at each step does not give the most natural whole text.</li>
 <li>Diversity matters for brainstorming, writing and a "regenerate" button.</li>
@@ -347,7 +347,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Top-p adapts the kept set to the model's confidence. This is why it usually beats top-k.</figcaption>
 </figure>
-<p>On top of these there are penalties against loops. A repetition penalty weakens the logits of tokens already in the context. Frequency and presence penalties subtract an amount based on how often a token has appeared.</p>
+<p>On top of these there are penalties against loops. A repetition penalty weakens the logits of tokens already in the context. Frequency and presence penalties subtract an amount based on how often a token has appeared:</p>
 \[ z_t \leftarrow z_t - \alpha\,\text{count}(t) - \beta\,\mathbb{1}[\text{count}(t) > 0] \]
 <p>The usual order in Hugging Face is penalties, then temperature, then top-k, then top-p, then softmax, then the draw.</p>
 
@@ -392,7 +392,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h3>The sampling version</h3>
 <p>With sampling, we want tokens that are distributed exactly as if the big model had sampled them. Accepting every guess would give the draft's distribution, which is wrong. The rule is to accept a guessed token \(x\) with probability</p>
 \[ \min\!\Big(1,\ \frac{p(x)}{q(x)}\Big) \]
-<p>and, if it is rejected, to sample a replacement from what is left over.</p>
+<p>and, if it is rejected, to sample a replacement from what is left over:</p>
 \[ r(x) = \frac{\max\big(0,\ p(x) - q(x)\big)}{\sum_{x'} \max\big(0,\ p(x') - q(x')\big)} \]
 <figure>
 <svg viewBox="0 0 680 250" role="img" aria-label="Target distribution p is 0.6, 0.3, 0.1 and draft distribution q is 0.3, 0.6, 0.1 for tokens a, b, c. Token a is under-proposed and always accepted, b is over-proposed and accepted half the time, c matches and is always accepted.">
@@ -415,7 +415,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>The intuition is to trim what the draft over-proposes and top up what it under-proposes. In the figure, the draft proposes b 60% of the time, but the big model only wants it 30% of the time, so b is accepted half the time. That gives b exactly 0.3. The other half, the replacement comes from the leftover distribution, which only has room for a. Token a was already accepted every time it was proposed (0.3), and now gets another 0.3 from the replacements. The totals are 0.6, 0.3 and 0.1, exactly the big model's distribution.</p>
 <details class="more">
 <summary>The proof, and the expected speedup</summary>
-<p>The probability of outputting \(x\) is the chance it is proposed and accepted, plus the chance of a rejection followed by \(x\) being resampled.</p>
+<p>The probability of outputting \(x\) is the chance it is proposed and accepted, plus the chance of a rejection followed by \(x\) being resampled:</p>
 \[ P(x) = q(x)\min\!\Big(1, \frac{p(x)}{q(x)}\Big) + P(\text{reject})\, r(x) \]
 \[ = \min(p(x), q(x)) + \max(0,\ p(x) - q(x)) \]
 \[ = p(x) \]

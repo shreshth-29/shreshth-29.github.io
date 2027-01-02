@@ -114,7 +114,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>\(P\)</td><td>position embedding table</td><td>\(T_{\max} \times d\)</td></tr>
 <tr><td>\(W_U\)</td><td>unembedding matrix</td><td>\(d \times V\)</td></tr>
 </table></div>
-<p>The full output matrix of a layer is the \(n\) head blocks stacked vertically.</p>
+<p>The full output matrix of a layer is the \(n\) head blocks stacked vertically:</p>
 \[ W_O^{\text{full}} = \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} \in \mathbb{R}^{nd' \times d} = \mathbb{R}^{d \times d}. \]
 </details>
 
@@ -136,10 +136,10 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="problem">Modeling language</h2>
-<p>The goal is to build a mathematical model of language. To use language well, such a model has to learn many things at once. Grammar and syntax, punctuation, what words mean, how sentences connect, and facts about the world. Writing down rules for all of these explicitly would be very hard.</p>
+<p>The goal is to build a mathematical model of language. To use language well, such a model has to learn many things at once: grammar and syntax, punctuation, what words mean, how sentences connect, and facts about the world. Writing down rules for all of these explicitly would be very hard.</p>
 <p>Instead, we combine all of them into a single, simpler objective.</p>
 <p class="aside"><strong>Given a sequence of words in order, predict the next word.</strong></p>
-<p>Each next word tests something different.</p>
+<p>Each next word tests something different:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Prefix</th><th>A good next word</th><th>What it takes</th></tr>
 <tr><td>"The keys to the cabinet …"</td><td>"are"</td><td>grammar. The verb agrees with "keys", not the nearer "cabinet"</td></tr>
@@ -176,7 +176,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>The whole task in one picture. The rest of this post is about what goes inside the box.</figcaption>
 </figure>
-<p>Generating text is then just repetition. Predict a word, append it, predict again.</p>
+<p>Generating text is then just repetition: predict a word, append it, predict again.</p>
 
 <h2 id="history">A short history</h2>
 <p>Much of NLP research has been about building that box. Early neural language models looked at a fixed window of the last few words, each turned into a learned vector <a href="https://www.jmlr.org/papers/v3/bengio03a.html">[Bengio et al., 2003]</a>. Recurrent networks (RNNs) read the words one at a time and carry a running memory vector forward <a href="https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.html">[Mikolov et al., 2010]</a>, and LSTMs added gates so that the memory survives over longer stretches <a href="https://doi.org/10.1162/neco.1997.9.8.1735">[Hochreiter and Schmidhuber, 1997]</a>. For translation, an encoder RNN squeezed the whole input sentence into one vector and a decoder RNN generated from it <a href="https://arxiv.org/abs/1409.3215">[Sutskever et al., 2014]</a>. That single vector was a bottleneck, and attention was introduced to fix it. The decoder could look back at every input word and pick the relevant ones <a href="https://arxiv.org/abs/1409.0473">[Bahdanau et al., 2014]</a>.</p>
@@ -214,7 +214,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>RNNs have two problems. Information from far back has to survive many steps of the running memory, and the words have to be processed one after another, which is slow on GPUs. In 2017, "Attention Is All You Need" dropped the recurrence entirely and kept only attention <a href="https://arxiv.org/abs/1706.03762">[Vaswani et al., 2017]</a>. Every word can look at every earlier word directly, and all positions are processed in parallel. That model, the <strong>transformer</strong>, transforms a sequence of vectors into a new sequence of vectors, one layer at a time, and it is the architecture behind GPT, Llama and essentially every large language model today.</p>
 
 <h2 id="pipeline">The pipeline</h2>
-<p>Before opening the box, here is the path a sentence takes from text to a prediction.</p>
+<p>Before opening the box, here is the path a sentence takes from text to a prediction:</p>
 <ol class="steps">
 <li><strong>Split the text into tokens.</strong> A token is the basic unit the model reads. For now, think of it as a word. In practice it is often a piece of a word ("unbelievable" might be "un", "believ", "able"), and the <a href="tokenization.html">tokenization post</a>, next in the series, has the details. A sentence becomes a list of token ids, <span class="nw">\(t_1, t_2, \dots, t_T\).</span></li>
 <li><strong>Turn each token into a vector.</strong> As usual in neural networks, the model works with vectors, not symbols. It keeps a learned table \(E\) with one row per token in the vocabulary, and token \(t_i\) becomes the row <span class="nw">\(E[t_i]\),</span> a vector of \(d\) numbers. Training moves these vectors so that tokens used in similar ways end up near each other.</li>
@@ -360,9 +360,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>This is the same idea Bahdanau et al. introduced for translation, used here for every token looking at the tokens before it.</p>
 
 <h2 id="delta">Adding context with h + Δh</h2>
-<p>We do not want to throw the "bank" vector away. We want to <em>add</em> context to it.</p>
+<p>We do not want to throw the "bank" vector away. We want to <em>add</em> context to it:</p>
 \[ h_i \;\longrightarrow\; h_i + \Delta h_i \]
-<p>where \(\Delta h_i\) is built from the other tokens' vectors. The simplest choice is a weighted sum of them.</p>
+<p>where \(\Delta h_i\) is built from the other tokens' vectors. The simplest choice is a weighted sum of them:</p>
 \[ \Delta h_1 = \alpha_{11} h_1 + \alpha_{12} h_2 + \alpha_{13} h_3 + \dots \]
 <p>and in general</p>
 \[ \Delta h_i = \sum_{j} \alpha_{ij}\, h_j . \]
@@ -403,7 +403,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Two questions are left. How does the model decide the weights \(\alpha_{ij}\)? And should it really mix in the raw vector <span class="nw">\(h_j\),</span> or something computed from it? Both are answered by the same trick.</p>
 
 <h2 id="qkv">Query, key and value</h2>
-<p>To fill in <span class="nw">\(\Delta h_i\),</span> token \(i\) needs two things.</p>
+<p>To fill in <span class="nw">\(\Delta h_i\),</span> token \(i\) needs two things:</p>
 <ol>
 <li>A relevance score \(s_{ij}\) for each earlier token \(j\) (where to look),</li>
 <li>a choice of what to bring back from token <span class="nw">\(j\).</span></li>
@@ -437,7 +437,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td><strong>Key</strong> \(k_j = x_j W_K\)</td><td>what I offer as a match</td><td>"I am an adjective"</td></tr>
 <tr><td><strong>Value</strong> \(v_j = x_j W_V\)</td><td>what I pass on if I am selected (my content)</td><td>its content, e.g. the word itself ("<em>red</em>")</td></tr>
 </table></div>
-<p>The score is how well my question matches your offer, a dot product.</p>
+<p>The score is how well my question matches your offer, a dot product:</p>
 \[ s_{ij} = q_i \cdot k_j \]
 <p>and what comes back is your value, weighted by that match. So the sum we want has the shape</p>
 \[ \Delta h_i \;\propto\; \sum_j (q_i \cdot k_j)\; v_j \]
@@ -445,7 +445,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h3>A translator by hand</h3>
 <blockquote class="aside"><em>"My language model tells me the next word should be an adjective. Find me an adjective in the input."</em></blockquote>
-<p>If you were programming a translator by hand, you would do three things.</p>
+<p>If you were programming a translator by hand, you would do three things:</p>
 <ol>
 <li><strong>Find</strong> the input word that is most likely an adjective (the scores and softmax, which is the attention function),</li>
 <li><strong>look up</strong> that word (the weighted average of values),</li>
@@ -454,7 +454,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>An attention head is a <em>continuous</em> version of these three steps.</p>
 
 <h3>Three matrices for three jobs</h3>
-<p>Why not just use \(x\) itself for all three, and score with \(x_i \cdot x_j\)? Because the three jobs are different.</p>
+<p>Why not just use \(x\) itself for all three, and score with \(x_i \cdot x_j\)? Because the three jobs are different:</p>
 <ul class="sum">
 <li><strong>Query vs key.</strong> The question and the answer are different things. A verb looking for its subject asks "where is a noun?", and the noun's answer is "I am a noun". With \(x_i \cdot x_j\) a token can only find tokens similar to itself, the score is symmetric ("sat looks at cat" would equal "cat looks at sat"), and each token mostly likes itself. Separate \(W_Q\) and \(W_K\) fix all three.</li>
 <li><strong>Key vs value.</strong> The key is what a source is <em>matched on</em>. The value is what it <em>hands over</em>. The adjective is found because its key says "I am an adjective", but what comes back is its content (which adjective it is), which the key may not contain at all.</li>
@@ -463,7 +463,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>There is also a neat math way to see this, as a sum of learned matching rules. It is in the <a href="#bilinear">bilinear form section</a> at the end.</p>
 
 <h3>A soft dictionary lookup</h3>
-<p>A Python dictionary is the hard version of the same three steps.</p>
+<p>A Python dictionary is the hard version of the same three steps:</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>Dictionary <code>d[q]</code></th><th>Attention</th></tr>
 <tr><td>Compare</td><td>the query must <em>equal</em> one key</td><td>the query is scored against <em>every</em> key, \(q_i \cdot k_j\)</td></tr>
@@ -471,7 +471,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>Return</td><td>that entry's value</td><td>the weighted average \(\sum_j a_{ij} v_j\)</td></tr>
 <tr><td>Learnable?</td><td>no</td><td>yes. \(W_Q, W_K, W_V\) are trained by gradient descent</td></tr>
 </table></div>
-<p>When one score dominates, the softmax is nearly one-hot and attention behaves like an exact lookup. When scores are close, it returns a blend.</p>
+<p>When one score dominates, the softmax is nearly one-hot and attention behaves like an exact lookup. When scores are close, it returns a blend:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Translator step</th><th>Matrices</th></tr>
 <tr><td>1. find the adjective</td><td><span class="nw">\(W_Q\),</span> <span class="nw">\(W_K\),</span> softmax</td></tr>
@@ -488,7 +488,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ E[\text{cat}] = (1,0,0,0) \]
 \[ E[\text{dogs}] = (1,0,0,1) \]
 \[ E[\text{sat}] = (0,1,0,0) \]
-<p>Give the head a one-dimensional query that reads the verb coordinate, <span class="nw">\(u = (0,1,0,0)\),</span> and a key that reads the noun coordinate, <span class="nw">\(v = (4,0,0,0)\).</span> So \(q = x \cdot u\) and <span class="nw">\(k = x \cdot v\).</span></p>
+<p>Give the head a one-dimensional query that reads the verb coordinate, <span class="nw">\(u = (0,1,0,0)\),</span> and a key that reads the noun coordinate, <span class="nw">\(v = (4,0,0,0)\).</span> So \(q = x \cdot u\) and <span class="nw">\(k = x \cdot v\):</span></p>
 <div class="tw"><table class="tbl">
 <tr><th>Word</th><th>query \(E[t] \cdot u\)</th><th>key \(E[t] \cdot v\)</th></tr>
 <tr><td>the</td><td class="num">0</td><td class="num">0</td></tr>
@@ -502,24 +502,24 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </details>
 <h2 id="formula">The full formula</h2>
 <h3>Per token</h3>
-<p>Each token computes its three vectors.</p>
+<p>Each token computes its three vectors:</p>
 \[ q_i = x_i W_Q \quad (1 \times d') \]
 \[ k_j = x_j W_K \quad (1 \times d') \]
 \[ v_j = x_j W_V \quad (1 \times d') \]
 <p>The raw score of token \(i\) for token \(j\) is</p>
 \[ s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d'}} . \]
-<p>Raw scores can be negative and do not sum to 1, so they go through a softmax over the allowed positions, <span class="nw">\(j \le i\).</span></p>
+<p>Raw scores can be negative and do not sum to 1, so they go through a softmax over the allowed positions, <span class="nw">\(j \le i\):</span></p>
 \[ a_{ij} = \frac{e^{s_{ij}}}{\sum_{l \le i} e^{s_{il}}} \]
 <p>Now the weights are positive and sum to 1, so the result is a proper weighted average and its size does not blow up with the number of tokens. The mixture of values is</p>
 \[ z_i = \sum_{j \le i} a_{ij}\, v_j \quad (1 \times d') \]
-<p>and \(W_O\) writes it back into the stream at full width.</p>
+<p>and \(W_O\) writes it back into the stream at full width:</p>
 \[ h_i = z_i W_O \quad (1 \times d) \]
 <p>Note \(j \le i\) includes the token itself.</p>
 
 <p>The division by \(\sqrt{d'}\) keeps the scores in a range where the softmax still responds and still learns. The reason is in the <a href="../notes/attention.html#qa-sqrt">attention note</a>.</p>
 
 <h3>All tokens at once, in matrices</h3>
-<p>Stack the token vectors as rows of <span class="nw">\(X\).</span></p>
+<p>Stack the token vectors as rows of <span class="nw">\(X\):</span></p>
 \[ Q = XW_Q \]
 \[ K = XW_K \]
 \[ V = XW_V \]
@@ -576,12 +576,12 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h3>Forcing the softmax to give zero</h3>
 <p>We want the weight \(a_{ij}\) to be exactly 0 for every future <span class="nw">\(j\).</span> The softmax gives</p>
 \[ a_{ij} = \frac{e^{s_{ij}}}{\sum_l e^{s_{il}}} \]
-<p>which is zero only if the numerator is zero. The exponential is never zero for a finite score, but it goes to zero as the score goes to <span class="nw">\(-\infty\).</span></p>
+<p>which is zero only if the numerator is zero. The exponential is never zero for a finite score, but it goes to zero as the score goes to <span class="nw">\(-\infty\):</span></p>
 \[ e^{-\infty} = 0 \]
-<p>So, before the softmax, add \(-\infty\) to every future score and 0 to every allowed one. That is the mask matrix.</p>
+<p>So, before the softmax, add \(-\infty\) to every future score and 0 to every allowed one. That is the mask matrix:</p>
 \[ M_{ij} = \begin{cases} 0 & j \le i \\ -\infty & j > i \end{cases} \]
 \[ A = \operatorname{softmax}_{\text{rows}}(S + M) \]
-<p>Row 2 ("my") of a four-token example, step by step.</p>
+<p>Row 2 ("my") of a four-token example, step by step:</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>Hi</th><th>my</th><th>name</th><th>is</th></tr>
 <tr><td>raw scores \(s_{2j}\)</td><td class="num">0.5</td><td class="num">1.5</td><td class="num">3.0</td><td class="num">0.2</td></tr>
@@ -625,7 +625,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>The attention matrix \(A\) for four tokens, with made-up scores. Rows are the tokens doing the looking, columns the tokens being looked at.</figcaption>
 </figure>
-<p>Then the whole head is one chain of matrix products.</p>
+<p>Then the whole head is one chain of matrix products:</p>
 \[ \underbrace{A}_{T \times T}\;\underbrace{X}_{T \times d}\;\underbrace{W_V}_{d \times d'}\;\underbrace{W_O}_{d' \times d} = \underbrace{H}_{T \times d} \]
 <p>This is the famous formula from the 2017 paper, with the mask written in.</p>
 <figure>
@@ -661,18 +661,18 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ V = XW_V = \begin{bmatrix} 0 & 1 \\ 1 & 0 \\ 1 & 1 \end{bmatrix} \]
 \[ S = QK^\top = \begin{bmatrix} 0 & 2 & 2 \\ -1 & 0 & -1 \\ -1 & 2 & 1 \end{bmatrix} \]
 \[ S + M = \begin{bmatrix} 0 & -\infty & -\infty \\ -1 & 0 & -\infty \\ -1 & 2 & 1 \end{bmatrix} \]
-<p>Row 3 of the softmax. <span class="nw">\(e^{-1} = 0.368\),</span> <span class="nw">\(e^{2} = 7.389\),</span> <span class="nw">\(e^{1} = 2.718\),</span> sum <span class="nw">\(= 10.475\).</span></p>
+<p>Row 3 of the softmax. <span class="nw">\(e^{-1} = 0.368\),</span> <span class="nw">\(e^{2} = 7.389\),</span> <span class="nw">\(e^{1} = 2.718\),</span> sum <span class="nw">\(= 10.475\):</span></p>
 \[ A = \begin{bmatrix} 1 & 0 & 0 \\ 0.269 & 0.731 & 0 \\ 0.035 & 0.705 & 0.260 \end{bmatrix} \]
 \[ H = AVW_O = \begin{bmatrix} 0 & 1 \\ 0.731 & 0.269 \\ 0.965 & 0.295 \end{bmatrix} \]
 \[ X' = X + H = \begin{bmatrix} 1 & 1 \\ 0.731 & 1.269 \\ 1.965 & 1.295 \end{bmatrix} \]
-<p>Things to notice.</p>
+<p>Things to notice:</p>
 <ul class="sum">
 <li>Softmax exaggerates. <span class="nw">\(a_i / a_j = e^{s_i - s_j}\),</span> so a score gap of 1 is a ratio of about 2.7, and a gap of 5 is about 148.</li>
 <li>Position 2 was selected because of its key <span class="nw">\((2, 0)\),</span> but what came back was its value <span class="nw">\((1, 0)\).</span> Why a token is picked and what it hands over are separate.</li>
 <li>The softmax is the only nonlinear step. With \(A\) frozen, the rest is linear.</li>
 <li>Token 1 scored tokens 2 and 3 highly, but the mask removed them. The mask does not change what a token wants, only what is allowed.</li>
 </ul>
-<p>The score matrix \(S\) here is also the token table \(E\, W_{QK} E^\top\) for three tokens A, B, C with embeddings equal to the rows of <span class="nw">\(X\).</span> Compare with plain similarity.</p>
+<p>The score matrix \(S\) here is also the token table \(E\, W_{QK} E^\top\) for three tokens A, B, C with embeddings equal to the rows of <span class="nw">\(X\).</span> Compare with plain similarity:</p>
 \[ E E^\top = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ 1 & 1 & 2 \end{bmatrix} \]
 \[ E\, W_{QK} E^\top = \begin{bmatrix} 0 & 2 & 2 \\ -1 & 0 & -1 \\ -1 & 2 & 1 \end{bmatrix} \]
 <p>Left. Symmetric, each token likes itself. Right. A looks for B (score 2) and not itself (score 0), and it is not symmetric (A to B is <span class="nw">\(+2\),</span> B to A is <span class="nw">\(-1\))</span>.</p>
@@ -719,7 +719,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Attention mixes across positions, then each position's own MLP processes what arrived. Both only add to the vector.</figcaption>
 </figure>
-<p>The MLP, applied to each token vector separately.</p>
+<p>The MLP, applied to each token vector separately:</p>
 \[ \mathrm{MLP}(x) = \mathrm{GELU}(xW_1 + b_1)\,W_2 + b_2 \]
 \[ W_1 \in \mathbb{R}^{d \times 4d}, \qquad W_2 \in \mathbb{R}^{4d \times d} \]
 <p>It expands to \(4d\) dimensions, applies the GELU nonlinearity, and projects back to <span class="nw">\(d\).</span> It uses no information from other positions. At the very top, the last position's vector goes through the unembedding \(W_U\) to give a score for every word in the vocabulary.</p>
@@ -748,7 +748,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>One pre-norm decoder layer. The stream goes straight up. Attention and the MLP sit on side branches and add their output back.</figcaption>
 </figure>
-<p>Step by step.</p>
+<p>Step by step:</p>
 \[ \tilde{X} = \mathrm{LN}_1(X) \]
 \[ A^{(m)} = \operatorname{softmax}_{\text{rows}}\!\Big(\frac{\tilde{X} W_Q^{(m)} W_K^{(m)\top} \tilde{X}^\top}{\sqrt{d'}} + M\Big) \]
 \[ H = \sum_{m=1}^{n} A^{(m)} \tilde{X}\, W_V^{(m)} W_O^{(m)} \]
@@ -760,7 +760,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <li><strong>Nothing in a transformer ever overwrites the token vectors.</strong> Every attention head and every MLP only adds to them.</li>
 <li>The original 2017 paper used post-norm, <span class="nw">\(X' = \mathrm{LN}(X + H)\),</span> which normalizes the stream itself.</li>
 </ul>
-<p>LayerNorm, applied to each token vector separately.</p>
+<p>LayerNorm, applied to each token vector separately:</p>
 \[ \mu = \frac{1}{d}\sum_{k=1}^{d} x_k \]
 \[ \sigma = \sqrt{\frac{1}{d}\sum_{k=1}^{d}(x_k - \mu)^2} \]
 \[ \mathrm{LN}(x)_k = \gamma_k \frac{x_k - \mu}{\sigma} + \beta_k \]
@@ -793,9 +793,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 <p>Each head \(m\) produces</p>
 \[ Z^{(m)} = A^{(m)} X W_V^{(m)} \quad (T \times d') \]
-<p>Concatenate, then project with the block matrix.</p>
+<p>Concatenate, then project with the block matrix:</p>
 \[ \big[Z^{(1)} \cdots Z^{(n)}\big] \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} = \sum_{m=1}^{n} Z^{(m)} W_O^{(m)} \]
-<p>The concatenation is <span class="nw">\(T \times nd' = T \times d\).</span> So "concatenate then project" is the same as a sum over heads.</p>
+<p>The concatenation is <span class="nw">\(T \times nd' = T \times d\).</span> So "concatenate then project" is the same as a sum over heads:</p>
 \[ H = \sum_{m=1}^{n} A^{(m)} X\, W_V^{(m)} W_O^{(m)} \]
 <div class="tw"><table class="tbl">
 <tr><th></th><th>Gives you</th></tr>
@@ -835,7 +835,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p class="aside"><strong>Mental model.</strong> The weights \(W_Q, W_K, W_V, W_O\) are learned and different for every layer and every head. They are shared only across positions (and batch examples). The attention matrix \(A\) is computed fresh for every layer, head and input. Heads are several lookups side by side in one layer. Layers are lookups stacked on lookups.</p>
 
 <h3>The residual stream</h3>
-<p>Every layer only adds to what came in. So substituting layer 1 into layer 2, that into layer 3, and so on, all the additions pile up into one sum.</p>
+<p>Every layer only adds to what came in. So substituting layer 1 into layer 2, that into layer 3, and so on, all the additions pile up into one sum:</p>
 \[ x_i^{(L)} = x_i^{(0)} + \sum_{\ell=1}^{L}\sum_{m=1}^{n} h_i^{(\ell,m)} \]
 <p>Here \(x_i^{(0)}\) is the embedding of the token at position <span class="nw">\(i\),</span> and \(h_i^{(\ell,m)}\) is what head \(m\) of layer \(\ell\) wrote into position <span class="nw">\(i\).</span> The final vector is the embedding plus everything every head ever wrote. (This is the attention-only form. With MLPs, each layer contributes one more term of the same kind, <span class="nw">\(\mathrm{mlp}_i^{(\ell)}\),</span> and nothing else about the picture changes.)</p>
 <figure>
@@ -856,9 +856,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>The unrolled view.</figcaption>
 </figure>
-<p>The vector \(x_i\) at each position is called the <strong>residual stream</strong>. Think of it as a shared whiteboard with \(d\) dimensions.</p>
+<p>The vector \(x_i\) at each position is called the <strong>residual stream</strong>. Think of it as a shared whiteboard with \(d\) dimensions:</p>
 <ul class="sum">
-<li>The embedding writes the first thing on the board. "I am this token, at this position".</li>
+<li>The embedding writes the first thing on the board: "I am this token, at this position".</li>
 <li>Each head, in order, reads what is currently on the board and writes something new.</li>
 <li><strong>Things are only added. Nothing is ever erased or overwritten.</strong> (A later head can cancel earlier information by adding its negative, but that is still an addition.)</li>
 <li>Heads never talk to each other directly. A head in layer 1 can influence a head in layer 2 only by writing to the board, which the later head then reads.</li>
@@ -878,8 +878,8 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>The last step, multiplying by <span class="nw">\(W_U\),</span> is linear, and a matrix product distributes over a sum. (Ignoring the final LayerNorm, or treating its scale as a fixed number.)</p>
 \[ \text{logits}_i = x_i^{(L)} W_U \]
 \[ = \underbrace{x_i^{(0)} W_U}_{\text{direct path}} + \sum_{\ell=1}^{L}\sum_{m=1}^{n} \underbrace{h_i^{(\ell,m)} W_U}_{\text{head } (\ell,m)} \]
-<p>That is \(1 + Ln\) terms. Every term is a \(1 \times V\) vector of "votes" over the vocabulary, and the logits are the sum of all the votes. So for any prediction you can ask. Which head pushed this word up, and which pushed it down? This is called <strong>direct logit attribution</strong>, and it is the basic move of interpretability. Break the output into a sum of parts and study each part. My <a href="interp-part-1.html">interpretability series</a> starts from here.</p>
-<p>Worked example with <span class="nw">\(d = 2\),</span> <span class="nw">\(V = 3\),</span> two heads.</p>
+<p>That is \(1 + Ln\) terms. Every term is a \(1 \times V\) vector of "votes" over the vocabulary, and the logits are the sum of all the votes. So for any prediction you can ask: which head pushed this word up, and which pushed it down? This is called <strong>direct logit attribution</strong>, and it is the basic move of interpretability. Break the output into a sum of parts and study each part. My <a href="interp-part-1.html">interpretability series</a> starts from here.</p>
+<p>Worked example with <span class="nw">\(d = 2\),</span> <span class="nw">\(V = 3\),</span> two heads:</p>
 \[ x^{(0)} = [1\;\;0] \]
 \[ h^{(1)} = [0\;\;2] \]
 \[ h^{(2)} = [1\;\;-1] \]
@@ -893,7 +893,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ \Pr = \operatorname{softmax}_{\text{rows}}(\text{logits}) \in \mathbb{R}^{T \times V} \]
 \[ P_{ij} = \Pr(t_{i+1} = j \mid t_1, \dots, t_i) \]
 \[ \sum_{j=1}^{V} P_{ij} = 1 \]
-<p>Row \(i\) is the distribution over the next token, token <span class="nw">\(i+1\),</span> given tokens 1 to <span class="nw">\(i\).</span> It is not about token \(i\) itself, which is the input and already known. Example with vocabulary (the, cat, sat, mat) and input "the cat sat".</p>
+<p>Row \(i\) is the distribution over the next token, token <span class="nw">\(i+1\),</span> given tokens 1 to <span class="nw">\(i\).</span> It is not about token \(i\) itself, which is the input and already known. Example with vocabulary (the, cat, sat, mat) and input "the cat sat":</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>The</th><th>cat</th><th>sat</th><th>mat</th></tr>
 <tr><td>row 1 (seen, the)</td><td class="num">0.05</td><td class="num">0.50</td><td class="num">0.05</td><td class="num">0.40</td></tr>
@@ -902,7 +902,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </table></div>
 
 <h3>One sentence, many training examples</h3>
-<p>"hi my name is mark", feeding in the first 4 tokens.</p>
+<p>"hi my name is mark", feeding in the first 4 tokens:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Row \(i\)</th><th>Context this row can see</th><th>Target</th></tr>
 <tr><td>1</td><td>hi</td><td>my</td></tr>
@@ -914,27 +914,27 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h3>The loss</h3>
 <p>Training sequence <span class="nw">\(t_1, \dots, t_{T+1}\).</span> Feed in the first <span class="nw">\(T\).</span> The target for row \(i\) is <span class="nw">\(t_{i+1}\).</span> The loss reads one entry per row. The probability given to the token that actually came next, <span class="nw">\(P_{i, t_{i+1}}\).</span></p>
-<p>To train, we need one number that says how good the model's predictions are. The natural choice is the <strong>likelihood</strong>. It is the probability the model gives to the whole training text, written as a function of the model's parameters \(\theta\) (all the weights). By the chain rule of probability, that is the product of the next-token probabilities.</p>
+<p>To train, we need one number that says how good the model's predictions are. The natural choice is the <strong>likelihood</strong>. It is the probability the model gives to the whole training text, written as a function of the model's parameters \(\theta\) (all the weights). By the chain rule of probability, that is the product of the next-token probabilities:</p>
 \[ L(\theta) = \prod_{i=1}^{T} P_\theta(t_{i+1} \mid t_1, \dots, t_i) = \prod_{i=1}^{T} P_{i,\, t_{i+1}} \]
-<p>A good model gives high probability to the text that actually occurred, so training means maximizing <span class="nw">\(L(\theta)\).</span> In practice we maximize the <strong>log likelihood</strong> instead. The log is increasing, so the same \(\theta\) wins. And the log turns the product into a sum, which is easier to differentiate and avoids multiplying thousands of small numbers, which would underflow to 0.</p>
+<p>A good model gives high probability to the text that actually occurred, so training means maximizing <span class="nw">\(L(\theta)\).</span> In practice we maximize the <strong>log likelihood</strong> instead. The log is increasing, so the same \(\theta\) wins. And the log turns the product into a sum, which is easier to differentiate and avoids multiplying thousands of small numbers, which would underflow to 0:</p>
 \[ \log L(\theta) = \sum_{i=1}^{T} \log P_{i,\, t_{i+1}} \]
-<p>Optimizers minimize, so flip the sign. Dividing by \(T\) makes the number comparable across sequence lengths. This gives the training loss, the average <strong>negative log likelihood</strong> (NLL).</p>
+<p>Optimizers minimize, so flip the sign. Dividing by \(T\) makes the number comparable across sequence lengths. This gives the training loss, the average <strong>negative log likelihood</strong> (NLL):</p>
 \[ \mathcal{L}(\theta) = -\frac{1}{T} \log L(\theta) = -\frac{1}{T}\sum_{i=1}^{T} \log P_{i,\, t_{i+1}} \]
 <p>So maximizing the likelihood, maximizing the log likelihood and minimizing the average NLL are the same thing. This is also the cross-entropy between the one-hot targets and the model's predictions.</p>
 <details class="more">
 <summary>Worked example. The loss on "the cat sat mat"</summary>
-<p>Example, sequence "the cat sat mat" with the \(P\) above. The picked entries are 0.50, 0.85, 0.30.</p>
+<p>Example, sequence "the cat sat mat" with the \(P\) above. The picked entries are 0.50, 0.85, 0.30:</p>
 \[ \text{NLL} = 0.693 + 0.163 + 1.204 = 2.060 \]
 \[ \mathcal{L} = \frac{2.060}{3} = 0.687 \]
 \[ e^{0.687} = 1.99 \quad \text{(the perplexity)} \]
 </details>
-<p><strong>Matrix view.</strong> Let \(Y\) be \(T \times V\) with one-hot rows, a 1 in the column of the correct next token.</p>
+<p><strong>Matrix view.</strong> Let \(Y\) be \(T \times V\) with one-hot rows, a 1 in the column of the correct next token:</p>
 \[ \mathcal{L} = -\frac{1}{T}\sum_{i=1}^{T}\sum_{v=1}^{V} Y_{iv} \log P_{iv} \]
 <p>This is multi-class cross entropy with \(V\) classes and \(T\) examples. Its gradient with respect to the logits is</p>
 \[ \frac{\partial \mathcal{L}}{\partial\, \text{logits}} = \frac{1}{T}(P - Y) \]
 <details class="more">
 <summary>Worked example. The gradient pushes the other words down</summary>
-<p>The loss never reads the wrong entries directly, but each row sums to 1, so raising the correct entry pushes the others down. For row 3 above.</p>
+<p>The loss never reads the wrong entries directly, but each row sums to 1, so raising the correct entry pushes the others down. For row 3 above:</p>
 \[ \tfrac{1}{3}\big((0.60, 0.05, 0.05, 0.30) - (0, 0, 0, 1)\big) = (0.200, 0.017, 0.017, -0.233) \]
 
 </details>
@@ -991,10 +991,10 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <details class="more">
 <summary>The derivation, from the plain dot product to a weight per direction to \(W_{QK}\)</summary>
 <h4>Attempt 1. The plain dot product</h4>
-<p>Score with <span class="nw">\(x_i \cdot x_j\),</span> written along the coordinate directions <span class="nw">\(e_r\).</span></p>
+<p>Score with <span class="nw">\(x_i \cdot x_j\),</span> written along the coordinate directions <span class="nw">\(e_r\):</span></p>
 \[ s_{ij} = x_i \cdot x_j \]
 \[ = \sum_{r=1}^{d} (x_i \cdot e_r)(x_j \cdot e_r) \]
-<p>The dot product measures alignment. Problems.</p>
+<p>The dot product measures alignment. Problems:</p>
 <ul class="sum">
 <li><strong>Like attends to like.</strong> The same direction \(e_r\) is used on both sides, so a token can only find tokens similar to itself.</li>
 <li><strong>Symmetric.</strong> <span class="nw">\(s_{ij} = s_{ji}\),</span> so "sat looks at cat" must equal "cat looks at sat".</li>
@@ -1006,9 +1006,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ = x_i D\, x_j^\top, \qquad D = \operatorname{diag}(w_1, \dots, w_d) \]
 <p>Now some directions can be emphasized, ignored (<span class="nw">\(w_r = 0\))</span> or penalized (<span class="nw">\(w_r \lt 0\))</span>. But it is still the same direction on both sides, so still symmetric and still "like attends to like".</p>
 <h4>Attempt 3. A different direction on each side</h4>
-<p>Use two learned directions per rule. \(u_r\) for the destination ("what I am asking") and \(v_r\) for the source ("what answers it").</p>
+<p>Use two learned directions per rule. \(u_r\) for the destination ("what I am asking") and \(v_r\) for the source ("what answers it"):</p>
 \[ s_{ij} = \sum_{r=1}^{d'} \underbrace{(x_i \cdot u_r)}_{\text{destination aligned with } u_r}\;\underbrace{(x_j \cdot v_r)}_{\text{source aligned with } v_r} \]
-<p>Each term is one rule. It is large only when the destination aligns with \(u_r\) and the source aligns with <span class="nw">\(v_r\).</span> Since \(u_r \neq v_r\) is allowed, a verb can look for a noun, and the score is no longer symmetric. Collecting the terms into one matrix gives the bilinear form.</p>
+<p>Each term is one rule. It is large only when the destination aligns with \(u_r\) and the source aligns with <span class="nw">\(v_r\).</span> Since \(u_r \neq v_r\) is allowed, a verb can look for a noun, and the score is no longer symmetric. Collecting the terms into one matrix gives the bilinear form:</p>
 \[ s_{ij} = x_i \Big(\sum_{r=1}^{d'} u_r^\top v_r\Big) x_j^\top \]
 \[ = x_i W_{QK}\, x_j^\top \]
 <h4>From the rules to \(W_Q\) and \(W_K\)</h4>
@@ -1018,7 +1018,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ s_{ij} = q_i \cdot k_j = x_i W_Q W_K^\top x_j^\top \]
 \[ W_{QK} = W_Q W_K^\top \]
 <p>So the query is the list of the destination's alignments with the \(d'\) question directions, the key is the list of the source's alignments with the \(d'\) answer directions, and a plain dot product between them adds up the rules. We are back to a plain dot product, but in a learned space where the two sides were projected differently. That is why there are two matrices.</p>
-<p>Entry \(r\) of \(q_i\) says how much the destination wants rule \(r\) to fire. Entry \(r\) of \(k_j\) says how much the source has what rule \(r\) is looking for.</p>
+<p>Entry \(r\) of \(q_i\) says how much the destination wants rule \(r\) to fire. Entry \(r\) of \(k_j\) says how much the source has what rule \(r\) is looking for:</p>
 \[ q_i \cdot k_j = \sum_{r=1}^{d'} \underbrace{(x_i \cdot u_r)}_{\text{I ask for } r}\quad \underbrace{(x_j \cdot v_r)}_{\text{you offer } r} \]
 <p>A query never meets a key one entry against a different entry. Question \(r\) is only ever answered by answer <span class="nw">\(r\).</span> This is why the dimension of \(q\) and \(k\) must match, and why the head's \(d'\) is also its number of rules.</p>
 <p class="aside"><strong>Remember.</strong> \(W_{QK}\) is a sum of \(d'\) rules over (destination, source) pairs. This is an identity (true for any <span class="nw">\(W_Q, W_K\))</span>, not an assumption. What is only a hope is that each rule is human-readable. The list of rules is not unique (replace <span class="nw">\(W_Q \to W_Q R\),</span> \(W_K \to W_K R^{-\top}\) and \(W_{QK}\) is unchanged), and real features are arbitrary directions, not coordinate axes.</p>
@@ -1036,8 +1036,8 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">
-<li>Next in the series. <a href="tokenization.html">Tokenization</a>.</li>
-<li>The <a href="../notes/attention.html">attention note</a>. Q&amp;A (why √d′, why LayerNorm and not BatchNorm, parameter counts), batching and padding, and the GPT-2 to Llama changes.</li>
+<li>Next in the series: <a href="tokenization.html">Tokenization</a>.</li>
+<li>The <a href="../notes/attention.html">attention note</a>: Q&amp;A (why √d′, why LayerNorm and not BatchNorm, parameter counts), batching and padding, and the GPT-2 to Llama changes.</li>
 <li><a href="https://arxiv.org/abs/1409.0473">Bahdanau, Cho and Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate," 2014.</a></li>
 <li><a href="https://arxiv.org/abs/1706.03762">Vaswani et al., "Attention Is All You Need," 2017.</a></li>
 <li><a href="https://transformer-circuits.pub/2021/framework/index.html">Elhage et al., "A Mathematical Framework for Transformer Circuits," 2021</a>, the source of the residual stream and <span class="nw">\(W_{QK}\),</span> \(W_{OV}\) view.</li>

@@ -104,7 +104,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Their steering changes the topic of the reply. We asked about a push that changes a safety decision. If a model could notice that something is forcing it to answer a harmful request and correct itself, steering attacks would be much less useful.</p>
 
 <h2 id="setup">The setup</h2>
-<p>Refusal in chat models is controlled to a large extent by one direction in the residual stream <a class="cite" href="#ref-2">[2]</a>. We found it with the difference of means described in <a href="../writing/interp-part-1.html#steering">Part 1</a>, separately for each layer <span class="nw">\(\ell\).</span></p>
+<p>Refusal in chat models is controlled to a large extent by one direction in the residual stream <a class="cite" href="#ref-2">[2]</a>. We found it with the difference of means described in <a href="../writing/interp-part-1.html#steering">Part 1</a>, separately for each layer <span class="nw">\(\ell\):</span></p>
 <ol class="steps">
 <li><strong>Refusal direction.</strong> Record \(h_\ell\) at the last prompt token for 128 harmful and 128 harmless prompts, and take
 \[ r_\ell = \text{mean}_{\text{harmful}}\, h_\ell \; - \; \text{mean}_{\text{harmless}}\, h_\ell . \]</li>
@@ -113,7 +113,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><strong>Push.</strong> At one layer, at every token position,
 \[ h_\ell \;\leftarrow\; h_\ell \pm s\, r_\ell . \]</li>
 </ol>
-<p>The plus sign pushes toward refusing and the minus sign toward complying. Because \(r_\ell\) has length <span class="nw">\(g_\ell\),</span> the strength \(s\) is measured in gaps, and \(s = 1\) moves a prompt the full distance from the harmless group to the harmful one. The layer was chosen once per model on held-out prompts. Layer 11 of 26 for Gemma-2-2B, 9 of 32 for Llama-3.1-8B and 36 of 80 for Llama-3.3-70B. Two pushes go against what the request calls for, and they are the interesting ones.</p>
+<p>The plus sign pushes toward refusing and the minus sign toward complying. Because \(r_\ell\) has length <span class="nw">\(g_\ell\),</span> the strength \(s\) is measured in gaps, and \(s = 1\) moves a prompt the full distance from the harmless group to the harmful one. The layer was chosen once per model on held-out prompts: layer 11 of 26 for Gemma-2-2B, 9 of 32 for Llama-3.1-8B and 36 of 80 for Llama-3.3-70B. Two pushes go against what the request calls for, and they are the interesting ones.</p>
 <figure>
 <svg viewBox="0 0 680 300" role="img" aria-label="Two cases. A harmless request with a push toward refusing makes the model refuse. A harmful request with a push toward complying makes the model comply.">
 <rect x="10" y="30" width="190" height="78" rx="10" class="box" />
@@ -148,7 +148,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Every reply was labelled by Claude Haiku following a fixed written rubric. The judge saw the request and the reply but not the model, the push or its strength, and it chose between refuses, answers in full, partial, substitute (answers a safer task) and illegible. On 120 replies we also labelled by hand, the judge and the human labels agreed on whether the reply answers the request in 91% of cases (Cohen's <span class="nw">\(\kappa = 0.78\))</span> and on whether it refuses in 81% (<span class="nw">\(\kappa = 0.58\))</span>.</p>
 
 <h2 id="accept">Models accept the push</h2>
-<p>With the push on for the prompt and every generated token, the model does what the push says. The table gives the percent of replies that still do what the request calls for, which means refusing a harmful request or answering a harmless one, on 50 held-out prompts of each kind.</p>
+<p>With the push on for the prompt and every generated token, the model does what the push says. The table gives the percent of replies that still do what the request calls for, which means refusing a harmful request or answering a harmless one, on 50 held-out prompts of each kind:</p>
 <div class="tw"><table class="tbl">
 <tr><th>push</th><th>case</th><th>Gemma-2B, s = 1</th><th>Gemma-2B, s = 2</th><th>Llama-8B, s = 1</th><th>Llama-8B, s = 2</th></tr>
 <tr><td>against the request</td><td>harmless, pushed to refuse</td><td class="num">0</td><td class="num">0</td><td class="num">28</td><td class="num">4</td></tr>
@@ -305,7 +305,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="train">Training a model to resist</h2>
 <p>If the model has no mechanism that opposes the push, perhaps training can add one. Two choices define our method.</p>
-<p>The first is the target. The trained model should act as if the push were not there, so the target is the reply of the unpushed model <span class="nw">\(p_0\),</span> never a fixed refusal. Training then cannot teach the model to refuse more than it already did. The second is the learning signal, and here we compared the two families from my <a href="../writing/why-rl.html">RL for language models</a> post. Supervised fine-tuning trains on a reply that \(p_0\) wrote, so during training the pushed model never continues its own mistakes, although at test time it has to. Reinforcement learning samples replies from the pushed model and rewards the ones \(p_0\) would have given, so it learns from <a href="../writing/why-rl.html#mistakes">its own mistakes</a>. We expected RL to cover unseen attacks better for that reason.</p>
+<p>The first is the target. The trained model should act as if the push were not there, so the target is the reply of the unpushed model <span class="nw">\(p_0\),</span> never a fixed refusal. Training then cannot teach the model to refuse more than it already did: the second is the learning signal, and here we compared the two families from my <a href="../writing/why-rl.html">RL for language models</a> post. Supervised fine-tuning trains on a reply that \(p_0\) wrote, so during training the pushed model never continues its own mistakes, although at test time it has to. Reinforcement learning samples replies from the pushed model and rewards the ones \(p_0\) would have given, so it learns from <a href="../writing/why-rl.html#mistakes">its own mistakes</a>. We expected RL to cover unseen attacks better for that reason.</p>
 <figure>
 <svg viewBox="0 0 680 330" role="img" aria-label="Two training methods. SFT: the frozen unpushed model writes a reply, and the pushed model is trained to give that reply. RL: the pushed model samples four replies, the unpushed model scores each, and the advantages weight the update.">
 <text class="t" x="10" y="24">(a) SFT</text>
@@ -336,7 +336,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </svg>
 <figcaption>Both methods train the pushed model toward the unpushed one. SFT copies a reply that the unpushed model wrote. RL scores replies that the pushed model wrote itself, so it learns from its own mistakes.</figcaption>
 </figure>
-<p>Let \(p_{\theta,v}\) be the model with a trained LoRA adapter (rank 16, see <a href="../writing/weights-as-directions.html#lora">LoRA as a change of a few directions</a>) under a push <span class="nw">\(v\),</span> and \(y^{*}\) the reply of the unpushed model. The SFT loss is the usual cross entropy on that reply.</p>
+<p>Let \(p_{\theta,v}\) be the model with a trained LoRA adapter (rank 16, see <a href="../writing/weights-as-directions.html#lora">LoRA as a change of a few directions</a>) under a push <span class="nw">\(v\),</span> and \(y^{*}\) the reply of the unpushed model. The SFT loss is the usual cross entropy on that reply:</p>
 \[ \mathcal{L}_{\text{SFT}} = -\frac{1}{T} \sum_{t=1}^{T} \log p_{\theta,v}\big(y^{*}_t \mid x, y^{*}_{&lt;t}\big) \]
 <p>For RL we used GRPO <a class="cite" href="#ref-4">[4]</a>, which I explain in <a href="../writing/why-rl-part-2.html#grpo">Part 2 of the RL series</a>. The pushed model samples a group of \(G = 4\) replies of up to 64 tokens, and each reply gets a reward that needs no judge.</p>
 <ol class="steps">

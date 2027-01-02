@@ -134,7 +134,7 @@ blockquote.aside{margin:1.2em 0}
 
 <h2 id="bits">Bits per number</h2>
 <p>Every parameter, activation and gradient is a number, and the GPU stores each number in a fixed number of bits. “fp16” means a floating-point number stored in 16 bits (2 bytes). Fp32 uses 32 bits (4 bytes). Fewer bits per number means less memory and faster math, but fewer distinct values can be represented.</p>
-<p>Memory for the weights of a 7B model.</p>
+<p>Memory for the weights of a 7B model:</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -170,7 +170,7 @@ blockquote.aside{margin:1.2em 0}
 <h2 id="sci">Binary scientific notation</h2>
 <p>In decimal we write <span class="nw">\(12 = 1.2 \times 10^1\).</span> Computers do the same in binary. \[\text{value} = (\pm)\; 1.x \times 2^{\,\text{exponent}}\] where \(x\) is a string of binary digits after the point.</p>
 <p><strong>Example. 12.</strong> In binary <span class="nw">\(12 = 1100_2\).</span> Move the point three places left. <span class="nw">\(1100_2 = 1.100_2 \times 2^3\).</span> Check. <span class="nw">\(1.1_2 = 1 + \tfrac12 = 1.5\),</span> and <span class="nw">\(1.5 \times 8 = 12\).</span></p>
-<p><strong>The four sign and exponent cases</strong>, all with <span class="nw">\(1.5 = 1.1_2\).</span></p>
+<p><strong>The four sign and exponent cases</strong>, all with <span class="nw">\(1.5 = 1.1_2\):</span></p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -260,8 +260,8 @@ blockquote.aside{margin:1.2em 0}
 <p>\[\text{value} = (-1)^{\text{sign}} \times 1.x \times 2^{\,y - \text{bias}}, \qquad \text{bias} = 2^{\,b-1} - 1.\]</p>
 <p><strong>Why a bias.</strong> \(y\) is stored as a plain non-negative integer, but we need negative exponents for small numbers. Subtracting a bias near the middle of the range gives about as many negative exponents as positive ones. For fp16, <span class="nw">\(b = 5\),</span> so \(y \in \{0, \dots, 31\}\) and bias <span class="nw">\(= 2^4 - 1 = 15\).</span> The bit counts are fixed by the IEEE standard (bf16 is a Google format), not chosen by us.</p>
 <details class="more">
-<summary>Worked example. Encoding 12 in fp16</summary>
-<p>fp16 is 1 + 5 + 10 = 16 bits. Encode 12.</p>
+<summary>Worked example: encoding 12 in fp16</summary>
+<p>fp16 is 1 + 5 + 10 = 16 bits. Encode 12:</p>
 <ul>
 <li>Sign. Positive, so <code>0</code></li>
 <li>exponent. Need <span class="nw">\(y - 15 = 3\),</span> so \(y = 18 =\) <code>10010</code></li>
@@ -273,13 +273,13 @@ blockquote.aside{margin:1.2em 0}
 
 <h2 id="special">Zero, subnormals, infinity and NaN</h2>
 <p>Normal numbers use \(y = 1\) to <span class="nw">\(30\),</span> giving exponents \(-14\) to \(+15\) in fp16. The two extreme values of \(y\) are reserved.</p>
-<p><strong><span class="nw">\(y = 0\).</span> Zero and subnormals.</strong> With the hidden 1, every normal number is <span class="nw">\(1.x \times 2^{\text{something}}\),</span> which can never be 0. So all-zero exponent bits mean “the leading digit is 0, not 1”, with exponent fixed at <span class="nw">\(-14\).</span></p>
+<p><strong><span class="nw">\(y = 0\).</span> Zero and subnormals.</strong> With the hidden 1, every normal number is <span class="nw">\(1.x \times 2^{\text{something}}\),</span> which can never be 0. So all-zero exponent bits mean “the leading digit is 0, not 1”, with exponent fixed at <span class="nw">\(-14\):</span></p>
 <ul>
 <li>\(\texttt{0 00000 0000000000} = 0\)</li>
 <li><span class="nw">\(\texttt{0 00000 0000000001} = 0.0000000001_2 \times 2^{-14} = 2^{-24} \approx 6 \times 10^{-8}\),</span> the smallest positive fp16 number.</li>
 </ul>
 <p>These <em>subnormals</em> fill the gap between 0 and the smallest normal number <span class="nw">\(2^{-14} \approx 6 \times 10^{-5}\),</span> so values shrink gradually to zero instead of jumping.</p>
-<p><strong><span class="nw">\(y = 31\).</span> Infinity and NaN.</strong> Some results have no real value. \(65{,}504 \times 2\) (overflow), <span class="nw">\(1/0\),</span> <span class="nw">\(0/0\),</span> <span class="nw">\(\infty - \infty\).</span> Instead of crashing, the hardware returns a code.</p>
+<p><strong><span class="nw">\(y = 31\).</span> Infinity and NaN.</strong> Some results have no real value. \(65{,}504 \times 2\) (overflow), <span class="nw">\(1/0\),</span> <span class="nw">\(0/0\),</span> <span class="nw">\(\infty - \infty\).</span> Instead of crashing, the hardware returns a code:</p>
 <ul>
 <li>\(\texttt{0 11111 0000000000} = +\infty\) (sign bit 1 gives <span class="nw">\(-\infty\))</span></li>
 <li><code>11111</code> with any nonzero mantissa \(=\) NaN (“not a number”)</li>
@@ -347,7 +347,7 @@ blockquote.aside{margin:1.2em 0}
 <li><strong>Exponent bits set the range</strong>. How big or small a number can be.</li>
 <li><strong>Mantissa bits set the precision</strong>. How close together neighbouring numbers are.</li>
 </ul>
-<p><strong>Fp16 vs bf16.</strong> bf16 moves 3 bits from the mantissa to the exponent.</p>
+<p><strong>Fp16 vs bf16.</strong> bf16 moves 3 bits from the mantissa to the exponent:</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -383,7 +383,7 @@ blockquote.aside{margin:1.2em 0}
 <p><strong>fp8</strong> plays the same game with 8 bits. E4M3 keeps more precision (weights, activations). E5M2 keeps more range (gradients). Both are so coarse that each tensor also carries its own scale factor.</p>
 
 <h2 id="rounding">Why rounding does not hurt training</h2>
-<p>In bf16 every number is rounded to the nearest representable value, with relative error at most about <span class="nw">\(0.4\%\).</span> Example. The true gradient is <span class="nw">\(0.1234\),</span> bf16 stores about <span class="nw">\(0.1235\).</span> Two reasons this does not hurt.</p>
+<p>In bf16 every number is rounded to the nearest representable value, with relative error at most about <span class="nw">\(0.4\%\).</span> Example. The true gradient is <span class="nw">\(0.1234\),</span> bf16 stores about <span class="nw">\(0.1235\).</span> Two reasons this does not hurt:</p>
 <ol>
 <li><strong>It is buried in bigger noise.</strong> A minibatch gradient is already a noisy estimate of the true gradient, often off by tens of percent. A \(0.4\%\) rounding error on top changes nothing.</li>
 <li><strong>It goes both ways.</strong> Some values round up, some down. Over millions of numbers and thousands of steps, the errors mostly cancel.</li>
@@ -405,7 +405,7 @@ blockquote.aside{margin:1.2em 0}
 </svg>
 <figcaption>Near 1, bf16 can only store values 0.0078 apart. An update of 0.001 rounds straight back.</figcaption>
 </figure>
-<p>Weight <span class="nw">\(w = 1.0\),</span> update \(\Delta = 0.001\) (learning rate times gradient). Near 1 the bf16 values are \[1.0, \quad 1.0078, \quad 1.0156, \quad \dots\] Apply the update in bf16. \[1.0 + 0.001 = 1.001 \;\to\; \text{rounds to } 1.0\] The update is <strong>completely lost</strong>. Unlike ordinary rounding, this error does not cancel. The same thing happens every step.</p>
+<p>Weight <span class="nw">\(w = 1.0\),</span> update \(\Delta = 0.001\) (learning rate times gradient). Near 1 the bf16 values are \[1.0, \quad 1.0078, \quad 1.0156, \quad \dots\] Apply the update in bf16. \[1.0 + 0.001 = 1.001 \;\to\; \text{rounds to } 1.0\] The update is <strong>completely lost</strong>. Unlike ordinary rounding, this error does not cancel. The same thing happens every step:</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -441,7 +441,7 @@ blockquote.aside{margin:1.2em 0}
 <p>(The same issue appears when summing many small numbers, as inside a matrix multiply. That is why GPUs accumulate matmul results in fp32 even when the inputs are bf16.)</p>
 
 <h2 id="mixed">Mixed precision and fp32 master weights</h2>
-<p>There are <strong>two copies of every weight</strong>.</p>
+<p>There are <strong>two copies of every weight</strong>:</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -591,7 +591,7 @@ blockquote.aside{margin:1.2em 0}
 
 </table></div>
 <p><strong>Why not use the fp32 copy everywhere?</strong> The forward and backward passes are almost all matrix multiplies over billions of numbers. On a GPU, bf16 matmuls run several times faster than fp32 and move half as much data. The weight update is one addition per weight, so doing it in fp32 is cheap.</p>
-<p><strong>Memory. 16 bytes per parameter</strong> (mixed precision with Adam).</p>
+<p><strong>Memory. 16 bytes per parameter</strong> (mixed precision with Adam):</p>
 <div class="tw"><table class="tbl">
 
 <tr>
@@ -659,7 +659,7 @@ blockquote.aside{margin:1.2em 0}
 <p>The GPU only computes quickly on numbers in its own memory. Reading from CPU RAM is about 60 times slower. RAM is used only for loading the checkpoint, saving, or offloading.</p>
 <details class="more">
 <summary>Moving the model and data to the GPU in PyTorch</summary>
-<p><strong>My follow-up. It does not go to the GPU automatically, we call <code>.to(device)</code>.</strong> Right. In PyTorch every tensor is created in CPU RAM by default.</p>
+<p><strong>My follow-up. It does not go to the GPU automatically, we call <code>.to(device)</code>.</strong> Right. In PyTorch every tensor is created in CPU RAM by default:</p>
 <pre><code>device = &quot;cuda&quot;
 model = MyModel()              # 1. weights created in CPU RAM (fp32)
 model.to(device)               # 2. weights copied to GPU memory
@@ -683,7 +683,7 @@ for x, y in loader:
 </ol>
 <p>So you move the model and the data. Everything derived from them appears on the GPU by itself.</p>
 <p><strong>Detail. In plain PyTorch AMP the parameters stay fp32 and <em>are</em> the master weights.</strong> Autocast keeps no permanent bf16 copy. It casts each weight to bf16 on the fly when a matmul uses it, then discards the cast. Gradients in <code>.grad</code> are then fp32. The 16 bytes still add up. Fp32 params 4 + fp32 grads 4 + \(m\) 4 + \(v\) 4. The table with separate bf16 weights and gradients describes DeepSpeed and Megatron. Same idea either way. Matmuls in 16 bits, update in 32 bits.</p>
-<p><strong>Pretrained models</strong> can skip the CPU step.</p>
+<p><strong>Pretrained models</strong> can skip the CPU step:</p>
 <pre><code>model = AutoModelForCausalLM.from_pretrained(
     &quot;meta-llama/Llama-3-8B&quot;, torch_dtype=torch.bfloat16, device_map=&quot;auto&quot;)</code></pre>
 <p>This loads bf16 weights straight onto the available GPUs. It matters for big models. 70B in fp32 would need 280 GB of CPU RAM just to build the model.</p>
@@ -716,7 +716,7 @@ for x, y in loader:
 
 </table></div>
 <p>Activations grow with batch \(\times\) sequence length \(\times\) width \(\times\) layers. <strong>Activation checkpointing</strong> keeps only some layers’ outputs and recomputes the rest during backward, trading compute for memory.</p>
-<p>112 GB does not fit on one 80 GB GPU. Options.</p>
+<p>112 GB does not fit on one 80 GB GPU. Options:</p>
 <ul>
 <li><strong>Sharding (ZeRO / FSDP).</strong> Split the 16 bytes per parameter across GPUs. With 8 GPUs each holds about 14 GB. Standard.</li>
 <li><strong>Offloading (ZeRO-Offload).</strong> Keep fp32 master weights and Adam states (12 of the 16 bytes) in CPU RAM and run Adam on the CPU. Fewer GPUs, but slower because of PCIe.</li>
@@ -1011,7 +1011,7 @@ deq = [qi * s for qi in q]</code></pre>
 <p>Updates are often far smaller than the gap between bf16 values near the weight. \(1 + 0.001\) rounds back to 1. Applied in bf16, the update would vanish every step, and unlike ordinary rounding this error never cancels. The fp32 master accumulates every update, and a bf16 copy is made from it for the forward and backward passes.</p>
 </div></details>
 <details class="qa"><summary>Why not do everything in fp32?</summary><div>
-<p>The forward and backward passes are almost all matrix multiplies. bf16 matmuls run several times faster on tensor cores and move half the bytes. The update is one add per weight, so doing it in fp32 costs almost nothing.</p>
+<p>The forward and backward passes are almost all matrix multiplies. bf16 matmuls run several times faster on tensor cores and move half the bytes: the update is one add per weight, so doing it in fp32 costs almost nothing.</p>
 </div></details>
 <details class="qa"><summary>Why do GPUs accumulate bf16 matmuls in fp32?</summary><div>
 <p>A dot product sums thousands of terms. Once the running sum is large, each small term is below half a bf16 step and gets lost, the same as a lost update. Accumulating in fp32 keeps them.</p>
@@ -1046,7 +1046,7 @@ deq = [qi * s for qi in q]</code></pre>
 <li>With gradient clipping and fp16, unscale before clipping.</li>
 <li>In plain PyTorch AMP the parameters stay fp32 and are the master weights. Autocast casts on the fly.</li>
 <li>Round, do not truncate, when quantizing. Truncation doubles the error and biases it toward 0.</li>
-<li>Quantized weights save memory. They do not reduce FLOPs unless the matmul itself is integer.</li>
+<li>Quantized weights save memory: they do not reduce FLOPs unless the matmul itself is integer.</li>
 </ul>
 <nav class="notenav"><a href="scaling-laws.html">← Scaling laws</a><a href="fine-tuning.html">Fine-tuning →</a></nav>
 

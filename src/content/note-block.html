@@ -102,9 +102,9 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </nav>
 <h2 id="the-mlp-also-works-with-directions">The MLP also works with directions</h2>
 <p><strong>Question I asked.</strong> In my notes, attention checks alignment along directions (<span class="nw">\(q \cdot k\))</span>. The MLP after it also has directions. How do I interpret that?</p>
-<p><strong>Answer.</strong> Each MLP neuron checks how well the token aligns with one direction, then writes along a different direction. Same read-one, write-another form as \(W_V\) and <span class="nw">\(W_O\).</span> The difference is what it compares against. Attention compares a token with <em>other tokens</em>, a neuron compares a token with a <em>fixed pattern stored in its weights</em>.</p>
+<p><strong>Answer.</strong> Each MLP neuron checks how well the token aligns with one direction, then writes along a different direction. Same read-one, write-another form as \(W_V\) and <span class="nw">\(W_O\).</span> The difference is what it compares against: attention compares a token with <em>other tokens</em>, a neuron compares a token with a <em>fixed pattern stored in its weights</em>.</p>
 <h5 class="unnumbered" id="the-mlp-neuron-by-neuron">The MLP, neuron by neuron</h5>
-<p>\[\text{MLP}(x) = \text{GELU}(x W_1 + b_1)\, W_2, \qquad W_1 \in \mathbb{R}^{d \times 4d},\; W_2 \in \mathbb{R}^{4d \times d}.\] Split it into its \(4d\) neurons. For neuron <span class="nw">\(k\).</span></p>
+<p>\[\text{MLP}(x) = \text{GELU}(x W_1 + b_1)\, W_2, \qquad W_1 \in \mathbb{R}^{d \times 4d},\; W_2 \in \mathbb{R}^{4d \times d}.\] Split it into its \(4d\) neurons. For neuron <span class="nw">\(k\):</span></p>
 <ul>
 <li><p>Read direction \(r_k\) = column \(k\) of \(W_1\) (a \(d\)-dimensional vector),</p></li>
 <li><p>write direction \(w_k\) = row \(k\) of \(W_2\) (also \(d\)-dimensional).</p></li>
@@ -154,7 +154,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </tbody>
 </table></div>
 </div>
-<p><strong>Memory picture.</strong> An MLP is like attention over \(4d\) permanent memory slots. Replace the source tokens with fixed learned vectors, the columns of \(W_1\) are the keys and the rows of \(W_2\) are the values. This is the “MLP as key-value memory” view (Geva et al., 2021). Sukhbaatar et al. (2019, “persistent memory”) replaced the MLP with attention over learned vectors and it worked about as well.</p>
+<p><strong>Memory picture.</strong> An MLP is like attention over \(4d\) permanent memory slots: replace the source tokens with fixed learned vectors, the columns of \(W_1\) are the keys and the rows of \(W_2\) are the values. This is the “MLP as key-value memory” view (Geva et al., 2021). Sukhbaatar et al. (2019, “persistent memory”) replaced the MLP with attention over learned vectors and it worked about as well.</p>
 <h5 class="unnumbered" id="why-the-nonlinearity-matters-worked-example">Why the nonlinearity matters. Worked example</h5>
 <p>Toy coordinates (noun, verb, determiner, plural). Cat <span class="nw">\(= (1,0,0,0)\),</span> dogs <span class="nw">\(= (1,0,0,1)\),</span> sat <span class="nw">\(= (0,1,0,0)\).</span></p>
 <p>Goal. A neuron that fires for “plural noun” and stays silent otherwise. With ReLU for clean numbers, \(r = (1,0,0,1)\) and bias <span class="nw">\(b = -1\).</span></p>
@@ -193,7 +193,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The bias is a threshold and the ReLU cuts off everything below it, so the neuron is an <strong>AND gate</strong>. It fires only when the noun and plural directions are both present. Its write direction \(w\) could mean “the next verb should be plural”. The unembedding then reads that as a push toward “are” over “is”, which direct logit attribution would show as \(w\,W_U\) having a large entry at “are”.</p>
 <p>Without the nonlinearity, the MLP is <span class="nw">\(x W_1 W_2\),</span> one linear map. Cat gives 1 and dogs gives 2, the same direction scaled, so there is no clean on/off and no AND. <strong>The softmax is attention’s one nonlinear step, and GELU is the MLP’s.</strong> Without them the whole network would be linear.</p>
 <h5 class="unnumbered" id="how-the-two-work-together">How the two work together</h5>
-<p>“The dogs near the house ___”.</p>
+<p>“The dogs near the house ___”:</p>
 <ol>
 <li><p>An attention head at the blank attends back to “dogs” and copies “plural subject” into the blank’s stream (moving between positions).</p></li>
 <li><p>An MLP neuron at the blank reads “plural subject”, fires, and writes “plural verb expected” (processing at one position).</p></li>
@@ -234,7 +234,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>“Attention decides where to read, but what it carries is a linear mix of existing token vectors, so it can’t compute nonlinear features of a token or bring in knowledge that isn’t in the context. The MLP adds per-token nonlinear computation and stores knowledge in its weights. Attention moves information, the MLP processes it, and attention-only stacks collapse in rank without MLPs and residuals.”</p>
 <h2 id="why-normalization-helps-layernorm">Why normalization helps (LayerNorm)</h2>
 <p><strong>What it does.</strong> For <em>one token’s</em> vector <span class="nw">\(x \in \mathbb{R}^d\),</span> compute the mean and variance across its \(d\) features, then rescale. \[\text{LN}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta, \qquad \mu = \frac{1}{d}\sum_i x_i,\quad \sigma^2 = \frac{1}{d}\sum_i (x_i - \mu)^2 .\] \(\gamma, \beta\) are learned per-feature scale and shift, \(\epsilon \approx 10^{-5}\) avoids dividing by zero.</p>
-<p><strong>Worked example</strong>, <span class="nw">\(x = (2, 4, 6, 8)\),</span> with <span class="nw">\(\gamma = 1\),</span> <span class="nw">\(\beta = 0\).</span></p>
+<p><strong>Worked example</strong>, <span class="nw">\(x = (2, 4, 6, 8)\),</span> with <span class="nw">\(\gamma = 1\),</span> <span class="nw">\(\beta = 0\):</span></p>
 <ul>
 <li><p><span class="nw">\(\mu = 5\),</span> deviations <span class="nw">\((-3, -1, 1, 3)\);</span></p></li>
 <li><p><span class="nw">\(\sigma^2 = (9 + 1 + 1 + 9)/4 = 5\),</span> <span class="nw">\(\sigma = 2.236\);</span></p></li>
@@ -271,7 +271,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <h2 id="softmax-numerical-stability">Softmax numerical stability</h2>
 <p><strong>The problem.</strong> \(e^x\) overflows fast. The largest fp16 number is 65<span>,</span>504, and \(e^{11.1}\) already exceeds it. In fp32 the limit is about <span class="nw">\(e^{88.7}\).</span> Logits of 1000 are not unusual in a bad training step.</p>
 <p><strong>The trick. Subtract the max.</strong> For any constant <span class="nw">\(m\),</span> \[\frac{e^{x_i}}{\sum_j e^{x_j}} = \frac{e^{x_i} e^{-m}}{\sum_j e^{x_j} e^{-m}} = \frac{e^{x_i - m}}{\sum_j e^{x_j - m}} .\] Choose <span class="nw">\(m = \max_j x_j\).</span> Then every exponent is <span class="nw">\(\le 0\),</span> so every term is between 0 and 1, and at least one term equals 1 so the sum is never 0.</p>
-<p><strong>Worked example</strong>, <span class="nw">\(x = (1000, 1001, 1002)\).</span></p>
+<p><strong>Worked example</strong>, <span class="nw">\(x = (1000, 1001, 1002)\):</span></p>
 <ul>
 <li><p>Naive. <span class="nw">\(e^{1000} = \infty\),</span> so \(\infty / \infty =\) <code>NaN</code>.</p></li>
 <li><p>Subtract 1002. <span class="nw">\((-2, -1, 0)\),</span> exponentials <span class="nw">\((0.135, 0.368, 1)\),</span> sum <span class="nw">\(1.503\).</span></p></li>
@@ -286,7 +286,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ul>
 <p><strong>In short.</strong> “Softmax is invariant to adding a constant to all logits, so we subtract the max before exponentiating. That keeps every exponent at most zero, so nothing overflows, and the denominator is at least 1. For the loss we use log-sum-exp with the same shift, which is why cross-entropy takes logits directly. Related. The \(1/\sqrt{d&#39;}\) scaling keeps attention scores at unit variance so the softmax doesn’t saturate, and fully masked rows are a classic source of NaNs.”</p>
 <h2 class="unnumbered" id="modern-architecture-what-changed-since-gpt-2">The modern decoder since GPT-2</h2>
-<p>The core is the same as in my decoder notes. Embed, then \(L\) blocks of attention + MLP on a residual stream, then unembed. What changed are the parts inside the block.</p>
+<p>The core is the same as in my decoder notes: embed, then \(L\) blocks of attention + MLP on a residual stream, then unembed. What changed are the parts inside the block.</p>
 <div class="center">
 <div class="tw2"><table>
 <thead>
@@ -359,7 +359,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <h2 id="swiglu">SwiGLU</h2>
 <p><strong>GPT-2’s MLP.</strong> <span class="nw">\(\text{GELU}(x W_1) W_2\),</span> two matrices, hidden size <span class="nw">\(4d\).</span></p>
 <p><strong>SwiGLU MLP.</strong> Three matrices, and one branch <em>gates</em> the other. \[\text{MLP}(x) = \big(\text{Swish}(x W_{\text{gate}}) \odot x W_{\text{up}}\big) W_{\text{down}}, \qquad \text{Swish}(z) = z \cdot \sigma(z).\] Per neuron. The gate branch decides <em>how much</em> to let through, and the up branch decides <em>what</em> value to let through. They are multiplied element by element.</p>
-<p><strong>Worked example, one neuron.</strong> Up branch value <span class="nw">\(u = 0.5\).</span></p>
+<p><strong>Worked example, one neuron.</strong> Up branch value <span class="nw">\(u = 0.5\):</span></p>
 <ul>
 <li><p>Gate input <span class="nw">\(z = 2\).</span> <span class="nw">\(\text{Swish}(2) = 2 \times \sigma(2) = 2 \times 0.881 = 1.762\),</span> neuron output <span class="nw">\(1.762 \times 0.5 = 0.881\).</span> Open.</p></li>
 <li><p>Gate input <span class="nw">\(z = -2\).</span> <span class="nw">\(\text{Swish}(-2) = -2 \times 0.119 = -0.238\),</span> output <span class="nw">\(-0.119\).</span> Mostly closed.</p></li>
@@ -368,7 +368,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Compared with GELU, where one number does both jobs, the neuron now has separate “should I fire” and “what do I write” inputs. In the read/write picture from the MLP section above, each neuron has two read directions.</p>
 <p><strong>Keeping the parameter count fixed.</strong> Three \(d \times h\) matrices cost <span class="nw">\(3dh\).</span> To match the \(2 \times d \times 4d = 8d^2\) of the GELU MLP, set <span class="nw">\(h = \tfrac{8}{3} d\).</span> Llama 2 7B. <span class="nw">\(d = 4096\),</span> <span class="nw">\(\tfrac{8}{3} \times 4096 \approx 10{,}923\),</span> rounded up to \(11{,}008\) for hardware-friendly sizes.</p>
 <p><strong>Why it is used.</strong> It gave consistently lower loss at the same compute (Shazeer, 2020). The paper itself offers no theory, attributing the result to “divine benevolence”. The usual intuition is that multiplicative gating is more expressive than a single activation.</p>
-<p><strong>In short.</strong> “SwiGLU replaces the GELU MLP with a gated one. Swish of one projection multiplied element-wise by another, then projected down. The gate controls how much of each hidden unit passes. It has three matrices, so the hidden size is cut to about \(\tfrac{8}{3}d\) to keep parameters equal, and empirically it gives lower loss at the same compute.”</p>
+<p><strong>In short.</strong> “SwiGLU replaces the GELU MLP with a gated one: Swish of one projection multiplied element-wise by another, then projected down. The gate controls how much of each hidden unit passes. It has three matrices, so the hidden size is cut to about \(\tfrac{8}{3}d\) to keep parameters equal, and empirically it gives lower loss at the same compute.”</p>
 <h2 id="smaller-changes">Smaller changes</h2>
 <ul>
 <li><p><strong>No biases.</strong> Llama drops the bias terms in all linear layers. Very few parameters are lost, quality is the same, and training is reported to be slightly more stable.</p></li>
@@ -378,7 +378,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><p><strong>QK-norm</strong> (OLMo 2, Qwen3, Gemma 3). Normalize \(q\) and \(k\) before the dot product so attention scores cannot blow up. Same stability motive as the \(1/\sqrt{d&#39;}\) scaling. Medium priority.</p></li>
 </ul>
 <h2 class="unnumbered" id="interview-version-whole-section">Summary</h2>
-<p>“A modern decoder like Llama keeps GPT-2’s structure, a pre-norm residual stack of attention and MLP, but swaps the parts. RMSNorm instead of LayerNorm, RoPE instead of learned positions, SwiGLU with about \(\tfrac{8}{3}d\) hidden units instead of a GELU MLP with <span class="nw">\(4d\),</span> grouped-query attention to shrink the KV cache, no biases, untied embeddings, and a larger vocabulary and context. Most of these are stability or efficiency changes found empirically, not changes to what the model fundamentally computes.”</p>
+<p>“A modern decoder like Llama keeps GPT-2’s structure, a pre-norm residual stack of attention and MLP, but swaps the parts: RMSNorm instead of LayerNorm, RoPE instead of learned positions, SwiGLU with about \(\tfrac{8}{3}d\) hidden units instead of a GELU MLP with <span class="nw">\(4d\),</span> grouped-query attention to shrink the KV cache, no biases, untied embeddings, and a larger vocabulary and context. Most of these are stability or efficiency changes found empirically, not changes to what the model fundamentally computes.”</p>
 <nav class="notenav"><a href="distillation.html">← Distillation, data and preference tuning</a><a href="moe.html">Mixture of experts →</a></nav>
 </article>
 </main>

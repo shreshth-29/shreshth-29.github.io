@@ -90,7 +90,7 @@ ol.steps li{margin-bottom:.45em}
 
 <p>In <a href="why-rl.html">part 1</a> I argued that RL helps language models because the model learns from its own samples, including its own mistakes, and because a negative advantage can push a wrong response down, which supervised fine-tuning cannot do. The algorithm there was REINFORCE with a baseline. For a prompt <span class="nw">\(x\),</span> sample \(N\) responses from the current policy, score each with a reward <span class="nw">\(R(x, y_i)\),</span> and update the weights by gradient ascent on</p>
 \[ \nabla_\theta J \;\approx\; \frac{1}{N}\sum_{i=1}^{N} A_i \sum_{t=1}^{T_i} \nabla_\theta \log \pi_\theta\big(y_{i,t} \mid x,\, y_{i,\lt t}\big), \qquad A_i = R(x, y_i) - b. \]
-<p>This estimator is correct, but used directly it has two practical problems.</p>
+<p>This estimator is correct, but used directly it has two practical problems:</p>
 <ul class="sum">
 <li><strong>It is expensive.</strong> Generating responses token by token is the slowest part of training. REINFORCE uses each batch of responses for a single gradient step and then discards it, because after the update the samples no longer come from the current policy.</li>
 <li><strong>Its credit assignment is coarse.</strong> Every token in a response receives the same advantage, whether it helped or not.</li>
@@ -133,7 +133,7 @@ ol.steps li{margin-bottom:.45em}
 </figure>
 
 <nav class="toc" aria-label="Contents">
-<p>Already know GRPO and the PPO clip? Skip ahead to <a href="#critic">the critic</a>, or straight to <a href="#grpo-bias">silent failure modes</a>.</p>
+<p>Already know GRPO and the PPO clip? Skip ahead to <a href="#critic">the critic</a>, or straight to <a href="#grpo-bias">silent failure modes</a>:</p>
 <ol>
 <li><a href="#grpo">GRPO, a group baseline</a></li>
 <li><a href="#reuse">Reusing rollouts</a></li>
@@ -343,11 +343,11 @@ ol.steps li{margin-bottom:.45em}
 <figcaption>One GRPO batch with three prompts and four responses each. Only the medium prompt produces a gradient. When all responses to a prompt get the same reward, every advantage is zero.</figcaption>
 </figure>
 
-<p>For now, assume each batch is used for a single gradient step. GRPO is then exactly the REINFORCE update from part 1, with the group mean as the baseline and the division by the standard deviation as a rescaling. The trade-off is credit assignment. GRPO gives every token in a response the same advantage, which works on average because steps that appear in both correct and incorrect responses receive opposite pushes and cancel, so the net update falls on the tokens where they differ. It holds three things in memory. The policy, a frozen reference model for the KL penalty, and the reward, which for math and code is a rule-based verifier.</p>
+<p>For now, assume each batch is used for a single gradient step. GRPO is then exactly the REINFORCE update from part 1, with the group mean as the baseline and the division by the standard deviation as a rescaling. The trade-off is credit assignment. GRPO gives every token in a response the same advantage, which works on average because steps that appear in both correct and incorrect responses receive opposite pushes and cancel, so the net update falls on the tokens where they differ. It holds three things in memory: the policy, a frozen reference model for the KL penalty, and the reward, which for math and code is a rule-based verifier.</p>
 
 <h2 id="reuse">Reusing rollouts</h2>
 <p>Generating a batch of rollouts means decoding token by token, which is slow and memory-bound, while the gradient step on that batch is a single parallel forward and backward pass. It is therefore tempting to take several gradient steps on each batch. The problem is that after the first step the weights have changed, so the batch was sampled from an older version of the policy, which I will call <span class="nw">\(\pi_{\text{old}}\).</span> The REINFORCE estimator is unbiased only when the samples come from the policy being differentiated, so using it on these samples gives a biased gradient.</p>
-<p>The fix is <strong>importance sampling</strong>. The objective is an expectation under the current policy, and it can be rewritten as an expectation under \(\pi_{\text{old}}\) by multiplying and dividing by <span class="nw">\(\pi_{\text{old}}(y)\).</span></p>
+<p>The fix is <strong>importance sampling</strong>. The objective is an expectation under the current policy, and it can be rewritten as an expectation under \(\pi_{\text{old}}\) by multiplying and dividing by <span class="nw">\(\pi_{\text{old}}(y)\):</span></p>
 <ol class="steps">
 <li><strong>The objective, under the current policy.</strong> \[ \mathbb{E}_{y\sim\pi_\theta}\big[A(y)\big] \;=\; \sum_y \pi_\theta(y)\,A(y) \]</li>
 <li><strong>Multiply and divide by the old policy.</strong> \[ \;=\; \sum_y \pi_{\text{old}}(y)\,\frac{\pi_\theta(y)}{\pi_{\text{old}}(y)}\,A(y) \]</li>
@@ -357,7 +357,7 @@ ol.steps li{margin-bottom:.45em}
 <p>The ratio \(\rho\) reweights each old sample by how much more or less likely the current policy is to produce it. The same idea corrects a biased survey. If a city is half men and half women but a survey reached 80% men, each man's answer is weighted by \(0.5/0.8\) and each woman's by <span class="nw">\(0.5/0.2\),</span> and the weighted average matches the population. Here the expectation is over <span class="nw">\(\pi_{\text{old}}\),</span> which is where the samples came from, so it can be estimated by averaging \(\rho A\) over the batch, and \(\theta\) appears inside <span class="nw">\(\rho\),</span> so the estimate can be differentiated directly. At the first step <span class="nw">\(\rho = 1\),</span> and since <span class="nw">\(\nabla_\theta \rho = \rho\, \nabla_\theta \log\pi_\theta\),</span> the gradient is exactly the REINFORCE gradient.</p>
 <p>For a whole response, \(\pi_\theta(y)\) is a product of per-token probabilities, so \(\rho(y)\) is a product of per-token ratios. Over a thousand tokens such a product is extremely noisy, since even <span class="nw">\(1.01^{1000} \approx 22{,}000\).</span> In practice it is linearized around a ratio of 1. Writing each per-token ratio as <span class="nw">\(1 + \varepsilon_t\),</span></p>
 \[ \prod_{t}(1 + \varepsilon_t) \;\approx\; 1 + \sum_t \varepsilon_t, \]
-<p>which turns the product into a sum. Dropping the constant, which has no gradient, gives the <strong>surrogate objective</strong>.</p>
+<p>which turns the product into a sum. Dropping the constant, which has no gradient, gives the <strong>surrogate objective</strong>:</p>
 <ol class="steps">
 <li><strong>The per-token ratio.</strong> \[ \rho_{i,t} \;=\; \frac{\pi_\theta(y_{i,t}\mid s_{i,t})}{\pi_{\text{old}}(y_{i,t}\mid s_{i,t})} \]</li>
 <li><strong>The surrogate objective.</strong> \[ L(\theta) \;=\; \frac{1}{N}\sum_{i=1}^{N}\sum_{t=1}^{T_i} \rho_{i,t}\,A_{i,t} \]</li>
@@ -383,7 +383,7 @@ ol.steps li{margin-bottom:.45em}
 
 <h3>The limits of the ratio</h3>
 <p>Nothing in \(L(\theta)\) stops the policy from moving far from \(\pi_{\text{old}}\) within one batch, and two things go wrong when it does.</p>
-<p><strong>1. One token can dominate the update.</strong> Consider a minibatch of four tokens.</p>
+<p><strong>1. One token can dominate the update.</strong> Consider a minibatch of four tokens:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Token</th><th>\(A\)</th><th>\(\rho\)</th><th>weight \(\rho A\)</th></tr>
 <tr><td>1</td><td class="num">+0.5</td><td class="num">1</td><td class="num">0.5</td></tr>
@@ -402,7 +402,7 @@ ol.steps li{margin-bottom:.45em}
 <p>Over several epochs on the same batch, the optimizer pushes every token with a positive advantage toward probability 1 and every token with a negative advantage toward 0, even though the surrogate objective is only accurate near <span class="nw">\(\pi_{\text{old}}\).</span> The policy overfits one noisy batch. Both problems grow with the distance between \(\pi_\theta\) and <span class="nw">\(\pi_{\text{old}}\),</span> and in RL that distance is dangerous for a third reason.</p>
 
 <h2 id="trpo">Falling off a cliff, and TRPO</h2>
-<p>In supervised learning a bad step is corrected by the next batch, because the data does not depend on the model. In RL the next batch is generated by the updated policy. A step that is too large can land the policy in a region where it performs badly, and then the policy's own rollouts are bad. Fewer correct answers, weaker advantages, a worse learning signal. The next update is computed from that worse data, so the policy may never climb back. This is the "falling off a cliff" behaviour of early policy gradient methods. Reward climbs steadily, one update is too large, and performance collapses and stays collapsed.</p>
+<p>In supervised learning a bad step is corrected by the next batch, because the data does not depend on the model. In RL the next batch is generated by the updated policy. A step that is too large can land the policy in a region where it performs badly, and then the policy's own rollouts are bad: fewer correct answers, weaker advantages, a worse learning signal. The next update is computed from that worse data, so the policy may never climb back. This is the "falling off a cliff" behaviour of early policy gradient methods. Reward climbs steadily, one update is too large, and performance collapses and stays collapsed.</p>
 <figure>
 <svg viewBox="0 0 680 270" role="img" aria-label="Two panels. Left: reward over training steps rises, then one large update drops it sharply and it stays low. Right: a curve of the true objective, the surrogate agrees with it only near the old policy, and a trust region marks the safe neighbourhood; a big step lands beyond a peak where performance is bad.">
 <text class="t" x="40" y="24" style="font-size:15px">Unconstrained updates</text>
@@ -440,7 +440,7 @@ ol.steps li{margin-bottom:.45em}
 <p>TRPO works, but enforcing the constraint is expensive. Each update approximates the KL with a second-order expansion, whose matrix is the Fisher information matrix with one row and one column per parameter, solves a linear system with it by conjugate gradient, and then runs a line search to check that the constraint and an improvement actually hold. For a network with billions of parameters this is impractical, and it does not combine easily with the usual tools of large-scale training.</p>
 
 <h2 id="ppo">PPO and the clip</h2>
-<p>PPO, published in 2017 and the algorithm behind InstructGPT, keeps TRPO's motivation but replaces the constraint with something first-order gradients can handle <a class="cite" href="#ref-3">[3]</a>. It is not mathematically equivalent to TRPO. It gives a similar effect, small steps from the policy that collected the data, with a much simpler objective. Instead of constraining the KL over the whole policy, it clips each token's ratio.</p>
+<p>PPO, published in 2017 and the algorithm behind InstructGPT, keeps TRPO's motivation but replaces the constraint with something first-order gradients can handle <a class="cite" href="#ref-3">[3]</a>. It is not mathematically equivalent to TRPO. It gives a similar effect, small steps from the policy that collected the data, with a much simpler objective. Instead of constraining the KL over the whole policy, it clips each token's ratio:</p>
 <ol class="steps">
 <li><strong>The unclipped term</strong>, the surrogate from before. \[ \rho_{i,t}\,A_{i,t} \]</li>
 <li><strong>The clipped term</strong>, with the ratio held inside \([1-\epsilon,\ 1+\epsilon]\) and <span class="nw">\(\epsilon = 0.2\).</span> \[ \operatorname{clip}\big(\rho_{i,t},\,1-\epsilon,\,1+\epsilon\big)\,A_{i,t} \]</li>
@@ -452,7 +452,7 @@ ol.steps li{margin-bottom:.45em}
 <tr><td>Optimization</td><td>second order. Fisher matrix, conjugate gradient, line search</td><td>first order. Ordinary gradient steps, several epochs per batch</td></tr>
 <tr><td>Guarantee</td><td>each update stays inside the trust region</td><td>approximate. A token stops being pushed once it has moved 20%</td></tr>
 <tr><td>Scale</td><td>hard beyond small networks</td><td>the standard for large models</td></tr></table>
-<p>Here \(\operatorname{clip}(\rho, 0.8, 1.2)\) returns \(\rho\) when it lies between 0.8 and 1.2 and the nearest endpoint otherwise. The minimum of the two terms does the work, and its effect is easiest to see on two tokens, a good one with \(\pi_{\text{old}} = 0.6\) and <span class="nw">\(A = +0.5\),</span> and a bad one with \(\pi_{\text{old}} = 0.3\) and <span class="nw">\(A = -0.5\).</span></p>
+<p>Here \(\operatorname{clip}(\rho, 0.8, 1.2)\) returns \(\rho\) when it lies between 0.8 and 1.2 and the nearest endpoint otherwise. The minimum of the two terms does the work, and its effect is easiest to see on two tokens, a good one with \(\pi_{\text{old}} = 0.6\) and <span class="nw">\(A = +0.5\),</span> and a bad one with \(\pi_{\text{old}} = 0.3\) and <span class="nw">\(A = -0.5\):</span></p>
 <div class="tw"><table class="tbl">
 <tr><th>\(\pi_\theta\)</th><th>\(\rho\)</th><th>unclipped \(\rho A\)</th><th>clipped</th><th>min</th><th>gradient</th></tr>
 <tr><td class="num">0.60</td><td class="num">1.00</td><td class="num">0.50</td><td class="num">0.50</td><td class="num">0.50</td><td>pushed up</td></tr>
@@ -557,7 +557,7 @@ ol.steps li{margin-bottom:.45em}
 \[ A_t \;=\; \sum_{k=t}^{T} r_k \;-\; V(s_t), \]
 <p>which does not depend on \(V\) after step \(t\) and is therefore unbiased, but depends on every later sampled token and is therefore noisy. Generalized advantage estimation (GAE) interpolates between the two by summing future TD errors with a decay \(\lambda\) <a class="cite" href="#ref-4">[4]</a>,</p>
 \[ A_t^{\text{GAE}} \;=\; \sum_{k\ge 0}\lambda^k\,\delta_{t+k}. \]
-<p>With \(\lambda = 0\) this is <span class="nw">\(\delta_t\),</span> and with \(\lambda = 1\) the sum telescopes to the full return minus <span class="nw">\(V(s_t)\).</span> On the example, <span class="nw">\(\delta = (+0.3, -0.9, 0)\).</span></p>
+<p>With \(\lambda = 0\) this is <span class="nw">\(\delta_t\),</span> and with \(\lambda = 1\) the sum telescopes to the full return minus <span class="nw">\(V(s_t)\).</span> On the example, <span class="nw">\(\delta = (+0.3, -0.9, 0)\):</span></p>
 <div class="tw"><table class="tbl">
 <tr><th>Step</th><th>\(\lambda = 0\)</th><th>\(\lambda = 0.5\)</th><th>\(\lambda = 0.95\)</th><th>\(\lambda = 1\)</th></tr>
 <tr><td>17×25 = 425</td><td class="num pos">+0.30</td><td class="num neg">−0.15</td><td class="num neg">−0.56</td><td class="num neg">−0.60</td></tr>
@@ -615,14 +615,14 @@ ol.steps li{margin-bottom:.45em}
 <li><strong>Reward model score, at the last token only.</strong> \[ \mathbb{1}[t = T]\; r_\phi(x, y) \]</li>
 <li><strong>The per-token reward is their sum.</strong> \[ r_t \;=\; -\beta\log\frac{\pi_\theta(y_t\mid s_t)}{\pi_{\text{ref}}(y_t\mid s_t)} \;+\; \mathbb{1}[t = T]\; r_\phi(x, y) \]</li>
 </ol>
-<p>So the KL enters through the TD errors and advantages, and a token that drifts far from the reference is penalized where it happens. The losses that are minimized are, one by one.</p>
+<p>So the KL enters through the TD errors and advantages, and a token that drifts far from the reference is penalized where it happens. The losses that are minimized are, one by one:</p>
 <ol class="steps">
 <li><strong>Policy loss</strong>, the negative clipped objective. \[ \mathcal{L}_{\text{policy}} \;=\; -\,L^{\text{clip}}(\theta) \]</li>
 <li><strong>Critic loss</strong>, regression toward the return target <span class="nw">\(\hat R_t = A_t + V_{\text{old}}(s_t)\).</span> \[ \mathcal{L}_{V} \;=\; \frac{1}{N}\sum_{i,t}\big(V_\psi(s_{i,t}) - \hat R_{i,t}\big)^2 \]</li>
 <li><strong>Entropy bonus</strong>, optional, which rewards keeping the distribution spread out. \[ \mathcal{L}_{H} \;=\; -\,H(\pi_\theta) \]</li>
 <li><strong>Total</strong>, with weights \(c_V\) and <span class="nw">\(c_H\).</span> \[ \mathcal{L}^{\text{PPO}} \;=\; \mathcal{L}_{\text{policy}} \;+\; c_V\,\mathcal{L}_V \;+\; c_H\,\mathcal{L}_H \]</li>
 </ol>
-<p>For language models the policy and critic are usually separate networks with separate optimizers, so in practice the policy and critic losses are stepped independently. One PPO iteration then runs as follows.</p>
+<p>For language models the policy and critic are usually separate networks with separate optimizers, so in practice the policy and critic losses are stepped independently. One PPO iteration then runs as follows:</p>
 <ol class="steps">
 <li>Generate a rollout batch with <span class="nw">\(\pi_{\text{old}}\).</span> Save \(\log\pi_{\text{old}}\) and \(\log\pi_{\text{ref}}\) for every token, the reward model's scores, and the critic's values <span class="nw">\(V_{\text{old}}(s_t)\).</span></li>
 <li>Compute the per-token rewards, TD errors, advantages and critic targets. These are fixed from here on.</li>
@@ -930,7 +930,7 @@ ol.steps li{margin-bottom:.45em}
 <p>In the last row both responses became less likely, the preferred one from −20 to −22, and the loss is the lowest of the three. The probability mass that left both had to go to other responses. Razin et al. showed this can cause real harm. When training a model to prefer refusals on unsafe prompts, likelihood displacement moved probability from the preferred refusals to harmful responses, reducing the refusal rate of Llama-3-8B-Instruct from 74.4% to 33.4% <a class="cite" href="#ref-12">[12]</a>.</p>
 
 <h3>Learning from someone else's mistakes</h3>
-<p>DPO's negatives are the rejected responses in its dataset, not the policy's current failures, and the dataset goes stale as the policy moves. This is the off-policy limitation that part 1 described for SFT, in a milder form, since DPO at least has a negative signal. The gap is largest on harder tasks. In Xu et al.'s comparison, a well-tuned PPO outperformed DPO across their testbeds, most clearly on competitive code <a class="cite" href="#ref-13">[13]</a>. The common fixes each address one cause.</p>
+<p>DPO's negatives are the rejected responses in its dataset, not the policy's current failures, and the dataset goes stale as the policy moves. This is the off-policy limitation that part 1 described for SFT, in a milder form, since DPO at least has a negative signal. The gap is largest on harder tasks. In Xu et al.'s comparison, a well-tuned PPO outperformed DPO across their testbeds, most clearly on competitive code <a class="cite" href="#ref-13">[13]</a>. The common fixes each address one cause:</p>
 <ul class="sum">
 <li><strong>Online or iterative DPO</strong> samples fresh pairs from the current policy and labels them, which restores the on-policy property <a class="cite" href="#ref-14">[14]</a>.</li>
 <li><strong>IPO</strong> bounds the margin, so it cannot grow without limit on pairs seen only a few times <a class="cite" href="#ref-15">[15]</a>.</li>

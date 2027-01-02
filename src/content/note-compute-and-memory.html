@@ -155,9 +155,9 @@ blockquote.aside{margin:1.2em 0}
 <p>So loading a model onto the GPU happens once, but moving weights from HBM to the cores happens on every forward pass. Think of a library. The book is brought to the library once, but the desk holds only a few pages, so every use means fetching the pages again.</p>
 
 <h2 id="intensity">Arithmetic intensity and the roofline</h2>
-<p>Whether memory or arithmetic is the bottleneck depends on how much work is done per byte fetched.</p>
+<p>Whether memory or arithmetic is the bottleneck depends on how much work is done per byte fetched:</p>
 \[ \text{intensity} = \frac{\text{FLOPs done}}{\text{bytes read}} \]
-<p>An A100 does 312 TFLOP/s in bf16 and reads about 2 TB/s from HBM. Dividing the two gives the balance point.</p>
+<p>An A100 does 312 TFLOP/s in bf16 and reads about 2 TB/s from HBM. Dividing the two gives the balance point:</p>
 \[ \frac{312 \times 10^{12}}{2 \times 10^{12}} \approx 156 \text{ FLOPs per byte} \]
 <p>Below 156 the cores finish faster than memory can feed them, so the speed is set by memory bandwidth. This is called memory bound. Above 156 the cores are the limit, which is called compute bound. On an H100 the balance point is about 300.</p>
 <figure>
@@ -186,7 +186,7 @@ blockquote.aside{margin:1.2em 0}
 <p>A conveyor belt is a good picture. The belt (memory) delivers parts and the worker (compute) processes them. If each part needs little work, the worker waits for the belt. If each part needs a lot of work, the worker is the limit.</p>
 
 <h2 id="counting">Counting parameters and FLOPs</h2>
-<p>Per layer of a GPT-style model with an MLP of width <span class="nw">\(4d\).</span></p>
+<p>Per layer of a GPT-style model with an MLP of width <span class="nw">\(4d\):</span></p>
 <div class="tw"><table class="tbl">
 <tr><th>Part</th><th>Matrices</th><th>Parameters</th></tr>
 <tr><td>Attention</td><td><span class="nw">\(W_Q, W_K, W_V, W_O\),</span> each \(d \times d\) over all heads</td><td>\(4d^2\)</td></tr>
@@ -200,7 +200,7 @@ blockquote.aside{margin:1.2em 0}
 <p>GPT-2 small (<span class="nw">\(L = 12\),</span> <span class="nw">\(d = 768\),</span> <span class="nw">\(V = 50{,}257\),</span> tied). The layers give \(12 \times 12 \times 768^2 = 84.9\)M, the embeddings 38.6M and the positions 0.8M, for 124M in total.</p>
 <p>Llama 2 7B uses a SwiGLU MLP with three \(d \times 11{,}008\) matrices. Attention is \(4 \times 4096^2 = 67.1\)M per layer and the MLP is \(3 \times 4096 \times 11{,}008 = 135.3\)M, so a layer is 202.4M. Times 32 layers is 6.48B, plus untied embeddings of \(2 \times 32{,}000 \times 4096 = 0.26\)B, for 6.74B.</p>
 </details>
-<p>Now the FLOPs. Multiplying a \(1 \times a\) vector by an \(a \times b\) matrix costs \(2ab\) FLOPs, one multiply and one add per weight. So each parameter costs 2 FLOPs per token in the forward pass.</p>
+<p>Now the FLOPs. Multiplying a \(1 \times a\) vector by an \(a \times b\) matrix costs \(2ab\) FLOPs, one multiply and one add per weight. So each parameter costs 2 FLOPs per token in the forward pass:</p>
 <ul class="sum">
 <li>Forward pass. About \(2N\) FLOPs per token.</li>
 <li>Backward pass. About twice the forward, since it computes gradients with respect to both the activations and the weights.</li>
@@ -210,16 +210,16 @@ blockquote.aside{margin:1.2em 0}
 <details class="more">
 <summary>Worked example. The GPU-hours to train Llama 2 7B</summary>
 \[ C = 6 \times 6.7 \times 10^9 \times 2 \times 10^{12} = 8.0 \times 10^{22} \text{ FLOPs} \]
-<p>An A100 peaks at 312 TFLOP/s. At 40% utilization (MFU) that is about \(1.25 \times 10^{14}\) FLOP/s.</p>
+<p>An A100 peaks at 312 TFLOP/s. At 40% utilization (MFU) that is about \(1.25 \times 10^{14}\) FLOP/s:</p>
 \[ \frac{8.0 \times 10^{22}}{1.25 \times 10^{14}} = 6.4 \times 10^8 \text{ GPU-seconds} \approx 178{,}000 \text{ GPU-hours} \]
 <p>Meta reported 184,000 GPU-hours. The back-of-envelope works.</p>
 </details>
 
 <h2 id="attncost">The cost of attention</h2>
 <p>The \(2N\) rule counts the weight matrices. Attention scores are extra, because they multiply activations by activations. Count both, per token, per layer.</p>
-<p><strong>The matrix multiplies.</strong> Each of \(W_Q, W_K, W_V, W_O\) is <span class="nw">\(d \times d\),</span> so it costs \(2d^2\) per token, and together they cost <span class="nw">\(8d^2\).</span> The MLP has \(8d^2\) parameters, so it costs <span class="nw">\(16d^2\).</span></p>
+<p><strong>The matrix multiplies.</strong> Each of \(W_Q, W_K, W_V, W_O\) is <span class="nw">\(d \times d\),</span> so it costs \(2d^2\) per token, and together they cost <span class="nw">\(8d^2\).</span> The MLP has \(8d^2\) parameters, so it costs <span class="nw">\(16d^2\):</span></p>
 \[ 8d^2 + 16d^2 = 24d^2 \]
-<p><strong>The scores.</strong> A new token's query is dotted with \(T\) keys, each of length \(d\) summed over heads. That is <span class="nw">\(2Td\).</span> The weighted sum of \(T\) values costs another <span class="nw">\(2Td\).</span></p>
+<p><strong>The scores.</strong> A new token's query is dotted with \(T\) keys, each of length \(d\) summed over heads. That is <span class="nw">\(2Td\).</span> The weighted sum of \(T\) values costs another <span class="nw">\(2Td\):</span></p>
 \[ 2Td + 2Td = 4Td \]
 <p>The matrix multiplies cost the same at any length. The scores grow with the context. Attention dominates only when</p>
 \[ 4Td > 24d^2 \iff T > 6d \]
@@ -241,7 +241,7 @@ blockquote.aside{margin:1.2em 0}
 </svg>
 <figcaption>For \(d = 4096\) the crossover is at 24,576 tokens. At normal context lengths the weights dominate the compute.</figcaption>
 </figure>
-<p>For a full sequence in training, multiply by <span class="nw">\(T\).</span> The scores become \(4T^2d\) per layer, the famous quadratic term. But the bigger practical problem with long context is memory. The naive implementation builds a \(T \times T\) score matrix per head, and generation keeps a cache that grows with <span class="nw">\(T\).</span> FlashAttention addresses the first and GQA the second.</p>
+<p>For a full sequence in training, multiply by <span class="nw">\(T\).</span> The scores become \(4T^2d\) per layer, the famous quadratic term. But the bigger practical problem with long context is memory: the naive implementation builds a \(T \times T\) score matrix per head, and generation keeps a cache that grows with <span class="nw">\(T\).</span> FlashAttention addresses the first and GQA the second.</p>
 
 <h2 id="trainmem">Memory for training and inference</h2>
 <p>For inference, the weights take 2 bytes per parameter in bf16. A 7B model is 14 GB and a 70B model is 140 GB, which needs two 80 GB GPUs. On top of that comes the KV cache.</p>
@@ -290,14 +290,14 @@ blockquote.aside{margin:1.2em 0}
 <figcaption>The same weights, very different amounts of work per read.</figcaption>
 </figure>
 <p>Look at one decode step for one sequence. Take one linear layer, <span class="nw">\(y = xW\).</span> A single weight \(W_{21}\) is used once, in <span class="nw">\(x_2 W_{21}\),</span> which is one multiply and one add into <span class="nw">\(y_1\).</span> That is 2 FLOPs. In bf16 that weight is 2 bytes. So the intensity is 1 FLOP per byte, against the 156 the GPU needs to be busy.</p>
-<p>For a 7B model on an A100, one token means reading 14 GB of weights and doing 14 GFLOPs of math.</p>
+<p>For a 7B model on an A100, one token means reading 14 GB of weights and doing 14 GFLOPs of math:</p>
 \[ \text{read: } \frac{14 \times 10^9 \text{ bytes}}{2 \times 10^{12} \text{ bytes/s}} = 7 \text{ ms} \]
 \[ \text{math: } \frac{14 \times 10^9 \text{ FLOPs}}{312 \times 10^{12} \text{ FLOP/s}} \approx 0.045 \text{ ms} \]
 <p>Reading takes about 150 times longer than the math. The cores are idle about 99% of the time, and a single user gets at most about 140 tokens per second.</p>
 <p>The bottleneck needs two things at once. The weights must be re-read every token, because the on-chip memory is far too small to keep them. And each weight read is used for very little math, because with a KV cache there is only one new token per step to multiply it with.</p>
 <details class="more">
 <summary>Slowly. One query, row by row</summary>
-<p>Tokens \(t_1, t_2, t_3\) have been generated, and their keys and values are cached. Now compute \(q_3 = W_Q x_3\) with a \(4 \times 4\) matrix.</p>
+<p>Tokens \(t_1, t_2, t_3\) have been generated, and their keys and values are cached. Now compute \(q_3 = W_Q x_3\) with a \(4 \times 4\) matrix:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Time</th><th>Arrives from HBM</th><th>Chip computes</th><th>Then</th></tr>
 <tr><td>0</td><td>row 1 of \(W_Q\)</td><td>row 1 · <span class="nw">\(x_3\),</span> entry 1 of \(q_3\)</td><td>throw row 1 away</td></tr>
@@ -307,10 +307,10 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 <p>Each number of \(W_Q\) that arrives is multiplied once, by one number of <span class="nw">\(x_3\),</span> and then thrown away. Fetching a row is slow, like waiting for a delivery truck, and multiplying four numbers is almost instant, so the chip mostly waits. There is only one new vector because the work for \(t_1\) and \(t_2\) was done earlier and saved.</p>
 <p>Compare prefill. The prompt \(t_1, t_2, t_3\) is processed together, so row 1 is multiplied with <span class="nw">\(x_1\),</span> \(x_2\) and <span class="nw">\(x_3\).</span> Three uses per delivery. Batching 8 users gives 8 uses per delivery. It is like a chef who chops in one second but whose ingredients arrive by truck in one minute. Decode is one truck, one ingredient, one dish.</p>
-<p>The real weights do not need to fit on the chip at once. A \(4096 \times 4096\) layer in bf16 is 32 MB. It is split into \(128 \times 128\) tiles of 32 KB, and each SM loops over its tiles. Load one into SRAM, multiply by the matching slice of <span class="nw">\(x\),</span> add into running sums, discard, load the next. All 32 MB still pass through, but only a few hundred KB are on the chip at any moment.</p>
+<p>The real weights do not need to fit on the chip at once. A \(4096 \times 4096\) layer in bf16 is 32 MB. It is split into \(128 \times 128\) tiles of 32 KB, and each SM loops over its tiles: load one into SRAM, multiply by the matching slice of <span class="nw">\(x\),</span> add into running sums, discard, load the next. All 32 MB still pass through, but only a few hundred KB are on the chip at any moment.</p>
 </details>
 <h3>Batching</h3>
-<p>A decoding batch is \(B\) separate conversations, each needing its next token. Stack their newest tokens as the rows of \(X\) (<span class="nw">\(B \times d\))</span> and compute <span class="nw">\(Y = XW\).</span> Each weight is read once and used for all \(B\) rows, so the intensity becomes <span class="nw">\(B\).</span></p>
+<p>A decoding batch is \(B\) separate conversations, each needing its next token. Stack their newest tokens as the rows of \(X\) (<span class="nw">\(B \times d\))</span> and compute <span class="nw">\(Y = XW\).</span> Each weight is read once and used for all \(B\) rows, so the intensity becomes <span class="nw">\(B\):</span></p>
 <div class="tw"><table class="tbl">
 <tr><th>Phase</th><th>Uses per weight read</th><th>Bound by</th></tr>
 <tr><td>decode, batch 1</td><td class="num">1</td><td>memory</td></tr>
@@ -321,7 +321,7 @@ blockquote.aside{margin:1.2em 0}
 <details class="more">
 <summary>What happens with very large batches</summary>
 <p>Two limits, and at long context the second usually arrives first.</p>
-<p><strong>Compute catches up.</strong> Keep the 1-second weight read and say batch 1 needs 1/300 s of math.</p>
+<p><strong>Compute catches up.</strong> Keep the 1-second weight read and say batch 1 needs 1/300 s of math:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Batch</th><th>Math time</th><th>Memory time</th><th>Step time</th><th>Throughput</th></tr>
 <tr><td class="num">1</td><td class="num">1/300 s</td><td class="num">1 s</td><td class="num">1 s</td><td class="num">1 token/s</td></tr>
@@ -336,7 +336,7 @@ blockquote.aside{margin:1.2em 0}
 <h2 id="kv">The KV cache</h2>
 <p>Take the prompt "&lt;bos&gt. Hi my name is". One forward pass gives logits, and we sample "Mark". Now we want the token after "Mark". Only the last position's logits are used, and at every layer the attention output at that position is</p>
 \[ \text{out}_{\text{Mark}} = \operatorname{softmax}\!\Big(\frac{q_{\text{Mark}}\, K^\top}{\sqrt{d'}}\Big)\, V \]
-<p>It needs Mark's query, and the keys and values of every token so far. It does not need the old queries.</p>
+<p>It needs Mark's query, and the keys and values of every token so far. It does not need the old queries:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Vector</th><th>Who uses it</th></tr>
 <tr><td>Mark's \(q\)</td><td>Mark, to score every earlier token</td></tr>
@@ -347,9 +347,9 @@ blockquote.aside{margin:1.2em 0}
 <p>And the old keys and values never change. Because of the causal mask, a token's vectors at every layer depend only on the tokens before it, so appending a new token at the end cannot affect them. So the naive method, re-running the whole text every step, recomputes the same keys and values over and over. With a 5-token prompt and 100 generated tokens, the naive way processes about \((5 + 104) \times 100 / 2 = 5{,}450\) token-passes. Caching needs <span class="nw">\(5 + 100 = 105\).</span></p>
 <p>The fix is to store every token's \(k\) and \(v\) at every layer once they are computed. Prefill the prompt once and store its keys and values. Then feed one token at a time, compute its <span class="nw">\(q, k, v\),</span> append \(k\) and \(v\) to the cache, and attend over the whole cache. Each query is computed once, used once and discarded. Each key and value is computed once and kept. With RoPE the cached keys are already rotated, since a key's rotation depends only on its own position.</p>
 <h3>How big it is</h3>
-<p>Build it up. One token, one head, one layer stores \(k\) and <span class="nw">\(v\),</span> which is \(2d'\) numbers. Over \(n_{kv}\) heads it is <span class="nw">\(2 n_{kv} d'\).</span> Over \(L\) layers it is <span class="nw">\(2 L n_{kv} d'\).</span> Then multiply by the bytes per number, the number of tokens and the batch.</p>
+<p>Build it up. One token, one head, one layer stores \(k\) and <span class="nw">\(v\),</span> which is \(2d'\) numbers. Over \(n_{kv}\) heads it is <span class="nw">\(2 n_{kv} d'\).</span> Over \(L\) layers it is <span class="nw">\(2 L n_{kv} d'\).</span> Then multiply by the bytes per number, the number of tokens and the batch:</p>
 \[ \text{KV cache} = 2 \cdot L \cdot n_{kv} \cdot d' \cdot b \cdot T \cdot B \]
-<p>For Llama 2 7B (<span class="nw">\(L = 32\),</span> <span class="nw">\(n_{kv} = 32\),</span> <span class="nw">\(d' = 128\),</span> fp16).</p>
+<p>For Llama 2 7B (<span class="nw">\(L = 32\),</span> <span class="nw">\(n_{kv} = 32\),</span> <span class="nw">\(d' = 128\),</span> fp16):</p>
 \[ 2 \times 32 \times 32 \times 128 \times 2 = 524{,}288 \text{ bytes} \approx 0.5 \text{ MB per token} \]
 <div class="tw"><table class="tbl">
 <tr><th>Setting</th><th>KV cache</th></tr>
@@ -422,7 +422,7 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 
 <h2 id="fixes">What speeds up decoding</h2>
-<p>Putting it together, the time per token at small batch is the bytes read divided by the bandwidth.</p>
+<p>Putting it together, the time per token at small batch is the bytes read divided by the bandwidth:</p>
 \[ \text{time per token} \approx \frac{\text{bytes of weights} + \text{bytes of KV cache}}{\text{memory bandwidth}} \]
 <p>For a 7B model in bf16 on an H100 that is \(14 \text{ GB} / 3.35 \text{ TB/s} \approx 4.2\) ms, or at most about 240 tokens per second for one user. Every fix either reads fewer bytes or does more work per byte read.</p>
 <figure>
@@ -441,7 +441,7 @@ blockquote.aside{margin:1.2em 0}
 <p>Serving systems add two more pieces. Continuous batching swaps a new request into the batch as soon as another finishes, so slots do not sit idle. PagedAttention stores the cache in fixed-size blocks, like virtual memory, so memory is not wasted on fragmentation. Prefix caching reuses the cache of a shared prefix, such as a long system prompt or the earlier turns of a chat.</p>
 
 <h2 id="flash">FlashAttention</h2>
-<p>Standard attention for one head builds two \(N \times N\) matrices.</p>
+<p>Standard attention for one head builds two \(N \times N\) matrices:</p>
 \[ S = QK^\top / \sqrt{d} \]
 \[ P = \operatorname{softmax}(S) \]
 \[ O = PV \]
@@ -468,17 +468,17 @@ blockquote.aside{margin:1.2em 0}
 </svg>
 <figcaption>The win is fusion. A tile of scores is created, masked, exponentiated and multiplied by \(V\) while it is in SRAM, then discarded.</figcaption>
 </figure>
-<p>The key trick is computing the softmax in pieces. For one query, the output is a ratio of two sums.</p>
+<p>The key trick is computing the softmax in pieces. For one query, the output is a ratio of two sums:</p>
 \[ o = \frac{\sum_j e^{s_j} v_j}{\sum_j e^{s_j}} \]
 <p>Both sums can be built up block by block, and the division happens once at the end. To avoid overflow, each exponent subtracts a running maximum, and when the maximum changes, the old sums are rescaled by <span class="nw">\(e^{m^{\text{old}} - m^{\text{new}}}\).</span></p>
 <details class="more">
 <summary>The update rule and a worked example</summary>
-<p>For each new block \(\mathcal{B}\) of keys.</p>
+<p>For each new block \(\mathcal{B}\) of keys:</p>
 \[ m^{\text{new}} = \max\big(m^{\text{old}},\ \max_{j \in \mathcal{B}} s_j\big) \]
 \[ \ell^{\text{new}} = e^{m^{\text{old}} - m^{\text{new}}}\, \ell^{\text{old}} + \sum_{j \in \mathcal{B}} e^{s_j - m^{\text{new}}} \]
 \[ \tilde o^{\text{new}} = e^{m^{\text{old}} - m^{\text{new}}}\, \tilde o^{\text{old}} + \sum_{j \in \mathcal{B}} e^{s_j - m^{\text{new}}} v_j \]
 <p>At the end, <span class="nw">\(o = \tilde o / \ell\).</span></p>
-<p>Take scores \(s = (0, \ln 2, \ln 3, \ln 4)\) and values <span class="nw">\(v = (10, 20, 30, 40)\).</span> The standard way gives <span class="nw">\(e^s = (1, 2, 3, 4)\),</span> weights (0.1, 0.2, 0.3, 0.4) and <span class="nw">\(o = 30\).</span></p>
+<p>Take scores \(s = (0, \ln 2, \ln 3, \ln 4)\) and values <span class="nw">\(v = (10, 20, 30, 40)\).</span> The standard way gives <span class="nw">\(e^s = (1, 2, 3, 4)\),</span> weights (0.1, 0.2, 0.3, 0.4) and <span class="nw">\(o = 30\):</span></p>
 <ol class="steps">
 <li><strong>Block 1</strong> (<span class="nw">\(0, \ln 2\))</span>. <span class="nw">\(m = \ln 2\),</span> <span class="nw">\(e^{s - m} = (0.5, 1)\),</span> <span class="nw">\(\ell = 1.5\),</span> <span class="nw">\(\tilde o = 0.5 \times 10 + 1 \times 20 = 25\).</span></li>
 <li><strong>Block 2</strong> (<span class="nw">\(\ln 3, \ln 4\))</span>. The new max is <span class="nw">\(\ln 4\),</span> so the old sums are scaled by <span class="nw">\(e^{\ln 2 - \ln 4} = 0.5\),</span> giving \(\ell = 0.75\) and <span class="nw">\(\tilde o = 12.5\).</span> The new terms are <span class="nw">\(e^{s - m} = (0.75, 1)\),</span> so \(\ell = 0.75 + 1.75 = 2.5\) and <span class="nw">\(\tilde o = 12.5 + 22.5 + 40 = 75\).</span></li>
@@ -574,7 +574,7 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 </div></details>
 <details class="qa"><summary>nvidia-smi says 100%. Is the GPU fully used?</summary><div>
-<p>Not necessarily. GPU-Util is the share of time at least one kernel was running. A GPU can show 100% while most cores wait on memory. The honest measure is MFU, the useful model FLOPs per second divided by the peak. Well-optimized LLM training is around 35 to 55%.</p>
+<p>Not necessarily. GPU-Util is the share of time at least one kernel was running. A GPU can show 100% while most cores wait on memory: the honest measure is MFU, the useful model FLOPs per second divided by the peak. Well-optimized LLM training is around 35 to 55%.</p>
 </div></details>
 <details class="qa"><summary>What happens when you double the batch size?</summary><div>
 <p>It depends on two thresholds. Below the size that saturates the GPU, it is nearly free. Step time stays flat and throughput doubles. Between that and the critical batch size, cleaner gradients mean about half as many steps, with a retuned learning rate, so wall-clock time drops on more GPUs. Past the critical batch size, extra compute no longer saves steps. Rules of thumb for the learning rate are linear scaling for SGD and square-root scaling for Adam, both with warmup.</p>
@@ -595,7 +595,7 @@ blockquote.aside{margin:1.2em 0}
 <p>About <span class="nw">\(6ND\).</span> Two per parameter per token for the forward pass and four for the backward pass.</p>
 </div></details>
 <details class="qa"><summary>How much memory does full fine-tuning of a 7B model need?</summary><div>
-<p>About 16 bytes per parameter with Adam in mixed precision, before activations. 2 for bf16 weights, 2 for gradients, 4 for fp32 master weights and 4 each for the two Adam moments. That is 112 GB for 7B, more than one 80 GB GPU.</p>
+<p>About 16 bytes per parameter with Adam in mixed precision, before activations: 2 for bf16 weights, 2 for gradients, 4 for fp32 master weights and 4 each for the two Adam moments. That is 112 GB for 7B, more than one 80 GB GPU.</p>
 </div></details>
 
 <p>Related. The posts on <a href="../writing/attention.html">attention</a>, <a href="../writing/long-context.html">long context</a> and <a href="../writing/decoding.html">decoding</a>, and the <a href="precision.html">precision note</a>.</p>

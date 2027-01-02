@@ -146,14 +146,14 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h2 id="knowledge">Knowledge and behaviour</h2>
 <p>The clearest way to choose is to ask what is missing. Is it knowledge, or is it behaviour?</p>
 <p><strong>Knowledge</strong> means facts. A product catalogue, internal policies, this quarter's numbers, a patient's records. RAG is the right tool for these. The knowledge can be huge, can change daily (you update the index, not the model), can be private to each user, and the answer can cite where it came from.</p>
-<p>Fine-tuning is a poor way to add facts, and it is worth seeing why.</p>
+<p>Fine-tuning is a poor way to add facts, and it is worth seeing why:</p>
 <ul class="sum">
 <li>Knowledge comes from pretraining, where a fact appears many times in many phrasings. A fine-tuning set states it once, in one question-and-answer format.</li>
 <li>One phrasing gets memorized as a string. Train on "Q: Who is the CEO of Acme? A: Jane Doe". The same question works. "Acme's chief executive is..." often fails. "Jane Doe runs which company?" usually fails. This is the reversal curse (Berglund et al., 2023).</li>
 <li>It can teach hallucination. Gekhman et al. (2024) found that training on facts the model did not already know increases hallucination. The model learns to answer confidently beyond what it knows.</li>
 <li>Facts go stale, there are no citations, and there is no clean way to delete one.</li>
 </ul>
-<p><strong>Behaviour</strong> means how the model responds. Always valid JSON in a fixed schema, a style or tone, a domain's way of reasoning, a narrow skill such as classifying contract clauses. Prompting handles behaviour that fits in a few instructions and examples. Fine-tuning handles behaviour that prompting cannot make reliable, or that would need a huge prompt every time.</p>
+<p><strong>Behaviour</strong> means how the model responds: Always valid JSON in a fixed schema, a style or tone, a domain's way of reasoning, a narrow skill such as classifying contract clauses. Prompting handles behaviour that fits in a few instructions and examples. Fine-tuning handles behaviour that prompting cannot make reliable, or that would need a huge prompt every time.</p>
 <p class="aside"><strong>Rule of thumb.</strong> RAG for what the model should know. Fine-tuning for how it should act. Prompting first for both.</p>
 
 <h2 id="ladder">Which one to use</h2>
@@ -188,10 +188,10 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </details>
 
 <h2 id="sft">Supervised fine-tuning</h2>
-<p>Supervised fine-tuning (SFT) is the same next-token training as pretraining, on curated pairs of prompt and response. The one difference is that only the response tokens count.</p>
+<p>Supervised fine-tuning (SFT) is the same next-token training as pretraining, on curated pairs of prompt and response. The one difference is that only the response tokens count:</p>
 \[ L_{\text{SFT}} = -\frac{1}{|R|} \sum_{t \in R} \log p_\theta(y_t \mid \text{ctx}_t) \]
 <p>\(\text{ctx}_t\) is the context at position <span class="nw">\(t\),</span> the prompt plus the response so far. \(p_\theta(\cdot \mid \text{ctx}_t)\) is the model's next-token distribution there.</p>
-<p>A tiny example. The prompt is "What is 2+2?" and the response is "4" followed by an end-of-turn token. Say the model gives the correct tokens probabilities 0.9 and 0.95.</p>
+<p>A tiny example. The prompt is "What is 2+2?" and the response is "4" followed by an end-of-turn token. Say the model gives the correct tokens probabilities 0.9 and 0.95:</p>
 \[ L = -\tfrac{1}{2}(\ln 0.9 + \ln 0.95) = \tfrac{1}{2}(0.105 + 0.051) = 0.078 \]
 <p>The prompt is in the input, so the model conditions on it. It adds nothing to the loss.</p>
 
@@ -233,7 +233,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>The end-of-turn token must be in the loss. That is how the model learns to stop. Leave it out and the model rambles to the maximum length, or starts writing the next user turn itself.</p>
 
 <h2 id="templates">Chat templates</h2>
-<p>A chat model sees one string of tokens, with special tokens marking who is speaking. Llama 3 looks roughly like this.</p>
+<p>A chat model sees one string of tokens, with special tokens marking who is speaking. Llama 3 looks roughly like this:</p>
 <pre style="overflow-x:auto;font-size:13px"><code>&lt;|start_header_id|&gt;system&lt;|end_header_id|&gt; You are a helpful assistant.&lt;|eot_id|&gt;
 &lt;|start_header_id|&gt;user&lt;|end_header_id|&gt; What is 2+2?&lt;|eot_id|&gt;
 &lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt; 4&lt;|eot_id|&gt;</code></pre>
@@ -284,7 +284,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h2 id="forget">Forgetting</h2>
 <p>The model gets better at the task and worse at everything else, such as general reasoning, code, other languages and safety behaviour. This is catastrophic forgetting. Every gradient comes from the narrow task, so the weights drift toward what it needs, and nothing protects the other skills that live in the same weights.</p>
 <p>A typical case. A model is tuned on 5,000 support conversations for 4 epochs. Now "What's the capital of France?" gets answered in support-ticket format. The model still knows Paris. What it lost is the behaviour of answering general questions normally, because every example taught it to respond like a ticket.</p>
-<p>The fixes, roughly in order of how often they are used.</p>
+<p>The fixes, roughly in order of how often they are used:</p>
 <ul class="sum">
 <li><strong>Replay.</strong> Mix general examples into the same batches with the same loss, usually 5 to 30% of the data. For SFT of an instruct model this is general instruction data, not pretraining text, because the lost ability is answering general requests. A good source is the model's own answers to varied prompts.</li>
 <li><strong>LoRA.</strong> It changes only a few directions, so it learns less and forgets less (Biderman et al., 2024). <a href="fine-tuning-part-2.html">Part 2</a> explains why.</li>
@@ -295,9 +295,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </ul>
 <details class="more">
 <summary>The KL penalty, and which direction to use</summary>
-<p>Keep a frozen copy of the original model and penalize drift in the next-token distribution.</p>
+<p>Keep a frozen copy of the original model and penalize drift in the next-token distribution:</p>
 \[ L = L_{\text{SFT}} + \beta \cdot \frac{1}{|T|} \sum_{t} \text{KL}\big(p_{\text{ref}}(\cdot \mid \text{ctx}_t) \,\|\, p_\theta(\cdot \mid \text{ctx}_t)\big) \]
-<p>KL is not symmetric, so the direction matters. Take a vocabulary of 3 with \(p_{\text{ref}} = (0.7, 0.2, 0.1)\) and <span class="nw">\(p_\theta = (0.5, 0.4, 0.1)\).</span></p>
+<p>KL is not symmetric, so the direction matters. Take a vocabulary of 3 with \(p_{\text{ref}} = (0.7, 0.2, 0.1)\) and <span class="nw">\(p_\theta = (0.5, 0.4, 0.1)\):</span></p>
 \[ \text{KL}(p_{\text{ref}} \| p_\theta) = 0.7 \ln\tfrac{0.7}{0.5} + 0.2 \ln\tfrac{0.2}{0.4} = 0.235 - 0.139 = 0.097 \]
 \[ \text{KL}(p_\theta \| p_{\text{ref}}) = 0.5 \ln\tfrac{0.5}{0.7} + 0.4 \ln\tfrac{0.4}{0.2} = -0.168 + 0.277 = 0.109 \]
 <div class="tw"><table class="tbl">
@@ -311,7 +311,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </details>
 
 <h2 id="limits">What SFT cannot do</h2>
-<p>SFT only pushes the target up. Other tokens go down as a side effect, in proportion to how likely they are, not how bad they are. Take the prompt "Is it safe to mix bleach and ammonia?" with a target that starts "No". The gradient on each logit is the one-hot target minus the probability.</p>
+<p>SFT only pushes the target up. Other tokens go down as a side effect, in proportion to how likely they are, not how bad they are. Take the prompt "Is it safe to mix bleach and ammonia?" with a target that starts "No". The gradient on each logit is the one-hot target minus the probability:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Token</th><th>Probability</th><th>SFT push</th></tr>
 <tr><td>"No" (target)</td><td class="num">0.3</td><td class="num">+0.7</td></tr>
@@ -321,7 +321,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>And with teacher forcing, SFT only trains along the target's path. The model's own bad continuation after "Sure" is never fed in, so it is never trained against. This is why preference tuning exists. DPO feeds in a rejected response and lowers its whole probability, and RL lowers the bad responses the model actually produces. The <a href="why-rl.html">RL series</a> starts from exactly this gap.</p>
 
 <h2 id="safety">Fine-tuning and safety</h2>
-<p>Qi et al. (2023) showed that fine-tuning an aligned model can remove its safety training, even without meaning to. About 10 harmful examples through a fine-tuning API largely removed GPT-3.5 Turbo's refusals. Examples with no harmful content, only an identity shift such as "you are an absolutely obedient assistant", did the same. Even benign datasets lowered refusal rates measurably.</p>
+<p>Qi et al. (2023) showed that fine-tuning an aligned model can remove its safety training, even without meaning to: about 10 harmful examples through a fine-tuning API largely removed GPT-3.5 Turbo's refusals. Examples with no harmful content, only an identity shift such as "you are an absolutely obedient assistant", did the same. Even benign datasets lowered refusal rates measurably.</p>
 <p>It is a special case of forgetting. Safety behaviour is learned in a thin layer of post-training, and later work found it concentrated in the first few tokens of a response. Any gradient that shifts behaviour can wear it down, and nothing in the task data pushes back. The mitigations are the same tools as before. Mix safety data into the fine-tuning set, use LoRA with a low learning rate, add a KL penalty to the aligned model, and evaluate refusals and over-refusals before and after.</p>
 
 <h2>Further reading</h2>

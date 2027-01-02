@@ -219,7 +219,7 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 
 <h2 id="sinks">Attention sinks</h2>
 <details class="qa"><summary>What is an attention sink and why does it appear?</summary><div>
-<p>The softmax forces each head's weights to sum to 1, so a head can choose where to look but not to look at nothing. Something is always written into the residual stream. Heads specialize ("at a verb, copy its subject"), and when the rule does not apply, whatever the head writes is noise. So gradient descent invents a "none of the above" option. The first token. It needs three properties.</p>
+<p>The softmax forces each head's weights to sum to 1, so a head can choose where to look but not to look at nothing. Something is always written into the residual stream. Heads specialize ("at a verb, copy its subject"), and when the rule does not apply, whatever the head writes is noise. So gradient descent invents a "none of the above" option. The first token. It needs three properties:</p>
 <ol>
 <li><strong>On every ballot.</strong> Under the causal mask, position 1 is the only key every row can see. BOS is also the same token in every sequence.</li>
 <li><strong>Easy to vote for.</strong> Idle queries score it high by default.</li>
@@ -228,7 +228,7 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 <p>It emerges from training. Models trained without BOS sink on whatever token is first, and evicting the first tokens from the KV cache breaks generation, while keeping 4 fixes it (StreamingLLM, Xiao et al. 2023).</p>
 </div></details>
 <details class="qa"><summary>Worked example. The sink as an on/off switch</summary><div>
-<p>[BOS] The cat sat on the mat. One head's value outputs (2-d). BOS (0, 0), The (1, 0), cat (0, 2), sat (2, 1), on (1, 1), the (1, 0), mat (0, 1).</p>
+<p>[BOS] The cat sat on the mat. One head's value outputs (2-d). BOS (0, 0), The (1, 0), cat (0, 2), sat (2, 1), on (1, 1), the (1, 0), mat (0, 1):</p>
 <ul class="sum">
 <li><strong>No sink, at "mat" (idle).</strong> All scores about 0, weights 1/7 each, output <span class="nw">\((5, 5)/7 = (0.71, 0.71)\).</span> Averaged junk.</li>
 <li><strong>Sink, at "mat".</strong> BOS score 6, others 0. BOS weight <span class="nw">\(e^6/(e^6 + 6) = 403.4/409.4 = 0.985\),</span> others 0.0024 each. Output <span class="nw">\(0.0024 \times (5, 5) = (0.012, 0.012)\),</span> about 60 times smaller. Off.</li>
@@ -247,7 +247,7 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 <p>The fix is a real abstain option. Softmax plus one (add 1 to the denominator), a learned sink logit per head (gpt-oss), or gated attention (Qwen, 2025).</p>
 </div></details>
 <details class="qa"><summary>Why does the sink leak more at long context?</summary><div>
-<p>Each token gets \(e^{\text{score}}\) "points". BOS (score 6) has 403, every other token (score 0) adds 1.</p>
+<p>Each token gets \(e^{\text{score}}\) "points". BOS (score 6) has 403, every other token (score 0) adds 1:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Other tokens</th><th>Total points</th><th>BOS share</th><th>Leaked</th></tr>
 <tr><td class="num">6</td><td class="num">409</td><td class="num">98.5%</td><td class="num">1.5%</td></tr>
@@ -260,7 +260,7 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 
 <h2 id="padding">Masks and padding</h2>
 <details class="qa"><summary>The attention mask returned by the tokenizer is the causal mask, right?</summary><div>
-<p>No, only the padding mask. There are three different masks.</p>
+<p>No, only the padding mask. There are three different masks:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Mask</th><th>Shape and meaning</th><th>Made by</th><th>Purpose</th></tr>
 <tr><td>Padding</td><td><span class="nw">\(B \times T\),</span> 1 real, 0 pad</td><td>tokenizer, when batching</td><td>no query attends to a pad key</td></tr>
@@ -298,7 +298,7 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 <tr><td>9</td><td>is</td><td>4</td><td>yes</td></tr>
 <tr><td>10</td><td>4</td><td>&lt;eot&gt.</td><td>Yes</td></tr>
 </table></div>
-<p>With kept probabilities 0.5, 0.8, 0.9, 0.95.</p>
+<p>With kept probabilities 0.5, 0.8, 0.9, 0.95:</p>
 \[ \mathcal{L} = \frac{0.693 + 0.223 + 0.105 + 0.051}{4} = 0.268 \]
 <p>If the 6 prompt targets were included at probability 0.1 each, the loss would be <span class="nw">\((6 \times 2.303 + 1.072)/10 = 1.49\),</span> and about 93% of it would come from predicting the user's question. Masking learns \(P(\text{response} \mid \text{prompt})\) instead of imitating users, and keeps long prompts (system prompts, RAG documents) from swamping the gradient. Masking is the default, not a law. Shi et al. (2024) found training on the prompt can help with little data or short responses.</p>
 <pre><code>labels = input_ids.clone()
@@ -321,7 +321,7 @@ loss = model(input_ids, attention_mask=attention_mask, labels=labels).loss</code
 
 <h2 id="practice">Practical problems</h2>
 <details class="qa"><summary>A pretrained tokenizer on a new domain or language. What do you do?</summary><div>
-<p>The problem is fragmentation, not incorrect tokenization (it is lossless). "pembrolizumab" may be 5 or 6 pieces, Hindi several times English, which costs tokens, context and quality. You cannot just retrain the tokenizer. New ids break the learned embeddings. Vocabulary extension.</p>
+<p>The problem is fragmentation, not incorrect tokenization (it is lossless). "pembrolizumab" may be 5 or 6 pieces, Hindi several times English, which costs tokens, context and quality. You cannot just retrain the tokenizer. New ids break the learned embeddings. Vocabulary extension:</p>
 <ol>
 <li>Keep every existing token and id.</li>
 <li>Add new tokens (continue BPE merges on the new text, or add frequent words).</li>

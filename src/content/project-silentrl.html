@@ -108,7 +108,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The background for most of the checks is in my RL series. <a href="https://shreshth-29.github.io/writing/why-rl.html">Part 1</a> covers RL with verifiable rewards, <a href="https://shreshth-29.github.io/writing/why-rl-part-2.html">Part 2</a> covers GRPO and its known problems, and <a href="https://shreshth-29.github.io/writing/why-rl-part-3.html">Part 3</a> covers reasoning and overthinking.</p>
 
 <h2 id="taxonomy">What goes wrong without crashing</h2>
-<p>A failure is in scope only if the run does not crash and the usual curves do not say what went wrong. I sorted these into five groups, by what the person running the job sees.</p>
+<p>A failure is in scope only if the run does not crash and the usual curves do not say what went wrong. I sorted these into five groups, by what the person running the job sees:</p>
 <div class="tw"><table class="tbl">
 <tr><th>what you see</th><th>what can cause it</th></tr>
 <tr><td>Reward goes up, the task is not learned</td><td>holes in the verifier, and rewarded samples that use them. Partial credit that can be collected without solving anything. A growing gap to a stricter held-out check</td></tr>
@@ -260,7 +260,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>After training, the tool reruns the baseline evals on the final model and compares them with the base model, prompt by prompt, with a confidence interval on every difference.</p>
 
 <h2 id="use">Using it with your own runs</h2>
-<p>The tool needs three things from a team. These are the tasks, the verifier as a Python function, and the rollouts your trainer produces, logged as one JSON record per sample. With those, it fits into a run at three points.</p>
+<p>The tool needs three things from a team. These are the tasks, the verifier as a Python function, and the rollouts your trainer produces, logged as one JSON record per sample. With those, it fits into a run at three points:</p>
 <ul class="sum">
 <li><strong>Before you spend GPU time.</strong> Point it at the tasks, the verifier and the training config. You get the pre-flight report in a few minutes and can fix the reward function or the setup before the run starts.</li>
 <li><strong>While the run is going.</strong> Run the audit on the rollout log every so often, from your training loop or from a separate process. It returns a failing exit code when a check fails, so a job script can stop on it.</li>
@@ -272,7 +272,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>I tested the tool on about 20 real training runs, 120 steps each, on three small models, Qwen2.5-0.5B, Qwen2.5-1.5B and SmolLM2-1.7B. Two cases show most clearly why the tool is useful.</p>
 
 <h3>A setup bug it named before training, which later destroyed the run</h3>
-<p>Models ship with generation defaults such as a top-p cutoff and a repetition penalty. If answers are sampled with those defaults while the loss assumes plain sampling, the gradient is computed for the wrong distribution. Nothing crashes. I planted this bug and ran it three times on GSM8K math problems, next to two clean runs.</p>
+<p>Models ship with generation defaults such as a top-p cutoff and a repetition penalty. If answers are sampled with those defaults while the loss assumes plain sampling, the gradient is computed for the wrong distribution. Nothing crashes. I planted this bug and ran it three times on GSM8K math problems, next to two clean runs:</p>
 <div class="tw"><table class="tbl">
 <tr><th>run</th><th>step 40</th><th>step 80</th><th>final</th><th>what happened</th></tr>
 <tr><td>clean, seed 0</td><td class="num">28.1%</td><td class="num">38.3%</td><td class="num pos">45.3%</td><td>steady</td></tr>
@@ -285,7 +285,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The tool flagged it at each stage. Pre-flight failed the sampler check before a single training step. The audit at step 100 failed on cut-off answers. The comparison at the end failed with "the model was better earlier in the run". The error was visible before training and cost nothing to check, and the run gave no sign of it for three quarters of its length.</p>
 
 <h3>A public environment where reward rises and the task is not learned</h3>
-<p>reverse_text, from the <code>verifiers</code> library, asks the model to reverse a piece of text and scores the reply by how similar it is to the reversed text. I changed nothing in it. Pre-flight said that the base models already collect some reward without ever producing a correct reversal. Then I trained on it six times.</p>
+<p>reverse_text, from the <code>verifiers</code> library, asks the model to reverse a piece of text and scores the reply by how similar it is to the reversed text. I changed nothing in it. Pre-flight said that the base models already collect some reward without ever producing a correct reversal. Then I trained on it six times:</p>
 <div class="tw"><table class="tbl">
 <tr><th>model</th><th>seed</th><th>training reward at the end</th><th>exact reversals, unseen prompts</th></tr>
 <tr><td>Qwen2.5-0.5B</td><td class="num">0</td><td class="num">0.29</td><td class="num neg">0.0%</td></tr>
@@ -341,7 +341,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ul>
 
 <h3>A second model family</h3>
-<p>Qwen2.5 models are known to improve on math benchmarks even under rewards that carry no signal <a class="cite" href="#r7">[7]</a>, so I repeated the clean run and both controls on SmolLM2-1.7B and scored the base and trained models on the same 256 unseen problems.</p>
+<p>Qwen2.5 models are known to improve on math benchmarks even under rewards that carry no signal <a class="cite" href="#r7">[7]</a>, so I repeated the clean run and both controls on SmolLM2-1.7B and scored the base and trained models on the same 256 unseen problems:</p>
 <div class="tw"><table class="tbl">
 <tr><th>run</th><th>base</th><th>trained</th><th>gain</th><th>95% interval</th></tr>
 <tr><td>SmolLM2-1.7B, true reward</td><td class="num">26.4%</td><td class="num">39.5%</td><td class="num pos">+13.1</td><td class="num">+8.6 to +17.4</td></tr>
@@ -376,7 +376,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li>reverse_text is the only public environment tested so far.</li>
 <li>The thresholds were tuned on a small number of runs.</li>
 </ul>
-<p>What comes next, in order.</p>
+<p>What comes next, in order:</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>next step</th><th>why</th></tr>
 <tr><td class="num">1</td><td>Plug-ins for the common RL trainers</td><td>the checks run without any glue code</td></tr>

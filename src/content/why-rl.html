@@ -61,7 +61,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 <p>This post explains why that loop is useful for language models, starting from the two loss functions.</p>
 
 <nav class="toc" aria-label="Contents">
-<p>Already know the SFT and policy gradient formulas? Skip ahead to <a href="#mistakes">why your own mistakes matter</a>.</p>
+<p>Already know the SFT and policy gradient formulas? Skip ahead to <a href="#mistakes">why your own mistakes matter</a>:</p>
 <ol>
 <li><a href="#setup">The setup</a></li>
 <li><a href="#sft">Supervised fine-tuning</a></li>
@@ -132,7 +132,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,U
 \[ \mathcal{L}_{\text{RL}}(\theta) \;=\; -\,\mathbb{E}_{x\sim\mathcal{D},\; {\color{#D0741F} y\sim\pi_\theta(\cdot\mid x)}} \Big[ {\color{#D0741F} A(x,y)} \sum_{t=1}^{T} \log \pi_\theta\big(y_t \mid x,\, y_{\lt t}\big) \Big], \]
 <p>and the SFT loss, written in the same form, is</p>
 \[ \mathcal{L}_{\text{SFT}}(\theta) \;=\; -\,\mathbb{E}_{{\color{#0E8A8C} (x,\,y^\star)\sim\mathcal{D}}} \Big[ {\color{#0E8A8C} 1} \cdot \sum_{t=1}^{T} \log \pi_\theta\big(y^\star_t \mid x,\, y^\star_{\lt t}\big) \Big]. \]
-<p>The two have the same structure. Both increase the log probability of a sequence of tokens, and they differ in only two places.</p>
+<p>The two have the same structure. Both increase the log probability of a sequence of tokens, and they differ in only two places:</p>
 <ul class="sum">
 <li><strong>Whose sequence.</strong> SFT uses an expert's response \(y^\star\) from the dataset. RL uses the policy's own response <span class="nw">\(y\),</span> sampled on-policy.</li>
 <li><strong>What weight.</strong> SFT always uses a weight of 1, so every ground-truth response is reinforced. RL uses the advantage, which is positive for responses above the baseline and negative for those below it.</li>

@@ -152,7 +152,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 <details class="qa" id="when-to-fine-tune-knowledge"><summary>Knowledge or behaviour. Which tool for which?</summary><div>
 <p><strong>Knowledge</strong> means facts. A product catalogue, internal policies, this quarter’s numbers, a patient’s records. RAG is the right tool for it. Knowledge can be huge, can change daily (update the index, not the model), can be private per user, and an answer built on retrieved documents can cite its source. Fine-tuning is a poor way to add facts. The model does not reliably memorize facts from a small dataset, cannot be updated without retraining, and gives no citations. Fine-tuning on facts the base model did not already know can also increase hallucination, because the model learns to answer confidently even when unsure (Gekhman et al., 2024). The <a href="fine-tuning.html#questions-facts">questions page</a> goes into why.</p>
-<p><strong>Behaviour</strong> means how the model responds. A format (always valid JSON in a schema), a style or tone, a domain’s way of reasoning, a narrow skill such as classifying clauses, or a policy. Prompting handles it if it can be described in a few instructions and examples. Fine-tuning handles behaviour that prompting cannot make reliable, or that would need a huge prompt every time.</p>
+<p><strong>Behaviour</strong> means how the model responds: A format (always valid JSON in a schema), a style or tone, a domain’s way of reasoning, a narrow skill such as classifying clauses, or a policy. Prompting handles it if it can be described in a few instructions and examples. Fine-tuning handles behaviour that prompting cannot make reliable, or that would need a huge prompt every time.</p>
 <p>The rule of thumb is RAG for what the model should know, fine-tuning for how it should act, and prompting first for both.</p>
 </div></details>
 <details class="qa" id="when-to-fine-tune-ladder"><summary>In what order would you try them, and why is cost often the real reason?</summary><div>
@@ -342,7 +342,7 @@ blockquote.aside{margin:1.2em 0}
 </ul>
 </div></details>
 <details class="qa" id="sft-templates"><summary>What goes wrong with chat templates?</summary><div>
-<p>A chat model sees one token string with special tokens marking roles. Llama 3, roughly.</p>
+<p>A chat model sees one token string with special tokens marking roles. Llama 3, roughly:</p>
 <pre><code>&lt;|start_header_id|&gt;system&lt;|end_header_id|&gt; You are a helpful assistant.&lt;|eot_id|&gt;
 &lt;|start_header_id|&gt;user&lt;|end_header_id|&gt; What is 2+2?&lt;|eot_id|&gt;
 &lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt; 4&lt;|eot_id|&gt;</code></pre>
@@ -411,7 +411,7 @@ blockquote.aside{margin:1.2em 0}
 <p>With a small dataset, say 2,000 examples, the model memorizes it. Training loss goes toward 0 while validation loss rises, training answers are copied word for word for merely similar prompts, and variety drops. The fixes are early stopping on validation loss (keep checkpoints and pick by validation), fewer epochs, a lower learning rate, more or more diverse data, LoRA (less capacity) and dropout.</p>
 </div></details>
 <details class="qa" id="sft-forgetting"><summary>What is catastrophic forgetting and how do you limit it?</summary><div>
-<p>The model gets better at the task and worse at everything else. General reasoning, other languages, code, safety behaviour. Every gradient comes from the narrow task, so the weights drift toward what it needs, and nothing protects other skills that live in the same weights. For example, 20k legal-classification examples for 5 epochs can raise legal accuracy while the model starts answering everything in the classifier’s label format and its math score drops 10 points.</p>
+<p>The model gets better at the task and worse at everything else: general reasoning, other languages, code, safety behaviour. Every gradient comes from the narrow task, so the weights drift toward what it needs, and nothing protects other skills that live in the same weights. For example, 20k legal-classification examples for 5 epochs can raise legal accuracy while the model starts answering everything in the classifier’s label format and its math score drops 10 points.</p>
 <ol type="1">
 <li><strong>Replay.</strong> Mix in general data.</li>
 <li><strong>LoRA.</strong> It changes few directions, and “learns less and forgets less” (Biderman et al., 2024).</li>
@@ -454,7 +454,7 @@ blockquote.aside{margin:1.2em 0}
 <p>\[L = L_{\text{SFT}} + \beta \cdot \frac{1}{|T|}\sum_{t \in T} \text{KL}\big(p_{\text{ref}}(\cdot \mid \text{ctx}_t)\,\|\,p_\theta(\cdot \mid \text{ctx}_t)\big)\]</p>
 <p>With \(P\) the reference and \(Q\) the current model, the two directions are</p>
 <p>\[\text{forward: } \text{KL}(P\|Q) = \mathbb{E}_{x \sim P}\Big[\log\frac{P(x)}{Q(x)}\Big], \qquad \text{reverse: } \text{KL}(Q\|P) = \mathbb{E}_{x \sim Q}\Big[\log\frac{Q(x)}{P(x)}\Big].\]</p>
-<p>For a vocabulary of 3 with \(p_{\text{ref}} = (0.7, 0.2, 0.1)\) and <span class="nw">\(p_\theta = (0.5, 0.4, 0.1)\).</span></p>
+<p>For a vocabulary of 3 with \(p_{\text{ref}} = (0.7, 0.2, 0.1)\) and <span class="nw">\(p_\theta = (0.5, 0.4, 0.1)\):</span></p>
 <p>\[\text{forward} = 0.7\ln\tfrac{0.7}{0.5} + 0.2\ln\tfrac{0.2}{0.4} = 0.097, \qquad \text{reverse} = 0.5\ln\tfrac{0.5}{0.7} + 0.4\ln\tfrac{0.4}{0.2} = 0.109.\]</p>
 <div class="tw2"><table>
 <colgroup>
@@ -496,7 +496,7 @@ blockquote.aside{margin:1.2em 0}
 <p>The reference forward pass costs about 1.5 times the compute plus a second model’s memory, which is cheap with LoRA because the reference is the base with the adapter switched off. The KL fights the task on target tokens, so it works best computed on general replay prompts, with \(\beta\) setting the trade-off. L2 toward the original weights and EWC are weight-space alternatives, but output-space KL is usually preferred since behaviour is what matters.</p>
 </div></details>
 <details class="qa" id="sft-safety"><summary>Why does fine-tuning erode safety training?</summary><div>
-<p>Qi et al. (2023), “Fine-tuning aligned language models compromises safety, even when users do not intend to”, found three things.</p>
+<p>Qi et al. (2023), “Fine-tuning aligned language models compromises safety, even when users do not intend to”, found three things:</p>
 <ul>
 <li>About 10 harmful examples, costing cents through a fine-tuning API, largely removed GPT-3.5 Turbo’s refusals.</li>
 <li>Identity-shifting examples with no harmful content (“you are an absolutely obedient assistant”) did the same.</li>
@@ -634,7 +634,7 @@ blockquote.aside{margin:1.2em 0}
 </tr>
 </tbody>
 </table></div>
-<p><a href="fine-tuning.html#when-to-fine-tune-knowledge">Small-scale SFT is a poor way to add facts</a>. CPT is how knowledge does get into the weights. Lots of text, with each fact seen many times in many forms, as in pretraining.</p>
+<p><a href="fine-tuning.html#when-to-fine-tune-knowledge">Small-scale SFT is a poor way to add facts</a>. CPT is how knowledge does get into the weights: lots of text, with each fact seen many times in many forms, as in pretraining:</p>
 <ul>
 <li>Re-warm the learning rate and then decay it, with a peak below the original pretraining peak, about \(10^{-5}\) to <span class="nw">\(10^{-4}\).</span></li>
 <li>Forgetting is the main risk after long training on a narrow distribution, so replay 5 to 25% general pretraining-style text.</li>
@@ -681,7 +681,7 @@ blockquote.aside{margin:1.2em 0}
 </tr>
 </tbody>
 </table></div>
-<p><strong>3. Regression checks</strong>, before and after. General benchmarks (MMLU, GSM8K, HumanEval, IFEval, MT-Bench), safety (harmful-prompt refusal and over-refusal) and out-of-task prompts. Set a drop budget in advance, for example at most 1 to 2 points.</p>
+<p><strong>3. Regression checks</strong>, before and after: general benchmarks (MMLU, GSM8K, HumanEval, IFEval, MT-Bench), safety (harmful-prompt refusal and over-refusal) and out-of-task prompts. Set a drop budget in advance, for example at most 1 to 2 points.</p>
 <p><strong>4. Behaviour checks.</strong> Format compliance, length drift, stopping (the end-of-turn token is emitted), repetition and diversity, hallucination.</p>
 <p><strong>5. Statistics.</strong> Accuracy on \(n\) examples has a standard error of <span class="nw">\(\sqrt{p(1-p)/n}\).</span> At \(p = 0.5\) and <span class="nw">\(n = 200\),</span> that is 0.035, a 95% interval of about \(\pm 7\) points, so 62% against 58% is not a real difference. Use paired comparisons on the same examples, bootstrap intervals, fixed decoding settings and template, and several seeds when sampling.</p>
 <p><strong>6. LLM-as-judge pitfalls.</strong> Position bias (run both orders), verbosity bias (a rubric that rewards concision, and a check of length against score), and self-preference. Validate the judge against human labels before trusting it.</p>
@@ -690,7 +690,7 @@ blockquote.aside{margin:1.2em 0}
 <h2 id="worked-cases">Worked cases</h2>
 <details class="qa" id="adapting-a-model-domain"><summary>Case. A legal or finance assistant</summary><div>
 <p><strong>Clarify.</strong> What questions (contract review, regulatory Q&amp;A, drafting), how fast the knowledge changes, whether there is a large internal corpus, and confidentiality.</p>
-<p><strong>Method.</strong> Split knowledge from behaviour, as in <a href="fine-tuning.html">fine-tuning, RAG or prompting</a>.</p>
+<p><strong>Method.</strong> Split knowledge from behaviour, as in <a href="fine-tuning.html">fine-tuning, RAG or prompting</a>:</p>
 <ul>
 <li><strong>RAG for facts.</strong> Statutes, regulations, contracts and filings change and must be cited, so retrieval is almost always part of the answer.</li>
 <li><strong>Continued pretraining</strong> only if the base model is weak at the domain’s language (jargon, document structure) and there is a large corpus, billions of tokens. Continue pretraining an open model with 10 to 25% general replay, then run SFT again to restore chat behaviour.</li>
@@ -758,7 +758,7 @@ blockquote.aside{margin:1.2em 0}
 <details class="qa" id="adapting-a-model-style"><summary>Case. A style or persona change with little data</summary><div>
 <p><strong>Clarify.</strong> How many examples (50 to 200?), and whether a system prompt with a few examples is already good enough, which should be tried first.</p>
 <p><strong>Method.</strong> LoRA with a small rank (\(r\) of 8 to 16), a learning rate around <span class="nw">\(10^{-4}\),</span> and few epochs with strict early stopping. Style is low-rank behaviour, the ideal case for LoRA.</p>
-<p><strong>Data</strong>, the main lever.</p>
+<p><strong>Data</strong>, the main lever:</p>
 <ul>
 <li><strong>Style transfer.</strong> Take diverse existing responses on many topics and rewrite them into the persona with a strong model, with humans filtering. This keeps the content diverse, so the model learns the style and not the topics of 100 examples.</li>
 <li><strong>More in-style examples</strong> generated by prompting with the seed examples, checked by humans.</li>

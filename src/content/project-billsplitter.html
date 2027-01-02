@@ -172,7 +172,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The measure I watch is the share of bills where every number the split needs is right. A second one matters just as much. Bills that are confirmed but wrong should be zero.</p>
 
 <h2 id="reader">Choosing the reader</h2>
-<p>I tried several readers before settling on one.</p>
+<p>I tried several readers before settling on one:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Reader</th><th>What happened</th></tr>
 <tr><td>Gemma 4 E4B, fine-tuned with QLoRA</td><td>Two fine-tuning runs. Scores on synthetic bills went up, but on my real bills neither run beat the untrained model.</td></tr>
@@ -202,7 +202,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </svg>
 <figcaption>Scene bills take the photo from one source and the bill from the other.</figcaption>
 </figure>
-<p>Two decisions shaped the set.</p>
+<p>Two decisions shaped the set:</p>
 <ul class="sum">
 <li><strong>Normal photos, not hard ones.</strong> I did not train for badly lit or badly blurred photos. If a photo is unreadable, the app can ask for a retake, and taking a decent photo of a bill is easy. The app measures sharpness and says when a photo looks blurred.</li>
 <li><strong>Variety of format, held out properly.</strong> What does vary between restaurants is the format. Fonts, column order, wrapped names, notes under items, serial numbers. Some formats were kept out of training entirely and appear only in validation and test bills. The test result that matters is on those unseen formats, in scenes the model never saw.</li>
@@ -226,7 +226,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p><strong>Which layers get adapters.</strong> My first attempt attached LoRA to the usual attention projections (q, k, v, o) and covered only 96 layers. The reason is the architecture. Qwen3.5 uses ordinary attention in only 6 of its 24 language layers. The other 18 are linear-attention layers whose projections have different names, so the usual target list silently skips them. Targeting every linear layer in the language model fixed it and nearly doubled the coverage.</p>
 <p><strong>Why the vision encoder is frozen.</strong> The model can already see the text. What it lacks is familiarity with the format, and that lives in the language layers. Freezing the vision side also keeps memory within a T4.</p>
 <p><strong>16-bit computation.</strong> The weights are stored in 32-bit floats, but the forward pass runs in 16-bit floats (mixed precision), which is much faster on a T4. A gradient scaler multiplies the loss up before the backward pass so that small gradients do not round to zero in 16 bits, then divides it back out. One detail cost me a confusing hour. The scaler's default starting value overflows 16-bit gradients, so it skips the first few updates while it backs off. The validation loss was identical to four decimals for the first six steps. Starting the scaler lower fixed it. The <a href="../notes/precision.html#scaling">precision note</a> covers loss scaling.</p>
-<p><strong>Memory.</strong> A long bill at full resolution can run a T4 out of memory. The training loop catches that, retries the same bill at 80% size and then 64%, and keeps the gradients it has already accumulated. Gradient checkpointing is on throughout.</p>
+<p><strong>Memory.</strong> A long bill at full resolution can run a T4 out of memory: the training loop catches that, retries the same bill at 80% size and then 64%, and keeps the gradients it has already accumulated. Gradient checkpointing is on throughout.</p>
 
 <h2 id="results">Fine-tuning results</h2>
 <p>Test bills, untrained OvisOCR3 against the fine-tuned adapter. "Bills right" means every number the split needs is correct.</p>
@@ -306,7 +306,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 <p>It keeps layers 0 to 7 and 20 to 23. The early layers stay because they take in the image tokens, and the last layers stay because they produce the output tokens. The vision encoder and the embeddings are kept whole. That takes the model from 853 million parameters to 604 million, and the language layers from 498 million to 249 million. Only those 12 remaining layers are trained.</p>
 <p>Right after the cut the student writes nonsense. Its validation loss was about 5.0, against 0.02 for the teacher.</p>
-<p><strong>The loss</strong> has two parts, added with equal weight.</p>
+<p><strong>The loss</strong> has two parts, added with equal weight:</p>
 \[ \text{loss} = 0.5 \cdot \text{CE}(\text{student}, \text{correct tokens}) + 0.5 \cdot T^2 \cdot \text{KL}\big(p_{\text{teacher}}^{(T)} \,\|\, p_{\text{student}}^{(T)}\big), \qquad T = 2 \]
 <ul class="sum">
 <li>The first part is ordinary cross-entropy against the correct line tokens. It tells the student what the right answer is.</li>
@@ -351,7 +351,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </svg>
 <figcaption>Validation during training, 12 bills in each of three groups.</figcaption>
 </figure>
-<p>On the test set, the student against the teacher it learned from.</p>
+<p>On the test set, the student against the teacher it learned from:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Test group</th><th>Bills</th><th>Teacher, bills right</th><th>Student, bills right</th><th>Teacher, seconds per bill</th><th>Student, seconds per bill</th></tr>
 <tr><td>Scene bills, formats never seen in training</td><td class="num">40</td><td class="num">97.5%</td><td class="num">95.0%</td><td class="num">19.6</td><td class="num">7.2</td></tr>

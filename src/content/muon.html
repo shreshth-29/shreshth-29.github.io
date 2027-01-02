@@ -77,7 +77,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>In <a href="weights-as-directions.html">Weights as directions</a> I mentioned that Muon takes a layer's gradient and gives every direction in it the same strength. This post explains why that helps. It starts from a loss with two weights, looks at where gradient descent and Adam struggle, and then builds up to Muon on a full weight matrix.</p>
 
 <nav class="toc" aria-label="Contents">
-<p>Already know why Adam struggles with coupled weights? Skip ahead to <a href="#muon">what Muon does</a>.</p>
+<p>Already know why Adam struggles with coupled weights? Skip ahead to <a href="#muon">what Muon does</a>:</p>
 <ol>
 <li><a href="#valley">The setup, a narrow valley</a></li>
 <li><a href="#adam">Adam takes a step of about η for every weight</a></li>
@@ -321,7 +321,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>where \(\operatorname{NS}(M) \approx U_M V_M^\top\) is the Newton-Schulz output, <span class="nw">\(\beta \approx 0.95\),</span> and \(s\) is a scale that depends on the matrix's shape so that update sizes are consistent across layers. Muon keeps one state per parameter, the momentum, while Adam keeps two.</p>
 
 <h3>Which parameters use it</h3>
-<p>Muon is meant for the 2D weight matrices inside the network. Embeddings, the output head, and vector parameters such as biases and norm gains stay on AdamW <a class="cite" href="#ref-1">[1]</a>. For a Llama 2 7B-sized model, that split looks like this.</p>
+<p>Muon is meant for the 2D weight matrices inside the network. Embeddings, the output head, and vector parameters such as biases and norm gains stay on AdamW <a class="cite" href="#ref-1">[1]</a>. For a Llama 2 7B-sized model, that split looks like this:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Parameter</th><th>shape</th><th>count</th><th>optimizer</th></tr>
 <tr><td>token embedding</td><td class="num">32,000 × 4,096</td><td class="num">131M</td><td>AdamW</td></tr>
@@ -330,7 +330,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <tr><td>attention <span class="nw">\(W_Q, W_K, W_V, W_O\),</span> per layer</td><td class="num">4,096 × 4,096 each</td><td class="num">67M</td><td><strong>Muon</strong></td></tr>
 <tr><td>MLP gate, up and down, per layer</td><td class="num">4,096 × 11,008 each</td><td class="num">135M</td><td><strong>Muon</strong></td></tr>
 </table></div>
-<p>Over 32 layers, about 96% of the parameters use Muon. The reasons for the exceptions are different for each.</p>
+<p>Over 32 layers, about 96% of the parameters use Muon. The reasons for the exceptions are different for each:</p>
 <ul class="sum">
 <li><strong>Vectors</strong> have only one direction. Orthogonalizing a vector just normalizes it and loses the per-entry scaling that biases and gains need.</li>
 <li><strong>The embedding</strong> is a lookup table, not a linear map applied to a dense input. Only the rows of tokens in the batch get a gradient, and their sizes mostly reflect how frequent those tokens are. Equalizing them would give rare tokens very large updates.</li>
@@ -342,7 +342,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Keller Jordan introduced Muon in late 2024 through the NanoGPT speedrun, where switching from AdamW to Muon set a new record in October 2024 by training about 35% faster, and Muon stayed in every record set after that <a class="cite" href="#ref-1">[1]</a>. His blog post covers the design choices, the Newton-Schulz coefficients and the speedrun results in more detail <a class="cite" href="#ref-1">[1]</a>. Moonshot AI then scaled it up. They found two changes necessary at scale, adding weight decay and adjusting the per-parameter update scale, and in their scaling-law experiments Muon reached the same loss as AdamW with about 52% of the training FLOPs, roughly twice the compute efficiency <a class="cite" href="#ref-3">[3]</a>. Their later Kimi K2, a 1-trillion-parameter mixture-of-experts model, was pretrained on 15.5 trillion tokens with a Muon variant called MuonClip, which adds a clip on the attention query and key weights to prevent instability, and the run had no loss spikes <a class="cite" href="#ref-4">[4]</a>.</p>
 
 <h2 id="mine">Results from my runs</h2>
-<p>I compared the two optimizers in a much smaller setting, <a href="../projects/adamw-vs-muon.html">fine-tuning SmolLM2-135M on SST-2</a>, a sentiment classification task. Muon ran on the 210 block matrices with AdamW on the embedding, norms and head, against AdamW on everything, with three seeds for the main pair.</p>
+<p>I compared the two optimizers in a much smaller setting, <a href="../projects/adamw-vs-muon.html">fine-tuning SmolLM2-135M on SST-2</a>, a sentiment classification task. Muon ran on the 210 block matrices with AdamW on the embedding, norms and head, against AdamW on everything, with three seeds for the main pair:</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>AdamW, lr 2e-5</th><th>Muon, lr 1e-3</th></tr>
 <tr><td>best validation accuracy</td><td class="num">0.935 ± 0.002</td><td class="num">0.930 ± 0.005</td></tr>

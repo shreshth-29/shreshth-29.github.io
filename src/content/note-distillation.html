@@ -116,12 +116,12 @@ blockquote.aside{margin:1.2em 0}
 <li><a href="#wrong">Easy to get wrong</a></li></ol></nav>
 <h2 id="distillation">Distillation</h2>
 <details class="qa" id="logit"><summary>What is logit distillation?</summary><div>
-<p>Hinton et al. (2015) match the teacher’s full output distribution instead of only the correct label. Soft labels carry more information. For a cat image the hard label is (cat 1, dog 0, car 0), and the teacher might say (cat 0.80, dog 0.18, car 0.02), which also says “looks a bit like a dog, nothing like a car”. A temperature, \(p = \text{softmax}(z/\tau)\) with \(\tau\) around 2 to 4, softens both distributions so the small probabilities matter.</p>
+<p>Hinton et al. (2015) match the teacher’s full output distribution instead of only the correct label. Soft labels carry more information. For a cat image the hard label is (cat 1, dog 0, car 0), and the teacher might say (cat 0.80, dog 0.18, car 0.02), which also says “looks a bit like a dog, nothing like a car”. A temperature, \(p = \text{softmax}(z/\tau)\) with \(\tau\) around 2 to 4, softens both distributions so the small probabilities matter:</p>
 <p>\[L = \alpha\,\text{CE}(y, p_S) + (1-\alpha)\,\tau^2\,\text{KL}\big(p_T^{(\tau)} \,\|\, p_S^{(\tau)}\big)\]</p>
 <p>This is forward KL with the teacher as the target, the same as cross entropy against the teacher’s soft labels, and the \(\tau^2\) keeps the gradient size comparable across temperatures. For an LLM it applies at every position over the vocabulary, <span class="nw">\(\sum_t \text{KL}(p_T(\cdot|\text{ctx}_t) \,\|\, p_S(\cdot|\text{ctx}_t))\),</span> which needs the teacher’s logits and the same tokenizer. It is used to compress your own models, as in DistilBERT and the small Gemma models.</p>
 </div></details>
 <details class="qa" id="sequence"><summary>What is sequence-level distillation, and why is it still distillation?</summary><div>
-<p>For LLMs, “distillation” usually means two stages.</p>
+<p>For LLMs, “distillation” usually means two stages:</p>
 <ol type="1">
 <li><strong>The teacher makes the data.</strong> From a pool of prompts <span class="nw">\(x_i\),</span> the teacher generates responses <span class="nw">\(y_i \sim p_T(\cdot \mid x_i)\),</span> often several each, which are filtered for correctness, passing tests, judge scores and duplicates.</li>
 <li><strong>The student does ordinary SFT</strong> on them, with the chat template, prompt tokens masked, and the loss \[L = -\frac{1}{|y|}\sum_t \log p_S(y_t \mid x, y_{&lt;t}), \qquad y \sim p_T(\cdot \mid x).\]</li>
@@ -129,7 +129,7 @@ blockquote.aside{margin:1.2em 0}
 <p>The only difference from normal SFT is where \(y\) comes from. It is distillation because, averaged over teacher samples, the loss is <span class="nw">\(\mathbb{E}_{y \sim p_T}[-\log p_S(y \mid x)]\),</span> the cross entropy from teacher to student over whole sequences, so it minimizes the sequence-level forward <span class="nw">\(\text{KL}(p_T \| p_S)\),</span> estimated from samples (Kim and Rush, 2016). It needs no logits and works through an API and across tokenizers. Alpaca (52k instructions answered by an OpenAI model and used to fine-tune LLaMA 7B), Vicuna and R1’s distilled models are examples.</p>
 </div></details>
 <details class="qa" id="traces"><summary>How does reasoning-trace distillation work?</summary><div>
-<p>A reasoning trace is the teacher’s full output, chain of thought included. For the prompt “What is the sum of the first 10 odd numbers?”, R1 might write.</p>
+<p>A reasoning trace is the teacher’s full output, chain of thought included. For the prompt “What is the sum of the first 10 odd numbers?”, R1 might write:</p>
 <pre><code>&lt;think&gt; The odd numbers are 1, 3, ..., 19. The sum of the first n odd
 numbers is n squared; check n = 3: 1 + 3 + 5 = 9. So n = 10 gives 100. &lt;/think&gt;
 The answer is 100.</code></pre>
@@ -217,7 +217,7 @@ The answer is 100.</code></pre>
 </ul>
 </div></details>
 <details class="qa" id="synthetic"><summary>How do you make synthetic data, and what are the risks?</summary><div>
-<p>Data is generated with Self-Instruct and Alpaca-style prompting (a strong model writes instructions and answers from seeds), rejection sampling (sample many, keep those passing a check), and persona or seed prompting for diversity. Filtering does most of the work. Verifiers for math and code, a reward model or LLM judge, deduplication, decontamination against evals, and length and format checks.</p>
+<p>Data is generated with Self-Instruct and Alpaca-style prompting (a strong model writes instructions and answers from seeds), rejection sampling (sample many, keep those passing a check), and persona or seed prompting for diversity. Filtering does most of the work: verifiers for math and code, a reward model or LLM judge, deduplication, decontamination against evals, and length and format checks.</p>
 <ul>
 <li>Teacher errors propagate and are learned confidently.</li>
 <li>The data becomes homogeneous, and repeatedly training on model outputs leads to model collapse, where the tails of the distribution vanish.</li>
@@ -455,7 +455,7 @@ The answer is 100.</code></pre>
 <details class="qa" id="preference-tuning-dpo"><summary>What is a practical DPO recipe?</summary><div>
 <p>On pairs \((x, y_w, y_l)\) with a frozen reference, usually the SFT model.</p>
 <p>\[\mathcal{L}_{\text{DPO}} = -\log\sigma\Big(\beta\log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta\log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\Big)\]</p>
-<p>This is the Bradley-Terry loss with the policy’s implicit reward <span class="nw">\(\beta\log\frac{\pi_\theta}{\pi_{\text{ref}}}\).</span> No reward model, no sampling, and two models in memory. I derive it in <a href="../writing/why-rl-part-2.html#dpo">DPO, dropping sampling</a>.</p>
+<p>This is the Bradley-Terry loss with the policy’s implicit reward <span class="nw">\(\beta\log\frac{\pi_\theta}{\pi_{\text{ref}}}\).</span> No reward model, no sampling, and two models in memory. I derive it in <a href="../writing/why-rl-part-2.html#dpo">DPO, dropping sampling</a>:</p>
 <ul>
 <li><strong>Data.</strong> Ideally on-policy pairs, with 2 or more responses per prompt sampled from the SFT model and labelled by humans or by a judge verified against humans. Off-policy pairs from other models work less well. Typical sizes are thousands to tens of thousands of pairs.</li>
 <li><strong>Hyperparameters.</strong> \(\beta\) about 0.1 (smaller drifts further from the reference). The learning rate is very small for full fine-tuning, \(5\times10^{-7}\) to <span class="nw">\(5\times10^{-6}\),</span> and about \(5\times10^{-6}\) to \(5\times10^{-5}\) with LoRA, for 1 to 3 epochs.</li>
@@ -569,7 +569,7 @@ The answer is 100.</code></pre>
 </ul>
 </div></details>
 <details class="qa" id="preference-tuning-cai"><summary>What are Constitutional AI and RLAIF?</summary><div>
-<p>Constitutional AI (Bai et al., 2022) replaces human harmlessness labels with AI feedback guided by a written list of principles, in two stages.</p>
+<p>Constitutional AI (Bai et al., 2022) replaces human harmlessness labels with AI feedback guided by a written list of principles, in two stages:</p>
 <ol type="1">
 <li><strong>Supervised.</strong> The model answers harmful prompts, critiques its own answer against a sampled principle (“identify ways this response is harmful”) and revises it, possibly several times, and the model is fine-tuned on the revised answers.</li>
 <li><strong>RL from AI feedback.</strong> The model compares pairs of responses according to a principle, producing AI preference labels. A preference model is trained on them, mixed with human helpfulness labels, and the policy is trained with RL against it.</li>

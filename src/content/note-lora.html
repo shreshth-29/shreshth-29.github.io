@@ -116,7 +116,7 @@ blockquote.aside{margin:1.2em 0}
 <li><a href="#wrong">Easy to get wrong</a></li></ol></nav>
 <h2 id="lora">LoRA</h2>
 <details class="qa" id="rank"><summary>What does rank mean, and why does it matter for LoRA?</summary><div>
-<p>Rank counts independent directions, and it has three equivalent views.</p>
+<p>Rank counts independent directions, and it has three equivalent views:</p>
 <ol type="1">
 <li>The number of linearly independent columns (or rows),</li>
 <li>the dimension of the set of outputs \(Wx\) can produce, since a rank-\(r\) matrix writes only into an \(r\)-dimensional subspace,</li>
@@ -225,14 +225,14 @@ blockquote.aside{margin:1.2em 0}
 <p>Neither implies the other. LoRA’s step is the intuition that few degrees of freedom overall means each layer probably needs only a few directions. A learned subspace finds the directions that matter, so it needs far fewer parameters than random-subspace training.</p>
 </div></details>
 <details class="qa" id="mechanics"><summary>How are A and B trained without a full-size update?</summary><div>
-<p>An \(n \times n\) update is never computed or applied. The parameters change instead. <span class="nw">\(h = (W + BA)x\),</span> with \(B\) and \(A\) trainable and \(W\) constant. In one step (with <span class="nw">\(\alpha/r = 1\))</span>.</p>
+<p>An \(n \times n\) update is never computed or applied. The parameters change instead. <span class="nw">\(h = (W + BA)x\),</span> with \(B\) and \(A\) trainable and \(W\) constant. In one step (with <span class="nw">\(\alpha/r = 1\))</span>:</p>
 <ol type="1">
 <li><strong>Forward.</strong> <span class="nw">\(h = Wx + B(Ax)\),</span> on to the loss <span class="nw">\(L\).</span></li>
 <li><strong>Backward.</strong> With <span class="nw">\(\delta = \partial L/\partial h\),</span> the chain rule gives \[\frac{\partial L}{\partial B} = \delta\,(Ax)^\top \;(n \times r), \qquad \frac{\partial L}{\partial A} = (B^\top\delta)\,x^\top \;(r \times n).\]</li>
 <li><strong>Update only \(B\) and <span class="nw">\(A\).</span></strong> Adam’s \(m\) and \(v\) exist only for them.</li>
 <li>\(W\) is untouched, but the effective weight \(W + BA\) changed because \(B\) and \(A\) did.</li>
 </ol>
-<p>A numeric step with <span class="nw">\(n = 2\),</span> <span class="nw">\(r = 1\),</span> <span class="nw">\(A = (1, 0)\),</span> \(B = (0,0)^\top\) (the LoRA initialization), <span class="nw">\(x = (2,1)\),</span> \(\delta = (1,-1)\) and <span class="nw">\(\eta = 0.1\).</span></p>
+<p>A numeric step with <span class="nw">\(n = 2\),</span> <span class="nw">\(r = 1\),</span> <span class="nw">\(A = (1, 0)\),</span> \(B = (0,0)^\top\) (the LoRA initialization), <span class="nw">\(x = (2,1)\),</span> \(\delta = (1,-1)\) and <span class="nw">\(\eta = 0.1\):</span></p>
 <ul>
 <li>Forward side path. <span class="nw">\(Ax = 2\),</span> <span class="nw">\(B(Ax) = (0,0)\),</span> so the model starts exactly at the base model.</li>
 <li><span class="nw">\(\partial L/\partial B = (1,-1)^\top \times 2 = (2,-2)^\top\),</span> and \(\partial L/\partial A = 0\) since <span class="nw">\(B = 0\).</span></li>
@@ -251,7 +251,7 @@ blockquote.aside{margin:1.2em 0}
 <p>If \(r = 8\) with \(\alpha = 16\) works and you switch to \(r = 64\) keeping \(\alpha = 16\) and the learning rate, the scale drops from 2 to 0.25, so learning is 8 times slower and \(r = 64\) often looks no better than <span class="nw">\(r = 8\).</span> The \(1/r\) does not cancel exactly either. With Adam each entry moves by about \(\eta\) per step, the \(r\) terms point in mostly different directions, so they add like random terms and grow like <span class="nw">\(\sqrt r\),</span> and \(\frac{\alpha}{r}\sqrt r = \frac{\alpha}{\sqrt r}\) shrinks with <span class="nw">\(r\).</span> That is rsLoRA’s argument for scaling by <span class="nw">\(\alpha/\sqrt r\).</span> In a rank sweep, \(\alpha\) should change with <span class="nw">\(r\).</span></p>
 </div></details>
 <details class="qa" id="questions-alpha"><summary>The α/r scale, step by step</summary><div>
-<p>It keeps the size of the update independent of <span class="nw">\(r\),</span> so the rank can change without retuning the learning rate.</p>
+<p>It keeps the size of the update independent of <span class="nw">\(r\),</span> so the rank can change without retuning the learning rate:</p>
 <ol type="1">
 <li>\(BAx\) is a sum of \(r\) rank-1 pieces, so more rank means more pieces.</li>
 <li>\(B\) starts at 0, and with Adam each entry moves by about the learning rate per step whatever the gradient size, so each piece has about the same size, say 0.001.</li>
@@ -267,7 +267,7 @@ blockquote.aside{margin:1.2em 0}
 <li><strong>What fine-tuning is for.</strong> The model already has the knowledge and skills, and SFT selects format, style and which behaviours to express, a few directions to turn up or down.</li>
 </ol>
 <p>The LoRA paper also found that its learned \(BA\) amplified directions present in \(W\) but weakly weighted, by a factor of about 20 for <span class="nw">\(r = 4\),</span> rather than \(W\)’s top singular directions. That is about LoRA’s own update, so it shows low-rank updates can do this, not that the unconstrained update is low rank.</p>
-<p>LoRA is not enough when the task needs a lot of new knowledge or skill. Continued pretraining on lots of code or math, a language barely seen in pretraining, or very large fine-tuning sets. Biderman et al. (2024) found that there, full fine-tuning’s \(\Delta W\) had rank 10 to 100 times higher than typical LoRA ranks, and LoRA clearly underperformed, though it forgot less.</p>
+<p>LoRA is not enough when the task needs a lot of new knowledge or skill: continued pretraining on lots of code or math, a language barely seen in pretraining, or very large fine-tuning sets. Biderman et al. (2024) found that there, full fine-tuning’s \(\Delta W\) had rank 10 to 100 times higher than typical LoRA ranks, and LoRA clearly underperformed, though it forgot less.</p>
 <div class="tw2"><table>
 <thead>
 <tr class="header">
@@ -371,7 +371,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 <h2 id="qlora">QLoRA</h2>
 <details class="qa" id="quantization-qlora"><summary>How does a QLoRA training step work?</summary><div>
-<p>QLoRA is <a href="lora.html">LoRA</a> with the frozen base model stored in NF4 (Dettmers et al., 2023). A 7B base goes from 13.5 GB in bf16 to about 3.5 GB. The base weights are stored as NF4 indices plus one scale per block of 64, the LoRA matrices are in bf16, and the Adam states for them are in fp32.</p>
+<p>QLoRA is <a href="lora.html">LoRA</a> with the frozen base model stored in NF4 (Dettmers et al., 2023). A 7B base goes from 13.5 GB in bf16 to about 3.5 GB. The base weights are stored as NF4 indices plus one scale per block of 64, the LoRA matrices are in bf16, and the Adam states for them are in fp32:</p>
 <ol type="1">
 <li><strong>Forward</strong>, layer by layer. Dequantize to bf16 (<span class="nw">\(\hat W = \text{absmax} \times \text{table}[\text{index}]\))</span>, compute \(\hat W x + \frac{\alpha}{r}BAx\) in bf16, and discard the dequantized copy.</li>
 <li><strong>Backward.</strong> Dequantize again to compute the input gradient <span class="nw">\(\hat W^\top\delta\),</span> which carries the error to earlier layers’ adapters. The base itself gets no gradient.</li>
@@ -423,13 +423,13 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 <details class="qa" id="merging-and-training-ties"><summary>How do TIES and DARE work?</summary><div>
 <p>Task vectors interfere. Many entries are tiny, redundant changes, and on some parameters tasks push in opposite directions, so plain summing or averaging cancels useful changes.</p>
-<p>TIES-merging (Yadav et al., 2023) has three steps.</p>
+<p>TIES-merging (Yadav et al., 2023) has three steps:</p>
 <ol type="1">
 <li><strong>Trim.</strong> In each task vector, keep only the largest-magnitude entries (for example the top 20%) and zero the rest.</li>
 <li><strong>Elect a sign.</strong> For each parameter, the sign with the larger total magnitude across tasks wins.</li>
 <li><strong>Disjoint mean.</strong> Average only the values that agree with the elected sign.</li>
 </ol>
-<p>With 4 parameters, 3 tasks and the top 50% kept.</p>
+<p>With 4 parameters, 3 tasks and the top 50% kept:</p>
 <table style="width:100%;">
 <colgroup>
 <col style="width: 16%" />

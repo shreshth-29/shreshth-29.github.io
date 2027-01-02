@@ -86,7 +86,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>The distinction matters because each piece is limited without the other. Chain of thought trained only by imitation can be no better than the examples it imitates. RL without chain of thought is limited by how much a model can compute in a single forward pass. This post takes them in that order.</p>
 
 <nav class="toc" aria-label="Contents">
-<p>Already know why chain of thought works? Skip ahead to <a href="#o1">o1</a>.</p>
+<p>Already know why chain of thought works? Skip ahead to <a href="#o1">o1</a>:</p>
 <ol>
 <li><a href="#cot">The case for chain of thought</a></li>
 <li><a href="#before">Reasoning before RL</a></li>
@@ -126,7 +126,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 
 <p>There are formal results behind this. Merrill and Sabharwal showed that transformers which answer immediately provably cannot solve some simple sequential problems, such as checking whether two nodes in a graph are connected or simulating a finite-state machine, while a chain of thought whose length grows linearly with the input lets them recognize every regular language <a class="cite" href="#ref-4">[4]</a>. Li et al. showed that with \(T\) steps of chain of thought, a constant-depth transformer can solve any problem solvable by a boolean circuit of size \(T\) <a class="cite" href="#ref-5">[5]</a>. The length of the chain sets how much serial computation the model can do.</p>
-<p>Chain of thought helps in three ways.</p>
+<p>Chain of thought helps in three ways:</p>
 <ul class="sum">
 <li><strong>More serial computation.</strong> Depth grows with the number of tokens written, as above.</li>
 <li><strong>A scratchpad.</strong> Intermediate results sit in the context, where attention can read them back exactly instead of carrying them in hidden activations.</li>
@@ -139,7 +139,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h3>1. Prompting</h3>
 <p>In 2022, Wei et al. showed that including a few worked examples in the prompt, each with its reasoning written out, made large models much better at multi-step problems <a class="cite" href="#ref-1">[1]</a>. Kojima et al. then found that even appending "Let's think step by step", with no examples at all, had a large effect <a class="cite" href="#ref-2">[2]</a>. No weights changed in either case. Pretraining text is full of worked solutions, so the model already knew how to write reasoning, and the prompt selected that mode.</p>
-<p>Self-consistency added a second trick. Instead of decoding one chain greedily, sample many chains and return the most common final answer <a class="cite" href="#ref-3">[3]</a>. Different chains tend to make different mistakes, so wrong answers scatter while correct chains agree. On the GSM8K grade-school math benchmark with PaLM-540B.</p>
+<p>Self-consistency added a second trick. Instead of decoding one chain greedily, sample many chains and return the most common final answer <a class="cite" href="#ref-3">[3]</a>. Different chains tend to make different mistakes, so wrong answers scatter while correct chains agree. On the GSM8K grade-school math benchmark with PaLM-540B:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Method</th><th>GSM8K accuracy</th></tr>
 <tr><td>standard prompting, answer directly</td><td class="num">17.9%</td></tr>
@@ -188,7 +188,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="r1zero">DeepSeek-R1-Zero</h2>
 <p>In January 2025 DeepSeek published R1, with open weights and a description of the recipe <a class="cite" href="#ref-10">[10]</a>. Its most striking result was a model called R1-Zero, trained with pure RL and no supervised fine-tuning at all.</p>
-<p>R1-Zero starts from DeepSeek-V3-Base, a pretrained model that had not been instruction-tuned, and trains it with GRPO from part 2. The prompt template asks the model to think inside one pair of tags and then answer inside another, and says nothing about how to think. The reward has two parts, both computed by rules rather than a learned model.</p>
+<p>R1-Zero starts from DeepSeek-V3-Base, a pretrained model that had not been instruction-tuned, and trains it with GRPO from part 2. The prompt template asks the model to think inside one pair of tags and then answer inside another, and says nothing about how to think. The reward has two parts, both computed by rules rather than a learned model:</p>
 <ul class="sum">
 <li><strong>Accuracy.</strong> The final answer to a math problem is extracted and compared with the reference, and code is run against test cases.</li>
 <li><strong>Format.</strong> The reasoning must appear inside the thinking tags.</li>
@@ -252,7 +252,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="why">RL versus imitation for reasoning</h2>
 <p>The clearest evidence that RL teaches something prompting cannot comes from R1-Zero. It used the same "think, then answer" template before and after RL, and its AIME accuracy went from 15.6% to 71.0%. The format did not change. The model learned to use its thinking tokens, to check its work, to back off from dead ends, and to spend more tokens on harder problems. Prompted chain of thought gives the model extra computation but does not teach it to use that computation well.</p>
-<p>Against supervised fine-tuning on reasoning traces, RL has several advantages, most of them the ones from part 1 applied to long reasoning.</p>
+<p>Against supervised fine-tuning on reasoning traces, RL has several advantages, most of them the ones from part 1 applied to long reasoning:</p>
 <ul class="sum">
 <li><strong>It learns from its own mistakes.</strong> Traces written by people or a teacher show only correct reasoning, so at test time the model makes errors it never saw and does not know how to recover from. RL samples the model's own chains, including its real errors. Chains that go wrong get negative advantages, and chains that recover get positive ones.</li>
 <li><strong>It finds strategies that suit the model.</strong> Human solutions are compressed. They skip steps and leave out dead ends. With RL the model keeps whatever works for it, such as long self-verification, without anyone writing it down.</li>
@@ -300,7 +300,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>RL is related to both. It is what teaches the sequential kind, since long self-checking chains were what got rewarded. It also partly absorbs the parallel kind. After RL, pass@1 often approaches the base model's maj@k, because the policy learns to produce its most common correct answer directly. This is the same sharpening effect, and it explains why the base model catches up at large \(k\) in pass@k.</p>
 
 <h2 id="overthinking">Overthinking</h2>
-<p>Reasoning models also tend to think for longer than a problem needs. Chen et al. found that on the question "what is the answer of 2 plus 3?", o1-like models used on average 1,953% more tokens than conventional models, writing out the answer again and again, and that these repeated solutions added little accuracy and were most common on easy problems <a class="cite" href="#ref-18">[18]</a>. Responses grow during RL for four reasons, and only the first is real improvement.</p>
+<p>Reasoning models also tend to think for longer than a problem needs. Chen et al. found that on the question "what is the answer of 2 plus 3?", o1-like models used on average 1,953% more tokens than conventional models, writing out the answer again and again, and that these repeated solutions added little accuracy and were most common on easy problems <a class="cite" href="#ref-18">[18]</a>. Responses grow during RL for four reasons, and only the first is real improvement:</p>
 <ol class="steps">
 <li><strong>Longer reasoning is rewarded on hard problems.</strong> On hard prompts, chains that check and re-check are right more often, so length grows. The model learns to think longer on every problem, because nothing in the reward tells it to think less on easy ones.</li>
 <li><strong>Extra tokens are free.</strong> The reward checks only the final answer, so a 10-token answer and a 2,000-token answer that both end correctly get the same reward.</li>

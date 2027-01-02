@@ -149,7 +149,7 @@ blockquote.aside{margin:1.2em 0}
 
 <h2 id="rope">RoPE</h2>
 <details class="qa"><summary>Explain RoPE and show the score depends only on the gap.</summary><div>
-<p>After \(W_Q\) and <span class="nw">\(W_K\),</span> rotate each 2D pair of \(q\) (position <span class="nw">\(m\))</span> and \(k\) (position <span class="nw">\(n\))</span> by \(m w_j\) and <span class="nw">\(n w_j\).</span> Using \(R(a)^\top = R(-a)\) and <span class="nw">\(R(-a)R(b) = R(b-a)\).</span></p>
+<p>After \(W_Q\) and <span class="nw">\(W_K\),</span> rotate each 2D pair of \(q\) (position <span class="nw">\(m\))</span> and \(k\) (position <span class="nw">\(n\))</span> by \(m w_j\) and <span class="nw">\(n w_j\).</span> Using \(R(a)^\top = R(-a)\) and <span class="nw">\(R(-a)R(b) = R(b-a)\):</span></p>
 \[ \tilde q^\top \tilde k = q^\top R_m^\top R_n\, k = q^\top R_{n-m}\, k \]
 <p>Content enters through <span class="nw">\(q, k\),</span> position only through <span class="nw">\(n - m\).</span> \(v\) is not rotated.</p>
 </div></details>
@@ -172,7 +172,7 @@ blockquote.aside{margin:1.2em 0}
 </ol>
 </div></details>
 <details class="qa"><summary>Why pairs? Why a 2×2 rotation?</summary><div>
-<p>A length-preserving operation with a continuous angle needs a plane. In 1D the only options are ×1 and ×(−1). It is also the same circle as the sinusoidal code, where a shift by \(k\) rotated the point by <span class="nw">\(kw\).</span> Scaling (<span class="nw">\(q a^m\),</span> <span class="nw">\(k a^{-n}\))</span> also gives a relative score but grows or shrinks without limit. In complex form, rotation is multiplication by <span class="nw">\(e^{i\theta}\).</span></p>
+<p>A length-preserving operation with a continuous angle needs a plane. In 1D the only options are ×1 and ×(−1). It is also the same circle as the sinusoidal code, where a shift by \(k\) rotated the point by <span class="nw">\(kw\).</span> Scaling (<span class="nw">\(q a^m\),</span> <span class="nw">\(k a^{-n}\))</span> also gives a relative score but grows or shrinks without limit. In complex form, rotation is multiplication by <span class="nw">\(e^{i\theta}\):</span></p>
 </div></details>
 <details class="qa"><summary>Is RoPE applied to all dimensions?</summary><div>
 <p>Usually, but it need not be. GPT-NeoX applied rotary to only a quarter of each head's dimensions, leaving the rest position-free.</p>

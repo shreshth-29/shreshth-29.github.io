@@ -145,17 +145,17 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>(The <a href="../notes/compute-and-memory.html#counting">compute and memory note</a> derives the 6.) So a fixed budget is a trade. A bigger model means fewer tokens, and more tokens means a smaller model. With \(C = 10^{23}\) FLOPs you could train a 100B model on 170B tokens, or a 10B model on 1.7T tokens. Both cost the same. The question scaling laws answer is which split gives the lower loss.</p>
 
 <h2 id="kaplan">Kaplan, 2020</h2>
-<p>Kaplan and colleagues at OpenAI trained models up to about 1.5B parameters. They found clean power laws in each knob alone, as long as the other two were not the bottleneck.</p>
+<p>Kaplan and colleagues at OpenAI trained models up to about 1.5B parameters. They found clean power laws in each knob alone, as long as the other two were not the bottleneck:</p>
 \[ L(N) \propto N^{-0.076} \]
 \[ L(D) \propto D^{-0.095} \]
-<p>Their recommendation for spending a growing budget was to grow the model much faster than the data.</p>
+<p>Their recommendation for spending a growing budget was to grow the model much faster than the data:</p>
 \[ N_{\text{opt}} \propto C^{0.73} \]
 <p>So 10× more compute should go mostly into a 5.4× bigger model, with only about 1.9× more tokens. Big models were also more sample efficient, reaching a given loss with fewer tokens. This shaped the GPT-3 era. GPT-3 had 175B parameters and saw only 300B tokens, under 2 tokens per parameter. Gopher (280B parameters, 300B tokens) followed the same pattern.</p>
 
 <h2 id="chinchilla">Chinchilla, 2022</h2>
-<p>Hoffmann and colleagues at DeepMind redid the study with over 400 models, from 70M to 16B parameters, and a learning-rate schedule matched to each run's length. They modeled the loss as a floor plus two penalties.</p>
+<p>Hoffmann and colleagues at DeepMind redid the study with over 400 models, from 70M to 16B parameters, and a learning-rate schedule matched to each run's length. They modeled the loss as a floor plus two penalties:</p>
 \[ L(N, D) = E + \frac{A}{N^{\alpha}} + \frac{B}{D^{\beta}} \]
-<p>Each term has a plain meaning.</p>
+<p>Each term has a plain meaning:</p>
 <ul class="sum">
 <li>\(E\) is the floor, the randomness of text.</li>
 <li>\(A/N^{\alpha}\) is the penalty for a finite model. Even with infinite data, a small model cannot represent everything. It shrinks as \(N\) grows.</li>
@@ -215,18 +215,18 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Each curve is one budget. The minima move right and down as compute grows, and they lie on a straight line on log axes.</figcaption>
 </figure>
-<p>All three of their methods agreed that \(N\) and \(D\) should grow at the same rate.</p>
+<p>All three of their methods agreed that \(N\) and \(D\) should grow at the same rate:</p>
 \[ N_{\text{opt}} \propto C^{0.5} \qquad D_{\text{opt}} \propto C^{0.5} \]
 <p>Double the model, double the data. In numbers this comes out to about <strong>20 tokens per parameter</strong>. A compute-optimal 10B model should see about 200B tokens.</p>
 <details class="more">
 <summary>Deriving the optimal split</summary>
-<p>Minimize the loss while keeping the budget fixed. Substitute \(D = C/(6N)\) so only \(N\) is free.</p>
+<p>Minimize the loss while keeping the budget fixed. Substitute \(D = C/(6N)\) so only \(N\) is free:</p>
 \[ L(N) = E + A N^{-\alpha} + B \Big(\frac{C}{6N}\Big)^{-\beta} \]
 <p>Differentiate with respect to <span class="nw">\(N\).</span> The data term becomes <span class="nw">\(B (C/6)^{-\beta} N^{\beta}\),</span> so</p>
 \[ \frac{dL}{dN} = -\alpha A N^{-\alpha - 1} + \beta B \Big(\frac{C}{6}\Big)^{-\beta} N^{\beta - 1} \]
-<p>Set it to zero and multiply by <span class="nw">\(N\).</span></p>
+<p>Set it to zero and multiply by <span class="nw">\(N\):</span></p>
 \[ \alpha A N^{-\alpha} = \beta B \Big(\frac{C}{6N}\Big)^{-\beta} = \beta B D^{-\beta} \]
-<p>This line says something useful. At the optimum, \(\alpha\) times the model penalty equals \(\beta\) times the data penalty. If one penalty is much bigger, you should move compute toward it. Now solve for <span class="nw">\(N\).</span></p>
+<p>This line says something useful. At the optimum, \(\alpha\) times the model penalty equals \(\beta\) times the data penalty. If one penalty is much bigger, you should move compute toward it. Now solve for <span class="nw">\(N\):</span></p>
 \[ N^{\alpha + \beta} = \frac{\alpha A}{\beta B} \Big(\frac{C}{6}\Big)^{\beta} \]
 \[ N_{\text{opt}} = G \Big(\frac{C}{6}\Big)^{\frac{\beta}{\alpha + \beta}}, \qquad G = \Big(\frac{\alpha A}{\beta B}\Big)^{\frac{1}{\alpha + \beta}} \]
 \[ D_{\text{opt}} = \frac{C}{6 N_{\text{opt}}} \propto C^{\frac{\alpha}{\alpha + \beta}} \]
@@ -341,7 +341,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="emergence">Emergent abilities</h2>
 <p>Loss falls smoothly, yet some abilities seem to appear suddenly. Three-digit addition or a word puzzle stays at chance for small models, then jumps at some size. Wei and colleagues (2022) called these emergent abilities.</p>
-<p>Schaeffer and colleagues (2023) argued that much of this comes from the metric, not the model. Many benchmarks use exact match, where an answer is right only if every token is right. If the model gets each token right with probability <span class="nw">\(p\),</span> a 10-token answer is fully right with probability <span class="nw">\(p^{10}\).</span></p>
+<p>Schaeffer and colleagues (2023) argued that much of this comes from the metric, not the model. Many benchmarks use exact match, where an answer is right only if every token is right. If the model gets each token right with probability <span class="nw">\(p\),</span> a 10-token answer is fully right with probability <span class="nw">\(p^{10}\):</span></p>
 <div class="tw"><table class="tbl">
 <tr><th>per-token accuracy \(p\)</th><td class="num">0.5</td><td class="num">0.8</td><td class="num">0.9</td><td class="num">0.95</td></tr>
 <tr><th>exact match, \(p^{10}\)</th><td class="num">0.001</td><td class="num">0.11</td><td class="num">0.35</td><td class="num">0.60</td></tr>

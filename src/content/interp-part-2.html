@@ -296,7 +296,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <figcaption>A sparse autoencoder. Unlike an ordinary autoencoder, the middle layer is taller than the input, so h is projected into a higher-dimensional space. The sparsity penalty keeps only a few middle units active for any one input.</figcaption>
 </figure>
 
-<p>An SAE is trained on one site of a frozen model, for example the residual stream after layer 12 of Llama-3.1-8B, with every token of ordinary text as one training example. It takes one 4,096-number vector in, gives one out, and never sees a sequence. It has three parts.</p>
+<p>An SAE is trained on one site of a frozen model, for example the residual stream after layer 12 of Llama-3.1-8B, with every token of ordinary text as one training example. It takes one 4,096-number vector in, gives one out, and never sees a sequence. It has three parts:</p>
 <ol class="steps">
 <li><strong>Encoder.</strong> A linear map up to 65,536 dimensions followed by a ReLU,
 \[ f = \mathrm{ReLU}\big(W_{\text{enc}}\,(h - b_{\text{dec}}) + b_{\text{enc}}\big), \qquad W_{\text{enc}} \in \mathbb{R}^{65536 \times 4096}. \]
@@ -307,7 +307,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <li><strong>Loss.</strong> Reconstruction error plus a sparsity penalty,
 \[ \mathcal{L} = \underbrace{\| h - \hat{h} \|^2}_{\text{reconstruction}} \;+\; \underbrace{\lambda \textstyle\sum_i f_i}_{\text{sparsity}} . \]</li>
 </ol>
-<p>Each design choice follows from the hypothesis being tested.</p>
+<p>Each design choice follows from the hypothesis being tested:</p>
 <ul class="sum">
 <li><strong>The middle is taller than the input</strong>, typically 8 to 1,000 times, because the hypothesis is that there are more concepts than dimensions and each middle unit should be one concept.</li>
 <li><strong>The penalty is on the activations, not the weights.</strong> It limits how many units can be on for one input, usually tens out of tens of thousands.</li>
@@ -516,7 +516,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <figcaption>What the encoder does to three tokens (illustrative). Each dense h becomes a sparse code in which a few features are on. The list of active features, each with a label, is a readable description of the token.</figcaption>
 </figure>
 
-<p>This helps in two ways. A sparse code can be read. A list of five active features, each with a label, describes what a token is about, while 4,096 dense numbers do not. And sparsity is what makes the features meaningful in the first place. Take a toy SAE with \(h\) of 2 numbers and 8 features whose directions are spread evenly around a circle, <span class="nw">\(d_1 = (1, 0)\),</span> <span class="nw">\(d_2 = (0.71, 0.71)\),</span> \(d_3 = (0, 1)\) and so on in steps of 45 degrees, so <span class="nw">\(d_5 = (-1, 0)\).</span> The input \(h = (2.71, 0.71)\) can be rebuilt exactly in many ways.</p>
+<p>This helps in two ways. A sparse code can be read. A list of five active features, each with a label, describes what a token is about, while 4,096 dense numbers do not. And sparsity is what makes the features meaningful in the first place. Take a toy SAE with \(h\) of 2 numbers and 8 features whose directions are spread evenly around a circle, <span class="nw">\(d_1 = (1, 0)\),</span> <span class="nw">\(d_2 = (0.71, 0.71)\),</span> \(d_3 = (0, 1)\) and so on in steps of 45 degrees, so <span class="nw">\(d_5 = (-1, 0)\).</span> The input \(h = (2.71, 0.71)\) can be rebuilt exactly in many ways:</p>
 
 <div class="tw"><table class="tbl">
 <tr><th>Recipe</th><th>Features used</th><th>\(\sum_i f_i\)</th></tr>
@@ -567,7 +567,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <figcaption>Two exact rebuilds of the same h from eight directions spread around a circle. Recipe 3 goes far right and then back left, so most of it cancels. Both have zero reconstruction error. The sparsity penalty prefers recipe 1.</figcaption>
 </figure>
 
-<p>The reconstruction loss scores all three recipes as zero error. Recipe 3 works by having "right" and "left" mostly cancel, which rebuilds \(h\) exactly and describes it in a meaningless way. The sparsity penalty breaks the tie, and it does two separate jobs.</p>
+<p>The reconstruction loss scores all three recipes as zero error. Recipe 3 works by having "right" and "left" mostly cancel, which rebuilds \(h\) exactly and describes it in a meaningless way. The sparsity penalty breaks the tie, and it does two separate jobs:</p>
 <ol class="steps">
 <li><strong>For a given <span class="nw">\(h\),</span> it picks the recipe.</strong> Out of all the ways to rebuild <span class="nw">\(h\),</span> the SAE is pushed to the one with the smallest total, which rules out recipes that pile up features and cancel them.</li>
 <li><strong>During training, it shapes the dictionary.</strong> A feature whose direction lies along a spike in the cloud lets every point on that spike be described with one feature. Without that direction, each of those points needs two or more features, which costs more penalty. So the penalty pulls the feature directions onto the spikes.</li>
@@ -690,7 +690,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <li><strong>Decoder.</strong> \(\; \hat{y} = W_{\text{dec}}\, f + b_{\text{dec}}.\)</li>
 <li><strong>Loss.</strong> \(\; \mathcal{L} = \| y - \hat{y} \|^2 + \lambda \sum_i f_i .\)</li>
 </ol>
-<p>It is an SAE that reads one thing and predicts another. As a toy, let the stream have three numbers meaning France, capital and Paris, and suppose the transcoder learned a feature with encoder row <span class="nw">\(e_7 = (1, 1, 0)\),</span> bias \(-2.5\) and decoder column <span class="nw">\(d_7 = (0, 0, 3)\).</span></p>
+<p>It is an SAE that reads one thing and predicts another. As a toy, let the stream have three numbers meaning France, capital and Paris, and suppose the transcoder learned a feature with encoder row <span class="nw">\(e_7 = (1, 1, 0)\),</span> bias \(-2.5\) and decoder column <span class="nw">\(d_7 = (0, 0, 3)\):</span></p>
 
 <div class="tw"><table class="tbl">
 <tr><th>Prompt</th><th>\(x\)</th><th>\(f_7\)</th><th>what it adds</th></tr>
@@ -724,7 +724,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 
 <h2 id="crosscoder">Crosscoders for diffing two models</h2>
 <p>A diff lists what changed between two versions of a file. Model diffing asks the same of two models, such as a base model and its chat fine-tune. The useful answer is a list of concepts, such as "the chat model has a feature for 'about to refuse' that the base model lacks". Two separate SAEs cannot give this, because nothing ties feature \(i\) of one to feature \(i\) of the other, and the same concept generally sits in a different direction in each model.</p>
-<p>A crosscoder <a class="cite" href="#ref-10">[10]</a> learns one dictionary for both models. Feed the same text to both, record \(h_A\) and \(h_B\) at the same layer and position, and train the following.</p>
+<p>A crosscoder <a class="cite" href="#ref-10">[10]</a> learns one dictionary for both models. Feed the same text to both, record \(h_A\) and \(h_B\) at the same layer and position, and train the following:</p>
 <ol class="steps">
 <li><strong>Shared encoder.</strong> \(\; f = \mathrm{ReLU}\big(W_{\text{enc},A}\, h_A + W_{\text{enc},B}\, h_B + b_{\text{enc}}\big).\)</li>
 <li><strong>Decoder for A.</strong> <span class="nw">\(\; \hat{h}_A = W_{\text{dec},A}\, f + b_A\),</span> with feature \(i\)'s column written <span class="nw">\(a_i\).</span></li>
@@ -752,7 +752,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <figcaption>A crosscoder with two features (toy numbers). One code f has to rebuild both models. A shared concept gets a direction in each model, and the two directions can differ. A concept that only model B has gets a zero column in model A, because that column would cost penalty and help nothing.</figcaption>
 </figure>
 
-<p>One \(f\) has to rebuild both models. A concept present in both is cheapest to explain with one feature that has a column in each. A concept present only in B cannot help rebuild <span class="nw">\(h_A\),</span> so its column \(a_i\) costs penalty and buys nothing, and training drives it to zero. The ratio \(\|b_i\| / (\|a_i\| + \|b_i\|)\) then says which model a feature belongs to. About 0.5 for shared, about 1 for only in B, about 0 for only in A. The same construction works across two layers of one model. Anthropic's follow-up found reasons for caution <a class="cite" href="#ref-11">[11]</a>. Features exclusive to one model tend to be more polysemantic and dense, and whether a feature comes out exclusive depends on how the penalty is written, so a crosscoder diff is a list of candidates to verify.</p>
+<p>One \(f\) has to rebuild both models. A concept present in both is cheapest to explain with one feature that has a column in each. A concept present only in B cannot help rebuild <span class="nw">\(h_A\),</span> so its column \(a_i\) costs penalty and buys nothing, and training drives it to zero. The ratio \(\|b_i\| / (\|a_i\| + \|b_i\|)\) then says which model a feature belongs to: about 0.5 for shared, about 1 for only in B, about 0 for only in A. The same construction works across two layers of one model. Anthropic's follow-up found reasons for caution <a class="cite" href="#ref-11">[11]</a>. Features exclusive to one model tend to be more polysemantic and dense, and whether a feature comes out exclusive depends on how the penalty is written, so a crosscoder diff is a list of candidates to verify.</p>
 
 <h2 id="nla">Natural language autoencoders</h2>
 <p>All the tools so far produce vectors that a person then has to label. Anthropic's natural language autoencoders (NLAs) <a class="cite" href="#ref-12">[12]</a> replace the sparse middle with a paragraph of English. One copy of the model, the verbalizer, reads an activation and writes a text description of it. A second copy, the reconstructor, reads only that text and tries to rebuild the activation. If the activation can be rebuilt from the text alone, the text carried what was in the activation. Because sampling words is a discrete choice, there is no gradient from the reconstruction error back into the verbalizer, so it is trained with reinforcement learning, rewarding descriptions that lead to a good rebuild.</p>
@@ -790,7 +790,7 @@ where <span class="nw">\(d_i\),</span> column \(i\) of <span class="nw">\(W_{\te
 <p>Too small an \(\alpha\) does nothing, and too large puts \(h\) somewhere the model never saw in training, and the text breaks down. The direction must come from the same layer that is edited.</p>
 
 <h3>Add, ablate, clamp</h3>
-<p>There are three common edits. With \(v\) a unit vector, \(v^\top h\) is the component of \(h\) along <span class="nw">\(v\),</span> the current reading of the concept, and \((v^\top h)\,v\) is that component as a vector.</p>
+<p>There are three common edits. With \(v\) a unit vector, \(v^\top h\) is the component of \(h\) along <span class="nw">\(v\),</span> the current reading of the concept, and \((v^\top h)\,v\) is that component as a vector:</p>
 \[ \text{add: } h + \alpha\, v, \qquad \text{ablate: } h - (v^\top h)\, v, \qquad \text{clamp: } h + (c - v^\top h)\, v . \]
 
 <figure>

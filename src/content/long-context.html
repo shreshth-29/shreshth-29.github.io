@@ -117,7 +117,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="nolimit">No limit in the formula</h2>
-<p>Look at one attention head.</p>
+<p>Look at one attention head:</p>
 \[ \text{out}_i = \operatorname{softmax}\!\Big(\frac{q_i K^\top}{\sqrt{d'}}\Big)\, V \]
 <p><span class="nw">\(W_Q\),</span> \(W_K\) and \(W_V\) are <span class="nw">\(d \times d'\).</span> No weight's shape depends on the sequence length. The softmax runs over however many keys there are, 5 or 500,000. So the formula lets any token look at any earlier token.</p>
 <p>But training uses fixed-length chunks. Documents are cut or packed into sequences of \(T_{\text{train}}\) tokens, say 4,096. Inside a chunk nothing is restricted, but distances beyond \(T_{\text{train}}\) never appear, so the model never learns what to do with them. <strong>The real limit comes from training, not from the attention formula.</strong></p>
@@ -133,7 +133,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="local">Most context is local, some is not</h2>
 <p>Most of the time a model does not need to look far back. Most attention weight lands on nearby tokens (plus a sink token), "The cat sat on the ___" needs only the last few words, and perplexity improves a lot from 100 to 1,000 tokens of context and much less after that. That is why local attention works, as the <a href="#sparse">sparse attention section</a> shows.</p>
-<p>But sometimes you do need to look far back, and these cases are why long context exists.</p>
+<p>But sometimes you do need to look far back, and these cases are why long context exists:</p>
 <ul class="sum">
 <li>Code that calls a function defined 3,000 lines earlier.</li>
 <li>"according to the contract above, what is the termination clause?".</li>
@@ -198,7 +198,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>An unrelated token that the model learned to push away (<span class="nw">\(\varphi_j = \pi\),</span> contribution −10) gets +10 at a gap of 27,200. So the relevant key is suppressed and an irrelevant one boosted, the softmax faithfully turns these wrong scores into weights, and attention mixes the wrong values. Then it compounds. The next layer receives a hidden state it never saw, and errors stack over 30 or more layers. The general principle is the same as fitting a curve on \(x\) between 0 and 1 and evaluating it at 5. Inside the training region the fit was forced to be accurate, outside it nothing constrains it.</p>
 
 <h2 id="pi">Position interpolation</h2>
-<p>The first fix (Chen et al., 2023) squeezes positions back into the trained range. To go from 4,096 to 16,384, divide every position by 4.</p>
+<p>The first fix (Chen et al., 2023) squeezes positions back into the trained range. To go from 4,096 to 16,384, divide every position by 4:</p>
 \[ m \;\to\; m \times \frac{4096}{16384} = \frac{m}{4} \]
 <figure>
 <svg viewBox="0 0 680 204" role="img" aria-label="Position interpolation: positions 0 to 16,384 are divided by 4 so they fall in the trained range 0 to 4,096, at the cost of neighbouring tokens being only a quarter position apart.">
@@ -253,7 +253,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ b' = b \cdot s^{\,d/(d-2)} \]
 \[ \theta_i' = (b')^{-2i/d} = \theta_i \cdot s^{-2i/(d-2)} \]
 <p>First pair (<span class="nw">\(i = 0\))</span>. Factor 1, unchanged. Last pair (<span class="nw">\(i = d/2 - 1\))</span>. Factor <span class="nw">\(1/s\),</span> full interpolation. Check. The last pair becomes <span class="nw">\(2.5 \times 10^{-5}\),</span> and \(16384 \times 2.5 \times 10^{-5} = 0.41\) rad, its training value. Weakness. Middle pairs are scaled by index, not by need.</p>
-<p><strong>YaRN, frequencies.</strong> With <span class="nw">\(r_i = L/\lambda_i\),</span> the number of full turns pair \(i\) completed in training.</p>
+<p><strong>YaRN, frequencies.</strong> With <span class="nw">\(r_i = L/\lambda_i\),</span> the number of full turns pair \(i\) completed in training:</p>
 \[ \gamma(r) = \begin{cases} 0 & r < \alpha \\ \dfrac{r - \alpha}{\beta - \alpha} & \alpha \le r \le \beta \\ 1 & r > \beta \end{cases} \]
 \[ \theta_i' = \big(1 - \gamma(r_i)\big)\frac{\theta_i}{s} + \gamma(r_i)\,\theta_i \]
 <p>For Llama, \(\alpha = 1\) and <span class="nw">\(\beta = 32\).</span></p>
@@ -793,12 +793,12 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Far information arrives weaker, though. Along a path of \(L\) hops it is scaled by a product of \(L\) attention weights, each below 1, where full attention would use one direct weight.</p>
 <details class="more">
 <summary>The equations, and practical points</summary>
-<p>Layer 1, window <span class="nw">\(w\),</span> softmax over the window only.</p>
+<p>Layer 1, window <span class="nw">\(w\),</span> softmax over the window only:</p>
 \[ h^{(1)}_t = \sum_{j = t-w}^{t} \alpha^{(1)}_{t,j}\, v(x_j) \]
-<p>Layer 2, the same form on layer 1's outputs.</p>
+<p>Layer 2, the same form on layer 1's outputs:</p>
 \[ h^{(2)}_t = \sum_{j = t-w}^{t} \alpha^{(2)}_{t,j}\, v\big(h^{(1)}_j\big) \]
 \[ h^{(1)}_{t-w} = \sum_{k = t-2w}^{t-w} \alpha^{(1)}_{t-w,k}\, v(x_k) \]
-<p>With \(w = 2\) and <span class="nw">\(t = 6\).</span> \(h^{(1)}_6\) uses <span class="nw">\(x_4, x_5, x_6\).</span> \(h^{(1)}_4\) uses <span class="nw">\(x_2, x_3, x_4\).</span> So \(h^{(2)}_6\) depends on <span class="nw">\(x_2, \dots, x_6\).</span></p>
+<p>With \(w = 2\) and <span class="nw">\(t = 6\).</span> \(h^{(1)}_6\) uses <span class="nw">\(x_4, x_5, x_6\).</span> \(h^{(1)}_4\) uses <span class="nw">\(x_2, x_3, x_4\).</span> So \(h^{(2)}_6\) depends on <span class="nw">\(x_2, \dots, x_6\):</span></p>
 <ul class="sum">
 <li><strong>A mask alone saves nothing.</strong> Computing all \(T^2\) scores and setting most to \(-\infty\) does all the work. The savings need code that never computes the disallowed pairs, which is harder to make fast on a GPU than one big matrix multiply.</li>
 <li><strong>A sliding window shrinks the KV cache</strong> to a fixed rolling buffer of \(w\) entries.</li>
@@ -809,7 +809,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </details>
 
 <h2 id="recipe">How models get long context</h2>
-<p>Putting it together, there are four separate things that go wrong past <span class="nw">\(T_{\text{train}}\),</span> in rough order of severity, and each has its own fix.</p>
+<p>Putting it together, there are four separate things that go wrong past <span class="nw">\(T_{\text{train}}\),</span> in rough order of severity, and each has its own fix:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Problem</th><th>Fix</th></tr>
 <tr><td>position encoding out of range (the sudden collapse)</td><td>rescale RoPE. Position interpolation, NTK-aware, YaRN</td></tr>
@@ -817,7 +817,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>never learned long-range use</td><td>continued training on genuinely long documents, information at random positions</td></tr>
 <tr><td>cost (\(T^2\) compute, a growing KV cache)</td><td>FlashAttention, GQA, paged and quantized KV caches, sliding windows</td></tr>
 </table></div>
-<p>So real models pretrain at a moderate length (4k to 8k), then run a long-context extension phase. Rescale RoPE, continue training on long documents, and rely on efficient attention and cache tricks to pay for it. Llama 3, for example, went from 8k to 128k in six stages.</p>
+<p>So real models pretrain at a moderate length (4k to 8k), then run a long-context extension phase: rescale RoPE, continue training on long documents, and rely on efficient attention and cache tricks to pay for it. Llama 3, for example, went from 8k to 128k in six stages.</p>
 
 <h2 id="next">Further reading</h2>
 <ul class="sum">

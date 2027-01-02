@@ -206,7 +206,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Inputs were packed into variable-length batches instead of being padded to a common length, so no compute was spent on padding tokens. With this, the judge scored the public test set in about six minutes. We also ran a Llama-3 8B judge on the swapped ordering of every pair, as a check of position bias, but it did not make the final blend.</p>
 
 <h2 id="trees">Trees on text statistics</h2>
-<p>The second model was an ensemble of XGBoost, LightGBM and CatBoost on two kinds of features. The first is TF-IDF vectors with a shared vocabulary of 300 words for the prompt, each reply, and the absolute difference between the two replies' vectors, 1,200 features in all. The second is about 65 counts. Lengths and length ratios, punctuation, brackets and whether they balance (unbalanced brackets often mean cut-off code), formatting characters such as asterisks, the share of digits, capitals and CJK characters, word overlap between the prompt and each reply, and mentions of JSON or YAML.</p>
+<p>The second model was an ensemble of XGBoost, LightGBM and CatBoost on two kinds of features. The first is TF-IDF vectors with a shared vocabulary of 300 words for the prompt, each reply, and the absolute difference between the two replies' vectors, 1,200 features in all. The second is about 65 counts: lengths and length ratios, punctuation, brackets and whether they balance (unbalanced brackets often mean cut-off code), formatting characters such as asterisks, the share of digits, capitals and CJK characters, word overlap between the prompt and each reply, and mentions of JSON or YAML.</p>
 <p>These features know nothing about whether an answer is correct. They capture the regularities in how people vote, such as the preference for longer and better formatted replies, cheaply and in a way that does not depend on the language. Training used the competition data plus GPT-4 judgements from Arena-Hard-Auto with ties removed. Every pair was added in both orders with the label flipped.</p>
 <figure>
 <svg viewBox="0 0 680 160" role="img" aria-label="Swap augmentation. A row with A first, B second and label A becomes a second row with B first, A second and label B.">
@@ -246,7 +246,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </figure>
 
 <h2 id="next">Next steps</h2>
-<p>The competition is over, but the judge is a reusable piece of a post-training pipeline, and several things are worth trying with it.</p>
+<p>The competition is over, but the judge is a reusable piece of a post-training pipeline, and several things are worth trying with it:</p>
 <ol class="steps">
 <li><strong>Noisy labels.</strong> Train with soft labels or a noise-robust DPO loss such as cDPO, which assumes a fixed share of votes are flipped, instead of treating every vote as certain.</li>
 <li><strong>Length control.</strong> Measure how much of the judge's accuracy comes from preferring longer replies, by comparing it on pairs matched for length, and add a length penalty if the share is large.</li>

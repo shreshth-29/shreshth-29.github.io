@@ -103,14 +103,14 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p>Why only the MLP? It holds most of the parameters (\(8d^2\) per layer against \(4d^2\) for attention) and it works one token at a time, so different tokens can go to different experts without any interaction. This is the knowledge-storing part (see the MLP-as-memory part of <a href="block.html">Inside the block</a>). More experts means more memory slots, while each token only pays to read a few.</p>
 <p><strong>Analogy.</strong> A hospital with many specialists. A triage nurse (the router) looks at each patient (token) and sends them to two specialists. The hospital employs all of them, but each patient sees only two.</p>
 <h2 class="unnumbered" id="routing-worked-example">Routing, worked example</h2>
-<p>Router. One weight matrix <span class="nw">\(W_r \in \mathbb{R}^{d \times E}\).</span> For token vector <span class="nw">\(x\).</span></p>
+<p>Router. One weight matrix <span class="nw">\(W_r \in \mathbb{R}^{d \times E}\).</span> For token vector <span class="nw">\(x\):</span></p>
 <ol>
 <li><p>Scores <span class="nw">\(g = x W_r\),</span> one number per expert.</p></li>
 <li><p>Keep the top <span class="nw">\(k\);</span></p></li>
 <li><p>softmax over the kept \(k\) to get gate weights \(w_i\) that sum to 1.</p></li>
 <li><p>Output <span class="nw">\(= \sum_{i \in \text{top-}k} w_i \, \text{Expert}_i(x)\),</span> added to the residual stream as usual.</p></li>
 </ol>
-<p><strong>Example</strong>, <span class="nw">\(E = 4\),</span> <span class="nw">\(k = 2\),</span> scores <span class="nw">\(g = (2.0,\ 0.5,\ 1.0,\ -1.0)\).</span></p>
+<p><strong>Example</strong>, <span class="nw">\(E = 4\),</span> <span class="nw">\(k = 2\),</span> scores <span class="nw">\(g = (2.0,\ 0.5,\ 1.0,\ -1.0)\):</span></p>
 <ul>
 <li><p>Top 2. Expert 1 (2.0) and expert 3 (1.0).</p></li>
 <li><p>Softmax over <span class="nw">\((2.0, 1.0)\).</span> <span class="nw">\(\dfrac{e^{2}}{e^{2} + e^{1}} = \dfrac{1}{1 + e^{-1}} = 0.731\),</span> and <span class="nw">\(0.269\).</span></p></li>
@@ -120,7 +120,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <p><strong>Self-check.</strong> Scores <span class="nw">\((0,\ 3,\ 0,\ 2.5)\).</span> Top 2 are experts 2 and 4, difference <span class="nw">\(0.5\),</span> so weights \(\sigma(0.5) = 0.622\) and <span class="nw">\(0.378\).</span></p>
 <p><strong>Variants.</strong> Mixtral. Top-2, softmax over the kept two (as above). Switch Transformer. Top-1, gate = the full-softmax probability of the chosen expert. The gate weights are what let gradients reach the router, since the top-\(k\) choice itself is not differentiable.</p>
 <h2 class="unnumbered" id="total-vs-active-parameters">Total vs active parameters</h2>
-<p><strong>Mixtral 8x7B</strong>. 32 layers, <span class="nw">\(d = 4096\),</span> 8 SwiGLU experts per layer with hidden size 14336, top-2.</p>
+<p><strong>Mixtral 8x7B</strong>. 32 layers, <span class="nw">\(d = 4096\),</span> 8 SwiGLU experts per layer with hidden size 14336, top-2:</p>
 <ul>
 <li><p>One expert in one layer. \(3 \times 4096 \times 14336 \approx 176\)M. Over 32 layers \(\approx 5.6\)B.</p></li>
 <li><p>Shared parts (attention, embeddings, norms, routers). \(\approx 1.6\)B.</p></li>
@@ -211,7 +211,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <details class="qa"><summary>what’s load balancing loss?</summary><div>
 <p>An extra loss term that stops the router from sending all tokens to a few experts.</p>
 </div></details>
-<p><strong>The problem. Collapse.</strong> Rich get richer.</p>
+<p><strong>The problem. Collapse.</strong> Rich get richer:</p>
 <ol>
 <li><p>Early on, expert 1 happens to get slightly more tokens.</p></li>
 <li><p>More tokens, more gradient updates, so expert 1 gets better.</p></li>

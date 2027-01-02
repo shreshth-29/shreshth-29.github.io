@@ -117,12 +117,12 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="memory">The cost of full fine-tuning</h2>
-<p>Full fine-tuning updates every weight. With Adam in mixed precision, each parameter needs 16 bytes. The bf16 weight and gradient, an fp32 master copy, and Adam's two fp32 moments. A 7B model needs about 112 GB before activations, more than one 80 GB GPU. The <a href="../notes/compute-and-memory.html#trainmem">compute and memory note</a> breaks this down.</p>
+<p>Full fine-tuning updates every weight. With Adam in mixed precision, each parameter needs 16 bytes: the bf16 weight and gradient, an fp32 master copy, and Adam's two fp32 moments. A 7B model needs about 112 GB before activations, more than one 80 GB GPU. The <a href="../notes/compute-and-memory.html#trainmem">compute and memory note</a> breaks this down.</p>
 <p>And for every task you get a new 14 GB copy of the model. Ten tasks, ten copies. The question LoRA answers is whether the change fine-tuning makes really needs all of those numbers.</p>
 
 <h2 id="rank">Rank as independent directions</h2>
 <p>To answer that, we need one idea about matrices. The rank of a matrix is the number of independent directions it can write into. The <a href="weights-as-directions.html">weights as directions</a> post builds this up. Here is the short version.</p>
-<p>Any matrix can be written as a sum of simple pieces using the SVD.</p>
+<p>Any matrix can be written as a sum of simple pieces using the SVD:</p>
 \[ Wx = \sum_{i=1}^{r} \sigma_i \, (v_i \cdot x) \, u_i \]
 <p>Each piece reads one input direction <span class="nw">\(v_i\),</span> measures how much of \(x\) lies along it, and writes that amount along one output direction <span class="nw">\(u_i\),</span> with strength <span class="nw">\(\sigma_i\).</span> The rank is the number of pieces. A rank-\(r\) matrix responds to only \(r\) input directions and can only write into an \(r\)-dimensional subspace.</p>
 <figure>
@@ -223,7 +223,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 
 <h2 id="lora">LoRA</h2>
-<p>LoRA keeps \(W\) frozen and learns the change as a product of two thin matrices.</p>
+<p>LoRA keeps \(W\) frozen and learns the change as a product of two thin matrices:</p>
 \[ \Delta W = BA, \qquad B: d \times r, \quad A: r \times k \]
 \[ h = Wx + \frac{\alpha}{r} B(Ax) \]
 <figure>
@@ -256,7 +256,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </table></div>
 
 <h2 id="step">One training step</h2>
-<p>We never build a \(d \times k\) update. We change what the parameters are. \(W\) is a constant, and \(A\) and \(B\) are the trainable weights. Backprop gives \(\delta\) at the layer's output, and the chain rule gives small gradients.</p>
+<p>We never build a \(d \times k\) update. We change what the parameters are. \(W\) is a constant, and \(A\) and \(B\) are the trainable weights. Backprop gives \(\delta\) at the layer's output, and the chain rule gives small gradients:</p>
 \[ \frac{\partial L}{\partial B} = \delta \, (Ax)^\top \quad (d \times r) \]
 \[ \frac{\partial L}{\partial A} = (B^\top \delta) \, x^\top \quad (r \times k) \]
 <p>Adam's states exist only for \(A\) and <span class="nw">\(B\).</span> The effective weight \(W + BA\) changes because they change.</p>
@@ -267,7 +267,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>\(A^\top A\) projects onto the input directions \(A\) reads, and \(BB^\top\) onto the output directions \(B\) writes. So a LoRA step is a sum of two pieces. The first is what the full gradient wants for inputs along \(A\)'s directions, and it can be written in any output direction. The second is the part of the full gradient that lands on \(B\)'s output directions, for any input. Only the part outside both is thrown away this step, meaning changes from inputs \(A\) does not read to outputs \(B\) does not write. At the start <span class="nw">\(B = 0\),</span> so only the first piece is there. Over training, \(A\) and \(B\) rotate toward the directions where the gradient is consistently large. LoRA learns which \(r\) directions matter.</p>
 <details class="more">
 <summary>Worked step with 2 × 2 numbers</summary>
-<p>Take <span class="nw">\(r = 1\),</span> <span class="nw">\(A = (1, 0)\),</span> <span class="nw">\(B = (0, 0)^\top\),</span> <span class="nw">\(x = (2, 1)\),</span> \(\delta = (1, -1)\) and <span class="nw">\(\eta = 0.1\).</span></p>
+<p>Take <span class="nw">\(r = 1\),</span> <span class="nw">\(A = (1, 0)\),</span> <span class="nw">\(B = (0, 0)^\top\),</span> <span class="nw">\(x = (2, 1)\),</span> \(\delta = (1, -1)\) and <span class="nw">\(\eta = 0.1\):</span></p>
 <ol class="steps">
 <li>Forward side path. \(Ax = 2\) and <span class="nw">\(B(Ax) = (0, 0)\),</span> so the model starts exactly at the base.</li>
 <li>Gradients. <span class="nw">\(\partial L / \partial B = (1, -1)^\top \times 2 = (2, -2)^\top\).</span> <span class="nw">\(\partial L / \partial A = (B^\top \delta) x^\top = 0\),</span> since <span class="nw">\(B = 0\).</span></li>
@@ -290,7 +290,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 
 <h2 id="when">When low rank is enough</h2>
 <p>The LoRA paper found ranks of 1 to 8 matched 64 on its tasks, and the directions learned at small rank were largely contained in those at large rank. For format, style and narrow tasks, LoRA and full fine-tuning are about equal.</p>
-<p>It falls short when the task needs a lot of new knowledge or skill. Continued pretraining on lots of code or math, a language barely seen in pretraining, very large fine-tuning sets. Biderman et al. (2024) measured full fine-tuning's \(\Delta W\) in these settings and found its rank 10 to 100 times higher than typical LoRA ranks. LoRA clearly underperformed there, but it also forgot less.</p>
+<p>It falls short when the task needs a lot of new knowledge or skill: continued pretraining on lots of code or math, a language barely seen in pretraining, very large fine-tuning sets. Biderman et al. (2024) measured full fine-tuning's \(\Delta W\) in these settings and found its rank 10 to 100 times higher than typical LoRA ranks. LoRA clearly underperformed there, but it also forgot less.</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>LoRA</th><th>Full fine-tuning</th></tr>
 <tr><td>Forgetting</td><td>less</td><td>more</td></tr>
@@ -302,7 +302,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <h2 id="deploy">Memory, merging and which layers</h2>
 <p>Llama 2 7B with \(r = 16\) on all linear layers has about 40M trainable parameters, 0.6% of the model. The frozen bf16 base is 13.5 GB, and 16 bytes for each of 40M trainable parameters is 0.64 GB, against about 108 GB for full fine-tuning.</p>
 <p>Activations do not shrink. Gradients still flow backward through every frozen layer to reach earlier adapters, and that needs the stored activations. Compute shrinks a little. The forward pass still runs the full <span class="nw">\(Wx\),</span> but the backward pass skips the weight gradients of frozen matrices, so it is about \(4N\) FLOPs per token instead of <span class="nw">\(6N\).</span> The big saving is memory and storage.</p>
-<p>After training there are two options.</p>
+<p>After training there are two options:</p>
 <ul class="sum">
 <li><strong>Merge.</strong> \(W_{\text{merged}} = W + \frac{\alpha}{r} BA\) has the original shape and zero extra latency. Best for deploying one model.</li>
 <li><strong>Keep separate.</strong> One base in memory plus small adapters, about 80 MB each, chosen per request. Serving systems such as vLLM batch requests for different adapters, running the shared \(Wx\) once. 100 variants cost 8 GB of adapters instead of 100 copies of 14 GB.</li>
@@ -365,7 +365,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>One copies the teacher's whole distribution. The other copies the teacher's text.</figcaption>
 </figure>
-<p><strong>Logit distillation</strong> (Hinton et al., 2015) matches the teacher's full output distribution, not just the correct label. For a cat image, the hard label says cat 1, dog 0, car 0. The teacher says cat 0.80, dog 0.18, car 0.02. That also says "looks a bit like a dog, nothing like a car", which is extra information. A temperature \(\tau\) of 2 to 4 softens both distributions so the small probabilities matter.</p>
+<p><strong>Logit distillation</strong> (Hinton et al., 2015) matches the teacher's full output distribution, not just the correct label. For a cat image, the hard label says cat 1, dog 0, car 0. The teacher says cat 0.80, dog 0.18, car 0.02. That also says "looks a bit like a dog, nothing like a car", which is extra information. A temperature \(\tau\) of 2 to 4 softens both distributions so the small probabilities matter:</p>
 \[ L = \alpha \, \text{CE}(y, p_S) + (1 - \alpha) \, \tau^2 \, \text{KL}\big(p_T^{(\tau)} \,\|\, p_S^{(\tau)}\big) \]
 <p>The \(\tau^2\) keeps the gradient size comparable across temperatures. For language models this KL is summed over every position, so it needs the teacher's logits and the same tokenizer.</p>
 <p><strong>Sequence-level distillation</strong> is what "distillation" usually means for LLMs. The teacher writes responses to a pool of prompts, the responses are filtered (correct, passes tests, good judge score), and the student is fine-tuned on them with ordinary SFT. The only difference from normal SFT is where the response comes from. Averaged over the teacher's samples, this minimizes the forward KL from teacher to student over whole sequences (Kim and Rush, 2016). It needs no logits, so it works through an API and across tokenizers.</p>

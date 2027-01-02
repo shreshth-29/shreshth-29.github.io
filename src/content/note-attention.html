@@ -108,7 +108,7 @@ blockquote.aside{margin:1.2em 0}
 <main>
 <article>
 <h1>Attention and the decoder: notes</h1>
-<p>Reference notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here. Notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
+<p>Reference notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here: notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
 <details class="more">
 <summary>Notation and shapes (open if a symbol is unclear)</summary>
 <div class="tw"><table class="tbl">
@@ -127,7 +127,7 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>\(P\)</td><td>position embedding table</td><td>\(T_{\max} \times d\)</td></tr>
 <tr><td>\(W_U\)</td><td>unembedding matrix</td><td>\(d \times V\)</td></tr>
 </table></div>
-<p>The full output matrix of a layer is the \(n\) head blocks stacked vertically.</p>
+<p>The full output matrix of a layer is the \(n\) head blocks stacked vertically:</p>
 \[ W_O^{\text{full}} = \begin{bmatrix} W_O^{(1)} \\ \vdots \\ W_O^{(n)} \end{bmatrix} \in \mathbb{R}^{nd' \times d} = \mathbb{R}^{d \times d}. \]
 </details>
 <nav class="toc" aria-label="Contents"><ol>
@@ -173,7 +173,7 @@ blockquote.aside{margin:1.2em 0}
 <h3>Attention itself</h3>
 <details class="qa" id="qa-sqrt"><summary>The variance of the dot product is <span class="nw">\(d'\).</span> Why is that a problem as the softmax input?</summary><div>
 <p>The softmax is not scale-free. It exponentiates score <em>differences</em>. Multiply every score by 8 and every gap is 8 times bigger. Scores \((0.5, -0.3, 1.1, -0.8)\) give weights <span class="nw">\((0.28, 0.13, 0.51, 0.08)\).</span> The same scores times 8, <span class="nw">\((4, -2.4, 8.8, -6.4)\),</span> give <span class="nw">\((0.008, 0.000, 0.992, 0.000)\).</span> One-hot.</p>
-<p><strong>Concrete, unscaled (<span class="nw">\(d' = 64\),</span> spread <span class="nw">\(\pm 8\))</span>.</strong> Token 3 should attend to token 1 (the noun). Let <span class="nw">\(v_1 = (1,0)\),</span> <span class="nw">\(v_2 = (0,1)\),</span> <span class="nw">\(v_3 = (0,0)\).</span> Random init gives scores <span class="nw">\((-4, 10, 2)\),</span> so the wrong token 2 wins by chance.</p>
+<p><strong>Concrete, unscaled (<span class="nw">\(d' = 64\),</span> spread <span class="nw">\(\pm 8\))</span>.</strong> Token 3 should attend to token 1 (the noun). Let <span class="nw">\(v_1 = (1,0)\),</span> <span class="nw">\(v_2 = (0,1)\),</span> <span class="nw">\(v_3 = (0,0)\).</span> Random init gives scores <span class="nw">\((-4, 10, 2)\),</span> so the wrong token 2 wins by chance:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Token</th><th>unscaled score</th><th>weight</th><th>scaled score (<span class="nw">\(\div 8\))</span></th><th>weight</th></tr>
 <tr><td>1 (right)</td><td class="num">−4</td><td class="num">0.0000008</td><td class="num">−0.5</td><td class="num">0.113</td></tr>
@@ -186,7 +186,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <details class="qa"><summary>I don't understand the "saturation" problem.</summary><div>
-<p>Saturation means the output has stopped responding to the input. The flat part of the curve. With two tokens the softmax depends only on the gap. Weight <span class="nw">\(= 1/(1 + e^{-\text{gap}})\),</span> giving 0.50, 0.73, 0.88, 0.993, 0.99995 at gaps 0, 1, 2, 5, 10. Nudging the gap by 1 moves the weight by 0.23 at gap 0 but by 0.00003 at gap 10. The gradient is exactly that response, so in the flat part it is about 0 and learning stalls.</p>
+<p>Saturation means the output has stopped responding to the input. The flat part of the curve. With two tokens the softmax depends only on the gap: weight <span class="nw">\(= 1/(1 + e^{-\text{gap}})\),</span> giving 0.50, 0.73, 0.88, 0.993, 0.99995 at gaps 0, 1, 2, 5, 10. Nudging the gap by 1 moves the weight by 0.23 at gap 0 but by 0.00003 at gap 10. The gradient is exactly that response, so in the flat part it is about 0 and learning stalls.</p>
 </div></details>
 
 <details class="qa"><summary>Why \(\sqrt{d'}\) and not \(d'\)?</summary><div>
@@ -219,9 +219,9 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <details class="qa"><summary>Which weights are shared, and how many attention parameters are there?</summary><div>
-<p>The projection matrices are different for <strong>every layer and every head</strong>.</p>
+<p>The projection matrices are different for <strong>every layer and every head</strong>:</p>
 \[ W_Q^{(\ell,m)},\; W_K^{(\ell,m)},\; W_V^{(\ell,m)},\; W_O^{(\ell,m)} \]
-<p>for layer \(\ell = 1,\dots,L\) and head <span class="nw">\(m = 1,\dots,n\).</span></p>
+<p>for layer \(\ell = 1,\dots,L\) and head <span class="nw">\(m = 1,\dots,n\):</span></p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>Different across</th><th>Shared across</th></tr>
 <tr><td>\(W_Q, W_K, W_V, W_O\) (learned)</td><td>layers and heads</td><td>positions and batch examples</td></tr>
@@ -240,7 +240,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <details class="qa"><summary>Why does LayerNorm work? (long answer)</summary><div>
-<p>LN keeps the <em>shape</em> of a token vector and throws away its <em>size</em>. \(x = (2,4,4,6)\) and \(10x = (20,40,40,60)\) give the same output <span class="nw">\((-1.41, 0, 0, 1.41)\).</span></p>
+<p>LN keeps the <em>shape</em> of a token vector and throws away its <em>size</em>. \(x = (2,4,4,6)\) and \(10x = (20,40,40,60)\) give the same output <span class="nw">\((-1.41, 0, 0, 1.41)\):</span></p>
 <ol>
 <li><strong>Fixed-size input to every sublayer.</strong> The residual stream only grows (heads and MLPs keep adding) and its size differs across tokens. Without a norm, a 10x bigger \(x\) makes \(q\) and \(k\) 10x bigger and the scores \(q \cdot k\) 100x bigger, so the softmax goes one-hot and its gradients vanish. The MLP's GELU also lands in a different regime. With pre-norm every sublayer reads <span class="nw">\(\mathrm{LN}(x)\),</span> a vector of fixed size, while the stream itself is free to grow.</li>
 <li><strong>Self-stabilizing training.</strong> LN is scale-invariant in the weights that feed it, so as those weights grow, their gradients shrink (gradient <span class="nw">\(\propto 1/\|w\|\))</span>. An automatic brake on the effective learning rate. This is why normalized networks tolerate larger learning rates.</li>
@@ -261,7 +261,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <details class="qa"><summary>Why not BatchNorm? (long answer)</summary><div>
-<p>Picture the activations as a grid. Rows are tokens (across the whole batch), columns are features. <strong>BN normalizes each column</strong> (one feature, over the batch and positions). <strong>LN normalizes each row</strong> (one token, over its features).</p>
+<p>Picture the activations as a grid. Rows are tokens (across the whole batch), columns are features. <strong>BN normalizes each column</strong> (one feature, over the batch and positions). <strong>LN normalizes each row</strong> (one token, over its features):</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>BatchNorm</th><th>LayerNorm</th></tr>
 <tr><td>Normalizes over</td><td>one feature, across all tokens in the batch</td><td>one token, across its features</td></tr>
@@ -335,13 +335,13 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>Logits, \(P\)</td><td>\(T \times V\)</td><td>\(B \times T \times V\)</td></tr>
 <tr><td>\(W_Q, W_K, W_V, W_O, W_U\)</td><td>unchanged</td><td>unchanged</td></tr>
 </table></div>
-<p>For each sequence <span class="nw">\(b\).</span></p>
+<p>For each sequence <span class="nw">\(b\):</span></p>
 \[ A_b = \operatorname{softmax}_{\text{rows}}\!\Big(\frac{Q_b K_b^\top}{\sqrt{d'}} + M + M_b^{\text{pad}}\Big) \]
 \[ H_b = \sum_{m=1}^{n} A_b^{(m)} \tilde{X}_b W_V^{(m)} W_O^{(m)} \]
 <p>If sequences have different lengths, pad them to length <span class="nw">\(T\).</span> Then two things change.</p>
-<p>1. Attention must not read from pads.</p>
+<p>1. Attention must not read from pads:</p>
 \[ (M_b^{\text{pad}})_{i,j} = \begin{cases} -\infty & \text{if token } j \text{ of sequence } b \text{ is a pad} \\ 0 & \text{otherwise} \end{cases} \]
-<p>2. The loss must ignore pads. With \(r_{b,i} = 0\) if the target \(t_{b,i+1}\) is a pad and 1 otherwise.</p>
+<p>2. The loss must ignore pads. With \(r_{b,i} = 0\) if the target \(t_{b,i+1}\) is a pad and 1 otherwise:</p>
 \[ \mathcal{L} = -\frac{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i} \log P_{b,\, i,\, t_{b,i+1}}}{\sum_{b=1}^{B}\sum_{i=1}^{T} r_{b,i}} \]
 <p>With no padding, all \(r_{b,i} = 1\) and this becomes</p>
 \[ \mathcal{L} = -\frac{1}{BT}\sum_{b=1}^{B}\sum_{i=1}^{T} \log P_{b,\, i,\, t_{b,i+1}} \]
@@ -355,7 +355,7 @@ blockquote.aside{margin:1.2em 0}
 <tr><td>RoPE</td><td>sinusoidal, learned absolute</td><td>scores depend on content and offset, content not distorted, applied to \(q, k\) in every layer (see the <a href="position-encoding.html">position encoding note</a>)</td></tr>
 <tr><td>GQA</td><td>multi-head K/V</td><td>groups of query heads share K/V (Llama 3 8B, 32 query, 8 KV heads), cache 4 times smaller, near-MHA quality</td></tr>
 </table></div>
-<p><strong>RMSNorm, numbers.</strong> <span class="nw">\(x = (2, 4, 4, 6)\).</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> For RMSNorm.</p>
+<p><strong>RMSNorm, numbers.</strong> <span class="nw">\(x = (2, 4, 4, 6)\).</span> LayerNorm gives <span class="nw">\((-1.41, 0, 0, 1.41)\).</span> For RMSNorm:</p>
 \[ \text{RMS} = \sqrt{(4 + 16 + 16 + 36)/4} = \sqrt{18} = 4.24 \]
 \[ x / \text{RMS} = (0.47, 0.94, 0.94, 1.41) \]
 <p><strong>SwiGLU.</strong></p>
@@ -377,7 +377,7 @@ blockquote.aside{margin:1.2em 0}
 <p><strong>Not more parameters.</strong> \(h \approx (8/3)d\) instead of \(4d\) keeps the count (Llama 2 7B. \(3 \times 4096 \times 11{,}008 \approx 135\)M vs \(2 \times 4096 \times 16{,}384 \approx 134\)M). The gain is the gating, not the activation shape. Swish and GELU are nearly the same curve, and GEGLU works about as well. "Dead units" is a ReLU argument only. GELU has no dead units.</p>
 <h2 id="cost">The cost of attention</h2>
 <p>FLOPs, memory, the KV cache and FlashAttention are worked through in the <a href="compute-and-memory.html#attncost">compute and memory note</a>.</p>
-<p>Related. The post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="compute-and-memory.html">compute and memory</a> and <a href="moe.html">mixture of experts</a>.</p>
+<p>Related: the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="compute-and-memory.html">compute and memory</a> and <a href="moe.html">mixture of experts</a>.</p>
 <nav class="notenav"><a href="../notes.html">← All notes</a><a href="tokenization.html">Tokenization →</a></nav>
 </article>
 </main>

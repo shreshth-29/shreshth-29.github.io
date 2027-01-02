@@ -169,7 +169,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p><strong>Subwords</strong> are the middle ground. Common words are a single token, rare words split into known, reusable pieces ("unhappiness" into un, happi, ness), and nothing is ever unknown. Every modern LLM uses subwords, almost always learned with <strong>byte pair encoding (BPE)</strong> starting from bytes.</p>
 
 <h2 id="bytes">Text as bytes</h2>
-<p>Computers store text as bytes, numbers from 0 to 255. Three layers sit between a character and its bytes.</p>
+<p>Computers store text as bytes, numbers from 0 to 255. Three layers sit between a character and its bytes:</p>
 <ul class="sum">
 <li><strong>ASCII</strong> (1963). 128 characters, English only, one byte each. "h" is 104, "u" is 117, "g" is 103, so "hug" is stored as 104, 117, 103.</li>
 <li><strong>Unicode</strong>. The catalogue. A number (code point) for every character in every script, about 150,000 of them.</li>
@@ -232,7 +232,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </ol>
 
 <h2 id="pretok">Pre-tokenization</h2>
-<p>Before BPE sees anything, a regex cuts the raw text into chunks. Words with their leading space, numbers, punctuation and contraction endings. BPE can only build tokens <em>inside</em> a chunk, never across two.</p>
+<p>Before BPE sees anything, a regex cuts the raw text into chunks: words with their leading space, numbers, punctuation and contraction endings. BPE can only build tokens <em>inside</em> a chunk, never across two.</p>
 <figure>
 <svg viewBox="0 0 680 136" role="img" aria-label="I'm 25 years old! is cut into chunks: I, apostrophe m, space 25, space years, space old, exclamation mark.">
 <text class="t" x="20" y="28" style="font-family:ui-monospace,Menlo,monospace">I'm 25 years old!</text>
@@ -254,9 +254,9 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Pre-tokenization of one sentence with the GPT-2 rules.</figcaption>
 </figure>
-<p>The GPT-2 regex.</p>
+<p>The GPT-2 regex:</p>
 <pre><code>'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+</code></pre>
-<p>The options are tried left to right at each point and the first match wins. Contraction endings, then "optional space plus letters", "optional space plus digits", "optional space plus other symbols", then leftover whitespace. These are design choices written by hand, not learned.</p>
+<p>The options are tried left to right at each point and the first match wins: contraction endings, then "optional space plus letters", "optional space plus digits", "optional space plus other symbols", then leftover whitespace. These are design choices written by hand, not learned.</p>
 <ul class="sum">
 <li><strong>Each space joins the word after it.</strong> A mid-sentence word always looks the same ("␣there"). Side effect. "there" at the start of a text and "␣there" are different tokens. Nothing is lost, since joining the chunks gives back the exact text.</li>
 <li><strong>Contraction endings are split off</strong>, so 'm, 's, 're are learned once and work after any word.</li>
@@ -375,10 +375,10 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>Five merges, round by round. After each merge the vocabulary grows by one token (old tokens stay, other words may still need them) and the corpus is rewritten with the new token.</figcaption>
 </figure>
 <p>Ties are broken by a fixed rule, such as the pair seen first. Real corpora count each distinct chunk with its frequency (hug 10 times, pug 5, pun 12), and pair counts are weighted by those frequencies. GPT-2 stopped after 50,000 merges.</p>
-<p>When training ends, the rewritten corpus is thrown away. It was scratch work. The tokenizer keeps two things.</p>
+<p>When training ends, the rewritten corpus is thrown away. It was scratch work. The tokenizer keeps two things:</p>
 <ol>
 <li>The <strong>ordered merge list</strong>. (u, g), (h, ug), (b, ug), (hug, s), (bug, s).</li>
-<li>The <strong>vocabulary</strong>, token string to id. The 256 bytes first, then each merge in the order learned, then special tokens.</li>
+<li>The <strong>vocabulary</strong>, token string to id: the 256 bytes first, then each merge in the order learned, then special tokens.</li>
 </ol>
 <p>An id is only a row number.</p>
 <h3>Why BPE works</h3>
@@ -429,7 +429,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Other chunks. Hug becomes [hug], ugh becomes [ug, h], shug becomes [s, hug], gush becomes [g, u, s, h]. The same chunk always gives the same tokens, so real tokenizers cache common chunks.</p>
 <details class="more">
 <summary>Greedy longest match is not BPE encoding</summary>
-<p>If we kept only BPE's final vocabulary and tokenized by "take the longest vocabulary entry from the left", would we get the same tokens? No. Characters a, b, c, d. Merges in order (1) b+c, (2) bc+d, (3) a+b. Vocabulary. A, b, c, d, bc, bcd, ab.</p>
+<p>If we kept only BPE's final vocabulary and tokenized by "take the longest vocabulary entry from the left", would we get the same tokens? No. Characters a, b, c, d. Merges in order (1) b+c, (2) bc+d, (3) a+b. Vocabulary. A, b, c, d, bc, bcd, ab:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Method on "abcd"</th><th>Steps</th><th>Result</th></tr>
 <tr><td>BPE</td><td>a b c d, then a bc d, then a bcd (merge 3 no longer applies)</td><td>a | bcd</td></tr>
@@ -469,7 +469,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>At the other end, the <strong>unembedding</strong> \(W_U\) (<span class="nw">\(d \times V\))</span> turns the final hidden state into one score per token. It is a \(V\)-way linear classifier. Each column is a template for one token, and the score is how well the hidden state lines up with it. With \(h = (2, 1)\) and templates cat <span class="nw">\((1, 0)\),</span> dog <span class="nw">\((1, 1)\),</span> the <span class="nw">\((-1, 0)\),</span> the scores are 2, 3, −2 and the softmax gives about (0.27, 0.73, 0.005), so "dog" wins.</p>
 <details class="more">
 <summary>Two vectors per token. Why embedding and unembedding are usually separate</summary>
-<p>Tying means using the same vector for a token on both sides (<span class="nw">\(W_U = E^\top\))</span>, as GPT-2 did. Most large models keep them separate because they do different jobs.</p>
+<p>Tying means using the same vector for a token on both sides (<span class="nw">\(W_U = E^\top\))</span>, as GPT-2 did. Most large models keep them separate because they do different jobs:</p>
 <ol>
 <li><strong>Different meanings.</strong> The input vector for "York" should say "a city, comes after New". The output vector for "York" must line up with hidden states of contexts that <em>predict</em> York, ones that just saw "New". Different spaces.</li>
 <li><strong>Tying forces a symmetric shortcut.</strong> The residual stream has a direct path from embedding to unembedding, giving a score \(e_i \cdot u_j\) for token \(j\) after token <span class="nw">\(i\).</span> Tied, that is <span class="nw">\(e_i \cdot e_j = e_j \cdot e_i\),</span> so "York after New" scores the same as "New after York", and \(e_i \cdot e_i\) is large, a bias toward repeating the current token. Layers can fix both, but spend capacity on it.</li>
@@ -505,7 +505,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </details>
 
 <h2 id="fertility">Fertility and languages</h2>
-<p><strong>Fertility</strong> is the average number of tokens per word. On GPT-style tokenizers it is about 1.3 for English and 3 to 10 for many other languages. The reason comes in a chain of steps.</p>
+<p><strong>Fertility</strong> is the average number of tokens per word. On GPT-style tokenizers it is about 1.3 for English and 3 to 10 for many other languages. The reason comes in a chain of steps:</p>
 <ol class="steps">
 <li><strong>Merges are learned from frequency.</strong> If the tokenizer's corpus is mostly English, the frequent pairs are English pairs. "the", "ing", "tion" and whole common words become single tokens.</li>
 <li><strong>Other scripts get few merges.</strong> A pair of Devanagari characters is rare in that corpus, so it rarely wins a merge before the fixed vocabulary runs out.</li>
@@ -598,7 +598,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </details>
 <details class="more">
 <summary>Unigram in detail. Start large and prune</summary>
-<p>Every piece has a probability, pieces are independent, and a split's probability is the product of its pieces' probabilities. With candidate pieces and counts out of 210 (hug 15, hu 15, ug 20, h 15, u 36, g 20, …), the splits of "hug" score.</p>
+<p>Every piece has a probability, pieces are independent, and a split's probability is the product of its pieces' probabilities. With candidate pieces and counts out of 210 (hug 15, hu 15, ug 20, h 15, u 36, g 20, …), the splits of "hug" score:</p>
 \[ \text{h, u, g: } \tfrac{15}{210}\cdot\tfrac{36}{210}\cdot\tfrac{20}{210} = 0.0012 \]
 \[ \text{hu, g: } 0.0068 \]
 \[ \text{h, ug: } 0.0068 \]

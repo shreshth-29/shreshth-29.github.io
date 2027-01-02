@@ -140,7 +140,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>In a decoder the causal mask leaks a little order (different positions see different numbers of tokens), but within what one token sees, order is lost.</figcaption>
 </figure>
-<p>Without a mask (BERT-style), shuffling the input just shuffles the outputs. So almost every model injects position explicitly, in one of two places.</p>
+<p>Without a mask (BERT-style), shuffling the input just shuffles the outputs. So almost every model injects position explicitly, in one of two places:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Approach</th><th>Where position goes</th><th>Examples</th></tr>
 <tr><td>Absolute</td><td>added to each token's embedding once. \(x_m = E[t_m] + P[m]\)</td><td>sinusoidal (2017), learned (GPT-2, BERT)</td></tr>
@@ -279,14 +279,14 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>One pair. Position is an angle on a circle.</figcaption>
 </figure>
-<p>The distance between two positions is the chord between two points on the circle, \(w\Delta\) radians apart.</p>
+<p>The distance between two positions is the chord between two points on the circle, \(w\Delta\) radians apart:</p>
 \[ \|p(m+\Delta) - p(m)\|^2 = \big(\sin w(m{+}\Delta) - \sin wm\big)^2 + \big(\cos w(m{+}\Delta) - \cos wm\big)^2 \]
 \[ = 2 - 2\big[\sin w(m{+}\Delta)\sin wm + \cos w(m{+}\Delta)\cos wm\big] \]
 \[ = 2 - 2\cos(w\Delta) \]
 \[ = 4\sin^2(w\Delta/2) \]
 <p>so</p>
 \[ D(w, \Delta) = 2\,|\sin(w\Delta/2)| . \]
-<p>\(m\) has dropped out. The distance depends only on the gap. Reading the formula.</p>
+<p>\(m\) has dropped out. The distance depends only on the gap. Reading the formula:</p>
 <ul class="sum">
 <li>For \(w\Delta\) well below 1, <span class="nw">\(D \approx w\Delta\).</span> Small, growing linearly with the gap.</li>
 <li>From 0 to <span class="nw">\(\pi\),</span> \(D\) grows steadily from 0 to 2, the useful range.</li>
@@ -333,7 +333,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </figure>
 
 <h2 id="many">Many pairs, many scales</h2>
-<p>\(P(m)\) has to be \(d\)-dimensional anyway, since it is added to a \(d\)-dimensional embedding. So it has room for \(d/2\) pairs, and each pair can get its own frequency, from fast to slow.</p>
+<p>\(P(m)\) has to be \(d\)-dimensional anyway, since it is added to a \(d\)-dimensional embedding. So it has room for \(d/2\) pairs, and each pair can get its own frequency, from fast to slow:</p>
 \[ P(m) = \big(\sin w_0 m,\ \cos w_0 m,\ \sin w_1 m,\ \cos w_1 m,\ \dots,\ \sin w_{d/2-1} m,\ \cos w_{d/2-1} m\big) \]
 <figure>
 <svg viewBox="0 0 680 260" role="img" aria-label="Four sine waves over positions 0 to 64 with frequencies 1, 0.3, 0.1 and 0.03, from fast to slow.">
@@ -358,7 +358,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Each pair is one wave along the sequence. Reading one position across all the waves gives its code, like reading the digits of a number.</figcaption>
 </figure>
-<p>The pairs sit in separate coordinates, so the squared distance of the whole vector is the sum of the pairs' squared distances.</p>
+<p>The pairs sit in separate coordinates, so the squared distance of the whole vector is the sum of the pairs' squared distances:</p>
 \[ \|P(m+\Delta) - P(m)\|^2 = \sum_{j=0}^{d/2-1} 4\sin^2(w_j\Delta/2) \]
 <ul class="sum">
 <li><strong>Still distance-only.</strong> Every term depends only on <span class="nw">\(\Delta\).</span></li>
@@ -408,7 +408,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </details>
 
 <h2 id="base">Deriving the 10000</h2>
-<p>The formula from the 2017 paper is <span class="nw">\(w_j = 1/10000^{2j/d}\).</span> Every part of it follows from the picture above.</p>
+<p>The formula from the 2017 paper is <span class="nw">\(w_j = 1/10000^{2j/d}\).</span> Every part of it follows from the picture above:</p>
 <ol class="steps">
 <li><strong>Several pairs</strong>, because one pair handles one distance scale.</li>
 <li><strong>\(d/2\) of them</strong>, because that is how many fit in a \(d\)-dimensional vector.</li>
@@ -420,7 +420,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ \text{factor}^{\,d/2} = 10000 \]
 \[ \text{factor} = 10000^{2/d} \]
 \[ w_j = \frac{1}{\text{factor}^{\,j}} = \frac{1}{10000^{\,2j/d}}, \qquad j = 0, 1, \dots, d/2 - 1 \]
-<p>\(2j/d = j/(d/2)\) is how far slot \(j\) is along the list, so the range stays 1 to 1/10000 for any <span class="nw">\(d\).</span> A wider model just has more slots in between. For \(d = 8\) the factor is exactly 10 and the frequencies are 1, 0.1, 0.01, 0.001, literally decimal digits. For \(d = 512\) the factor is about 1.037.</p>
+<p>\(2j/d = j/(d/2)\) is how far slot \(j\) is along the list, so the range stays 1 to 1/10000 for any <span class="nw">\(d\).</span> A wider model just has more slots in between. For \(d = 8\) the factor is exactly 10 and the frequencies are 1, 0.1, 0.01, 0.001, literally decimal digits. For \(d = 512\) the factor is about 1.037:</p>
 <div class="tw"><table class="tbl">
 <tr><th></th><th>Binary</th><th>Sinusoidal</th></tr>
 <tr><td>Signal</td><td>square wave, 0 or 1</td><td>smooth sin and cos</td></tr>
@@ -431,12 +431,12 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </table></div>
 
 <h2 id="flaws">The flaws of adding position</h2>
-<p>The waves are fine. The problem is <em>adding</em> \(P\) to the embedding, once, at the input.</p>
+<p>The waves are fine. The problem is <em>adding</em> \(P\) to the embedding, once, at the input:</p>
 <ol>
 <li><strong>Content and position get mixed.</strong> The score expands into four terms.</li>
 </ol>
 \[ q \cdot k = (\text{word}_a + \text{pos}_a)\, W_Q \cdot (\text{word}_b + \text{pos}_b)\, W_K \]
-<p>word with word (wanted), word with position, position with word, and position with position. The cross terms make "cat" score differently at position 5 and position 500, even at the same gap.</p>
+<p>word with word (wanted), word with position, position with word, and position with position. The cross terms make "cat" score differently at position 5 and position 500, even at the same gap:</p>
 <ol start="2">
 <li><strong>The distance-only property is destroyed.</strong> \(\text{pos}_a \cdot \text{pos}_b = \cos(w\Delta)\) holds only with nothing in the middle. In attention it becomes <span class="nw">\(\text{pos}_a W_Q W_K^\top \text{pos}_b^\top\),</span> which depends on \(a\) and \(b\) separately.</li>
 <li><strong>Position must survive every layer</strong>, carried in the residual stream and competing with content.</li>
@@ -472,7 +472,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>RoPE inside one attention head.</figcaption>
 </figure>
 <h3>The mechanics</h3>
-<p>Split \(q\) into pairs of dimensions. For a token at position <span class="nw">\(m\),</span> pair \(j\) is rotated by the angle <span class="nw">\(m\,w_j\),</span> with the same geometric frequencies as before.</p>
+<p>Split \(q\) into pairs of dimensions. For a token at position <span class="nw">\(m\),</span> pair \(j\) is rotated by the angle <span class="nw">\(m\,w_j\),</span> with the same geometric frequencies as before:</p>
 \[ w_j = \frac{1}{\text{base}^{2j/d'}} \]
 \[ R(\theta) = \begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix} \]
 \[ \begin{pmatrix} \tilde q_1 \\ \tilde q_2 \end{pmatrix} = R(m w_0) \begin{pmatrix} q_1 \\ q_2 \end{pmatrix} = \begin{pmatrix} q_1\cos(m w_0) - q_2\sin(m w_0) \\ q_1\sin(m w_0) + q_2\cos(m w_0) \end{pmatrix} \]
@@ -531,11 +531,11 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Two reasons, which are really one. First, a rotation needs a plane. We want a length-preserving operation whose angle grows with position, so that <span class="nw">\(R_m^\top R_n = R_{n-m}\).</span> In one dimension the only length-preserving linear maps are multiplying by 1 and by −1, with no continuous angle in between. Two dimensions is the smallest unit. Second, it is the same circle as before. In the sinusoidal code, moving from \(m\) to \(m + k\) rotated the point \((\sin wm, \cos wm)\) by <span class="nw">\(kw\).</span> RoPE takes that rotation and applies it directly to \(q\) and <span class="nw">\(k\).</span></p>
 <details class="more">
 <summary>The complex-number view</summary>
-<p>Treat a pair \((x, y)\) as the complex number <span class="nw">\(x + iy\).</span> Rotation by \(\theta\) is multiplication by <span class="nw">\(e^{i\theta}\).</span></p>
+<p>Treat a pair \((x, y)\) as the complex number <span class="nw">\(x + iy\).</span> Rotation by \(\theta\) is multiplication by <span class="nw">\(e^{i\theta}\):</span></p>
 \[ \tilde q_j = q_j\, e^{i m w_j} \]
 \[ \tilde k_j = k_j\, e^{i n w_j} \]
 \[ \tilde q_j \cdot \tilde k_j = \operatorname{Re}\big(\tilde q_j\, \overline{\tilde k_j}\big) = \operatorname{Re}\big(q_j\, \overline{k_j}\; e^{i(m-n)w_j}\big) \]
-<p>Only \(m - n\) survives. Any rotation in \(d'\) dimensions decomposes into independent rotations in \(d'/2\) planes, so pairs are the natural building block. Multi-scale (one frequency per plane), cheap (no matrix multiply) and the algebra works block by block.</p>
+<p>Only \(m - n\) survives. Any rotation in \(d'\) dimensions decomposes into independent rotations in \(d'/2\) planes, so pairs are the natural building block: multi-scale (one frequency per plane), cheap (no matrix multiply) and the algebra works block by block.</p>
 </details>
 
 <h2 id="nope">No position encoding at all</h2>
