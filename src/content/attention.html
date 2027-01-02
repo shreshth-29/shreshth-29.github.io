@@ -271,7 +271,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>From a sentence to a prediction. Everything except the purple box is a lookup, an addition or one matrix multiply. All of the interesting work happens in the box.</figcaption>
 </figure>
-<p>So the question becomes this. What function goes in the box? It has to take vectors that each know only their own token (and position), and produce, at the last position, a vector that knows enough about the whole sentence to predict what comes next. The next section shows why that is hard.</p>
+<p>So the question becomes, what function goes in the box? It has to take vectors that each know only their own token (and position), and produce, at the last position, a vector that knows enough about the whole sentence to predict what comes next. The next section shows why that is hard.</p>
 
 <h2 id="context">The "bank" problem</h2>
 <p>Take "He swam across the river to the bank". The vector for "bank" comes from a lookup, so it is exactly the same vector as in "the bank raised interest rates". One table entry has to cover both the riverside and the money meaning.</p>
@@ -310,7 +310,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>To predict what comes after "bank" (maybe "and climbed out", not "and opened an account"), the model needs a vector for "bank" that has absorbed "swam" and "river". So every token needs to pull in information from the other tokens. That is the whole job of attention.</p>
 
 <h2 id="sideways">Sideways mixing</h2>
-<p>An MLP is a very powerful thing. Give it a vector and it can learn nearly any nonlinear function of that vector. But in a transformer the MLP is applied to each position separately, with the same weights. It takes \(h_i\) in and gives a new \(h_i\) out, and it never looks at <span class="nw">\(h_{i-1}\).</span></p>
+<p>A transformer already has one component that can learn nearly any nonlinear function of a vector, the MLP. But the MLP is applied to each position separately, with the same weights. It takes \(h_i\) in and gives a new \(h_i\) out, and it never looks at <span class="nw">\(h_{i-1}\).</span></p>
 <figure>
 <svg viewBox="0 0 680 244" role="img" aria-label="Left: four tokens each go through their own MLP box with no connection between them. Right: one attention block where each token receives dashed lines from itself and every earlier token.">
 <text class="t" x="160" y="24" text-anchor="middle" style="font-size:15px">MLP: each token on its own</text>
@@ -519,14 +519,26 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>The division by \(\sqrt{d'}\) keeps the scores in a range where the softmax still responds and still learns. The reason is in the <a href="../notes/attention.html#qa-sqrt">attention note</a>.</p>
 
 <h3>All tokens at once, in matrices</h3>
-<p>Stack the token vectors as rows of <span class="nw">\(X\):</span></p>
+<p>So far we have followed one token at a time. In practice every token is computed together, and the reason comes from how the model is trained.</p>
+<p>The goal of training is to predict the next token, at every position. Take the sentence "hi my name is mark". It holds four prediction problems, not one:</p>
+<div class="tw"><table class="tbl">
+<tr><th>Position</th><th>What it has seen</th><th>What it must predict</th></tr>
+<tr><td>1</td><td>hi</td><td>my</td></tr>
+<tr><td>2</td><td>hi my</td><td>name</td></tr>
+<tr><td>3</td><td>hi my name</td><td>is</td></tr>
+<tr><td>4</td><td>hi my name is</td><td>mark</td></tr>
+</table></div>
+<p>We could run the model four times, once for each prefix. That would repeat most of the work, because the prefixes overlap. Instead we feed the whole sentence in once and ask every position to predict the token after it. One forward pass gives four training examples.</p>
+<p>This is why the matrix view matters. Stack the token vectors as the rows of <span class="nw">\(X\),</span> which is <span class="nw">\(T \times d\).</span> One matrix multiply gives the queries, keys and values of every token at once:</p>
 \[ Q = XW_Q \]
 \[ K = XW_K \]
 \[ V = XW_V \]
+<p>Each is <span class="nw">\(T \times d'\).</span> One more multiply gives every score at once:</p>
 \[ S = \frac{QK^\top}{\sqrt{d'}} \quad (T \times T) \]
+<p>Row \(i\) of \(S\) holds token \(i\)'s scores against every token, so \(S_{ij}\) is the \(s_{ij}\) from the per-token formula. A GPU computes all \(T^2\) scores in one product much faster than it would run \(T\) separate loops.</p>
+<p>The same trick works across sentences. Stack \(B\) sentences of length \(T\) into a batch, a \(B \times T \times d\) tensor. The same matrix multiplies run on every sentence in parallel and give a \(B \times T \times T\) tensor of scores, one score matrix per sentence. So one forward pass trains on \(B \times T\) next-token predictions. With 32 sentences of 1,024 tokens, that is about 33,000 training examples in a single pass. (Sentences of different lengths are padded to the same length. The <a href="../notes/attention.html#batch">attention note</a> covers padding.)</p>
 <h3>The causal mask</h3>
-<p>One more ingredient, and it matters more than it looks. During training, the whole sentence is fed in at once, and every position is asked to predict the token after it (the <a href="#training">training section</a> has the details). Position 1 sees "hi" and must predict "my". Position 2 sees "hi my" and must predict "name". And so on.</p>
-<p>Now suppose attention were allowed to look everywhere. Position 1 could attend to position 2, whose token <em>is</em> "my", the very answer it is being asked for. The easiest way to get the loss to zero is then to copy the next token from the input. The model learns nothing about grammar or meaning, only "look one step to the right".</p>
+<p>Computing every position at once creates a problem. The score matrix \(S\) lets every token score every other token, including the ones after it. Position 1 must predict "my", and position 2's token <em>is</em> "my". If position 1 could attend to position 2, it could copy the answer straight from the input. The easiest way to get the loss to zero would then be to copy the next token. The model would learn nothing about grammar or meaning, only "look one step to the right".</p>
 <figure>
 <svg viewBox="0 0 680 284" role="img" aria-label="Left, without a mask: the row for hi can attend to the next input token my, which is exactly its target, so it just copies it. Right, with a causal mask: the row for hi sees only hi and must predict my from knowledge of language.">
 <text class="t" x="12" y="22" style="font-size:15px">Without a mask: leakage</text>
@@ -572,7 +584,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>Leakage. Without a mask every row can read its own answer. It also breaks generation. At inference time the next token does not exist yet, so a model that learned to copy it has nothing to copy.</figcaption>
 </figure>
-<p>So each position must see only itself and earlier positions. Token \(i\) may attend to \(j\) only when <span class="nw">\(j \le i\).</span> This is the <strong>causal mask</strong>. It makes training match generation, where the future really is unknown, and it is what makes every row an honest prediction problem.</p>
+<p>So, because the goal is to predict the next token, a token must not attend to any position after it. Token \(i\) may attend to \(j\) only when <span class="nw">\(j \le i\).</span> This is the <strong>causal mask</strong>. With it, each row sees only its own prefix, exactly as in the table above, and training matches generation, where the future really is unknown.</p>
 <h3>Forcing the softmax to give zero</h3>
 <p>We want the weight \(a_{ij}\) to be exactly 0 for every future <span class="nw">\(j\).</span> The softmax gives</p>
 \[ a_{ij} = \frac{e^{s_{ij}}}{\sum_l e^{s_{il}}} \]
@@ -765,9 +777,48 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 \[ \sigma = \sqrt{\frac{1}{d}\sum_{k=1}^{d}(x_k - \mu)^2} \]
 \[ \mathrm{LN}(x)_k = \gamma_k \frac{x_k - \mu}{\sigma} + \beta_k \]
 <p>Why it works, and why BatchNorm would not, are two of the longer answers in the <a href="../notes/attention.html#qa">attention note</a>.</p>
+<p>That whole process is <strong>one decoder layer</strong>:</p>
+<ol class="steps">
+<li>Normalize the stream and run attention.</li>
+<li>Add the attention output back to the stream.</li>
+<li>Normalize the stream again and run the MLP.</li>
+<li>Add the MLP output back to the stream.</li>
+</ol>
+<p>A \(T \times d\) stream goes in and a \(T \times d\) stream comes out. One layer lets each token gather context once and process it once, which is rarely enough. To build richer representations, many layers are stacked one after another, each with its own weights, and the output of one layer is the input of the next. GPT-2 small has 12 layers, Llama 3 8B has 32.</p>
+
+<h3>Stacking layers</h3>
+<figure>
+<svg viewBox="0 0 680 372" role="img" aria-label="Stack from bottom to top: tokens, embedding plus position, layer 1, layer 2, dots, layer L, final LayerNorm and unembedding to logits, softmax to next-token probabilities.">
+<rect x="90" y="330" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="350.0" text-anchor="middle">tokens t₁ … t<tspan baseline-shift="sub" font-size="72%">T</tspan></text>
+<line class="v sk" x1="240" y1="328" x2="240" y2="316" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="90" y="286" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="306.0" text-anchor="middle">x⁽⁰⁾ = E[t] + P[i]</text>
+<line class="v sk" x1="240" y1="284" x2="240" y2="272" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="90" y="242" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="262.0" text-anchor="middle">layer 1</text>
+<line class="v sk" x1="240" y1="240" x2="240" y2="228" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="90" y="198" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="218.0" text-anchor="middle">layer 2</text>
+<line class="v sk" x1="240" y1="196" x2="240" y2="186" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<text class="t" x="240" y="172" text-anchor="middle">⋮</text>
+<rect x="90" y="118" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="138.0" text-anchor="middle">layer L</text>
+<line class="v sk" x1="240" y1="116" x2="240" y2="104" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="90" y="74" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="94.0" text-anchor="middle">final LN, × W<tspan baseline-shift="sub" font-size="72%">U</tspan> → logits  T × V</text>
+<line class="v sk" x1="240" y1="72" x2="240" y2="60" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
+<rect x="90" y="30" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="50.0" text-anchor="middle">softmax per row → next-token probabilities</text>
+<text class="tm" x="420" y="190">each layer: T × d in, T × d out,</text><text class="tm" x="420" y="208">its own weights, same shape</text>
+<text class="tm" x="420" y="246">the output of one layer is the</text><text class="tm" x="420" y="264">input of the next</text>
+</svg>
+<figcaption>The full decoder-only model, bottom to top. The same kind of layer repeats \(L\) times.</figcaption>
+</figure>
+<ul class="sum">
+<li>\(x_i^{(0)} = E[t_i] + P[i]\) happens once, at the start. It is not part of a layer.</li>
+<li>Each layer takes a \(T \times d\) stream in and gives a \(T \times d\) stream out, and has its own weights.</li>
+<li>The output of one layer is the input of the next.</li>
+<li>\(W_U\) (<span class="nw">\(d \times V\))</span> projects into vocabulary space, so the logits for the whole sequence are <span class="nw">\(T \times V\).</span></li>
+<li>This is a decoder-only model (GPT style). What makes it a "decoder" is the causal mask. The 2017 decoder also had cross-attention to an encoder, which is absent here.</li>
+</ul>
+<p>Stacking is what lets the model build on its own work. A later layer reads what earlier layers wrote. For example, one layer can note which token came before each position, and a later layer can use that to find an earlier copy of the current pattern and predict what followed it.</p>
 
 <h3>Many heads in one layer</h3>
-<p>A single head gives <em>one</em> softmax, so one weighted average per query. Each position can gather only one kind of information per layer. If "sat" needs both its subject and the previous word, one head has to blur the two into a single average.</p>
+<p>Now look inside one layer. A single head gives <em>one</em> softmax, so one weighted average per query. Each position can gather only one kind of information per layer. If "sat" needs both its subject and the previous word, one head has to blur the two into a single average.</p>
 <p>So each layer runs several heads in parallel, each with its own \(W_Q, W_K, W_V\) and its own softmax. One head attends to the previous word, another to the subject of the verb, another to the matching bracket. Their outputs are concatenated and mixed by <span class="nw">\(W_O\).</span></p>
 <figure>
 <svg viewBox="0 0 680 310" role="img" aria-label="The normalized stream goes into n heads in parallel, each with its own projections and softmax, for example previous word, subject of verb, matching bracket. Their outputs are concatenated and multiplied by W O, which equals a sum over heads.">
@@ -802,36 +853,6 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>More heads (width)</td><td>several different lookups in parallel, at the same level</td></tr>
 <tr><td>More layers (depth)</td><td>lookups built on top of earlier lookups. Composition (e.g. induction heads, where a later head uses what an earlier head wrote)</td></tr>
 </table></div>
-
-<h3>Stacking layers</h3>
-<figure>
-<svg viewBox="0 0 680 372" role="img" aria-label="Stack from bottom to top: tokens, embedding plus position, layer 1, layer 2, dots, layer L, final LayerNorm and unembedding to logits, softmax to next-token probabilities.">
-<rect x="90" y="330" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="350.0" text-anchor="middle">tokens t₁ … t<tspan baseline-shift="sub" font-size="72%">T</tspan></text>
-<line class="v sk" x1="240" y1="328" x2="240" y2="316" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="286" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="306.0" text-anchor="middle">x⁽⁰⁾ = E[t] + P[i]</text>
-<line class="v sk" x1="240" y1="284" x2="240" y2="272" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="242" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="262.0" text-anchor="middle">layer 1</text>
-<line class="v sk" x1="240" y1="240" x2="240" y2="228" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="198" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="218.0" text-anchor="middle">layer 2</text>
-<line class="v sk" x1="240" y1="196" x2="240" y2="186" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<text class="t" x="240" y="172" text-anchor="middle">⋮</text>
-<rect x="90" y="118" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--purple);stroke-width:1.6"/><text class="t" x="240.0" y="138.0" text-anchor="middle">layer L</text>
-<line class="v sk" x1="240" y1="116" x2="240" y2="104" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="74" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="94.0" text-anchor="middle">final LN, × W<tspan baseline-shift="sub" font-size="72%">U</tspan> → logits  T × V</text>
-<line class="v sk" x1="240" y1="72" x2="240" y2="60" marker-end="url(#ah-ink)" style="stroke-width:1.4"/>
-<rect x="90" y="30" width="300" height="30" rx="10" style="fill:var(--bg);stroke:var(--axis);stroke-width:1.6"/><text class="tm" x="240.0" y="50.0" text-anchor="middle">softmax per row → next-token probabilities</text>
-<text class="tm" x="420" y="190">each layer: T × d in, T × d out,</text><text class="tm" x="420" y="208">its own weights, same shape</text>
-<text class="tm" x="420" y="246">the output of one layer is the</text><text class="tm" x="420" y="264">input of the next</text>
-</svg>
-<figcaption>The full decoder-only model, bottom to top.</figcaption>
-</figure>
-<ul class="sum">
-<li>\(x_i^{(0)} = E[t_i] + P[i]\) happens once, at the start. It is not part of a layer.</li>
-<li>Each layer takes a \(T \times d\) stream in and gives a \(T \times d\) stream out, and has its own weights.</li>
-<li>The output of one layer is the input of the next.</li>
-<li>\(W_U\) (<span class="nw">\(d \times V\))</span> projects into vocabulary space, so the logits for the whole sequence are <span class="nw">\(T \times V\).</span></li>
-<li>This is a decoder-only model (GPT style). What makes it a "decoder" is the causal mask. The 2017 decoder also had cross-attention to an encoder, which is absent here.</li>
-</ul>
 <p class="aside"><strong>Mental model.</strong> The weights \(W_Q, W_K, W_V, W_O\) are learned and different for every layer and every head. They are shared only across positions (and batch examples). The attention matrix \(A\) is computed fresh for every layer, head and input. Heads are several lookups side by side in one layer. Layers are lookups stacked on lookups.</p>
 
 <h3>The residual stream</h3>
@@ -902,7 +923,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </table></div>
 
 <h3>One sentence, many training examples</h3>
-<p>"hi my name is mark", feeding in the first 4 tokens:</p>
+<p>This is the table from the matrix section. "hi my name is mark", feeding in the first 4 tokens:</p>
 <div class="tw"><table class="tbl">
 <tr><th>Row \(i\)</th><th>Context this row can see</th><th>Target</th></tr>
 <tr><td>1</td><td>hi</td><td>my</td></tr>
@@ -975,15 +996,23 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <figcaption>Training uses every row in one parallel pass. Generation is a loop that only uses the last row.</figcaption>
 </figure>
 <p><strong>Training (teacher forcing).</strong> One forward pass on the \(B \times T\) input. All rows are used, each compared with its true next token. The true tokens are always fed in, never the model's own guesses.</p>
-<p><strong>Inference (a loop).</strong></p>
+<p><strong>Inference (autoregressive generation).</strong> At inference time there is no target text to feed in. The model has to produce tokens one at a time and feed each one back in. Starting from only the start-of-sequence token:</p>
+<ol class="steps">
+<li>The input is <span class="nw">\(\langle\text{SOS}\rangle\).</span> The model predicts a distribution over the first token. Sample one, say "Hi".</li>
+<li>The input is now \(\langle\text{SOS}\rangle\) Hi. The model runs again on both tokens, and only the last position's prediction is used. Sample "my".</li>
+<li>The input is \(\langle\text{SOS}\rangle\) Hi my. Run again and sample "name".</li>
+<li>Repeat until the model produces an end-of-sequence token or reaches a length limit.</li>
+</ol>
+<p>Each new token needs one more pass through the model, with everything generated so far as the input. This is called <strong>autoregressive generation</strong>. Each output token \(y_t\) is generated from the input \(x\) and all the earlier outputs:</p>
+\[ y_t \sim P_\theta(\,\cdot \mid x,\ y_1, \dots, y_{t-1}) \]
+<p>With a prompt, the prompt is the input \(x\) and generation starts right after it. In terms of shapes, each step does this:</p>
 <ol class="steps">
 <li>Run the model on the current \(T\) tokens. Logits of shape <span class="nw">\(B \times T \times V\).</span></li>
 <li>Keep only the last row. <span class="nw">\(B \times V\).</span></li>
 <li>Apply a softmax with temperature \(\tau\) and sample. <span class="nw">\(p = \operatorname{softmax}(\text{logits}_{b,T,:} / \tau)\).</span></li>
-<li>Append the sampled token. Now there are \(T+1\) tokens. Repeat.</li>
+<li>Append the sampled token. Now there are \(T+1\) tokens.</li>
 </ol>
-\[ \langle\text{SOS}\rangle \;\to\; \langle\text{SOS}\rangle\ \text{Hi} \;\to\; \langle\text{SOS}\rangle\ \text{Hi My} \;\to\; \dots \]
-<p>The last position's vector is what gives the next token. It already holds information about all the earlier tokens, gathered by attention. Recomputing everything each step is wasteful. The <a href="../notes/compute-and-memory.html#kv">compute and memory note</a> covers the fix, the KV cache.</p>
+<p>The last position's vector is what gives the next token. It already holds information about all the earlier tokens, gathered by attention. Recomputing everything at each step is wasteful. The <a href="compute-and-memory.html#kv">compute and memory post</a> covers the fix, the KV cache. How to pick the token from the distribution is in the <a href="decoding.html">decoding post</a>.</p>
 
 
 <h2 id="bilinear">The bilinear form</h2>
