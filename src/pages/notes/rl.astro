@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-rl.html?raw';
+const description = "Notes on RLHF, reward models, the KL penalty, reward hacking, policy gradient, PPO, GRPO, DPO and its variants, on-policy learning and RL with verifiable rewards, as questions with answers.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Preference tuning and RL", "description": "Notes on RLHF, reward models, the KL penalty, reward hacking, policy gradient, PPO, GRPO, DPO and its variants, on-policy learning and RL with verifiable rewards, as questions with answers.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2027-01-01", "url": "https://shreshth-29.github.io/notes/rl.html"};
+---
+<Base title="Preference tuning and RL \u00b7 Notes" root="../" ogType="article" published="2027-01-01" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

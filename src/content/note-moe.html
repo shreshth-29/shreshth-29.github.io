@@ -94,6 +94,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#are-moes-common-now">How common MoEs are</a></li>
 <li><a href="#load-balancing">Load balancing</a></li>
 <li><a href="#in-short">In short</a></li>
+<li><a href="#qa">Questions</a></li>
 </ol>
 </nav>
 <h2 class="unnumbered" id="the-idea">The idea</h2>
@@ -260,6 +261,18 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ul>
 <h2 class="unnumbered" id="in-short">In short</h2>
 <p>“An MoE layer replaces the MLP with \(E\) expert MLPs and a linear router. Each token’s router scores pick the top-\(k\) experts, usually 1 or 2, and their outputs are combined with softmax gate weights. Attention stays shared. This decouples parameters from compute. Mixtral has 46.7B parameters but only 12.9B active per token, so FLOPs are like a 13B dense model while capacity is closer to a 47B one. The cost is memory, since every expert must be stored, plus all-to-all communication and lower per-expert arithmetic intensity at decode. Training needs load balancing because routing collapses onto a few experts. The Switch auxiliary loss \(\alpha E \sum f_i P_i\) is minimized at uniform routing and its gradient flows through the router probabilities. DeepSeek-V3 uses a bias adjustment instead. Most frontier open models are now MoE. DeepSeek-V3, Qwen3, Llama 4, Kimi K2.”</p>
+<h2 id="qa">Questions</h2>
+<details class="qa"><summary>MoE models have far more total than active parameters. What does that buy, and what does it cost?</summary><div>
+<p>Each token goes through only \(k\) of the \(E\) experts in each MoE layer, so compute per token scales with the active parameters while knowledge capacity scales with the total. Mixtral 8x7B has about 47B total and 13B active, so it trains and runs with roughly 13B of compute per token and gets quality closer to a much larger dense model.</p>
+<p>The costs are memory, since all experts must be stored (47B of weights for 13B of compute), communication when experts sit on different GPUs, the need to keep the load balanced, less stable training, and more complex fine-tuning and serving.</p>
+</div></details>
+<details class="qa"><summary>Auxiliary-loss vs loss-free load balancing?</summary><div>
+<p>Without balancing, the router sends most tokens to a few experts, which then get better and attract even more tokens, while the rest go unused. The classic fix is an auxiliary loss that is lowest when tokens and router probability are spread evenly over experts. It works but pulls against the main loss, so too much of it hurts quality.</p>
+<p>Loss-free balancing (DeepSeek-V3) adds a per-expert bias to the router scores used only for choosing experts. After each step, the bias goes down for overloaded experts and up for underused ones. The balance is kept without a gradient that fights the language modelling loss.</p>
+</div></details>
+<details class="qa"><summary>An 8-expert, top-2 MoE decodes fast at batch 1 but loses its advantage at large batch. Why?</summary><div>
+<p>Decoding is memory bound. At batch 1, each layer reads only the 2 chosen experts' weights, so the bytes per token are close to a dense model of the active size. At large batch, different tokens pick different experts, so soon all 8 are read every step, and the memory traffic approaches that of the total size. Each expert's weights are then shared by fewer tokens than a dense layer's would be, so the arithmetic intensity is lower too.</p>
+</div></details>
 <nav class="notenav"><a href="block.html">← Inside the block</a><a href="encoders.html">Encoders, BERT and T5 →</a></nav>
 </article>
 </main>

@@ -1,0 +1,341 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<main>
+<article>
+<h1>Preference tuning and RL: notes</h1>
+<p>Reference notes on RLHF, PPO, GRPO, DPO and RL with verifiable rewards. The ideas are built up in the series <a href="../writing/why-rl.html">RL for language models</a>. Reward models vs preference models, Constitutional AI and a practical DPO recipe are in the <a href="distillation.html">distillation and preference tuning note</a>. Click a question to open the answer.</p>
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#rlhf">RLHF and reward models</a></li>
+<li><a href="#pg">Policy gradient, PPO and GRPO</a></li>
+<li><a href="#dpo">DPO</a></li>
+<li><a href="#rlvr">On-policy learning and RLVR</a></li>
+<li><a href="#wrong">Easy to get wrong</a></li>
+</ol></nav>
+
+<h2 id="rlhf">RLHF and reward models</h2>
+<details class="qa"><summary>Walk through RLHF end to end, as in InstructGPT.</summary><div>
+<ol>
+<li><strong>SFT.</strong> Fine-tune the pretrained model on human-written demonstrations. This is the starting policy and also the reference model.</li>
+<li><strong>Preference data.</strong> For each prompt, sample several responses from the SFT model and have people rank them. Each ranking gives pairs (chosen, rejected).</li>
+<li><strong>Reward model.</strong> A copy of the model with a scalar head, trained with the Bradley-Terry loss <span class="nw">\(-\log\sigma(r(y_w) - r(y_l))\),</span> so the chosen response scores higher.</li>
+<li><strong>RL.</strong> Optimize the policy with PPO on new prompts, using the reward model's score minus \(\beta\) times the KL to the reference as the reward.</li>
+</ol>
+<p>The objective is</p>
+\[ \max_\pi\ \mathbb{E}_{y \sim \pi}\big[r(x, y)\big] - \beta\,\text{KL}\big(\pi(\cdot \mid x)\,\|\,\pi_{\text{ref}}(\cdot \mid x)\big) \]
+<p>PPO needs four models in memory, the policy, the reference, the reward model and a value model. InstructGPT also mixed in pretraining gradients (PPO-ptx) to limit regressions on standard benchmarks. Their 1.3B RLHF model was preferred over the 175B GPT-3.</p>
+</div></details>
+<details class="qa"><summary>What goes wrong in RLHF, and how is it fixed?</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Problem</th><th>What you see</th><th>Fix</th></tr>
+<tr><td>reward hacking</td><td>reward up, quality down, longer or sycophantic answers</td><td>KL leash, length penalty, reward model ensembles, refresh the reward model on policy samples, early stopping on a human or gold eval</td></tr>
+<tr><td>KL blow-up</td><td>KL grows fast, text turns odd</td><td>larger or adaptive <span class="nw">\(\beta\),</span> lower learning rate</td></tr>
+<tr><td>value-loss divergence</td><td>critic loss explodes, advantages are noise</td><td>value clipping, normalize rewards and advantages, pretrain the value head</td></tr>
+<tr><td>entropy collapse</td><td>every sample the same, no exploration</td><td>KL, clip-higher, temperature, more diverse prompts</td></tr>
+<tr><td>noisy preferences</td><td>reward model near chance on some categories</td><td>more raters per pair, clearer guidelines, drop low-agreement pairs</td></tr>
+</table></div>
+<p>A reward model scores one response. A preference model compares two directly. That distinction is covered in the <a href="distillation.html">distillation and preference tuning note</a>.</p>
+</div></details>
+<details class="qa"><summary>Why the KL penalty? What if \(\beta\) is too small or too large?</summary><div>
+<p>The reward model was trained on responses from the SFT model. Far from those responses its scores are unreliable, and the policy will find the places where it is wrong. The KL term keeps the policy close to the reference, where the reward can be trusted, and it keeps the language fluent and diverse.</p>
+<ul class="sum">
+<li><strong>\(\beta = 0\) or too small.</strong> The policy drifts far, hacks the reward, and often collapses to a few repeated, odd outputs.</li>
+<li><strong>\(\beta\) very large.</strong> Any move costs more than it gains, so the policy stays at the reference and learns nothing.</li>
+</ul>
+<p>In practice \(\beta\) is tuned, or adapted to hold the KL near a target. The optimum of the objective shows its role exactly, since <span class="nw">\(\pi^*(y) \propto \pi_{\text{ref}}(y)\, e^{r(y)/\beta}\).</span> Small \(\beta\) lets the reward dominate, large \(\beta\) keeps the reference.</p>
+</div></details>
+<details class="qa"><summary>Why does RLHF use reverse KL, not forward?</summary><div>
+<p>KL is an average of a log ratio, and the direction says whose samples the average is over. Reverse KL, <span class="nw">\(\text{KL}(\pi\|\pi_{\text{ref}})\),</span> averages over the policy's own samples, which RL already has. So it can be estimated from the rollouts and added to the reward token by token, as <span class="nw">\(-\beta \log(\pi/\pi_{\text{ref}})\).</span> Forward KL would need samples from the reference.</p>
+<p>The behaviour also fits the job. Reverse KL is mode-seeking. It penalizes the policy for putting mass where the reference would not, but does not force it to keep every behaviour the reference had. Forward KL would force the policy to keep covering the reference's bad behaviours too, which is exactly what RLHF is trying to remove.</p>
+</div></details>
+<details class="qa"><summary>Reward hacking and over-optimization. Give examples and mitigations.</summary><div>
+<p>The policy optimizes the reward model, not the thing the reward model stands for. As optimization pushes further, the proxy reward keeps rising while true quality rises and then falls (Gao et al., 2022, measured this against a gold reward model).</p>
+<ul class="sum">
+<li><strong>Examples.</strong> Longer answers because raters liked length. Agreeing with the user (sycophancy). Confident tone and heavy formatting. In code, special-casing the test inputs or editing the tests. In agents, reporting success without doing the task.</li>
+<li><strong>Mitigations.</strong> The KL leash. Length penalties or length-controlled rewards. Ensembles of reward models. Retraining the reward model on the policy's current outputs. Verifiable rewards with hidden tests and a protected sandbox. Auditing the highest-reward samples by hand. Early stopping on a human or gold eval, not on the proxy.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>PPO reward rises steadily but human win rate falls. Diagnose.</summary><div>
+<p>Over-optimization. The policy found what the reward model likes that people do not. Check, in order:</p>
+<ol>
+<li>The KL to the reference. A steady climb means the policy has left the region where the reward model is reliable.</li>
+<li>Response length and style over training. Length usually moves first.</li>
+<li>Read the top-reward samples. Look for sycophancy, hedging, repeated phrases or formatting tricks.</li>
+<li>Score checkpoints with a held-out reward model or a small human eval to find where true quality peaked.</li>
+</ol>
+<p>Then take that checkpoint, raise <span class="nw">\(\beta\),</span> add a length penalty, or retrain the reward model with pairs drawn from the current policy.</p>
+</div></details>
+<details class="qa"><summary>Your reward model gets 70% on held-out preference pairs. Is that bad?</summary><div>
+<p>Not necessarily. People often agree with each other only 65 to 75% of the time on such pairs (InstructGPT's labellers agreed about 73%), so 70% may be near the ceiling. Check:</p>
+<ul class="sum">
+<li>Accuracy on pairs where raters agreed strongly. It should be much higher there.</li>
+<li>A length-only baseline. If "pick the longer one" gets 65%, the model learned little beyond length.</li>
+<li>Accuracy per category, and on samples from the current policy, not only the original SFT model.</li>
+<li>Whether best-of-N with this reward model actually improves human win rate. That is the test that matters.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>A Bradley-Terry reward model is only defined up to a constant. Why does that not matter? What about its scale?</summary><div>
+<p>The Bradley-Terry loss depends only on differences, <span class="nw">\(\sigma(r(y_w) - r(y_l))\),</span> so adding a constant to every reward changes nothing. In RL the constant adds the same amount to every sample's reward, and the baseline (the value function in PPO, the group mean in GRPO) subtracts it out, so the gradient is unchanged.</p>
+<p>The scale is not fixed either, and it does matter. Doubling all rewards is the same as halving <span class="nw">\(\beta\),</span> so it changes the trade between reward and KL. That is why rewards are normalized, and why \(\beta\) has to be retuned when the reward model changes.</p>
+</div></details>
+
+<h2 id="pg">Policy gradient, PPO and GRPO</h2>
+<details class="qa"><summary>Explain policy gradient in one picture.</summary><div>
+<p>Sample a response from the current model, score it, and do SFT on it weighted by how good it was:</p>
+\[ \nabla J = \mathbb{E}_{y \sim \pi_\theta}\Big[\sum_t A_t\, \nabla \log \pi_\theta(y_t \mid y_{&lt;t})\Big] \]
+<p>\(A\) is the advantage, the reward minus a baseline (the expected reward). A better-than-expected response has positive \(A\) and its tokens are pushed up. A worse one has negative \(A\) and its tokens are pushed down. The baseline does not change the expected gradient but cuts its variance a lot. Without it, every response with a positive reward would be pushed up, just by different amounts.</p>
+</div></details>
+<details class="qa"><summary>SFT vs RL at a single position. What does RL add?</summary><div>
+<p>Both push the logits along the same error signal, <span class="nw">\(\text{onehot}(y) - \pi\).</span> They differ in which token \(y\) is and what multiplies it. Take \(\pi = (0.6, 0.3, 0.1)\) over three tokens, where the first is correct.</p>
+<ul class="sum">
+<li><strong>SFT</strong> uses the reference token with a multiplier of +1. The update is <span class="nw">\((+0.40, -0.30, -0.10)\).</span> It can only raise the demonstrated token. Other tokens fall through normalization, even other correct answers.</li>
+<li><strong>RL</strong> uses the token the model sampled, times the advantage. If it sampled the wrong second token and <span class="nw">\(A = -0.6\),</span> the update is <span class="nw">\(-0.6 \times (-0.6, 0.7, -0.1) = (+0.36, -0.42, +0.06)\).</span> The mistake it actually made is pushed down directly.</li>
+</ul>
+<p>RL is not stronger on average. Its expected update here is 0.6 times SFT's. The gain is that the signal follows the outcome, not one demonstration, and it lands on the contexts the model actually reaches. A negative signal says "not this", not "do that".</p>
+</div></details>
+<details class="qa"><summary>How does PPO work?</summary><div>
+<p>PPO reuses each batch of rollouts for a few gradient steps, and stops the policy moving too far from the one that generated them. With the ratio <span class="nw">\(\rho_t = \pi_\theta(y_t)/\pi_{\text{old}}(y_t)\),</span> the loss per token is</p>
+\[ L = -\min\big(\rho_t A_t,\ \text{clip}(\rho_t, 1-\epsilon, 1+\epsilon)\, A_t\big), \quad \epsilon \approx 0.2 \]
+<p>If a token's probability has already risen 20% and its advantage is positive, the clip removes any further push. The same holds downward. The advantage comes from a value model, a learned estimate of expected reward at each token, combined with GAE. In RLHF the per-token reward is <span class="nw">\(-\beta \log(\pi/\pi_{\text{ref}})\),</span> with the reward model's score added at the last token.</p>
+</div></details>
+<details class="qa"><summary>Importance sampling in PPO and GRPO. What are stale rollouts?</summary><div>
+<p>The rollouts were sampled from <span class="nw">\(\pi_{\text{old}}\),</span> the policy at sampling time. After the first gradient step the policy is <span class="nw">\(\pi_\theta\),</span> so the samples come from the wrong distribution. Multiplying by \(\rho = \pi_\theta/\pi_{\text{old}}\) corrects the expectation, and the clip keeps \(\rho\) near 1, because the correction gets noisy when the two differ a lot.</p>
+<p>Rollouts are stale when they come from an older policy than the one being updated. That happens with several epochs on one batch, and more in asynchronous RL, where generation runs ahead of training. A quieter source is the inference engine. vLLM and the trainer compute slightly different probabilities for the same policy, so even on-policy data is a little off-policy. Fixes include capping the staleness, computing \(\pi_{\text{old}}\) in the trainer, and truncated importance weights.</p>
+</div></details>
+<details class="qa"><summary>What is GRPO, and why does dropping the value network matter?</summary><div>
+<p>For each prompt, GRPO samples a group of \(G\) responses, often 8 to 16, scores them, and uses the group as the baseline:</p>
+\[ A_i = \frac{r_i - \text{mean}(r)}{\text{std}(r)} \]
+<p>Every token of response \(i\) gets <span class="nw">\(A_i\).</span> The rest is PPO's clipped ratio plus a KL to the reference (DeepSeekMath, 2024).</p>
+<p>Dropping the critic saves a second policy-sized model and its optimizer state, about half the memory of PPO's trainable part. It also removes a hard learning problem. With a single reward at the end of a long answer, the value model has to guess expected success at every token, and a bad critic gives bad advantages. The group mean is a simple, unbiased baseline for the whole response. The cost is sampling \(G\) responses per prompt and no per-token credit.</p>
+</div></details>
+<details class="qa"><summary>GRPO with a group of 8, all correct. What is the gradient, and why does it matter?</summary><div>
+<p>Zero. Every reward equals the mean, so every advantage is 0. The same happens when all 8 are wrong. As the model improves, more prompts are solved every time and stop teaching anything, so the useful batch shrinks and training slows. Fixes are dynamic sampling, which drops prompts whose groups are all right or all wrong and refills the batch (DAPO), and a curriculum of harder prompts. The std in the denominator has a related bias. Prompts where nearly all samples agree get their few differences scaled up.</p>
+</div></details>
+<details class="qa"><summary>Why does GRPO's per-sequence length normalization favour long wrong answers?</summary><div>
+<p>The original loss averages over the tokens of each response, dividing by its length <span class="nw">\(|o_i|\).</span> A wrong answer with advantage \(-1\) and 100 tokens puts \(-0.01\) on each token. The same wrong answer padded to 1,000 tokens puts only \(-0.001\) on each. So the penalty per token shrinks as a wrong answer grows, and length drifts up. For correct answers it is the reverse, so short correct answers are favoured. Dr. GRPO divides by a constant (the maximum length) instead, and DAPO averages over all tokens in the group.</p>
+</div></details>
+<details class="qa"><summary>Reward and response length rise together. How do you tell real reasoning gains from length hacking?</summary><div>
+<ul class="sum">
+<li>Measure accuracy at fixed token budgets, truncating every model at the same length.</li>
+<li>Within a prompt, check whether longer samples are actually more often correct, or only longer.</li>
+<li>Check whether correct answers got longer or only wrong ones.</li>
+<li>Look for repetition, restating the question, and empty "let me double-check" loops.</li>
+<li>Evaluate on held-out problems of known difficulty. Real gains show up more on hard ones.</li>
+<li>Read samples.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>Why is an entropy bonus a poor fix for entropy collapse in LLMs?</summary><div>
+<p>The vocabulary has over 100,000 tokens, most of them wrong in any given context. An entropy bonus rewards spreading probability over all of them, so it raises garbage tokens, and once a few garbage tokens are sampled the text derails. It is also hard to tune, too little does nothing and a bit more blows up. Better fixes work on the tokens that matter. Clip-higher (DAPO) raises the upper clip bound so rare good tokens can grow. Clip-Cov and KL-Cov limit updates on the few tokens whose changes drive the collapse. A KL to the reference and sampling temperature also help.</p>
+</div></details>
+<details class="qa"><summary>Why do reasoning models overthink?</summary><div>
+<p>Outcome-only rewards never teach brevity.</p>
+<ul class="sum">
+<li>On hard problems longer reasoning is rewarded, and the habit spreads to easy ones.</li>
+<li>Extra tokens cost nothing in the reward.</li>
+<li>On easy prompts every sample is correct, so advantages are 0 and short answers are never preferred.</li>
+<li>GRPO's per-length normalization penalizes long wrong answers less per token.</li>
+</ul>
+<p>Fixes are a length cost in the reward, a constant normalizer, and effort settings the user can choose.</p>
+</div></details>
+
+<h2 id="dpo">DPO</h2>
+<details class="qa"><summary>Sketch DPO from the KL-regularized objective.</summary><div>
+<p>The RLHF objective \(\max_\pi \mathbb{E}[r] - \beta\,\text{KL}(\pi\|\pi_{\text{ref}})\) has a closed-form optimum:</p>
+\[ \pi^*(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x)\, e^{r(x,y)/\beta} \]
+<p>Invert it to write the reward in terms of the policy:</p>
+\[ r(x, y) = \beta \log\frac{\pi^*(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x) \]
+<p>Put that into the Bradley-Terry likelihood. \(Z(x)\) depends only on the prompt, so it cancels in the difference:</p>
+\[ L_{\text{DPO}} = -\log\sigma\Big(\beta \log\frac{\pi_\theta(y_w)}{\pi_{\text{ref}}(y_w)} - \beta \log\frac{\pi_\theta(y_l)}{\pi_{\text{ref}}(y_l)}\Big) \]
+<p>So preference learning becomes a classification loss on pairs, trained directly on the policy, with no reward model and no sampling. The gradient pushes the chosen response up and the rejected one down, weighted by <span class="nw">\(\sigma(-m)\),</span> which is large when the implicit reward orders the pair wrongly.</p>
+</div></details>
+<details class="qa"><summary>In DPO, why may \(\pi^*\) be replaced by \(\pi_\theta\)? Isn't that assuming the model is already optimal?</summary><div>
+<p>No. Every candidate reward \(r\) has its own optimal policy, <span class="nw">\(\pi_{\text{ref}}\,e^{r/\beta}/Z\).</span> And every policy \(\pi\) is optimal for its own reward, <span class="nw">\(\beta\log(\pi/\pi_{\text{ref}})\).</span> Plug that reward into the formula and you get \(\pi\) back. So searching over rewards is the same as searching over policies.</p>
+<p>DPO reparameterizes the reward by the policy and fits it by maximum likelihood on the preference data. \(\pi_\theta\) is the search variable, just as the reward model's parameters were in RLHF. Check it with two responses where A wins 3 of 4 times, \(\pi_{\text{ref}} = (0.5, 0.5)\) and <span class="nw">\(\beta = 1\).</span> Both the RLHF route and the DPO route end at <span class="nw">\((0.75, 0.25)\).</span></p>
+</div></details>
+<details class="qa"><summary>Is DPO RL? Where does it become off-policy, and what breaks?</summary><div>
+<p>It optimizes the same objective as RLHF but is trained like supervised learning. The on-policy expectation is solved on paper, which assumes the reward is known for every response. Off-policy enters when that reward is fitted on a fixed dataset. RLHF fits a reward model too, but then samples from the policy. DPO stops there.</p>
+<p>Since the implicit reward is the policy's own log ratio, it is only constrained on responses in the data. There is no actual KL term in the loss, so the policy can move freely elsewhere. Two policies can have the same loss and very different KL to the reference. What breaks is likelihood displacement, margins that grow without limit on finite data, and learning only from someone else's mistakes. Fixes are an NLL term on the chosen response, IPO's bounded loss, and online or iterative DPO with fresh samples.</p>
+</div></details>
+<details class="qa"><summary>In DPO both the chosen and rejected log-probs fall while the loss improves. How? Is it a problem?</summary><div>
+<p>The loss depends only on the margin. Say \(\log\pi(y_w)\) goes from \(-10\) to \(-12\) and \(\log\pi(y_l)\) from \(-11\) to <span class="nw">\(-16\).</span> The margin grew from 1 to 4, so the loss fell, though both responses lost probability. The mass went somewhere else, to responses that are in neither pair, some of them bad.</p>
+<p>It is a problem when the chosen response falls a lot (likelihood displacement). The model can end up less likely to produce the good answer than before training. Fixes are adding an SFT term on the chosen responses (RPO, DPOP), using on-policy pairs, a lower learning rate, and tuning <span class="nw">\(\beta\).</span></p>
+</div></details>
+<details class="qa"><summary>Why does DPO need a reference model? What happens as \(\beta\) goes to 0 or grows large?</summary><div>
+<p>The implicit reward is <span class="nw">\(\beta\log(\pi/\pi_{\text{ref}})\).</span> The reference anchors it, so the model is rewarded for changing relative to where it started, and it stands in for the KL leash. Without it, the loss would just push chosen responses up and rejected ones down with no limit. Methods that drop it, such as SimPO and ORPO, add other terms (a length-normalized reward with a margin, or an SFT loss).</p>
+<ul class="sum">
+<li><strong><span class="nw">\(\beta \to 0\).</span></strong> The loss only saturates at huge log-ratio margins, so the policy moves far from the reference, drifts, and overfits noisy labels.</li>
+<li><strong>\(\beta\) large.</strong> A tiny change in log ratio already saturates the loss, so the policy barely moves.</li>
+</ul>
+<p>The loss is small once <span class="nw">\(\beta\Delta \approx 3\),</span> so the policy moves about \(\Delta \approx 3/\beta\) in log ratio. Typical values are 0.1 to 0.5.</p>
+</div></details>
+<details class="qa"><summary>DPO variants. What do IPO, KTO, ORPO and SimPO each fix?</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Variant</th><th>Fixes</th><th>How</th></tr>
+<tr><td>IPO</td><td>margins growing without limit on deterministic labels</td><td>a squared loss that pulls the margin toward a fixed target</td></tr>
+<tr><td>KTO</td><td>needing pairs</td><td>works on single responses marked good or bad</td></tr>
+<tr><td>ORPO</td><td>needing a reference and a separate SFT stage</td><td>SFT loss plus an odds-ratio term, one stage</td></tr>
+<tr><td>SimPO</td><td>needing a reference, and length bias</td><td>length-normalized log-prob as the reward, plus a target margin</td></tr>
+<tr><td>cDPO, robust DPO</td><td>noisy labels</td><td>assume a fraction of labels are flipped</td></tr>
+<tr><td>RPO, DPOP</td><td>likelihood displacement</td><td>keep an NLL term on the chosen response</td></tr>
+</table></div>
+</div></details>
+<details class="qa"><summary>How does SFT differ from RLHF, and why do practitioners often prefer DPO?</summary><div>
+<p>SFT is cross-entropy on demonstrations. It imitates. RLHF learns a reward model from preference pairs, then runs RL on the model's own samples with a KL leash. DPO uses the same pairs as RLHF but no reward model and no sampling.</p>
+<p>DPO is preferred because it is a simple supervised loss, it is stable, it needs two models in memory instead of four, and it has few hyperparameters. PPO still wins on hard tasks when there is a good reward model and the compute for on-policy sampling, because it learns from the model's current outputs rather than a fixed dataset.</p>
+</div></details>
+<details class="qa"><summary>If DPO has a closed form, why use RL at all?</summary><div>
+<p>The closed form says what the optimum is, not how to reach it from finite data. Offline DPO only gets signal on the dataset's responses. RL samples from the current policy, so feedback lands on what the model does now. A reward model can label unlimited new samples. Many rewards are verifiable rather than preferences, try and check. RL can explore beyond the dataset, and it can assign credit across long tasks. The costs are compute, instability and reward hacking. So think of a spectrum, SFT, offline DPO, online DPO, PPO or GRPO, and RLVR, not a choice of one.</p>
+</div></details>
+
+<h2 id="rlvr">On-policy learning and RLVR</h2>
+<details class="qa"><summary>On-policy vs off-policy. Why does learning from your own mistakes matter?</summary><div>
+<p>The test is whose outputs you learn from. Off-policy means fixed data from people or another model. On-policy means the current model's own samples.</p>
+<p>It matters because of exposure bias. Curated data contains only good paths. After its own slip, the model is in a state it never trained on, and errors compound. On-policy training puts feedback on what the model actually does, including the mistakes it actually makes. The costs are generation compute, instability and reward hacking.</p>
+</div></details>
+<details class="qa"><summary>Rejection-sampling fine-tuning (and STaR) vs GRPO. What can GRPO do that RFT cannot?</summary><div>
+<p>RFT samples several answers, keeps the ones the verifier accepts, and does SFT on them. STaR is the same loop for reasoning chains, repeated. It is policy gradient with a 0/1 reward and no baseline. GRPO uses relative advantages instead.</p>
+<p>With four samples scored <span class="nw">\((1, 1, 0, 0)\),</span> RFT weights them \((1, 1, 0, 0)\) and GRPO gives <span class="nw">\((+1, +1, -1, -1)\).</span> So GRPO pushes wrong answers down, not only right ones up. It also weights by difficulty. A correct answer where only 1 of 8 succeeded gets a large advantage, one where 7 of 8 succeeded gets a small one. And a group that is all correct gives no update in GRPO, while RFT keeps training on it.</p>
+</div></details>
+<details class="qa"><summary>Design an RLVR training setup with limited compute.</summary><div>
+<ol>
+<li><strong>Tasks with clean checkers.</strong> Math with exact answers, code with unit tests. A buggy checker will be exploited.</li>
+<li><strong>A good starting point.</strong> A model already SFT'd or distilled on reasoning traces, so it sometimes succeeds.</li>
+<li><strong>Filter prompts by pass rate.</strong> Keep prompts the model solves sometimes, say 10 to 90% of the time. Always-solved and never-solved prompts give zero advantage.</li>
+<li><strong>GRPO</strong> with groups of 8 to 16, a fast inference engine for rollouts, and a cap on response length.</li>
+<li><strong>Reward</strong> correctness plus a small format term. Keep it simple.</li>
+<li><strong>Watch</strong> held-out accuracy, response length, entropy and the KL, and read samples.</li>
+</ol>
+<p>Kimi K1.5 kept its recipe simple on purpose, with no process reward model, no value network and no tree search. It relied on long context, good prompt sampling and a length penalty, and argued that a long context lets the model plan and backtrack inside its own chain. Extra machinery costs compute and gives the policy more to exploit.</p>
+</div></details>
+<details class="qa"><summary>Why RL for reasoning in a frontier model, but distillation for a small one?</summary><div>
+<p>RL can only reinforce what the model already samples. A strong model sometimes produces a correct long chain, and RL makes that more likely. A small model rarely gets a long problem right, so most groups are all wrong and there is little to reinforce. Distilling the strong model's traces hands the small model good chains directly. DeepSeek-R1 found that small models distilled from R1 beat the same small models trained with RL from scratch, for far less compute.</p>
+</div></details>
+<details class="qa"><summary>Where does RL for LLMs stand now?</summary><div>
+<p>For reasoning it is verifiable rewards with a GRPO-family algorithm, critic-free and group-relative, with fixes such as DAPO, Dr. GRPO, GSPO or CISPO. PPO with a critic lost ground because the critic is costly and hard to train with end-only rewards, but it is returning for long agentic tasks where credit per step matters. DPO is still widely used for preference alignment. Most pipelines run SFT, then preference tuning, then RLVR.</p>
+</div></details>
+
+<h2 id="wrong">Easy to get wrong</h2>
+<ul class="sum">
+<li>DPO has no KL term in its loss. The leash is implicit and only binds at the ideal optimum.</li>
+<li>The RLHF leash is reverse KL. The KL added to SFT is usually forward KL.</li>
+<li>A falling DPO loss does not mean the chosen response became more likely.</li>
+<li>A GRPO group that is all correct or all wrong gives zero gradient.</li>
+<li>Reward going up is not quality going up. Track a held-out human or gold eval.</li>
+<li>Doubling the reward scale is the same as halving <span class="nw">\(\beta\).</span></li>
+</ul>
+<nav class="notenav"><a href="distillation.html">← Distillation, data and preference tuning</a><a href="evals.html">Evals and data →</a></nav>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

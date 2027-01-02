@@ -98,6 +98,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#swiglu">SwiGLU</a></li>
 <li><a href="#smaller-changes">Smaller changes</a></li>
 <li><a href="#interview-version-whole-section">Summary</a></li>
+<li><a href="#qa">Questions</a></li>
 </ol>
 </nav>
 <h2 id="the-mlp-also-works-with-directions">The MLP also works with directions</h2>
@@ -379,7 +380,46 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </ul>
 <h2 class="unnumbered" id="interview-version-whole-section">Summary</h2>
 <p>“A modern decoder like Llama keeps GPT-2’s structure, a pre-norm residual stack of attention and MLP, but swaps the parts: RMSNorm instead of LayerNorm, RoPE instead of learned positions, SwiGLU with about \(\tfrac{8}{3}d\) hidden units instead of a GELU MLP with <span class="nw">\(4d\),</span> grouped-query attention to shrink the KV cache, no biases, untied embeddings, and a larger vocabulary and context. Most of these are stability or efficiency changes found empirically, not changes to what the model fundamentally computes.”</p>
-<nav class="notenav"><a href="distillation.html">← Distillation, data and preference tuning</a><a href="moe.html">Mixture of experts →</a></nav>
+<h2 id="qa">Questions</h2>
+<details class="qa"><summary>From the 2017 transformer to Llama. What changed, and why each change?</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Change</th><th>Why</th></tr>
+<tr><td>Post-norm to pre-norm</td><td>The residual stream is never normalized, so gradients flow straight through deep stacks. Training is stable without long warmup.</td></tr>
+<tr><td>LayerNorm to RMSNorm</td><td>Drops the mean subtraction and bias. Same quality, cheaper.</td></tr>
+<tr><td>ReLU or GELU MLP to SwiGLU</td><td>A gated MLP gives better quality at the same parameter count. The width is cut to about \(8d/3\) to keep the count.</td></tr>
+<tr><td>Learned or sinusoidal positions to RoPE</td><td>Relative positions inside the attention score, no position table, extends to longer contexts.</td></tr>
+<tr><td>Multi-head to grouped-query attention</td><td>A KV cache several times smaller, so faster decoding and longer contexts.</td></tr>
+<tr><td>Biases removed, larger vocabularies, no dropout</td><td>Small gains in stability and efficiency at scale.</td></tr>
+</table></div>
+</div></details>
+<details class="qa"><summary>Say RMSNorm, pre-norm and SwiGLU in one sentence each.</summary><div>
+<ul class="sum">
+<li><strong>RMSNorm</strong> divides each token's vector by its root-mean-square and multiplies by a learned gain, LayerNorm without the mean subtraction.</li>
+<li><strong>Pre-norm</strong> normalizes the input to each sublayer instead of the output, so the residual stream itself is never normalized and gradients pass straight through.</li>
+<li><strong>SwiGLU</strong> is an MLP where one projection, passed through Swish, gates another elementwise before the down projection, \((\text{Swish}(xW_1) \odot xW_3)W_2\).</li>
+</ul>
+</div></details>
+<details class="qa"><summary>Why LayerNorm (or RMSNorm) and not BatchNorm, in one sentence?</summary><div>
+<p>LayerNorm normalizes each token on its own, so it works the same for any batch size, sequence length or padding and at generation time, while BatchNorm averages across the batch, which mixes tokens from different sequences, breaks with padding and small batches, and lets information leak across positions. The long answers are in the <a href="attention.html#qa">attention note</a>.</p>
+</div></details>
+<details class="qa"><summary>Weight tying between the embedding and unembedding. Why do some models tie and others not?</summary><div>
+<p>Tying uses the same \(V \times d\) matrix to read tokens in and to score tokens out. It saves \(Vd\) parameters, which matters in small models where the vocabulary is a large share (GPT-2, Gemma, small Llama 3.2 models tie). It also means a token's input and output representations are trained together. Large models often untie (Llama 2 and 3 at 7B and up), because the table is a small share of parameters there and separate matrices give more freedom. Reading a token and predicting it are different jobs, and the best vector for each need not be the same.</p>
+</div></details>
+<details class="qa"><summary>What does a current LLM use?</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Component</th><th>Used now?</th></tr>
+<tr><td>Pre-norm with RMSNorm</td><td>yes, standard</td></tr>
+<tr><td>RoPE</td><td>yes, standard. Learned absolute positions are gone</td></tr>
+<tr><td>SwiGLU (GeGLU in Gemma)</td><td>yes, standard</td></tr>
+<tr><td>Grouped-query attention</td><td>yes, standard. Some use latent attention (DeepSeek)</td></tr>
+<tr><td>Byte-level BPE, 100k to 260k tokens</td><td>yes</td></tr>
+<tr><td>FlashAttention</td><td>yes, everywhere. An implementation, not an architecture choice</td></tr>
+<tr><td>QK-norm</td><td>sometimes, for stability</td></tr>
+<tr><td>Mixture of experts</td><td>yes at large scale. Small models are dense</td></tr>
+</table></div>
+<p>Most current variation is in attention, such as sliding-window layers mixed with global ones, to make long contexts cheaper.</p>
+</div></details>
+<nav class="notenav"><a href="precision.html">← Precision and quantization</a><a href="moe.html">Mixture of experts →</a></nav>
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

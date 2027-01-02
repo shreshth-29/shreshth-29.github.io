@@ -90,6 +90,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</a></li>
 <li><a href="#in-context-learning-the-final-mental-model">A mental model of in-context learning</a></li>
 <li><a href="#chain-of-thought">Chain of thought</a></li>
+<li><a href="#qa">Questions</a></li>
 </ol>
 </nav>
 <h2 class="unnumbered" id="encoder-decoder-vs-decoder-only">Encoder-decoder vs decoder-only</h2>
@@ -217,7 +218,25 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <div class="note">
 <p><strong>In short.</strong> “A forward pass has fixed depth, so a fixed amount of sequential computation. Chain of thought feeds each written step back in, so depth becomes layers times tokens, and intermediate results sit in the context where attention can read them. It started in 2022 as pure prompting, which worked because the model had seen worked solutions in pretraining. Then it was trained in with SFT on rationales, and now with RL that rewards only the final answer. So chain of thought is what makes multi-step reasoning possible, and RL is what makes it good. The caveat is faithfulness. The chain may not be the real computation, which matters for monitoring.”</p>
 </div>
-<nav class="notenav"><a href="encoders.html">← Encoders, BERT and T5</a><a href="../notes.html">All notes →</a></nav>
+<h2 id="qa">Questions</h2>
+<details class="qa"><summary>What is in-context learning, why does it work, and when does it beat fine-tuning?</summary><div>
+<p>In-context learning is doing a new task from instructions or examples in the prompt, with no weight updates. The weights are fixed and hold many skills. The examples mostly tell the model which task this is and what the output should look like, so the representation at the query carries that task. Mechanistically, induction heads find an earlier occurrence of the current pattern and bring forward what followed it.</p>
+<p>It beats fine-tuning when you have few examples, when the task changes often, when you need to switch tasks per request, or when you cannot train the model. Fine-tuning wins when you have thousands of examples, need consistent format at high volume, or want to shorten the prompt.</p>
+</div></details>
+<details class="qa"><summary>Why does in-context learning emerge from pretraining?</summary><div>
+<p>Text is full of repeated patterns inside one document, such as lists, tables, question and answer pairs, and code with repeated structure. Predicting the next token well means using the earlier part of the document to infer the pattern and continue it. Induction heads, which copy what followed an earlier match, appear early in training with a visible bump in the loss, and in-context learning improves at the same time. Larger models also learn more abstract versions, following a relation rather than copying tokens.</p>
+</div></details>
+<details class="qa"><summary>Random labels in the examples barely hurt few-shot accuracy, but flipped labels change large models' answers. What does that say?</summary><div>
+<p>Random labels barely hurting (Min et al., 2022) shows that much of in-context learning is task recognition. The examples show the format, the input distribution and the label set, and the model uses its prior knowledge for the mapping. Flipped labels (positive written as negative, consistently) show the other part. Small models ignore the flip and answer from prior knowledge, while large models follow it and learn the new mapping from the prompt (Wei et al., 2023). So large models can learn a real input-output mapping in context, not just recognize the task.</p>
+</div></details>
+<details class="qa"><summary>Why does chain of thought help, and how is it trained in today?</summary><div>
+<p>Three reasons. Each written token is another full pass through the network, so the model gets more serial computation. The written steps act as a scratchpad for intermediate results. And a multi-hop question is broken into one-hop steps, such as "who directed Inception?" then "who is his spouse?". Filler tokens of the same length help little, so the content matters, not only the extra passes.</p>
+<p>It came in three stages. In 2022 it was prompting only ("let's think step by step"), which worked because worked solutions are in pretraining data. Then SFT on written rationales. Now reinforcement learning with verifiable rewards, where the model reasons before answering and only the final answer is rewarded. RL does not ask for good reasoning, it rewards outcomes, and good chains are what the model finds. So nothing forces the chain to be a faithful account of how the answer was reached.</p>
+</div></details>
+<details class="qa"><summary>Is the chain of thought a faithful account of the model's reasoning?</summary><div>
+<p>Not reliably. Models sometimes reach an answer for one reason and write a chain that gives another. Turpin et al. (2023) showed that a biasing hint changed answers while the chain never mentioned it. Changing or cutting the chain sometimes leaves the answer unchanged, which suggests it was not used. Chains are still useful for monitoring, since models often do state their intent, but that value is fragile. Training against a chain-of-thought monitor teaches the model to hide its intent from the chain.</p>
+</div></details>
+<nav class="notenav"><a href="encoders.html">← Encoders, BERT and T5</a><a href="optimization.html">Optimization and training stability →</a></nav>
 </article>
 </main>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>

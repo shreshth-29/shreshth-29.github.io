@@ -369,6 +369,15 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 <p>BitFit trains only biases, and VeRA shares random \(A\) and \(B\) matrices and trains only scaling vectors. LoRA or DoRA is the usual choice. IA3 fits when parameters must be tiny or data is few-shot, and prompt tuning when one huge frozen model serves very many tasks.</p>
 </div></details>
+<details class="qa"><summary>Memory for full fine-tuning a 7B model, then LoRA, then QLoRA. Can you fine-tune an 8B model on one 24 GB GPU?</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Setup (7B)</th><th>Weights</th><th>Gradients and optimizer</th><th>Total before activations</th></tr>
+<tr><td>Full, bf16 with Adam</td><td>14 GB bf16 + 28 GB fp32 master</td><td>14 GB gradients + 56 GB Adam</td><td>about 112 GB</td></tr>
+<tr><td>LoRA, rank 16, all linear layers</td><td>14 GB frozen bf16</td><td>about 40M trainable, under 1 GB</td><td>about 15 GB</td></tr>
+<tr><td>QLoRA</td><td>about 3.9 GB NF4</td><td>under 1 GB</td><td>about 5 GB</td></tr>
+</table></div>
+<p>For an 8B model on 24 GB, full fine-tuning is out (about 128 GB). LoRA in bf16 needs 16 GB of frozen weights, which leaves about 7 GB for activations, workable with short sequences, a small batch and gradient checkpointing. QLoRA needs about 5 GB, which leaves plenty of room for longer sequences. So QLoRA is the comfortable choice and bf16 LoRA is tight but possible.</p>
+</div></details>
 <h2 id="qlora">QLoRA</h2>
 <details class="qa" id="quantization-qlora"><summary>How does a QLoRA training step work?</summary><div>
 <p>QLoRA is <a href="lora.html">LoRA</a> with the frozen base model stored in NF4 (Dettmers et al., 2023). A 7B base goes from 13.5 GB in bf16 to about 3.5 GB. The base weights are stored as NF4 indices plus one scale per block of 64, the LoRA matrices are in bf16, and the Adam states for them are in fp32:</p>
@@ -410,7 +419,7 @@ blockquote.aside{margin:1.2em 0}
 <div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>bnb <span class="op">=</span> BitsAndBytesConfig(load_in_4bit<span class="op">=</span><span class="va">True</span>, bnb_4bit_quant_type<span class="op">=</span><span class="st">&quot;nf4&quot;</span>,</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>        bnb_4bit_use_double_quant<span class="op">=</span><span class="va">True</span>, bnb_4bit_compute_dtype<span class="op">=</span>torch.bfloat16)</span></code></pre></div>
 <p>This is the configuration I used to fine-tune Gemma-2 9B in my <a href="../projects/preference-modelling.html">preference modelling project</a>, with a LoRA config on all linear layers and <code>paged_adamw_8bit</code>.</p>
-<p>Merging a QLoRA adapter back into the 4-bit base usually hurts quality. The adapter was learned as a small correction to the dequantized weights <span class="nw">\(\hat W\).</span> Merging means re-quantizing \(\hat W + \frac{\alpha}{r}BA\) to NF4, whose levels near 0 are about \(0.08 \times\) absmax apart, while the adapter’s changes are around <span class="nw">\(10^{-3}\),</span> so the correction rounds away, the same lost-update effect as in <a href="precision.html#lost">bf16</a>. The adapter should stay unmerged on the 4-bit base, or be merged into the dequantized weights and served in bf16.</p>
+<p>Merging a QLoRA adapter back into the 4-bit base usually hurts quality. The adapter was learned as a small correction to the dequantized weights <span class="nw">\(\hat W\).</span> Merging means re-quantizing \(\hat W + \frac{\alpha}{r}BA\) to NF4, whose levels near 0 are about \(0.08 \times\) absmax apart, while the adapter’s changes are around <span class="nw">\(10^{-3}\),</span> so the correction rounds away, the same lost-update effect as in <a href="../writing/precision.html#lost">bf16</a>. The adapter should stay unmerged on the 4-bit base, or be merged into the dequantized weights and served in bf16.</p>
 </div></details>
 <details class="qa" id="quantization-gguf"><summary>What is GGUF and how does it compare to other formats?</summary><div>
 <p>GGUF is llama.cpp’s single-file model format. Block-wise quantized weights plus the tokenizer, chat template and metadata, memory-mapped for fast local inference on CPUs and laptops (llama.cpp, Ollama, LM Studio). Q8_0 and Q4_0 use blocks of 32 with a scale. The K-quants, such as Q4_K_M, use super-blocks with quantized scales and mixed bits per tensor, about 4.5 to 5 bits per weight for Q4_K_M. By comparison, safetensors holds plain bf16 tensors, GPTQ and AWQ are calibrated 4-bit formats for GPU serving, and bitsandbytes NF4 is quantized at load time for QLoRA training.</p>

@@ -172,7 +172,7 @@ blockquote.aside{margin:1.2em 0}
 </ol>
 </div></details>
 <details class="qa"><summary>Why pairs? Why a 2×2 rotation?</summary><div>
-<p>A length-preserving operation with a continuous angle needs a plane. In 1D the only options are ×1 and ×(−1). It is also the same circle as the sinusoidal code, where a shift by \(k\) rotated the point by <span class="nw">\(kw\).</span> Scaling (<span class="nw">\(q a^m\),</span> <span class="nw">\(k a^{-n}\))</span> also gives a relative score but grows or shrinks without limit. In complex form, rotation is multiplication by <span class="nw">\(e^{i\theta}\):</span></p>
+<p>A length-preserving operation with a continuous angle needs a plane. In 1D the only options are ×1 and ×(−1). It is also the same circle as the sinusoidal code, where a shift by \(k\) rotated the point by <span class="nw">\(kw\).</span> Scaling (<span class="nw">\(q a^m\),</span> <span class="nw">\(k a^{-n}\))</span> also gives a relative score but grows or shrinks without limit. In complex form, rotation is multiplication by <span class="nw">\(e^{i\theta}\).</span></p>
 </div></details>
 <details class="qa"><summary>Is RoPE applied to all dimensions?</summary><div>
 <p>Usually, but it need not be. GPT-NeoX applied rotary to only a quarter of each head's dimensions, leaving the rest position-free.</p>
@@ -206,6 +206,16 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 </div></details>
 
+<details class="qa"><summary>With no position encoding, can a causal transformer tell "dog bites man" from "man bites dog"? Does depth matter?</summary><div>
+<p>In one layer, the last token attends to the same set of tokens either way, so its output is identical. Attention on its own is a weighted average, and averages do not depend on order. But the causal mask breaks the symmetry at earlier positions. "dog" at position 1 sees only itself in one sentence, and "man" does in the other. So from layer 2 on, the earlier positions hold different vectors, and the last token reads different values. Order leaks in through depth. A bidirectional encoder with no position encoding really is a bag of words.</p>
+</div></details>
+<details class="qa"><summary>RoPE scores depend only on the gap. Does "the cat" at position 10 give the same output as at position 1000?</summary><div>
+<p>No. The relative property holds for the score between two tokens, but the outputs depend on the whole context. At position 1000 the token attends over 1000 earlier tokens instead of 10, so the softmax is spread differently and different content is mixed in. The first token often acts as an attention sink, an absolute anchor. And the causal mask leaks how many tokens came before. RoPE makes position enter as a gap. It does not make the model position-invariant.</p>
+</div></details>
+<details class="qa"><summary>RoPE rotates queries and keys but not values. Why? And why does position interpolation need some fine-tuning?</summary><div>
+<p>Position should decide where a token looks, not what it hands over. The score \(q \cdot k\) is where the gap matters. If values were rotated, the content passed on would change with position, and a fact would read differently depending on where it sat.</p>
+<p>Interpolation divides every angle by the scale factor <span class="nw">\(s\),</span> so all angles stay in the trained range. But the fast-rotating pairs that told neighbouring tokens apart now rotate \(s\) times less per token, so neighbours look more alike than in training. A short fine-tune at the new length, a few hundred to a thousand steps, lets the model adapt to the squeezed angles. NTK-aware scaling and YaRN leave the fast pairs alone, which is why they need less fine-tuning.</p>
+</div></details>
 <h2 id="short">Short answers</h2>
 <details class="qa"><summary>Show the one-paragraph answers</summary><div>
 <ul class="sum">
@@ -216,7 +226,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <p>Related. The post <a href="../writing/position-encoding.html">Position encoding</a>, the <a href="long-context.html">long context note</a>.</p>
-<nav class="notenav"><a href="tokenization.html">← Tokenization</a><a href="long-context.html">Long context →</a></nav>
+<nav class="notenav"><a href="tokenization.html">← Tokenization</a><a href="compute-and-memory.html">Compute and memory →</a></nav>
 
 </article>
 </main>

@@ -90,6 +90,7 @@ details.more>summary{display:block!important;position:relative;padding-left:22px
 details.more>summary::before{position:absolute;left:2px}
 h4{font-size:17px;margin:1.4em 0 .4em}
 </style>
+<style>article pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}</style>
 <main>
 <article>
 <h1>Fine-tuning, Part 2: LoRA, QLoRA and distillation</h1>
@@ -117,7 +118,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </nav>
 
 <h2 id="memory">The cost of full fine-tuning</h2>
-<p>Full fine-tuning updates every weight. With Adam in mixed precision, each parameter needs 16 bytes: the bf16 weight and gradient, an fp32 master copy, and Adam's two fp32 moments. A 7B model needs about 112 GB before activations, more than one 80 GB GPU. The <a href="../notes/compute-and-memory.html#trainmem">compute and memory note</a> breaks this down.</p>
+<p>Full fine-tuning updates every weight. With Adam in mixed precision, each parameter needs 16 bytes: the bf16 weight and gradient, an fp32 master copy, and Adam's two fp32 moments. A 7B model needs about 112 GB before activations, more than one 80 GB GPU. The <a href="compute-and-memory.html#trainmem">compute and memory post</a> breaks this down.</p>
 <p>And for every task you get a new 14 GB copy of the model. Ten tasks, ten copies. The question LoRA answers is whether the change fine-tuning makes really needs all of those numbers.</p>
 
 <h2 id="rank">Rank as independent directions</h2>
@@ -310,7 +311,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>The original paper applied LoRA to \(W_Q\) and \(W_V\) only. Since QLoRA the standard is all linear layers, the four attention projections and the MLP's gate, up and down projections. For the same parameter budget this works noticeably better.</p>
 
 <h2 id="qlora">QLoRA</h2>
-<p>With LoRA, most of the remaining memory is the frozen base in bf16. QLoRA (Dettmers et al., 2023) stores that base in 4 bits, using the NF4 format, and trains bf16 adapters on top.</p>
+<p>With LoRA, most of the remaining memory is the frozen base in bf16. QLoRA (Dettmers et al., 2023) stores that base in 4 bits, using the NF4 format from the <a href="precision.html#nf4">precision post</a>, and trains bf16 adapters on top.</p>
 <figure>
 <svg viewBox="0 0 680 220" role="img" aria-label="Memory for a 7B model. Full fine-tuning about 112 GB, over one 80 GB GPU. LoRA about 14 GB. QLoRA about 4 GB.">
 <text class="t" x="228" y="36" text-anchor="end">full fine-tuning</text><text class="tm" x="228" y="53" text-anchor="end" style="font-size:11px">16 bytes per param</text>
@@ -324,7 +325,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 </svg>
 <figcaption>QLoRA fits a 7B fine-tune on a consumer GPU, and a 65B model on one 48 GB GPU.</figcaption>
 </figure>
-<p>NF4 places its 16 levels at quantiles of a normal distribution, because pretrained weights are roughly normal. Each level then covers an equal share of the weights, and small weights get fine steps. The <a href="../notes/precision.html#nf4">precision and quantization note</a> works this out.</p>
+<p>NF4 places its 16 levels at quantiles of a normal distribution, because pretrained weights are roughly normal. Each level then covers an equal share of the weights, and small weights get fine steps. The <a href="precision.html#nf4">precision and quantization note</a> works this out.</p>
 <p>During each forward pass, a layer is dequantized to bf16, used, and thrown away. The backward pass dequantizes it again to send the gradient back to earlier adapters. The base itself never gets a gradient. In the paper, quality matched 16-bit fine-tuning.</p>
 <p>QLoRA is slower than bf16 LoRA, not faster. Every pass dequantizes, and the matmuls run in bf16 with the same FLOPs. 4 bits is a storage format. It only buys speed where memory traffic is the bottleneck, as in decoding.</p>
 <p>Merging a QLoRA adapter back into the 4-bit base usually hurts. The adapter's changes are around <span class="nw">\(10^{-3}\),</span> while NF4 levels near 0 are about \(0.08 \times\) the block's absmax apart, so re-quantizing rounds the correction away. Keep the adapter separate, or merge into bf16 weights and serve those.</p>

@@ -225,6 +225,23 @@ The answer is 100.</code></pre>
 <li>Licensing. Many providers forbid training competing models on their outputs.</li>
 </ul>
 </div></details>
+<details class="qa"><summary>What is Hinton's distillation loss, and why the \(T^2\)?</summary><div>
+<p>Soften both the teacher's and the student's logits with a temperature <span class="nw">\(T\),</span> and train the student on a mix of matching the teacher and the true labels:</p>
+\[ L = \alpha\, T^2\, \text{KL}\big(p_{\text{teacher}}^{(T)}\,\|\,p_{\text{student}}^{(T)}\big) + (1-\alpha)\, \text{CE}(y, p_{\text{student}}) \]
+<p>A higher temperature exposes the teacher's "dark knowledge", the relative probabilities of wrong classes, such as a 2 that looks a bit like a 7. The gradients of the soft term shrink as <span class="nw">\(1/T^2\),</span> so multiplying by \(T^2\) keeps its size comparable to the hard-label term when \(T\) changes. For classifiers the question of on- or off-policy does not arise. Applied to text, where teacher and student read the same data, it is off-policy distillation with forward KL.</p>
+</div></details>
+<details class="qa"><summary>When is distillation the right way to adapt a model?</summary><div>
+<ul class="sum">
+<li><strong>Serving cost.</strong> A large prompted model does the task well, but it is too slow or expensive at your volume. Generate its outputs on your prompts and fine-tune a small model on them.</li>
+<li><strong>No labelled data.</strong> A strong model can write the training data, with filtering and checks.</li>
+<li><strong>Reasoning in small models.</strong> Small models trained on a strong model's reasoning traces beat the same small models trained with RL from scratch.</li>
+<li><strong>Merging skills.</strong> Train specialists for math, code and chat, then distil them into one model, which avoids the interference of training everything at once.</li>
+</ul>
+<p>It is the wrong tool when the teacher is not good at the task, when its license forbids training on its outputs, or when the task needs facts that change.</p>
+</div></details>
+<details class="qa"><summary>Why train specialist models and then distil them into one model?</summary><div>
+<p>Training one model on everything at once causes interference. Data mixes compete, one skill's gradients hurt another, and hyperparameters that suit math may not suit chat. Specialists can each be trained with their own data, recipe and RL setup until they are strong. Then one model learns from all of them, often through their generated data, and gets most of each specialist's skill in one set of weights. Several recent model families build their general model this way, for example using a reasoning specialist's traces to teach the main model.</p>
+</div></details>
 <h2 id="data-and-judges">Data and judges</h2>
 <details class="qa" id="data-and-judges-quality"><summary>What makes SFT data high quality?</summary><div>
 <div class="tw2"><table>
@@ -577,7 +594,7 @@ The answer is 100.</code></pre>
 <p>The result was harmless but less evasive, explaining objections instead of refusing flatly, with far fewer human labels. More generally, Lee et al. (2023) found that AI labels from a strong LLM gave RL results comparable to human labels on tasks like summarization. The labeller’s biases are inherited and can be amplified, and principles can be vague or conflict, so AI labels need checking against human labels on a sample.</p>
 </div></details>
 <h2 id="wrong">Easy to get wrong</h2><ul class="sum"><li>Sequence-level distillation is plain SFT on teacher text. It needs no logits.</li><li>Logit distillation needs the same tokenizer.</li><li>Students copy style far more easily than capability.</li><li>Filter synthetic data. Most of the quality comes from the filter.</li><li>A judge needs its own eval against human labels before you trust it.</li></ul>
-<nav class="notenav"><a href="lora.html">← LoRA and QLoRA</a><a href="block.html">Inside the block →</a></nav>
+<nav class="notenav"><a href="lora.html">← LoRA and QLoRA</a><a href="rl.html">Preference tuning and RL →</a></nav>
 </article>
 </main>
 

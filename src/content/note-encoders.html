@@ -96,6 +96,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 <li><a href="#bert-training-next-sentence-prediction">Next sentence prediction</a></li>
 <li><a href="#berts-uses-one-pretrained-encoder-a-small-head-per-task">One pretrained encoder, a small head per task</a></li>
 <li><a href="#t5-and-bart-pretrained-encoder-decoders">T5 and BART</a></li>
+<li><a href="#qa">Questions</a></li>
 </ol>
 </nav>
 <h2 id="three-architectures-one-difference-who-can-attend-to-whom">Three architectures, one difference</h2>
@@ -629,6 +630,27 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 </table></div>
 </div>
 <p><strong>In short.</strong> “T5 and BART are pretrained encoder-decoders trained by corrupting text and decoding a fix. T5 casts every task as text-to-text with a task prefix and pretrains with span corruption. Contiguous spans are replaced by numbered sentinel tokens, and the decoder generates only the missing spans, so unlike BERT it must infer span lengths and predicts multi-token phrases autoregressively rather than each masked token independently. BART is a denoising autoencoder. Infilling and sentence shuffling on the input, and the decoder regenerates the whole original, which makes it strong at summarization. Flan-T5 is T5 after large-scale instruction tuning.”</p>
+<h2 id="qa">Questions</h2>
+<details class="qa"><summary>Encoder-only vs decoder-only vs encoder-decoder. What is each for?</summary><div>
+<ul class="sum">
+<li><strong>Encoder-only (BERT)</strong> attends both ways, so every token sees the whole input. Best for understanding tasks with a fixed input, such as classification, named entities, retrieval embeddings and reranking. It cannot generate text well.</li>
+<li><strong>Decoder-only (GPT, Llama)</strong> attends only backwards and predicts the next token. Generation, chat, and, through prompting, almost every task.</li>
+<li><strong>Encoder-decoder (T5, the 2017 transformer)</strong> reads the input with a bidirectional encoder and writes the output with a causal decoder that cross-attends to it. Good for input-to-output tasks such as translation and summarization, especially for smaller models trained on paired data.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>In cross-attention, where do Q, K and V come from?</summary><div>
+<p>The queries come from the decoder, one per output token generated so far. The keys and values come from the encoder's final layer output, one per input token. So each output token asks "which input tokens matter for what I write next?" and reads their content. The encoder runs once per input, and its keys and values are reused at every decoding step.</p>
+</div></details>
+<details class="qa"><summary>Causal LM vs masked LM. Why do generative models use causal LM? Why was next sentence prediction dropped?</summary><div>
+<p>A masked LM hides about 15% of tokens and predicts them from both sides. It learns strong representations but only gets a training signal on the masked 15%, and it has no natural way to generate text left to right. A causal LM predicts every next token, so every token is a training signal, and generation is exactly what it was trained to do. That, plus the fact that any task can be written as text continuation, is why generative models use it.</p>
+<p>Next sentence prediction (does sentence B follow A?) was dropped because RoBERTa showed it did not help, and removing it while training on longer, contiguous text worked better. The task was too easy, since a random sentence from another document is usually on a different topic, so the model learned topic matching rather than coherence.</p>
+</div></details>
+<details class="qa"><summary>Why did decoder-only win?</summary><div>
+<p>Next-token prediction trains on every token of raw text, with no need for paired data. Every task becomes text continuation, so prompting and in-context learning work without new heads. The KV cache carries across turns of a chat, and one stack is simpler to scale and serve. The cost is that the input is read causally, so a token cannot see what comes after it. That matters for embeddings and small models but hardly for generation at scale.</p>
+</div></details>
+<details class="qa"><summary>Why can't BERT use a KV cache to generate text?</summary><div>
+<p>Every token attends to every other token, including later ones. Adding a new token changes the representation of all earlier tokens from the second layer up, so their cached keys and values go stale. A KV cache needs a causal mask, where a token's vectors never change once computed.</p>
+</div></details>
 <nav class="notenav"><a href="moe.html">← Mixture of experts</a><a href="icl-cot.html">In-context learning and chain of thought →</a></nav>
 </article>
 </main>

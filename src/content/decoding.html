@@ -90,6 +90,7 @@ details.more>summary{display:block!important;position:relative;padding-left:22px
 details.more>summary::before{position:absolute;left:2px}
 h4{font-size:17px;margin:1.4em 0 .4em}
 </style>
+<style>article pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}</style>
 <main>
 <article>
 <h1>Decoding and sampling</h1>
@@ -364,7 +365,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <p>Greedy and sampling cost the same, since the draw is negligible. Top-p adds a sort over the vocabulary. Beam search costs about \(B\) times more.</p>
 
 <h2 id="spec">Speculative decoding</h2>
-<p>Generating one token is slow for a reason that has little to do with arithmetic. Every step reads all of the model's weights from GPU memory, but does very little math with each one. The <a href="../notes/compute-and-memory.html">compute and memory note</a> works through this. The consequence is that one forward pass over 5 tokens costs about the same as a pass over 1 token. For a 7B model it is roughly 7.2 ms against 7.05 ms.</p>
+<p>Generating one token is slow for a reason that has little to do with arithmetic. Every step reads all of the model's weights from GPU memory, but does very little math with each one. The <a href="compute-and-memory.html">compute and memory post</a> works through this. The consequence is that one forward pass over 5 tokens costs about the same as a pass over 1 token. For a 7B model it is roughly 7.2 ms against 7.05 ms.</p>
 <p>Normal generation cannot use this, because token 2 depends on token 1. But checking is different from generating. <strong>Generating is serial, checking is parallel.</strong></p>
 <figure>
 <svg viewBox="0 0 680 262" role="img" aria-label="Speculative decoding. A draft model guesses sat, on, a. The target checks all three positions in one pass: it agrees with sat and on and disagrees with a, predicting the. So the output is sat on the, three tokens from one target pass.">

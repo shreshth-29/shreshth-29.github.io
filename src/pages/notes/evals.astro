@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/note-evals.html?raw';
+const description = "Notes on evaluating language models: eval design, significance tests, LLM judges and their biases, Cohen's kappa, label quality, contamination, hallucination and bias, as questions with answers.";
+const jsonld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": "Evals and data", "description": "Notes on evaluating language models: eval design, significance tests, LLM judges and their biases, Cohen's kappa, label quality, contamination, hallucination and bias, as questions with answers.", "author": {"@type": "Person", "name": "Shreshth Mehrotra", "url": "https://shreshth-29.github.io/"}, "datePublished": "2027-01-01", "url": "https://shreshth-29.github.io/notes/evals.html"};
+---
+<Base title="Evals and data \u00b7 Notes" root="../" ogType="article" published="2027-01-01" description={description} jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

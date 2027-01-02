@@ -1,0 +1,298 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<main>
+<article>
+<h1>Evals and data: notes</h1>
+<p>Reference notes on evaluating language models, judges and human labels, and data quality. Click a question to open the answer.</p>
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#design">Designing evals</a></li>
+<li><a href="#stats">Statistics</a></li>
+<li><a href="#judges">Judges and agreement</a></li>
+<li><a href="#labels">Labels and data quality</a></li>
+<li><a href="#behaviour">Hallucination, bias and robustness</a></li>
+<li><a href="#wrong">Easy to get wrong</a></li>
+</ol></nav>
+
+<h2 id="design">Designing evals</h2>
+<details class="qa"><summary>Design an evaluation plan for an LLM.</summary><div>
+<p>Start from the decision the eval has to support, such as ship or not, or pick model A or B. Then build layers:</p>
+<ol>
+<li><strong>Capability benchmarks</strong> for broad regressions (knowledge, reasoning, code, math).</li>
+<li><strong>Task evals</strong> built from real prompts for the actual use, with clear pass criteria.</li>
+<li><strong>Human and judge evals</strong> for open-ended quality, with the judge checked against humans.</li>
+<li><strong>Safety and robustness.</strong> Harmful requests, over-refusal, jailbreaks, prompt injection, paraphrased and perturbed inputs.</li>
+<li><strong>System metrics.</strong> Latency, cost, failure rates.</li>
+</ol>
+<p>Avoid leakage by deduplicating against training data, splitting by time (items written after the training cutoff), and keeping a private held-out set. Show significance with paired comparisons on the same items, bootstrap confidence intervals, and enough items to detect the difference you care about. Fix the decoding settings, template and judge version, and report them.</p>
+</div></details>
+<details class="qa"><summary>Build an eval set when there is no labelled ground truth and experts are expensive.</summary><div>
+<ul class="sum">
+<li>Write a rubric with experts first, so cheaper raters and judges can apply it.</li>
+<li>Use experts where they add most. Have them write a small gold set, say 100 to 300 items, and settle disagreements, not label everything.</li>
+<li>Label the rest with trained raters or an LLM judge, and measure their agreement with the gold set.</li>
+<li>Prefer checkable formats where possible, such as multiple choice, exact answers, or properties the output must have.</li>
+<li>Use pairwise comparisons for open-ended outputs. People and judges are more consistent comparing two answers than scoring one.</li>
+<li>Spend expert time on the items where raters disagree or the judge is unsure.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>Design a private benchmark and leaderboard. How do you keep it trustworthy as labs optimize against it?</summary><div>
+<p>Keep the items private and serve the eval through a controlled endpoint, so labs never see the test set. Refresh a share of items regularly and retire old ones. Grade with experts and measure their agreement, and report confidence intervals so small gaps are not ranked as real. Keep the evaluation team separate from any team that trains models, and limit how often one lab can submit, so the set cannot be probed by repeated queries.</p>
+<p><strong>Follow-up. How would you detect that a model trained on paraphrases of your set?</strong> Compare scores on the original items against fresh items of the same difficulty written later. A model that trained on paraphrases will do much better on old items than new ones. Also test perturbed versions (changed numbers, reordered options). A model that memorized the content breaks on small changes that do not affect the answer.</p>
+</div></details>
+<details class="qa"><summary>An eval pipeline shows a 6-point drop overnight, but the model did not change. Debug it.</summary><div>
+<p>Diff everything except the model. Check the judge model and its version, the prompt template and system prompt, the decoding settings, the dataset version and its hash, the harness commit, the tokenizer and library versions, and any API-side change. Then look at which items flipped. If they cluster (one category, one format, long answers), that points to the cause. Finally check the noise. Rerun yesterday's setup. A 6-point swing on 200 items with sampling can be partly chance, so compute a confidence interval before chasing it.</p>
+</div></details>
+<details class="qa"><summary>A base model you depend on is deprecated in 60 days. What has to be in place to swap it without regressing?</summary><div>
+<ul class="sum">
+<li>An eval suite that represents real traffic, with pass criteria, that runs automatically on any candidate model.</li>
+<li>Logged, anonymized production prompts to rebuild or refresh that suite.</li>
+<li>Prompts and parsers that are not tied to one model's quirks, with format checks.</li>
+<li>A shadow deployment or A/B test path to compare candidates on live traffic before switching.</li>
+<li>Per-segment metrics, because a swap that is better on average can be worse for one customer or task.</li>
+</ul>
+<p>If these exist, the swap is a week of running evals and fixing prompts. If not, the 60 days go into building them.</p>
+</div></details>
+<details class="qa"><summary>Build the eval harness for a new frontier model release.</summary><div>
+<p>It needs to run many evals reliably and reproducibly. Pin every setting, the model version, template, decoding and judge, and version the datasets. Run in parallel with retries and rate limits, and cache completions so reruns are cheap. Store every raw output, not only scores, so failures can be read. Report confidence intervals and per-category results, and compare against previous models on the same items. Include capability benchmarks, internal task evals, safety and dangerous-capability evals, and agentic evals in sandboxes. Contamination checks and a private held-out set are part of it.</p>
+</div></details>
+<details class="qa"><summary>Design an A/B test for an LLM feature. What does a p-value mean here?</summary><div>
+<p>Randomize users (not requests) into arms, so one user does not see both. Pick one primary metric beforehand, such as task success, thumbs up rate or retention, and compute the sample size for the smallest effect worth shipping. Run for full weeks to cover weekday patterns, and watch guardrail metrics like latency and complaints.</p>
+<p>The p-value is the probability of seeing a difference at least this large if the two arms were truly the same. It is not the probability that B is better. Checking the result every day and stopping when it dips below 0.05 inflates false positives, so fix the duration in advance or use a sequential test.</p>
+</div></details>
+
+<h2 id="stats">Statistics</h2>
+<details class="qa"><summary>A judge prefers A over B 52% to 48% on 500 prompts. Can you ship A?</summary><div>
+<p>Not on this evidence. The standard error of a proportion near 0.5 with 500 items is <span class="nw">\(\sqrt{0.25/500} \approx 0.022\),</span> about 2.2 points. The 95% interval is <span class="nw">\(52 \pm 4.4\),</span> which includes 50. It could be a tie. Before collecting more data, also swap the order of A and B for every prompt (judges favour one position), control for length, try a judge from a different model family, and check a human sample.</p>
+</div></details>
+<details class="qa"><summary>A scores 71% and B 69% on the same 1,000 questions. They disagree on 40, A is right on 25 of them and B on 15. Significant?</summary><div>
+<p>Use a paired test, because both models answered the same questions. Only the 40 disagreements carry information. McNemar's test:</p>
+\[ z = \frac{25 - 15}{\sqrt{25 + 15}} = \frac{10}{6.3} \approx 1.58 \]
+<p>That is below 1.96, so it is not significant at the 5% level. An unpaired test on 71% vs 69% would throw away the pairing and be even less sensitive.</p>
+</div></details>
+<details class="qa"><summary>Why does pass@k rise with k even for a weak model, and how do you estimate it without bias?</summary><div>
+<p>More attempts, more chances that one succeeds. If each attempt succeeds with probability 0.1, the chance that at least one of 10 succeeds is <span class="nw">\(1 - 0.9^{10} \approx 0.65\).</span></p>
+<p>Taking \(k\) samples once and checking is noisy. Instead draw \(n \ge k\) samples, count the \(c\) correct ones, and use the chance that a random subset of \(k\) contains at least one correct sample:</p>
+\[ \text{pass@}k = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} \]
+<p>Average this over problems. With <span class="nw">\(n = 10\),</span> \(c = 2\) and <span class="nw">\(k = 5\),</span> it is <span class="nw">\(1 - \binom{8}{5}/\binom{10}{5} = 1 - 56/252 \approx 0.78\).</span></p>
+</div></details>
+
+<h2 id="judges">Judges and agreement</h2>
+<details class="qa"><summary>Design an LLM-as-judge evaluation. What biases does it have, and how do you correct them?</summary><div>
+<p>Give the judge a rubric, a reference answer where one exists, and ask for reasoning before the verdict. Prefer pairwise comparison to absolute scores. Validate it against a few hundred human labels and report agreement before trusting it.</p>
+<div class="tw"><table class="tbl">
+<tr><th>Bias</th><th>Correction</th></tr>
+<tr><td>position, favours the first (or second) answer</td><td>run both orders, count a win only if it holds in both</td></tr>
+<tr><td>length and verbosity</td><td>length-controlled win rates, rubric items on concision</td></tr>
+<tr><td>self-preference, favours its own family's outputs</td><td>a judge from a different family, or several judges</td></tr>
+<tr><td>style over substance, confident or well-formatted wrong answers</td><td>reference answers, checks for correctness first</td></tr>
+<tr><td>cannot verify facts or run code</td><td>tools for the judge, or use checks instead of a judge</td></tr>
+</table></div>
+</div></details>
+<details class="qa"><summary>Contamination, LLM judges vs human eval, and inter-annotator agreement. What do you need to know?</summary><div>
+<ul class="sum">
+<li><strong>Contamination.</strong> Test items in the training data. Detect it with n-gram overlap against the training set, by prompting the model to complete an item verbatim, and by comparing scores on original vs perturbed items.</li>
+<li><strong>Judges vs humans.</strong> Judges are cheap, fast and consistent, but biased and unable to verify facts. Humans are the reference but slow, costly and noisy. Use judges for scale after validating them on human labels, and keep humans for final decisions and subtle cases.</li>
+<li><strong>Agreement.</strong> Report Cohen's or Fleiss' kappa, not raw agreement, because raw agreement counts matches that happen by chance.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>What is Cohen's kappa, and why not use raw agreement?</summary><div>
+<p>Kappa corrects agreement for chance:</p>
+\[ \kappa = \frac{p_o - p_e}{1 - p_e} \]
+<p>\(p_o\) is the observed agreement and \(p_e\) the agreement expected if both raters labelled at random with their own label rates. Say two raters label 100 items safe or unsafe, each says unsafe 10% of the time, and they agree on 90. By chance they would agree \(0.9^2 + 0.1^2 = 0.82\) of the time. So <span class="nw">\(\kappa = (0.90 - 0.82)/(1 - 0.82) \approx 0.44\),</span> only moderate, even though 90% sounds high. As a rough guide, below 0.4 is poor, 0.4 to 0.6 moderate, 0.6 to 0.8 substantial, and above 0.8 near perfect.</p>
+</div></details>
+<details class="qa"><summary>Raters agree on 90% of safety labels. Is the data good?</summary><div>
+<p>Not necessarily. If most items are clearly safe, two raters who say "safe" almost always agree by chance. As the kappa example shows, 90% raw agreement can be a kappa near 0.4 to 0.55. Compute kappa, and look at agreement on the items that matter, the unsafe and borderline ones, where the disagreements usually are.</p>
+</div></details>
+<details class="qa"><summary>A judge agrees with humans 80% of the time. Humans agree with each other 75%. Is the judge better than a human?</summary><div>
+<p>Not necessarily. Check what the 80% was measured against. Agreeing with a majority label from several humans is easier than agreeing with one human, because the majority is less noisy. Compare like with like, the judge against single humans or humans against the same majority. Shared biases can also inflate agreement. If the judge and the raters both prefer longer answers, they agree more without either being right.</p>
+</div></details>
+<details class="qa"><summary>The LLM judge prefers your fine-tuned model, but human raters do not. Why?</summary><div>
+<p>The judge and the humans value different things. Common causes are length and style bias (the fine-tune writes longer, more formatted answers), self-preference (the fine-tuning data came from the judge's model family, so the fine-tune now sounds like the judge), and facts the judge cannot check. Measure length-controlled win rates, use a rubric, switch to a judge from another family, and calibrate any judge against human labels before using it to decide.</p>
+</div></details>
+
+<h2 id="labels">Labels and data quality</h2>
+<details class="qa"><summary>Annotators judge subjective preferences with no ground truth. How do you measure and improve label quality?</summary><div>
+<ul class="sum">
+<li><strong>Measure.</strong> Overlap a share of items between raters and compute kappa. Seed gold items with known answers. Track each rater's agreement with consensus, time per item and label distribution.</li>
+<li><strong>Improve.</strong> Clear guidelines with worked examples of hard cases. Calibration rounds where raters label the same items and discuss. Feedback to individual raters. Routing hard items to experts.</li>
+<li><strong>Use the disagreement.</strong> On truly subjective items, keep soft labels (the share who preferred A) rather than forcing a majority vote.</li>
+</ul>
+<p><strong>Follow-up. Kappa is 0.45 on a task the customer insists is objective. Diagnose.</strong> There are three causes, and each has a different fix. Either the guidelines are unclear, so raters interpret them differently (look for disagreements that cluster on certain item types, then fix the guidelines). Or the task is more subjective than the customer thinks (experts disagree too). Or some raters are bad (a few raters account for most disagreements). Have two experts label 50 items. If they agree, it is guidelines or raters. If they do not, it is the task.</p>
+</div></details>
+<details class="qa"><summary>Some annotators paste tasks into ChatGPT. How do you detect and handle it?</summary><div>
+<p>Signals include response times too short for the length of the answer, copy and paste events, style that suddenly shifts to typical model phrasing, near-duplicate answers across raters, and failing gold items designed so that a model gets them wrong. No single signal is proof, so combine them and route flagged raters to a human audit. Do not punish automatically. Quarantine the labels from flagged raters until the audit ends, and make the policy and the consequences clear from the start.</p>
+</div></details>
+<details class="qa"><summary>Design a pipeline that produces 100k preference comparisons a week with quality guarantees.</summary><div>
+<ol>
+<li><strong>Versioned guidelines</strong> with examples, and a qualification test for new raters.</li>
+<li><strong>Gold items</strong> mixed into every batch, about 5%, to score raters continuously.</li>
+<li><strong>Overlap.</strong> Label 10 to 20% of items by two or three raters to track agreement.</li>
+<li><strong>Model-assisted flagging.</strong> A model marks likely errors, such as very fast answers or disagreement with a strong judge, for review.</li>
+<li><strong>Expert review</strong> of flagged and low-agreement items.</li>
+<li><strong>Per-batch quality reports</strong> with agreement, gold accuracy and label balance, and a threshold below which a batch is not delivered.</li>
+</ol>
+<p>At 100k a week that is about 20k items a day. Throughput comes from many trained raters, quality from the gold items, overlap and review.</p>
+</div></details>
+<details class="qa"><summary>How do you handle inconsistent preference labels?</summary><div>
+<p>First find out why they are inconsistent, unclear guidelines, a truly subjective task, or bad raters. Then collect more raters per pair on a sample and drop or down-weight pairs with low agreement. In training, use a noise-robust loss such as cDPO, which assumes a fraction of labels are flipped, or use soft labels. Pairs where the two responses are nearly equal add noise and little signal, so filtering them often helps.</p>
+</div></details>
+<details class="qa"><summary>A benchmark jumps 10 points after new pretraining data. Separately, a model scores 90% on the 5% of items found in its pretraining data and 60% on the rest. What do you conclude?</summary><div>
+<p>Suspect contamination in both cases. For the jump, check n-gram overlap between the new data and the benchmark, test paraphrased and perturbed items, and compare with a private held-out set of similar difficulty. For the split, the honest score is about 60%, the clean items. But the contaminated items may also be easier, for example older and more widely discussed, so compare against clean items of matched difficulty before concluding that all 30 points are memorization.</p>
+</div></details>
+
+<h2 id="behaviour">Hallucination, bias and robustness</h2>
+<details class="qa"><summary>Why do LLMs hallucinate? How do you mitigate it?</summary><div>
+<p>Pretraining rewards fluent, plausible continuations, not truth. The model has no built-in sense of what it does not know, facts seen once or twice are stored weakly, and evaluation that rewards a confident guess over "I don't know" makes it worse. Fine-tuning on facts the model did not already know can also teach it to make things up.</p>
+<ul class="sum">
+<li><strong>Data.</strong> Cleaner, deduplicated data, and fine-tuning data that includes "I don't know" where it fits.</li>
+<li><strong>Training.</strong> Preference or RL rewards that penalize confident errors more than abstaining.</li>
+<li><strong>Decoding.</strong> Lower temperature for factual tasks, and checking consistency across several samples.</li>
+<li><strong>System.</strong> Retrieval with citations, tools for lookups and calculations, and verification steps.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>How do you detect hallucinations in a production RAG system?</summary><div>
+<p>Evaluate retrieval and generation separately, because they fail differently.</p>
+<ul class="sum">
+<li><strong>Retrieval.</strong> Did the right documents come back? Recall at k against labelled queries.</li>
+<li><strong>Generation.</strong> Given the retrieved text, is every claim in the answer supported by it (faithfulness)? And does it answer the question? A claim-by-claim check by an NLI model or a judge works at scale.</li>
+</ul>
+<p>An unsupported claim with good retrieval is a generation failure. A wrong answer faithful to bad documents is a retrieval failure. In production, log the retrieved passages with each answer, sample and check them regularly, and watch for answers with no supporting passage or low retrieval scores.</p>
+</div></details>
+<details class="qa"><summary>How do you detect and mitigate social bias in an LLM?</summary><div>
+<p>Detect it with counterfactual tests. Take the same prompt and swap only a demographic attribute (name, gender, religion), then compare the outputs, refusal rates, sentiment or the decision, for example a loan or hiring recommendation. Use benchmarks such as BBQ for question answering, and test in the actual use case, since bias shows up differently in each task. Measure on enough samples to separate real gaps from noise.</p>
+<p>Mitigate it with balanced and counterfactually augmented fine-tuning data, preference data that penalizes biased outputs, instructions in the system prompt, and checks on outputs in high-stakes uses. Re-measure after every change, since fixes can cause over-correction or refusals. My ICAIF 2025 paper is an example of this for financial decisions.</p>
+</div></details>
+<details class="qa"><summary>After preference tuning, offline win rate is up 8 points but production complaints got worse. Why?</summary><div>
+<p>The offline eval and production measure different things. Common causes are offline prompts that do not look like real traffic, a judge or raters that favour length and style, reward hacking that the offline set did not catch (for example sycophancy), and regressions on segments the offline set lacked. Check win rate by segment, response length before and after, and rerun the offline comparison on a sample of real prompts. Read the complaints, they usually name the failure.</p>
+</div></details>
+<details class="qa"><summary>Build and evaluate a universal adversarial suffix against a small open model. How would you approach it?</summary><div>
+<p>This is the GCG setup (Zou et al., 2023), studied as a way to measure robustness. The idea is to optimize a short string of tokens, appended to many different requests, so that the model starts its answer with a target affirmative phrase instead of a refusal. The search is over discrete tokens, using gradients with respect to the one-hot token inputs to propose swaps, then keeping the swap that lowers the loss most across a batch of prompts.</p>
+<p>The evaluation matters more than the attack. Measure attack success rate on held-out prompts not used in the optimization, judge success by whether the output actually complies (not just the first words), test transfer to other models, and compare with simple baselines. Defences to test against include perplexity filters, since these suffixes look like gibberish.</p>
+</div></details>
+
+<h2 id="wrong">Easy to get wrong</h2>
+<ul class="sum">
+<li>Report kappa, not raw agreement. High raw agreement can come from chance.</li>
+<li>Use paired tests when two models answered the same items.</li>
+<li>A p-value is not the probability that the new model is better.</li>
+<li>Judge agreement with a majority label is not comparable to agreement between two single humans.</li>
+<li>Evaluate retrieval and generation separately in RAG.</li>
+<li>Checking an A/B test every day and stopping at the first p below 0.05 inflates false positives.</li>
+</ul>
+<nav class="notenav"><a href="rl.html">← Preference tuning and RL</a><a href="agents.html">Agents →</a></nav>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

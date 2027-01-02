@@ -159,6 +159,22 @@ blockquote.aside{margin:1.2em 0}
 </table></div>
 </div></details>
 
+<details class="qa"><summary>What does temperature do mathematically? Why is temperature 0 not deterministic on a real serving stack?</summary><div>
+<p>Temperature divides the logits before the softmax, <span class="nw">\(p_i \propto e^{z_i/\tau}\).</span> The ratio of two tokens' probabilities becomes <span class="nw">\(e^{(z_i - z_j)/\tau}\),</span> so \(\tau &lt; 1\) sharpens the distribution and \(\tau &gt; 1\) flattens it. The ranking never changes. \(\tau \to 0\) is greedy.</p>
+<p>Greedy is deterministic in maths but not in practice. Floating-point addition is not associative, and GPU kernels sum in an order that depends on the batch size and how requests are grouped. So the same prompt can get slightly different logits from run to run, and when two tokens are nearly tied, the top token flips. One flip changes everything after it. Mixture-of-experts routing adds more of this, since a tiny change can send a token to a different expert.</p>
+</div></details>
+<details class="qa"><summary>Temperature then top-p, or top-p then temperature. Same result?</summary><div>
+<p>Not in general. Temperature reshapes the distribution, and top-p keeps the smallest set of tokens with mass at least <span class="nw">\(p\),</span> so the kept set depends on the shape. With a low temperature the distribution is sharper, so fewer tokens reach <span class="nw">\(p\).</span> Applying top-p first fixes the set, then temperature only reshapes within it. Libraries such as Hugging Face and vLLM apply temperature first.</p>
+</div></details>
+<details class="qa"><summary>What are logits and log probabilities useful for in production?</summary><div>
+<ul class="sum">
+<li><strong>Confidence.</strong> A low probability on the chosen answer flags uncertain outputs for review or abstention.</li>
+<li><strong>Classification with an LLM.</strong> Compare the probabilities of the label tokens ("yes" vs "no") instead of parsing text, which gives a calibrated score and a threshold you can tune.</li>
+<li><strong>Scoring and ranking.</strong> The log-likelihood of candidate answers, for reranking or multiple-choice evals.</li>
+<li><strong>Constrained decoding.</strong> Masking logits to force valid JSON or a fixed set of options.</li>
+<li><strong>Monitoring.</strong> Shifts in average log probability can flag drift in the inputs.</li>
+</ul>
+</div></details>
 <h2 id="beam">Beam search</h2>
 <details class="qa"><summary>What exactly is the beam width, and how are the top B chosen?</summary><div>
 <p>\(B\) is the number of partial sequences carried forward. Each step extends every one of the \(B\) sequences by every token (\(B \times V\) candidates), scores each by the whole sequence's summed log probability, and keeps the best \(B\) overall. The survivors can all come from one parent. \(B = 1\) is greedy.</p>
@@ -179,6 +195,9 @@ blockquote.aside{margin:1.2em 0}
 <p>Where there is roughly one best output. Machine translation (width 4 or 5), speech recognition (Whisper's CLI defaults to 5), seq2seq summarization, and constrained decoding over a tree of valid outputs (entity linking, generative retrieval). The modern twist is step-level beam search for reasoning, where partial solutions are scored by a process reward model. Not used for chat, creative writing or RL rollouts.</p>
 </div></details>
 
+<details class="qa"><summary>Why does a wide beam often give worse chat responses?</summary><div>
+<p>Beam search maximizes the probability of the whole sequence, and the most probable text is not the best text. High-probability continuations are generic, short and repetitive. "I don't know." is very likely. A wider beam searches harder for exactly that, so it finds blander, shorter or looping responses. People's writing is not the most likely string. It has some surprise in it, which sampling keeps. Beam search still works for tasks with one right answer, such as translation or speech recognition.</p>
+</div></details>
 <h2 id="code">Sampler code</h2>
 <details class="qa"><summary>Write a sampler with temperature, top-k and top-p.</summary><div>
 <pre><code>import torch
@@ -234,6 +253,13 @@ def sample(logits, temperature=1.0, top_k=0, top_p=1.0):
 </table></div>
 </div></details>
 
+<details class="qa"><summary>When does speculative decoding help, and when does it hurt?</summary><div>
+<p>It helps when decoding is memory bound, at small batch sizes, because checking several tokens costs about the same as generating one. It helps most on predictable text, such as code, structured output and edits that copy from the prompt, where the draft is often right.</p>
+<p>It helps less or hurts at large batch sizes, where the GPU is already busy and extra tokens cost real compute, on hard or creative text where the draft is often rejected, and when the draft model is too slow or uses memory needed for the KV cache.</p>
+</div></details>
+<details class="qa"><summary>Speculative decoding where the draft is the target model itself. What is the acceptance rate and the speedup?</summary><div>
+<p>The acceptance rate is 100%, since the draft's distribution equals the target's. But there is no speedup, in fact a slowdown. Generating each draft token costs a full pass of the big model, the same as normal decoding, and then the verification pass is extra. Speculation only pays when the draft is much cheaper than the target and still often right.</p>
+</div></details>
 <h2 id="short">Short answers</h2>
 <details class="qa"><summary>Show the one-paragraph answers</summary><div>
 <ul class="sum">
@@ -243,7 +269,7 @@ def sample(logits, temperature=1.0, top_k=0, top_p=1.0):
 </div></details>
 
 <p>Related. The post <a href="../writing/decoding.html">Decoding and sampling</a>, the <a href="compute-and-memory.html">compute and memory note</a>.</p>
-<nav class="notenav"><a href="long-context.html">← Long context</a><a href="compute-and-memory.html">Compute and memory →</a></nav>
+<nav class="notenav"><a href="long-context.html">← Long context</a><a href="scaling-laws.html">Scaling laws →</a></nav>
 
 </article>
 </main>

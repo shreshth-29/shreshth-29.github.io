@@ -90,6 +90,7 @@ details.more>summary{display:block!important;position:relative;padding-left:22px
 details.more>summary::before{position:absolute;left:2px}
 h4{font-size:17px;margin:1.4em 0 .4em}
 </style>
+<style>article pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}</style>
 <main>
 <article>
 <h1>Long context</h1>
@@ -129,7 +130,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <tr><td>Compute</td><td>The scores are <span class="nw">\(T \times T\).</span> Going from 4k to 32k is 8 times the tokens and 64 times the attention FLOPs.</td></tr>
 <tr><td>Memory</td><td>The KV cache grows linearly. About 0.5 MB per token for Llama 2 7B, so 32k tokens is 16 GB for one sequence.</td></tr>
 </table></div>
-<p>Compute and memory are engineering walls, covered in the <a href="../notes/compute-and-memory.html">compute and memory note</a>. This post is mostly about the first limit, which is what breaks a model suddenly, and about what remains once it is fixed.</p>
+<p>Compute and memory are engineering walls, covered in the <a href="compute-and-memory.html">compute and memory post</a>. This post is mostly about the first limit, which is what breaks a model suddenly, and about what remains once it is fixed.</p>
 
 <h2 id="local">Most context is local, some is not</h2>
 <p>Most of the time a model does not need to look far back. Most attention weight lands on nearby tokens (plus a sink token), "The cat sat on the ___" needs only the last few words, and perplexity improves a lot from 100 to 1,000 tokens of context and much less after that. That is why local attention works, as the <a href="#sparse">sparse attention section</a> shows.</p>
@@ -823,7 +824,7 @@ h4{font-size:17px;margin:1.4em 0 .4em}
 <ul class="sum">
 <li>The <a href="../notes/long-context.html">long context note</a>. Common questions, QK-norm, and the chat-history view of context.</li>
 <li>The <a href="../notes/compute-and-memory.html">compute and memory note</a>. The cost of attention, the KV cache and FlashAttention.</li>
-<li>The previous post is <a href="position-encoding.html">Position encoding</a>, and the next is <a href="decoding.html">Decoding and sampling</a>.</li>
+<li>The previous post is <a href="compute-and-memory.html">Compute and memory</a>, and the next is <a href="decoding.html">Decoding and sampling</a>.</li>
 <li><a href="https://arxiv.org/abs/2306.15595">Chen et al., "Extending Context Window of Large Language Models via Positional Interpolation," 2023.</a></li>
 <li><a href="https://arxiv.org/abs/2309.00071">Peng et al., "YaRN: Efficient Context Window Extension of Large Language Models," 2023.</a></li>
 <li><a href="https://arxiv.org/abs/2307.03172">Liu et al., "Lost in the Middle: How Language Models Use Long Contexts," 2023.</a></li>

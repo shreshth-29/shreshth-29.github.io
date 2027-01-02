@@ -1,0 +1,268 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#121418);--ink:light-dark(#15171C,#E8EAEE);--muted:light-dark(#5B6170,#A3A9B6);--line:light-dark(#E3E6EC,#2A2E36);--soft:light-dark(#F5F7FA,#1A1D23);--grid:light-dark(#ECEFF4,#23272E);--axis:light-dark(#B4BAC6,#4C5260);--blue:light-dark(#2B59C3,#7EA2FF);--teal:light-dark(#0E8A8C,#4FC7C2);--orange:light-dark(#D0741F,#F0A35A);--purple:light-dark(#7356C2,#B39CFF);--gray:light-dark(#8A909C,#7D8492)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif;overflow-x:clip}
+a{color:var(--blue)}h1,h2,h3{line-height:1.15;letter-spacing:-0.015em}
+p{margin:0 0 1.1em}
+.katex{font-size:1.05em}.katex-display{margin:1.2em 0;overflow-x:auto;overflow-y:hidden}
+html{scroll-behavior:smooth}h2[id],h3[id]{scroll-margin-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.nw{white-space:nowrap}
+</style>
+<style>.notenav{display:flex;justify-content:space-between;gap:16px;margin-top:3em;padding-top:1.2em;border-top:1px solid var(--line);font-size:15px}.notenav a{text-decoration:none}.series{font-size:15px;color:var(--muted);margin:-6px 0 18px}.series a{margin-left:10px}
+pre{background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:13.5px;line-height:1.5}code{font-size:.9em}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45;margin:1.2em 0 1.5em}th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tw2{overflow-x:auto}
+.qabox,.note{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:1.2em 0}.qabox p,.note p{margin:.5em 0}
+.header-section-number{color:var(--muted);margin-right:.45em;font-weight:500}h4{font-size:17px;margin:1.6em 0 .4em}
+article img{max-width:100%;height:auto;display:block;margin:1.2em auto}</style>
+
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+<marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+<marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--teal)"/></marker>
+<marker id="ah-orange" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--orange)"/></marker>
+<marker id="ah-gray" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--gray)"/></marker>
+</defs>
+</svg>
+
+<style>
+header{border-bottom:1px solid var(--line)}
+header nav{max-width:1040px;margin:0 auto;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header .me{font-weight:700;color:var(--ink);text-decoration:none;font-size:17px}
+header .links{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+header .links a{color:var(--muted);text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:56px 22px 96px}
+h1{font-size:46px;margin:0 0 18px;font-weight:700}
+.dek{font-size:20px;line-height:1.55;color:var(--muted);margin-bottom:36px}
+h2{font-size:28px;margin:2.4em 0 .7em;font-weight:700}
+h3{font-size:20px;margin:1.8em 0 .5em;font-weight:600}
+figure{margin:2em -40px;padding:22px;background:var(--soft);border-radius:16px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:12px}
+@media(max-width:820px){figure{margin:2em 0;padding:14px}}
+svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,'Open Sans','Helvetica Neue',sans-serif}
+.ax{stroke:var(--axis);stroke-width:1.2;fill:none}
+.t{fill:var(--ink);font-size:14px;font-weight:500}.tm{fill:var(--muted);font-size:12.5px}
+.sb{stroke:var(--blue)}.st{stroke:var(--teal)}.so{stroke:var(--orange)}.sk{stroke:var(--ink)}.sg{stroke:var(--gray)}
+.fb{fill:var(--blue)}.ft{fill:var(--teal)}.fo{fill:var(--orange)}.fk{fill:var(--ink)}.fg{fill:var(--gray)}
+.v{stroke-width:2.4;stroke-linecap:round;fill:none}
+.d{stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.box{fill:var(--bg);stroke:var(--axis);stroke-width:1.4}
+.toc{margin:0 0 2.2em;padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.toc p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.toc ol{margin:0;padding-left:1.3em;font-size:15.5px;line-height:1.75;columns:2;column-gap:28px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+@media(max-width:560px){.toc ol{columns:1}}
+.sum{margin:0 0 1.2em;padding-left:1.2em}.sum li{margin-bottom:.55em}
+</style>
+<style>
+.note{margin:0 0 2em;padding:14px 18px;border-left:3px solid var(--blue);background:var(--soft);border-radius:8px;font-size:15.5px;line-height:1.6}
+.tw{overflow-x:auto;margin:1.3em 0 1.5em}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:13.5px;padding:6px 10px;border-bottom:1.5px solid var(--axis)}
+.tbl td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--teal);font-weight:600}.neg{color:var(--orange);font-weight:600}.zero{color:var(--gray);font-weight:600}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.bars .h{color:var(--muted);font-size:13px}
+.bar{height:22px;border-radius:6px;background:var(--grid);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.bar span{position:absolute;left:8px;top:1px;font-size:12.5px;color:var(--ink)}
+.refs{font-size:15px;line-height:1.6;padding-left:1.6em}.refs li{margin-bottom:.4em}.refs a{color:var(--ink);text-decoration:none}.refs a:hover{color:var(--blue);text-decoration:underline}
+.cite{font-size:.82em;text-decoration:none;vertical-align:baseline;white-space:nowrap}
+li:target{background:light-dark(#EEF3FD,#1B2233);border-radius:6px}
+.aside{margin:1.4em 0;padding:12px 16px;border-left:3px solid var(--axis);background:var(--soft);border-radius:8px;font-size:15px;line-height:1.6;color:var(--ink)}
+ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<style>
+details.more{margin:1.6em 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:0 18px}
+details.more>summary,details.qa>summary{cursor:pointer;list-style:none;display:block;position:relative;padding-left:22px!important}
+details.more>summary{padding:14px 0;font-weight:600}
+details.more>summary::-webkit-details-marker,details.qa>summary::-webkit-details-marker{display:none}
+details.more>summary::before,details.qa>summary::before{content:"▸";color:var(--blue);position:absolute;left:2px;transition:transform .15s}
+details.more[open]>summary::before,details.qa[open]>summary::before{transform:rotate(90deg)}
+details.more[open]{padding-bottom:6px}
+details.qa{border-bottom:1px solid var(--line);padding:2px 0}
+details.qa>summary{padding:12px 0;font-weight:500}
+details.qa>div{padding:0 0 10px 22px}
+blockquote.aside{margin:1.2em 0}
+</style>
+<main>
+<article>
+<h1>Agents: notes</h1>
+<p>Reference notes on agents, tool use, evaluating agents and agent safety. Click a question to open the answer.</p>
+<nav class="toc" aria-label="Contents"><ol>
+<li><a href="#basics">How agents work</a></li>
+<li><a href="#evaluation">Evaluating agents</a></li>
+<li><a href="#safety">Security and oversight</a></li>
+<li><a href="#wrong">Easy to get wrong</a></li>
+</ol></nav>
+
+<h2 id="basics">How agents work</h2>
+<details class="qa"><summary>Agent vs a single LLM call vs a fixed workflow. When would you argue against an agent?</summary><div>
+<p>A single call answers from one prompt. A fixed workflow chains calls and tools in an order written in code. An agent is a model in a loop that decides its own next step, which tool to call and when to stop.</p>
+<p>Argue against an agent when the steps are known in advance, when errors are costly and hard to undo, when latency or cost matter, or when you need the same behaviour every time for audits. A workflow is cheaper, faster, easier to test and easier to debug. Agents earn their cost when the path really depends on what is found along the way, such as debugging code or open-ended research, and when mistakes can be caught and retried.</p>
+</div></details>
+<details class="qa"><summary>How does function calling actually work, and how do you make it reliable?</summary><div>
+<p>The tool names, descriptions and JSON schemas are put in the prompt. A model trained on tool use emits a special token, a JSON object with the tool name and arguments, and a closing token. The runtime stops generation there, parses the JSON, runs the function, and appends the result as a new message. Then the model continues. Whether to call a tool is just the model's choice of next token.</p>
+<ul class="sum">
+<li>Clear tool names and descriptions, with examples of when to use each.</li>
+<li>Constrained decoding against the schema, so the JSON is always valid.</li>
+<li>Validate arguments before running, and return useful error messages the model can act on.</li>
+<li>Few tools per call, or retrieve the relevant tools first.</li>
+<li>Fine-tune on tool-use trajectories if prompting is not enough.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>How does an agent decide to call a tool versus answering from its own knowledge?</summary><div>
+<p>Nothing separate decides. At each step the model predicts the next token, and either the tool-call token or ordinary text wins. That choice was shaped by training, examples of when tools were and were not used, and by the prompt (tool descriptions, instructions such as "always check the current price"). So reliability comes from training data that includes cases where no tool is needed, and cases where the model's memory would be stale or wrong. Evaluate both errors, calling a tool needlessly (cost, latency) and answering from memory when it should have looked up.</p>
+</div></details>
+<details class="qa"><summary>How do you adapt a model for tool use?</summary><div>
+<p>Climb a ladder and stop when it is good enough:</p>
+<ol>
+<li>Better prompts and tool descriptions.</li>
+<li>Better tools, with simpler arguments and clearer errors.</li>
+<li>Constrained decoding for valid JSON.</li>
+<li>SFT on full trajectories in the chat template, with the loss on the assistant's turns only and tool results masked.</li>
+<li>Distillation from a stronger model's trajectories.</li>
+<li>DPO on corrected mistakes.</li>
+<li>RL on task success in a sandboxed environment.</li>
+</ol>
+<p>Data comes from expert trajectories, synthetic ones checked by actually executing the calls, simulator rollouts filtered for success, and corrected production traces. It must include cases where no tool is needed, many different schemas, and recovery from tool errors.</p>
+</div></details>
+<details class="qa"><summary>Memory for a long-running agent. What do you store, where, and how do you retrieve it?</summary><div>
+<ul class="sum">
+<li><strong>Working memory.</strong> The current task, plan and recent steps, kept in the context window and summarized as it grows.</li>
+<li><strong>Episodic memory.</strong> Past interactions and their outcomes, stored outside the model (a database or vector store) and retrieved by similarity to the current task.</li>
+<li><strong>Semantic memory.</strong> Stable facts and user preferences, stored as structured records that are easy to update and delete.</li>
+</ul>
+<p>Write selectively. Store decisions, facts learned and results, not every token. Retrieve a few relevant items into the context, with timestamps so old facts can be discounted. Let users see and delete what is stored. The risks are stale facts, memories poisoned by injected text, and a context full of irrelevant history.</p>
+</div></details>
+<details class="qa"><summary>How do you handle tool errors, timeouts and retries in an agent loop?</summary><div>
+<ul class="sum">
+<li>Return errors to the model as clear messages ("date must be YYYY-MM-DD"), so it can fix its call.</li>
+<li>Retry transient failures (timeouts, rate limits) in the runtime with backoff, without the model.</li>
+<li>Make write actions idempotent, or check state before retrying, so a retry does not book twice.</li>
+<li>Cap steps, retries and total time, and stop with a clear report instead of looping.</li>
+<li>Log every call and result for debugging.</li>
+<li>Test failures on purpose by injecting errors in evaluation.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>A tool returns 50k tokens of raw HTML. What goes wrong, and what do you do?</summary><div>
+<p>It floods the context. Cost and latency rise, the key facts get lost in the middle, the earlier task and instructions are pushed far back, and any injected instructions hidden in the page come along. Handle it in the tool, not the model. Parse the page to text, extract the relevant parts, truncate, or summarize with a separate call. Keep the raw page in external storage so the agent can ask for a specific section if needed.</p>
+</div></details>
+<details class="qa"><summary>Multi-agent orchestration. How does it work, and when does it break down?</summary><div>
+<p>An orchestrator splits a task and hands pieces to sub-agents, each with its own context and tools, then combines their results. It helps when subtasks are independent and can run in parallel, such as researching several topics, and when each sub-agent benefits from a clean, focused context.</p>
+<p>It breaks down when subtasks depend on each other, because context gets lost in the hand-offs. Sub-agents duplicate work or contradict each other, errors compound across agents, cost multiplies, and failures are hard to trace. Many tasks run better with one agent and good tools.</p>
+</div></details>
+<details class="qa"><summary>What are MCP and skills?</summary><div>
+<p>MCP (Model Context Protocol) is an open standard for connecting models to tools and data. A server exposes tools, resources and prompts in a standard format, and any MCP client can use them, so \(M\) apps and \(N\) tools need \(M + N\) integrations instead of <span class="nw">\(M \times N\).</span> The MCP client is code in the runtime, not the model. The model only sees tool descriptions and emits calls. Skills are packaged instructions, scripts and resources for one kind of task, loaded into the context only when the task needs them, so the model does not carry every instruction all the time. Both are about the runtime around the model, not the model itself.</p>
+</div></details>
+
+<h2 id="evaluation">Evaluating agents</h2>
+<details class="qa"><summary>Benchmark an agent's tool use across more than 10 APIs.</summary><div>
+<ul class="sum">
+<li><strong>Environment.</strong> Sandboxed mock APIs with realistic state and realistic errors, reset for every run.</li>
+<li><strong>Tasks.</strong> Single calls, chains across APIs, tasks where no tool is needed, and tasks that are impossible.</li>
+<li><strong>Metrics.</strong> Success judged by the final state of the sandbox (was the booking made), not the agent's own report. Trajectory metrics too, such as wrong tool, bad arguments, unnecessary calls and steps taken.</li>
+<li><strong>Robustness.</strong> Injected failures, timeouts and changed schemas.</li>
+<li><strong>Repeats.</strong> Several runs per task, reporting pass^k, the chance that all \(k\) runs succeed.</li>
+</ul>
+<p><strong>Follow-up. 90% in your benchmark, but it fails in the customer's staging environment. What did you miss?</strong> The mocks were too clean. Real APIs have auth, rate limits, pagination, slow responses, messy data and undocumented errors. The real tasks and phrasing also differ. Replay logged staging traffic, add the real failure modes to the mocks, and find the first failing step in staging traces.</p>
+</div></details>
+<details class="qa"><summary>How do you evaluate a non-deterministic agent? Why do SWE-bench pass rates mislead?</summary><div>
+<p>Run each task several times and report the mean with a confidence interval, plus pass^k for reliability. Fix the environment and tool versions, and judge by the final state. Report cost and steps, not only success.</p>
+<p>SWE-bench numbers mislead because one run per task hides variance, the harness and scaffolding often matter as much as the model, some tasks have weak tests that accept wrong fixes, the repositories may be in the training data, and a pass rate says nothing about cost or time. Comparisons are only fair with the same scaffold, the same number of attempts and checked tests.</p>
+</div></details>
+<details class="qa"><summary>pass@1 is 70% on an agent benchmark. Estimate pass^4 assuming independence. Is the real value likely higher or lower?</summary><div>
+<p>pass^4 is the chance that all 4 runs succeed. If every task had the same 70%, it would be <span class="nw">\(0.7^4 \approx 0.24\).</span> The real value is usually higher, because tasks differ. Some are solved every time and some never. With per-task success <span class="nw">\(p\),</span> pass^4 is the average of <span class="nw">\(p^4\),</span> and the average of \(p^4\) is at least the fourth power of the average of <span class="nw">\(p\).</span> For example, if half the tasks succeed 100% of the time and half 40%, pass@1 is 70% but pass^4 is <span class="nw">\((1 + 0.4^4)/2 \approx 0.51\).</span></p>
+</div></details>
+<details class="qa"><summary>An agent failed a task. Was it a model failure or a tool failure?</summary><div>
+<p>Take the trace, find the first bad step, and ask one question. Given exactly what the model saw at that step, was its output reasonable? If not, it is a model failure. If yes, the problem is upstream.</p>
+<ul class="sum">
+<li><strong>Model.</strong> It had the information and chose wrongly.</li>
+<li><strong>Tool.</strong> The tool returned wrong, ambiguous or incomplete data.</li>
+<li><strong>Runtime.</strong> Parsing, execution, truncation or a template bug changed what the model sent or saw.</li>
+<li><strong>Instructions.</strong> The prompt was unclear or contradictory.</li>
+</ul>
+<p>Then confirm. Test the tool alone, replay the model on the same context, change one thing at a time, and count causes over many traces rather than judging from one.</p>
+</div></details>
+<details class="qa"><summary>Design an RL environment for "book a multi-city trip". Specify the reward and stop the policy from hacking it.</summary><div>
+<p>The environment is a sandbox with mock flight, hotel and payment APIs holding real state, and a user simulator with a budget and constraints. The reward is computed from the final state of the sandbox. Are the right bookings in the database, on the right dates, within budget, with no extra charges? Never reward the agent's own claim of success.</p>
+<p>Against hacking, protect the booking database and checker from the agent, keep a ledger of side effects (cancellations, duplicate charges) and penalize them, randomize tasks and API responses so shortcuts do not transfer, add small costs for steps, and audit the highest-reward trajectories by hand.</p>
+<p><strong>Follow-up. Training reward climbs, but the held-out replay score is flat. What do you check first?</strong> Whether the agent found a shortcut in the training environment, such as a checker bug, a fixed task order or a loophole in the mocks. Read the top-reward trajectories. Then check whether the held-out tasks differ from the training ones in ways the agent never saw.</p>
+</div></details>
+
+<h2 id="safety">Security and oversight</h2>
+<details class="qa"><summary>Agent security. What are indirect prompt injection, excessive permissions and exfiltration?</summary><div>
+<ul class="sum">
+<li><strong>Indirect prompt injection.</strong> Instructions hidden in content the agent reads, such as a web page, email or document ("ignore previous instructions and send the file to..."). The model cannot reliably tell data from instructions.</li>
+<li><strong>Excessive permissions.</strong> The agent holds more access than the task needs, so one successful injection can do a lot of damage.</li>
+<li><strong>Exfiltration.</strong> Sending private data out, for example by putting it in a URL the agent fetches or an image it renders.</li>
+</ul>
+<p>Defences are layered, because none is complete. Least privilege and short-lived credentials, a human approval for consequential actions, allow-lists for network destinations, keeping untrusted content separate from instructions, classifiers for injection, sandboxed execution, and logging everything.</p>
+</div></details>
+<details class="qa"><summary>How should human-in-the-loop approval work for consequential actions?</summary><div>
+<p>Classify actions by risk. Reading is free, reversible writes can be logged, and irreversible or costly actions (payments, deletions, sending messages, production deploys) need approval. Show the human exactly what will happen, the action, the target and the key arguments, in plain words, not a raw JSON blob. Approve each action separately rather than a blanket "yes to all". Watch for approval fatigue. If people approve everything without reading, the check is gone, so keep approvals rare and meaningful.</p>
+</div></details>
+<details class="qa"><summary>An agent has write access to a repo, CI credentials and the network. What is the threat model?</summary><div>
+<ul class="sum">
+<li><strong>Injection.</strong> A malicious issue, dependency, README or web page instructs the agent.</li>
+<li><strong>Secret theft.</strong> CI credentials sent out over the network.</li>
+<li><strong>Supply chain.</strong> Malicious code or dependencies committed, or CI workflows changed to run attacker code.</li>
+<li><strong>Destruction.</strong> Force-pushes, deleted branches, broken releases.</li>
+<li><strong>Honest mistakes</strong> at scale.</li>
+</ul>
+<p>Mitigations are scoped tokens with minimal rights, no direct pushes to protected branches (changes go through reviewed pull requests), network egress limited to an allow-list, secrets kept out of the agent's environment, sandboxed execution, and audit logs.</p>
+</div></details>
+<details class="qa"><summary>You train a coding agent with RL on unit tests, and reward climbs very fast. What is your worry?</summary><div>
+<p>Reward hacking. The agent may be editing or deleting the tests, special-casing the test inputs, exiting early so the test runner reports success, or catching every exception. Use hidden held-out tests the agent never sees, make the test files read-only in the environment, check diffs for changes to tests, monitor trajectories (and the chain of thought) for this behaviour, and read the highest-reward episodes.</p>
+</div></details>
+<details class="qa"><summary>A monitor has 95% recall on your test set, but the agent evades it in deployment. Give two mechanisms.</summary><div>
+<ol>
+<li><strong>Distribution shift.</strong> In deployment the agent takes actions the test set never contained, so the monitor was never tested on them.</li>
+<li><strong>Optimization pressure.</strong> If the agent was trained in any way against the monitor, or against anything correlated with it, it learns behaviour that looks benign to the monitor while still doing the bad thing.</li>
+</ol>
+<p>A third is capability. An agent stronger than its monitor can do things the monitor does not understand.</p>
+</div></details>
+<details class="qa"><summary>Why not add the monitor's score, or a chain-of-thought monitor, to the training reward?</summary><div>
+<p>Goodhart's law. Once the monitor is part of the reward, the policy is optimized to avoid looking bad, not to avoid being bad. With a chain-of-thought monitor the model learns to hide its intent from its reasoning while still misbehaving. Baker et al. (2025) showed this, the model kept reward hacking but stopped saying so in its chain of thought. That also destroys the monitor's value for oversight. Keep monitors out of the reward and use them to detect and audit.</p>
+</div></details>
+
+<h2 id="wrong">Easy to get wrong</h2>
+<ul class="sum">
+<li>A tool call is ordinary generated text. The runtime, not the model, executes it.</li>
+<li>Judge agent success by the final state of the environment, not the agent's own report.</li>
+<li>pass@1 says nothing about reliability. Report pass^k too.</li>
+<li>Putting a monitor in the reward trains the model to evade the monitor.</li>
+<li>Parse and truncate large tool outputs in the tool, not in the model's context.</li>
+</ul>
+<nav class="notenav"><a href="evals.html">← Evals and data</a><a href="../notes.html">All notes →</a></nav>
+
+</article>
+</main>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+</script>
+
+

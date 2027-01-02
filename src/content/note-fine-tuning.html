@@ -110,13 +110,13 @@ blockquote.aside{margin:1.2em 0}
 <h1>Fine-tuning: notes</h1>
 <p>Reference notes for fine-tuning. The ideas are built up in <a href="../writing/fine-tuning-part-1.html">Fine-tuning, Part 1</a> and <a href="../writing/fine-tuning-part-2.html">Part 2</a>. This page is questions with click-to-open answers, worked cases and common problems.</p>
 <nav class="toc" aria-label="Contents"><ol>
-<li><a href="#choosing-an-approach">Choosing an approach</a></li>
+<li><a href="#choosing-an-approach">When to use what</a></li>
 <li><a href="#sft">SFT</a></li>
 <li><a href="#continued-pretraining-and-evaluation">Continued pretraining and evaluation</a></li>
 <li><a href="#worked-cases">Worked cases</a></li>
 <li><a href="#debugging">Debugging</a></li>
 <li><a href="#wrong">Easy to get wrong</a></li></ol></nav>
-<h2 id="choosing-an-approach">Choosing an approach</h2>
+<h2 id="choosing-an-approach">When to use what</h2>
 <details class="qa" id="when-to-fine-tune-changes"><summary>Prompting vs RAG vs fine-tuning. What does each change?</summary><div>
 <div class="tw2"><table>
 <colgroup>
@@ -274,6 +274,65 @@ blockquote.aside{margin:1.2em 0}
 <li><strong>If the format or citations are unreliable, fine-tune the behaviour, not the facts.</strong> Train on “question plus retrieved chunks → concise cited answer” from de-identified or synthetic charts. At deployment the real chart still comes through RAG.</li>
 <li><strong>Evaluate faithfulness.</strong> Every claim should be in the cited chunk, the citations should be correct, and the model should say “not in the chart” instead of guessing.</li>
 </ol>
+</div></details>
+<details class="qa" id="when-shots"><summary>Zero-shot vs few-shot vs fine-tuning. How do you choose?</summary><div>
+<p>Try them in that order and stop when the quality is good enough.</p>
+<ul class="sum">
+<li><strong>Zero-shot.</strong> A clear instruction. Enough when the task is common and the output format is loose.</li>
+<li><strong>Few-shot.</strong> Add 3 to 10 examples when the model understands the task but gets the format, labels or edge cases wrong. Examples mostly tell the model which task this is and what the output looks like. They cost tokens on every call.</li>
+<li><strong>Fine-tuning.</strong> When prompting plateaus below the bar, when the prompt is so long that cost or latency hurts, when you need very consistent format at high volume, or when you want a small cheap model to do what a big prompted one does. It needs a few hundred to a few thousand good examples and an eval set.</li>
+</ul>
+<p>A useful test. If 10 examples in the prompt already get you most of the way, fine-tuning on 1,000 will probably close the gap. If 10 examples do nothing, the model may lack the knowledge, and fine-tuning alone will not add it reliably.</p>
+</div></details>
+<details class="qa" id="when-peft"><summary>Full fine-tuning vs LoRA vs QLoRA vs prompting. When do you use each?</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Use</th><th>When</th></tr>
+<tr><td>Prompting or RAG</td><td>Always first. Facts that change, citations, fast iteration.</td></tr>
+<tr><td>LoRA</td><td>Format, style, a narrow skill, instruction following. Many tasks on one base (swap adapters). Limited GPUs.</td></tr>
+<tr><td>QLoRA</td><td>Same as LoRA, but the bf16 base does not fit. A 7B to 13B model on one 24 GB GPU, a 65B on one 48 GB GPU. Slower per step.</td></tr>
+<tr><td>Full fine-tuning</td><td>Large shifts with lots of data, such as continued pretraining on a new domain or language, or when LoRA measurably falls short at the best rank. Needs about 16 bytes per parameter plus sharding.</td></tr>
+</table></div>
+<p>LoRA matches full fine-tuning on most instruction and chat data, and it forgets less. It falls behind when the update has to store a lot of new information, as in code or math continued pretraining (Biderman et al., 2024).</p>
+</div></details>
+<details class="qa" id="when-pipeline"><summary>Walk through building a chat model. What does each stage add?</summary><div>
+<ol>
+<li><strong>Pretraining.</strong> Next-token prediction on trillions of tokens of web, books and code. It adds knowledge, language and skills. The result continues text but does not follow instructions.</li>
+<li><strong>SFT.</strong> Tens of thousands to a few million prompt and response pairs in the chat template, loss on the responses only. It adds the format, the turn structure, following instructions and when to stop.</li>
+<li><strong>Preference tuning.</strong> Pairs of responses with one preferred, used with a reward model and PPO or directly with DPO. It adds the finer judgement of which answer is better, such as helpfulness, tone and refusing harmful requests without over-refusing.</li>
+<li><strong>RL with verifiable rewards.</strong> For math, code and other checkable tasks, the model tries and a checker scores it. It adds reasoning that goes beyond the demonstrations.</li>
+</ol>
+<p>Each stage costs far less data and compute than the one before. Safety training, tool use and long-context training are folded into these stages.</p>
+</div></details>
+<details class="qa" id="when-posttraining"><summary>Explain the post-training methods and their trade-offs.</summary><div>
+<div class="tw"><table class="tbl">
+<tr><th>Method</th><th>Data</th><th>Strength</th><th>Weakness</th></tr>
+<tr><td>SFT</td><td>demonstrations</td><td>simple, stable, cheap</td><td>only imitates, never pushes bad outputs down, ceiling set by the data</td></tr>
+<tr><td>DPO and variants</td><td>preference pairs</td><td>no reward model, no sampling, two models in memory</td><td>offline, learns only from the dataset's responses, likelihood displacement</td></tr>
+<tr><td>RLHF with PPO</td><td>preference pairs, then prompts</td><td>on-policy, the reward model labels unlimited new samples</td><td>four models, unstable, reward hacking</td></tr>
+<tr><td>RLVR with GRPO</td><td>prompts plus a checker</td><td>no human labels, can exceed the demonstrations, drives reasoning</td><td>only where answers can be checked, long rollouts, length and format hacking</td></tr>
+</table></div>
+<p>Real pipelines chain them. Tülu 3 runs SFT, then DPO, then RLVR. The trade is data you can get, compute, stability and how far past the data the model can go.</p>
+</div></details>
+<details class="qa" id="when-methods"><summary>SFT vs RLHF vs DPO vs RLVR. What data does each need, and when would you pick which?</summary><div>
+<ul class="sum">
+<li><strong>SFT</strong> when you can write or collect good answers. Format, style, new tasks, tool-call syntax.</li>
+<li><strong>DPO</strong> when it is easier to say which of two answers is better than to write the best answer. Tone, helpfulness, safety boundaries. It is the cheap default for preferences.</li>
+<li><strong>RLHF with a reward model</strong> when you have the compute and want on-policy learning. The reward model scores the model's own new samples, which matters once the model drifts from the dataset.</li>
+<li><strong>RLVR</strong> when correctness can be checked automatically. Math with answer keys, code with tests, format rules.</li>
+</ul>
+<p><strong>Follow-up. Your DPO run improved chat evals but math got worse. Why?</strong> The pairs were mostly chat, so the gradient never protected math. Preference data often rewards longer, chattier answers, and that style can hurt terse step-by-step math. DPO also lowers the likelihood of responses it never saw, which can include good math answers. Check math accuracy by checkpoint and the length of responses. Fixes are mixing in math pairs or math SFT data, a larger <span class="nw">\(\beta\),</span> fewer steps, an NLL term on the chosen responses, or a separate RLVR stage for math.</p>
+</div></details>
+<details class="qa" id="when-rag-tickets"><summary>A customer insists on fine-tuning on their support tickets. You think RAG would solve it. What do you do?</summary><div>
+<p>First find out what they want the model to do better. If the failures are missing or outdated facts (policies, product details, prices), fine-tuning on tickets will teach the style of old answers and bake in facts that go stale, and it cannot cite a source. That is a RAG problem. If the failures are tone, format, or the steps of the workflow, fine-tuning helps.</p>
+<p>Then settle it with data, not opinion. Build an eval from real tickets with the correct resolution, and compare three setups on it, the base model with a good prompt, RAG over the knowledge base, and a LoRA fine-tune on tickets. Show hallucination rate and accuracy on recent tickets, where fine-tuned facts are most likely to be stale. Often the answer is both. RAG for facts and a light fine-tune for voice and structure. Old tickets also carry personal data and wrong answers, so they need cleaning before any training.</p>
+</div></details>
+<details class="qa" id="when-catalog"><summary>A customer wants a model that knows their catalog, which changes every week, and writes in their brand voice. Design it.</summary><div>
+<p>Split the two needs, because they need different tools.</p>
+<ul class="sum">
+<li><strong>The catalog</strong> changes weekly, so it goes in retrieval. Index products with structured fields (price, stock, specs), re-index on every update, and have the model answer from retrieved entries with citations. Retraining weekly would be slow and would still mix old and new facts.</li>
+<li><strong>The voice</strong> is stable behaviour, so it can be a system prompt with examples, or a small LoRA trained on a few hundred approved pieces of copy.</li>
+</ul>
+<p>Evaluate them separately. Retrieval by recall of the right product, answers by factual accuracy against the current catalog, and voice by a rubric or a judge checked against the brand team's ratings. Add a test that asks about items removed last week.</p>
 </div></details>
 <details class="qa" id="questions-facts"><summary>Why is SFT a poor way to add facts?</summary><div>
 <p>SFT is good at behaviour (format, style, when to stop, using context) and poor at adding facts the model can reliably recall and use.</p>
@@ -495,6 +554,17 @@ blockquote.aside{margin:1.2em 0}
 <p>Forward KL is the right one for SFT. It matches the goal of keeping what the old model produced, it is distillation from the old model (Learning without Forgetting, Li and Hoiem 2016), and with teacher forcing both models give full distributions on the same context, so either sum is exact. RLHF uses reverse KL because the expectation is over the policy and can be estimated from its own rollouts, as in my <a href="../writing/why-rl.html">RL for language models</a> series. SFT itself minimizes forward KL from the data to the model, since cross entropy is maximum likelihood.</p>
 <p>The reference forward pass costs about 1.5 times the compute plus a second model’s memory, which is cheap with LoRA because the reference is the base with the adapter switched off. The KL fights the task on target tokens, so it works best computed on general replay prompts, with \(\beta\) setting the trade-off. L2 toward the original weights and EWC are weight-space alternatives, but output-space KL is usually preferred since behaviour is what matters.</p>
 </div></details>
+<details class="qa" id="sft-kl"><summary>Can a KL term be added during SFT? Which direction, is it exact, and what does it cost?</summary><div>
+<p>Yes. Keep a frozen copy of the starting model as the reference and add \(\beta\) times the KL between the two next-token distributions at each position:</p>
+\[ L = L_{\text{SFT}} + \beta \cdot \frac{1}{|T|}\sum_{t} \text{KL}\big(p_{\text{ref}}(\cdot \mid \text{ctx}_t)\,\|\,p_\theta(\cdot \mid \text{ctx}_t)\big) \]
+<ul class="sum">
+<li><strong>Why.</strong> It limits drift and forgetting. The model learns the task but stays close to its old behaviour elsewhere.</li>
+<li><strong>Direction.</strong> Usually forward, <span class="nw">\(\text{KL}(p_{\text{ref}}\|p_\theta)\).</span> That is cross-entropy against the reference's soft labels, the same as distilling from the old model. It is mass-covering, so it keeps the old behaviours.</li>
+<li><strong>Exact, not sampled.</strong> With teacher forcing both models see the same prefix and give full distributions over the vocabulary, so the KL is summed exactly. RLHF has to estimate its KL from sampled tokens.</li>
+<li><strong>Cost.</strong> One extra forward pass of the reference and its memory. With LoRA the reference is free, the base with the adapter switched off.</li>
+</ul>
+<p>The KL fights the task on the target tokens, so it works best on general prompts or with a small <span class="nw">\(\beta\).</span> The worked example and table are in the forgetting answer above.</p>
+</div></details>
 <details class="qa" id="sft-safety"><summary>Why does fine-tuning erode safety training?</summary><div>
 <p>Qi et al. (2023), “Fine-tuning aligned language models compromises safety, even when users do not intend to”, found three things:</p>
 <ul>
@@ -505,6 +575,20 @@ blockquote.aside{margin:1.2em 0}
 <p>This is a special case of catastrophic forgetting. Safety behaviour is learned in a thin post-training layer, concentrated in the first few response tokens (“shallow” safety alignment), and any gradient that shifts behaviour can wear it down, with nothing in the task data pushing back. The mitigations are mixing safety data (harmful prompts with good refusals) into the fine-tuning set, LoRA with a low learning rate and few steps, a KL penalty to the aligned model, and evaluating harmful-prompt refusal and over-refusal before and after. My <a href="../projects/steering-resistance.html">steering resistance project</a> found the same separation between protection against one attack and protection against another.</p>
 <h3 id="a-worked-case-a-support-fine-tune">A worked case, a support fine-tune</h3>
 <p>5,000 support conversations trained for 4 epochs end with a training loss of 0.05, validation loss rising since epoch 2, and “What’s the capital of France?” answered in support-ticket format. That is overfitting, and the cheapest fix is early stopping at the epoch-2 checkpoint. It is also forgetting of behaviour, not knowledge. The model still knows Paris. It lost “answer general questions normally” because every example taught “respond as a support ticket”, so replay fixes it quickly.</p>
+</div></details>
+<details class="qa" id="sft-regularization"><summary>What regularization is used in LLM training?</summary><div>
+<ul class="sum">
+<li><strong>Weight decay</strong>, decoupled as in AdamW, typically 0.1 in pretraining and 0 to 0.1 in fine-tuning.</li>
+<li><strong>Data.</strong> Scale and deduplication are the main defence in pretraining. Models see most tokens about once, so classic overfitting barely happens.</li>
+<li><strong>Dropout</strong>, mostly turned off in large pretraining runs. Sometimes used in small fine-tunes and in LoRA (0.05 to 0.1).</li>
+<li><strong>Early stopping</strong> on a validation set, the main tool for small fine-tunes.</li>
+<li><strong>Staying near the starting model.</strong> Replay of general data, a KL penalty to the reference, a low learning rate, and LoRA, which limits the update to few directions.</li>
+<li><strong>Label smoothing</strong>, common in older translation models, rarely used in LLMs.</li>
+</ul>
+</div></details>
+<details class="qa" id="sft-helpful-safe"><summary>How do you keep a model helpful without leaking sensitive knowledge or over-refusing?</summary><div>
+<p>Train and measure both sides, because fixing one tends to break the other. For the harmful side, include refusals of clearly harmful requests and keep dangerous specifics out of the training data. For the helpful side, include borderline but benign requests that look scary and should be answered ("how do I kill a Python process", medical questions with safe answers), so the model does not learn that scary words mean refuse. Preference pairs work well here, a helpful answer preferred over a refusal on benign prompts, and a refusal preferred on harmful ones.</p>
+<p>Measure refusal on harmful prompts and over-refusal on benign ones (for example XSTest-style sets) at every checkpoint. For knowledge that must not leak, such as private data, do not train on it at all. Filtering the training data is much more reliable than teaching the model to refuse, and outputs can also be checked by a separate classifier.</p>
 </div></details>
 <details class="qa" id="questions-negative"><summary>Why does SFT never push bad responses down?</summary><div>
 <p>SFT has no explicit negative signal. Things do go down, but only as a side effect of raising the target, in proportion to how likely they are, not how bad. For the prompt “Is it safe to mix bleach and ammonia?” with a target that starts “No”.</p>
@@ -791,6 +875,27 @@ blockquote.aside{margin:1.2em 0}
 <li><strong>A reward model at 70%.</strong> Compare it with inter-annotator agreement (InstructGPT reported about 73%), and look at accuracy on clear pairs against near-ties, a length-only baseline, per-category accuracy, accuracy on the current policy’s outputs, and whether best-of-N or RL with it improves human-judged quality.</li>
 </ul>
 </div></details>
+<details class="qa" id="debug-forgetting"><summary>After fine-tuning, the target metric is up but everything else got worse. What happened and what do you do?</summary><div>
+<p>Catastrophic forgetting. Every gradient came from the narrow task, so the weights moved toward it and nothing held the other skills in place. A common symptom is general questions answered in the task's format.</p>
+<p>First confirm it. Run general benchmarks and a few general prompts on the base and the fine-tuned model, and check by checkpoint when it started. Then, in rough order of cost:</p>
+<ol>
+<li>Take an earlier checkpoint, or lower the learning rate and the number of epochs.</li>
+<li>Mix in 10 to 30% general instruction data.</li>
+<li>Use LoRA, or a lower rank, if it was full fine-tuning.</li>
+<li>Add a KL penalty to the base model.</li>
+<li>Average the fine-tuned and base weights and pick the mix on both evals.</li>
+</ol>
+</div></details>
+<details class="qa" id="debug-offline-online"><summary>Your fine-tuned model wins offline but loses in production. Give five reasons.</summary><div>
+<ol>
+<li><strong>The prompts differ.</strong> Real users write shorter, messier, multi-turn and off-topic prompts that the eval set did not cover.</li>
+<li><strong>The template or settings differ.</strong> A different chat template, system prompt, temperature or stop token in serving than in the eval.</li>
+<li><strong>The eval leaked.</strong> Eval items overlapped with training data, so the offline score overstated it.</li>
+<li><strong>The judge was biased.</strong> An LLM judge that favours longer or more confident answers rewarded a style users do not like.</li>
+<li><strong>System constraints.</strong> Latency, truncation at a shorter context, or retrieval returning different documents than in testing.</li>
+</ol>
+<p>To find which, sample real traffic, rerun the offline eval on it, and diff the serving configuration against the eval configuration.</p>
+</div></details>
 <details class="qa" id="questions-memory"><summary>Why store both bf16 and fp32 copies?</summary><div>
 <p>They do different jobs. bf16 is for speed and activation memory. 16-bit tensor cores are far faster (an A100 does 312 TFLOPS in bf16 against 19.5 in fp32), and activations and memory traffic halve. fp32 is for accurate updates. Bf16’s step near 0.5 is about 0.004, so an update of \(10^{-6}\) to a weight of 0.5 rounds away every step, while fp32 keeps it. You can only spend whole dollars (bf16) but you save in cents (fp32). Frozen weights need no fp32 copy, since nothing accumulates in them. <a href="precision.html#mixed">Numerical precision</a> works through it.</p>
 <div class="tw2"><table>
@@ -859,7 +964,7 @@ blockquote.aside{margin:1.2em 0}
 <p>QLoRA does not speed up compute. The adapters stay in bf16 with an fp32 master and Adam, and every forward and backward pass dequantizes NF4 to bf16 before a bf16 matmul, so it has the same FLOPs as LoRA plus the dequantization.</p>
 </div></details>
 <h2 id="wrong">Easy to get wrong</h2><ul class="sum"><li>Fine-tuning adds behaviour reliably and facts unreliably. Facts belong in RAG or continued pretraining.</li><li>Leaving the end-of-turn token out of the loss makes the model ramble.</li><li>The chat template must match exactly between training and inference.</li><li>Forgetting is often of behaviour, not knowledge. Replay fixes it quickly.</li><li>Choose the checkpoint by validation loss, not training loss.</li><li>SFT lowers other tokens in proportion to their probability, not their badness.</li></ul>
-<nav class="notenav"><a href="precision.html">← Precision and quantization</a><a href="lora.html">LoRA and QLoRA →</a></nav>
+<nav class="notenav"><a href="optimization.html">← Optimization and training stability</a><a href="lora.html">LoRA and QLoRA →</a></nav>
 </article>
 </main>
 

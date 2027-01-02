@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/compute-and-memory.html?raw';
+const description = "Where the time and memory go when a transformer trains and generates text: the GPU memory hierarchy, arithmetic intensity and the roofline, counting parameters and FLOPs, why decoding is memory bound, the KV cache, GQA, FlashAttention and multi-GPU training.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Compute and memory",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["transformer compute", "roofline model", "arithmetic intensity", "KV cache", "memory bound decoding", "FlashAttention", "GQA", "FSDP"],
+  url: 'https://shreshth-29.github.io/writing/compute-and-memory.html',
+};
+---
+<Base title="Compute and memory of transformers: the roofline, FLOPs, the KV cache and FlashAttention" root="../" ogType="article" published="2027-01-01" description={description} keywords="transformer compute, roofline model, arithmetic intensity, KV cache, memory bound decoding, FlashAttention, GQA, FSDP" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

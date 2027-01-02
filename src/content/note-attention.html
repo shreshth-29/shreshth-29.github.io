@@ -108,7 +108,7 @@ blockquote.aside{margin:1.2em 0}
 <main>
 <article>
 <h1>Attention and the decoder: notes</h1>
-<p>Reference notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. Here: notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
+<p>Reference notes to go with the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, which builds the mechanism step by step. This page has notation and shapes, batching, the GPT-2 to Llama changes, and questions with click-to-open answers.</p>
 <details class="more">
 <summary>Notation and shapes (open if a symbol is unclear)</summary>
 <div class="tw"><table class="tbl">
@@ -135,6 +135,7 @@ blockquote.aside{margin:1.2em 0}
 <li><a href="#qa">Questions</a></li>
 <li><a href="#batch">Batches and padding</a></li>
 <li><a href="#llama">GPT-2 versus Llama</a></li>
+<li><a href="#more">More questions</a></li>
 <li><a href="#cost">The cost of attention</a></li>
 </ol></nav>
 <h2 id="sqrt">Scaling by √d′</h2>
@@ -375,9 +376,50 @@ blockquote.aside{margin:1.2em 0}
 <li><strong>Empirical</strong> (Shazeer 2020). GLU variants beat ReLU and GELU MLPs at equal parameters.</li>
 </ol>
 <p><strong>Not more parameters.</strong> \(h \approx (8/3)d\) instead of \(4d\) keeps the count (Llama 2 7B. \(3 \times 4096 \times 11{,}008 \approx 135\)M vs \(2 \times 4096 \times 16{,}384 \approx 134\)M). The gain is the gating, not the activation shape. Swish and GELU are nearly the same curve, and GEGLU works about as well. "Dead units" is a ReLU argument only. GELU has no dead units.</p>
+<h2 id="more">More questions</h2>
+<details class="qa"><summary>Walk through a multi-head attention block. What are Q, K and V?</summary><div>
+<ol>
+<li>Each token's vector \(x\) (after the norm) is projected three ways, <span class="nw">\(q = xW_Q\),</span> <span class="nw">\(k = xW_K\),</span> <span class="nw">\(v = xW_V\),</span> and each is split into \(n\) heads of size <span class="nw">\(d' = d/n\).</span></li>
+<li>In each head, score every pair, <span class="nw">\(QK^\top/\sqrt{d'}\),</span> and add the causal mask (\(-\infty\) above the diagonal).</li>
+<li>Softmax each row, so each token has weights over the tokens it can see that sum to 1.</li>
+<li>Multiply by <span class="nw">\(V\).</span> Each token gets a weighted average of the values.</li>
+<li>Concatenate the heads and multiply by <span class="nw">\(W_O\),</span> back to width <span class="nw">\(d\).</span></li>
+<li>Add the result to the residual stream.</li>
+</ol>
+<p>The query is what a token is looking for, the key is what a token offers to be found by, and the value is what it hands over once found. Keeping key and value separate lets a token be found for one reason and pass on something else.</p>
+</div></details>
+<details class="qa"><summary>Walk through one forward pass of a decoder-only transformer, from text to next-token probabilities.</summary><div>
+<ol>
+<li><strong>Tokenize.</strong> Text becomes \(T\) token ids.</li>
+<li><strong>Embed.</strong> Look up one row of the \(V \times d\) embedding table per token, giving a \(T \times d\) matrix. This is the start of the residual stream.</li>
+<li><strong>Blocks, \(L\) times.</strong> RMSNorm, causal multi-head attention (with RoPE on queries and keys), add to the stream. Then RMSNorm, the MLP (SwiGLU), add to the stream.</li>
+<li><strong>Final norm.</strong></li>
+<li><strong>Unembed.</strong> Multiply by the \(d \times V\) unembedding to get logits, one score per vocabulary token at every position.</li>
+<li><strong>Softmax</strong> at the last position gives the next-token probabilities. In training, every position's prediction is scored against the next token, all in one pass.</li>
+</ol>
+</div></details>
+<details class="qa"><summary>Self-attention vs cross-attention. Are there alternatives to scaled dot-product attention?</summary><div>
+<p>In self-attention, queries, keys and values all come from the same sequence. In cross-attention, the queries come from one sequence and the keys and values from another. In an encoder-decoder translation model, the decoder's queries read the encoder's output. Multimodal models use it to let text read image features.</p>
+<p>Alternatives include additive attention (Bahdanau), which scores with a small MLP instead of a dot product, and is older and slower on GPUs. Linear attention replaces the softmax with a kernel so the cost is linear in length, at some loss of quality. Sparse and sliding-window attention keep exact scores but on fewer pairs. Dot-product attention won because it is one large matrix multiply, which GPUs do best.</p>
+</div></details>
+<details class="qa"><summary>How do the causal and padding masks work?</summary><div>
+<p>Both add \(-\infty\) to scores before the softmax, so those weights become exactly 0. The causal mask blocks every position above the diagonal, so token \(i\) cannot see tokens after it. That is what lets one forward pass train every prefix at once, since no position can cheat by looking at the token it must predict. The padding mask blocks keys that are padding, so real tokens ignore them, and the loss also ignores pad positions as targets. Adding before the softmax matters. Zeroing weights after it would leave rows that no longer sum to 1.</p>
+</div></details>
+<details class="qa"><summary>If you drop the \(1/\sqrt{d_k}\) factor but initialize \(W_Q\) with a \(\sqrt{d_k}\) times smaller std, is that equivalent?</summary><div>
+<p>At initialization, yes. The scores have the same distribution. During training, no. It is a reparameterization, and the optimizer does not treat the two the same. Adam's steps are about \(\eta\) in size for every weight, so a step is now \(\sqrt{d_k}\) times larger relative to the small \(W_Q\) weights, and the scores can grow much faster than with the factor. The fixed factor keeps the score scale under control throughout training, not only at the start.</p>
+</div></details>
+<details class="qa"><summary>\(H\) heads of size \(d/H\) cost the same as one head of size <span class="nw">\(d\).</span> What do you gain and lose?</summary><div>
+<p>Parameters and FLOPs are the same, since \(W_Q, W_K, W_V, W_O\) are still \(d \times d\) in total. You gain \(H\) separate softmaxes, so one layer can attend to several things at once, such as the previous token in one head and the subject of the sentence in another. One softmax can only produce one weighted average per token. You lose rank per head. Each head's query-key and value-output maps have rank at most <span class="nw">\(d/H\),</span> so each head can only compare and move information through a small subspace. With \(d = 4096\) and 32 heads that is 128 dimensions per head, which has proven plenty.</p>
+</div></details>
+<details class="qa"><summary>Why cross-entropy for language modelling? How does it relate to KL and perplexity?</summary><div>
+<p>Cross-entropy is the negative log-likelihood of the true next token, averaged over positions. Minimizing it is maximum likelihood. It also equals the KL divergence from the true data distribution \(p\) to the model <span class="nw">\(q\),</span> plus the entropy of the data, which is a constant:</p>
+\[ H(p, q) = H(p) + \text{KL}(p\,\|\,q) \]
+<p>So lowering cross-entropy means lowering the KL to the data. Perplexity is <span class="nw">\(e^{\text{loss}}\),</span> the effective number of tokens the model is choosing between. A loss of 2.0 nats is a perplexity of 7.4. A contrastive loss instead scores one positive against a set of negatives, which suits embedding models but only gives a probability relative to the negatives, not over the whole vocabulary.</p>
+<p>A small KL by hand. With \(p = (0.5, 0.5)\) and <span class="nw">\(q = (0.8, 0.2)\),</span> \(\text{KL}(p\|q) = 0.5 \ln(0.5/0.8) + 0.5 \ln(0.5/0.2) = -0.235 + 0.458 = 0.223\) nats.</p>
+</div></details>
 <h2 id="cost">The cost of attention</h2>
-<p>FLOPs, memory, the KV cache and FlashAttention are worked through in the <a href="compute-and-memory.html#attncost">compute and memory note</a>.</p>
-<p>Related: the post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="compute-and-memory.html">compute and memory</a> and <a href="moe.html">mixture of experts</a>.</p>
+<p>FLOPs, memory, the KV cache and FlashAttention are built up in the <a href="../writing/compute-and-memory.html#attncost">compute and memory post</a>, with questions in the <a href="compute-and-memory.html">compute and memory note</a>.</p>
+<p>Related. The post <a href="../writing/attention.html">Attention and the decoder-only transformer</a>, and the notes on <a href="tokenization.html">tokenization</a>, <a href="position-encoding.html">position encoding</a>, <a href="compute-and-memory.html">compute and memory</a> and <a href="moe.html">mixture of experts</a>.</p>
 <nav class="notenav"><a href="../notes.html">← All notes</a><a href="tokenization.html">Tokenization →</a></nav>
 </article>
 </main>

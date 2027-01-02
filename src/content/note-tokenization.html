@@ -189,6 +189,28 @@ blockquote.aside{margin:1.2em 0}
 <p>Not yet in frontier models. Research directions. The Byte Latent Transformer (Meta, 2024, bytes grouped into patches by how hard the next byte is to predict), H-Net (2025, learned chunking), and retrofitting existing models to bytes. Byte models still need extra compute for the same quality.</p>
 </div></details>
 
+<details class="qa"><summary>How does WordPiece choose merges, and how is it different from BPE?</summary><div>
+<p>BPE merges the most frequent adjacent pair. WordPiece merges the pair with the highest</p>
+\[ \text{score}(a, b) = \frac{\text{count}(ab)}{\text{count}(a)\,\text{count}(b)} \]
+<p>which is how much more often the two pieces appear together than chance would predict. On a toy corpus (hug 10, pug 5, pun 12, bun 4, hugs 5), the pair (##u, ##g) appears 20 times but scores <span class="nw">\(20/(36 \times 20) = 0.028\),</span> while (##g, ##s) appears only 5 times and scores <span class="nw">\(5/(20 \times 5) = 0.05\).</span> WordPiece merges (##g, ##s) first, BPE would merge (##u, ##g). So WordPiece favours tight pairs over frequent ones.</p>
+<p>Encoding differs too. WordPiece stores only the vocabulary and splits a word by greedy longest match from the left, and one unknown character turns the whole word into [UNK]. BPE stores the ordered merges and replays them.</p>
+</div></details>
+<details class="qa"><summary>How does the Unigram tokenizer work? What is SentencePiece?</summary><div>
+<p>Unigram starts from far more pieces than needed, for example all frequent substrings, and gives each a probability. The probability of a split is the product of its pieces' probabilities, and each word is split the most likely way. Then it repeatedly removes the pieces whose loss would hurt the corpus likelihood least. Deleting "hug" might raise the loss a lot, because hug, hugs and hugging depend on it. Deleting "pu" might cost nothing, if "p" plus "un" and "p" plus "ug" cover the same words. It prunes 10 to 20% per round and re-estimates, until the vocabulary is the target size. Because every split has a probability, it can also sample different splits during training (subword regularization).</p>
+<p>SentencePiece is a library, not an algorithm. It runs BPE or Unigram (Unigram by default) directly on raw text, with the space turned into a visible symbol "▁", so no pre-tokenizer is needed and decoding is lossless in any language.</p>
+</div></details>
+<details class="qa"><summary>You double the vocabulary, say from 64k to 128k. What happens?</summary><div>
+<ul class="sum">
+<li><strong>Parameters.</strong> The embedding and unembedding each grow by <span class="nw">\(Vd\).</span> At \(d = 4096\) that is 262M each, 524M if untied.</li>
+<li><strong>Tokens per document.</strong> They fall, but only modestly, because the new tokens are rarer words. Llama 3's move from 32k to 128k cut English tokens by about 15%.</li>
+<li><strong>Compute.</strong> The output layer costs \(2Vd\) FLOPs per token, so it doubles. For an 8B model that is about 6% of the per-token cost. Fewer tokens per document can offset it.</li>
+<li><strong>Rare words.</strong> Each new token appears less often in training, so its embedding is trained less. Very rare tokens can end up undertrained, and in the worst case behave erratically.</li>
+</ul>
+</div></details>
+<details class="qa"><summary>Llama 3 8B has a 128k vocabulary, <span class="nw">\(d = 4096\),</span> untied. What fraction of parameters is in the embedding and unembedding? Why does a large vocabulary hurt a 1B model more?</summary><div>
+\[ 2 \times 128{,}256 \times 4{,}096 \approx 1.05\text{B} \]
+<p>That is about 13% of 8B. The table size depends only on the vocabulary and width, not on depth, so in a small model it is a much larger share. Llama 3.2 1B uses the same vocabulary at <span class="nw">\(d = 2048\).</span> Even with tied weights, its table is 263M parameters, about a fifth of the model, and those parameters do no computation for most tokens. That is why small models often tie their embeddings.</p>
+</div></details>
 <h2 id="special">Special tokens and chat templates</h2>
 <details class="qa"><summary>What makes a token "special"?</summary><div>
 <p>A vocabulary entry with a reserved id that BPE never produces from normal text. It is added on purpose by the tokenizer's post-processor (BOS) or the chat template. Inside the model it is an ordinary token with its own learned row. Safety detail. If a user types the literal string "&lt;|endoftext|&gt;", a well-built tokenizer encodes it as ordinary characters, otherwise users could fake a turn boundary (prompt injection). tiktoken refuses special-token strings in user text unless explicitly allowed.</p>
@@ -292,11 +314,11 @@ Hi&lt;|eot_id|&gt;&lt;|start_header_id|&gt;assistant&lt;|end_header_id|&gt;</cod
 <p>Same next-token cross entropy, but prompt and pad positions get label −100. Response tokens, including the final end-of-turn, are kept.</p>
 <div class="tw"><table class="tbl">
 <tr><th>Pos</th><th>Input</th><th>Target</th><th>In loss?</th></tr>
-<tr><td>1 to 6</td><td>&lt;user&gt. What is 2+2 ? &lt;eot&gt.</td><td>Next prompt token</td><td>no</td></tr>
-<tr><td>7</td><td>&lt;assistant&gt.</td><td>It</td><td>yes</td></tr>
+<tr><td>1 to 6</td><td>&lt;user&gt; What is 2+2 ? &lt;eot&gt;</td><td>Next prompt token</td><td>no</td></tr>
+<tr><td>7</td><td>&lt;assistant&gt;</td><td>It</td><td>yes</td></tr>
 <tr><td>8</td><td>It</td><td>is</td><td>yes</td></tr>
 <tr><td>9</td><td>is</td><td>4</td><td>yes</td></tr>
-<tr><td>10</td><td>4</td><td>&lt;eot&gt.</td><td>Yes</td></tr>
+<tr><td>10</td><td>4</td><td>&lt;eot&gt;</td><td>Yes</td></tr>
 </table></div>
 <p>With kept probabilities 0.5, 0.8, 0.9, 0.95:</p>
 \[ \mathcal{L} = \frac{0.693 + 0.223 + 0.105 + 0.051}{4} = 0.268 \]
@@ -339,6 +361,12 @@ loss = model(input_ids, attention_mask=attention_mask, labels=labels).loss</code
 <p>The gain is compression. Up to about 15% fewer tokens for English and much more for other languages. That means more text per context, less compute per text (every token costs about \(2N\) FLOPs, not only attention) and fewer decode steps. Costs. Bigger embedding and softmax, and more rare tokens with undertrained rows.</p>
 </div></details>
 
+<details class="qa"><summary>You add 500 domain tokens and fine-tune with LoRA. Their outputs never improve. Why?</summary><div>
+<p>The new tokens' embedding rows and unembedding rows are new parameters, but LoRA by default only trains adapters on the attention and MLP matrices. The new rows stay at their initial values, so the model can never learn to read or produce those tokens well. Make the embedding and output layer trainable (in PEFT, <code>modules_to_save</code>), and initialize new rows sensibly, for example as the average of the embeddings of the old tokens that spelled the word. Also check that the tokenizer actually emits the new tokens on your data.</p>
+</div></details>
+<details class="qa"><summary>Why can a prompt that ends in a space give worse completions?</summary><div>
+<p>BPE tokenizers attach the space to the start of the next word, so " cat" is one token. In training, text almost never has a lone space token followed by a word without its space. A prompt that ends in a space forces that rare split, so the model is off its training distribution and its next-token predictions get worse. The fixes are not ending prompts with a space, or token healing, which backs up one token and constrains the first generated token to start with the removed text.</p>
+</div></details>
 <h2 id="short">Short answers</h2>
 <details class="qa"><summary>Show the one-paragraph answers</summary><div>
 <ul class="sum">

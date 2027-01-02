@@ -1,30 +1,37 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Notes · Shreshth Mehrotra" description="Notes by Shreshth Mehrotra on how language models work (attention, tokenization, position encoding, compute and memory, precision) and on fine-tuning (SFT, LoRA, QLoRA, distillation, DPO, merging).">
+<Base title="Notes · Shreshth Mehrotra" description="Notes by Shreshth Mehrotra on how language models work (attention, tokenization, position encoding, compute and memory, precision) on training and fine-tuning (optimizers, SFT, LoRA, QLoRA, distillation, RLHF, DPO, GRPO), and on evals and agents.">
 <main class="page">
 <h1>Notes</h1>
-<p class="lede">Reference notes with questions and click-to-open answers, formulas, numbers and common mistakes. Each goes with a post in Writing that builds the idea step by step.</p>
+<p class="lede">Reference notes with questions and click-to-open answers, formulas, numbers and common mistakes. Most go with a post in Writing that builds the idea step by step.</p>
 <h2 style="margin:2em 0 .3em;font-size:22px">Language models</h2>
 <ul class="list">
 <li><a class="item" href="notes/attention.html"><b>Attention and the decoder</b><span>Scaling by √d′, questions on heads, shapes and norms, batching and padding, GPT-2 vs Llama.</span></a></li>
 <li><a class="item" href="notes/tokenization.html"><b>Tokenization</b><span>BPE, what real models use, special tokens and chat templates, attention sinks, masks and left padding, SFT loss masking.</span></a></li>
 <li><a class="item" href="notes/position-encoding.html"><b>Position encoding</b><span>Sinusoidal encodings and the 10000 base, RoPE and why the score depends only on the gap, NoPE.</span></a></li>
+<li><a class="item" href="notes/compute-and-memory.html"><b>Compute and memory</b><span>The roofline, parameter and FLOP counts, memory for training and serving, the KV cache, GQA and MLA, PagedAttention, FlashAttention, parallelism.</span></a></li>
 <li><a class="item" href="notes/long-context.html"><b>Long context</b><span>What limits context, RoPE past the training length, interpolation, NTK and YaRN, dilution, lost in the middle, QK-norm.</span></a></li>
 <li><a class="item" href="notes/decoding.html"><b>Decoding and sampling</b><span>Temperature, top-k and top-p, beam search, a sampler in code, and the speculative decoding acceptance rule.</span></a></li>
-<li><a class="item" href="notes/compute-and-memory.html"><b>Compute and memory</b><span>Memory hierarchy, the roofline, parameter and FLOP counts, why decoding is memory bound, the KV cache, GQA, FlashAttention, multi-GPU.</span></a></li>
 <li><a class="item" href="notes/scaling-laws.html"><b>Scaling laws</b><span>Formulas and numbers, Kaplan vs Chinchilla, the optimal split, isoFLOP curves, overtraining, repeated data, emergence.</span></a></li>
-<li><a class="item" href="notes/precision.html"><b>Precision and quantization</b><span>Floats bit by bit, fp16 vs bf16, master weights, loss scaling, NaN, absmax and outliers, NF4, GPTQ, AWQ, GGUF.</span></a></li>
+<li><a class="item" href="notes/precision.html"><b>Precision and quantization</b><span>Encoding a float, bf16 vs fp16, master weights, loss scaling, NaN, absmax, outliers, NF4, PTQ vs QAT, what is stored in QLoRA.</span></a></li>
 <li><a class="item" href="notes/block.html"><b>Inside the block</b><span>MLP neurons as read and write directions, why norms work, softmax stability, pre-norm and the modern decoder.</span></a></li>
 <li><a class="item" href="notes/moe.html"><b>Mixture of experts</b><span>Routing by hand, total vs active parameters, the compute and memory trade-off, load balancing.</span></a></li>
 <li><a class="item" href="notes/encoders.html"><b>Encoders, BERT and T5</b><span>Encoder-only and encoder-decoder models, why decoder-only won, BERT pretraining and fine-tuning, T5 and BART.</span></a></li>
-<li><a class="item" href="notes/icl-cot.html"><b>In-context learning and chain of thought</b><span>A mental model of in-context learning, and chain of thought.</span></a></li>
+<li><a class="item" href="notes/icl-cot.html"><b>In-context learning and chain of thought</b><span>Why in-context learning works and emerges, random vs flipped labels, why chain of thought helps, and whether it is faithful.</span></a></li>
 </ul>
-<h2 style="margin:2em 0 .3em;font-size:22px">Fine-tuning and model adaptation</h2>
+<h2 style="margin:2em 0 .3em;font-size:22px">Training, fine-tuning and RL</h2>
 <ul class="list">
-<li><a class="item" href="notes/fine-tuning.html"><b>Fine-tuning</b><span>Prompting vs RAG vs fine-tuning, SFT loss and masking, data, overfitting, forgetting, safety, continued pretraining, evaluation, five worked cases.</span></a></li>
+<li><a class="item" href="notes/optimization.html"><b>Optimization and training stability</b><span>Adam and AdamW, bias correction, warmup and schedules, clipping, Muon, and debugging NaN and loss spikes.</span></a></li>
+<li><a class="item" href="notes/fine-tuning.html"><b>Fine-tuning</b><span>When to prompt, retrieve or fine-tune, LoRA vs full, SFT vs DPO vs RLVR, KL during SFT, forgetting, safety, evaluation, worked cases, debugging.</span></a></li>
 <li><a class="item" href="notes/lora.html"><b>LoRA and QLoRA</b><span>Rank, the low-rank update, training A and B, α/r, when low rank fails, merging, other PEFT methods, QLoRA, model merging, packing, ZeRO.</span></a></li>
 <li><a class="item" href="notes/distillation.html"><b>Distillation, data and preference tuning</b><span>Logit and sequence distillation, synthetic data, data quality, noisy preferences, contamination, judges, DPO in practice.</span></a></li>
+<li><a class="item" href="notes/rl.html"><b>Preference tuning and RL</b><span>RLHF end to end, the KL penalty, reward hacking, policy gradient, PPO, GRPO, DPO and its variants, RLVR.</span></a></li>
+</ul>
+<h2 style="margin:2em 0 .3em;font-size:22px">Evaluation and agents</h2>
+<ul class="list">
+<li><a class="item" href="notes/evals.html"><b>Evals and data</b><span>Eval design, significance tests, LLM judges and their biases, kappa, label quality, contamination, hallucination and bias.</span></a></li>
+<li><a class="item" href="notes/agents.html"><b>Agents</b><span>Function calling, tool use, memory, multi-agent systems, MCP, evaluating agents, pass^k, prompt injection, oversight.</span></a></li>
 </ul>
 </main>
 </Base>

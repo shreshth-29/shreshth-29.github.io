@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import article from '../../content/precision.html?raw';
+const description = "How numbers are stored in training and inference: floats bit by bit, fp16 vs bf16, fp32 master weights, loss scaling, where NaN comes from, then absmax quantization, outliers, NF4, QLoRA and GGUF.";
+const jsonld = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: "Precision and quantization",
+  description,
+  author: { '@type': 'Person', name: 'Shreshth Mehrotra', url: 'https://shreshth-29.github.io/' },
+  datePublished: '2027-01-01',
+  keywords: ["floating point", "bf16 vs fp16", "mixed precision training", "loss scaling", "quantization", "NF4", "QLoRA", "GPTQ", "AWQ"],
+  url: 'https://shreshth-29.github.io/writing/precision.html',
+};
+---
+<Base title="Precision and quantization explained: floats, bf16, mixed precision, NF4 and 4-bit models" root="../" ogType="article" published="2027-01-01" description={description} keywords="floating point, bf16 vs fp16, mixed precision training, loss scaling, quantization, NF4, QLoRA, GPTQ, AWQ" jsonld={jsonld}>
+<Fragment set:html={article} />
+</Base>

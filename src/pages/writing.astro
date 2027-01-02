@@ -18,14 +18,16 @@ details.series:hover{border-color:var(--blue)}
 <h1>Writing</h1>
 <p class="lede">Essays on how I understand deep learning, built around my own mental models. Grouped into series. Open one to see its parts.</p>
 <details class="series">
-<summary><span class="st">LLM fundamentals</span><span class="sn">6 parts</span><span class="sb">Transformers, built up. A language model piece by piece, from text to tokens to attention to generation, with a diagram for every idea.</span></summary>
+<summary><span class="st">LLM fundamentals</span><span class="sn">8 parts</span><span class="sb">Transformers, built up. A language model piece by piece, from text to tokens to attention to generation, with a diagram for every idea.</span></summary>
 <ul class="list">
 <li><a class="item" href="writing/attention.html"><b>Attention and the decoder-only transformer</b><span>How a word gets to know its neighbours. The bank example, sideways mixing, query, key and value, the causal mask, heads, layers and the residual stream.</span></a></li>
 <li><a class="item" href="writing/tokenization.html"><b>Tokenization</b><span>Why text must become ids, words vs subwords vs bytes, byte pair encoding worked by hand, fertility across languages, and why models cannot count the r's in strawberry.</span></a></li>
 <li><a class="item" href="writing/position-encoding.html"><b>Position encoding</b><span>Why attention is blind to order, the sinusoidal code built from one circle, where the 10000 comes from, and how RoPE rotates instead of adding.</span></a></li>
+<li><a class="item" href="writing/compute-and-memory.html"><b>Compute and memory</b><span>The machine under the model. The roofline, counting parameters and FLOPs, why generating text is memory bound, the KV cache, GQA, FlashAttention and multi-GPU training.</span></a></li>
 <li><a class="item" href="writing/long-context.html"><b>Long context</b><span>Why RoPE breaks past the training length, position interpolation, YaRN, attention dilution, lost in the middle and sliding windows.</span></a></li>
 <li><a class="item" href="writing/decoding.html"><b>Decoding and sampling</b><span>Temperature, greedy and beam search, top-k, top-p and min-p, and speculative decoding with its acceptance rule.</span></a></li>
 <li><a class="item" href="writing/scaling-laws.html"><b>Scaling laws</b><span>Power laws in compute, the Chinchilla loss, isoFLOP curves, 20 tokens per parameter, and why modern models are overtrained on purpose.</span></a></li>
+<li><a class="item" href="writing/precision.html"><b>Precision and quantization</b><span>Floats bit by bit, why training runs in bf16 with fp32 master weights, loss scaling and NaN, then int8, NF4 and 4-bit models.</span></a></li>
 </ul>
 </details>
 <details class="series">

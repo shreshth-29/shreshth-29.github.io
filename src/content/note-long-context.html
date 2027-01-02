@@ -181,6 +181,15 @@ blockquote.aside{margin:1.2em 0}
 <p>Most predictions are local. Most attention weight lands on nearby tokens, and perplexity gains flatten after about 1,000 tokens of context. But some tasks need real long range, like a function defined 3,000 lines earlier, a clause in a long contract, or instructions at the start of a long agent run. That is why models mix local and global layers.</p>
 </div></details>
 
+<details class="qa"><summary>Long context keeps getting cheaper. Why not drop retrieval?</summary><div>
+<ul class="sum">
+<li><strong>Scale.</strong> A company's documents are millions of tokens or more, far beyond any context.</li>
+<li><strong>Cost and latency.</strong> Every query would pay to prefill the whole corpus. Prefix caching helps only when the context is the same every time.</li>
+<li><strong>Quality.</strong> Models use long contexts unevenly. Facts in the middle are missed, and irrelevant text distracts.</li>
+<li><strong>Freshness and control.</strong> An index can be updated, filtered by permissions and cited.</li>
+</ul>
+<p>Long context changes how retrieval is used. Retrieve larger chunks or whole documents, with less tuning of chunk sizes. For a single long document that fits, putting it all in the context is often simpler and better.</p>
+</div></details>
 <h2 id="sparse">Sparse attention and QK-norm</h2>
 <details class="qa"><summary>How can distant tokens communicate with a sliding window?</summary><div>
 <p>Through depth. Layer 2 reads layer 1's outputs within the window, and those already read their own window, so the reach grows by \(w\) per layer. After \(L\) layers it is \(L \cdot w\) (Mistral 7B. \(32 \times 4096 \approx 131\)k). Far information arrives weaker, scaled by a product of attention weights along the path.</p>
@@ -210,7 +219,7 @@ blockquote.aside{margin:1.2em 0}
 </div></details>
 
 <p>Related. The post <a href="../writing/long-context.html">Long context</a>, the <a href="position-encoding.html">position encoding note</a>, the <a href="compute-and-memory.html">compute and memory note</a>.</p>
-<nav class="notenav"><a href="position-encoding.html">← Position encoding</a><a href="decoding.html">Decoding →</a></nav>
+<nav class="notenav"><a href="compute-and-memory.html">← Compute and memory</a><a href="decoding.html">Decoding →</a></nav>
 
 </article>
 </main>
