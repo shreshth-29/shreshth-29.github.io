@@ -96,7 +96,7 @@ ol.steps{padding-left:1.3em}ol.steps li{margin-bottom:.45em}
 
 <h2 id="why">Why I built this</h2>
 <p class="lead">A lot of post-training today is RL on an open-weight model, with GRPO, a set of tasks, and a verifier that scores each answer. When one of these runs goes wrong, it usually does not crash. The loss stays finite, the reward curve keeps moving, and the problem shows up hours later, or only when someone reads the outputs.</p>
-<p>A few of the ways this happens.</p>
+<p>A few of the ways this happens:</p>
 <ul class="sum">
 <li>The reward goes up, but the model is learning a hole in the verifier and not the task.</li>
 <li>The reward stays flat because every sample for a prompt gets the same score, so there is nothing to learn from.</li>
